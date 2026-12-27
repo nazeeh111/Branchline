@@ -10,3 +10,7 @@
 
 /evaluation/corpus/
 /evaluation/results/ci/
+/evaluation/results/history-ci/
+/evaluation/findings/migration-check/
+/evaluation/findings/**/report.html
+/evaluation/results/*-branchline-*/report.html

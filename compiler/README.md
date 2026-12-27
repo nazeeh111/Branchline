@@ -1,0 +1,49 @@
+# Guarded reads inside rustc
+
+The optional [driver](driver.rs) runs in the compiler process. It reads the [type-check and borrow-check queries](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/queries.rs#L1249-L1272) for the exact Rust functions selected by the wrapper. A guard is the Boolean condition under which a downstream consumer needs one of those functions. A single guard can cover many assignments.
+
+## Run the compiler experiment
+
+Use Linux x86-64 and rustup for the tested setup. Run from the repository root. The unstable interfaces and the compiled driver are tied to a particular compiler and sysroot. Rebuild the driver after moving the toolchain.
+
+```sh
+export RUSTUP_TOOLCHAIN=nightly-2026-03-05
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev --component llvm-tools-preview
+bash compiler/build.sh
+cargo build --locked --bin branchline
+code=0
+target/debug/branchline check examples/pulse/plan.json --driver target/branchline-driver \
+  --audit --incremental --profile-queries --out work/native || code=$?
+test "$code" = 1
+python3 evaluation/verify.py work/native --replay
+python3 compiler/check.py work/native
+```
+
+For the control, omit `--incremental` and choose another directory. The [workflow](../.github/workflows/native.yml) runs both versions. All replays and audits use ordinary Cargo with the custom compiler disabled.
+
+## What the receipts establish
+
+The coordinator sends an ordered list of triples containing a query number, a consumer index and a guard node. For example, in [the recorded run](../evaluation/results/native/plain/report.json), the first read connects query 0 to consumer 0 under guard 23. It observes 16 typed nodes and records the resolution of `Channel::open` and `Channel::slot`. The numbers refer to the report's own `family.queries`, `family.clients` and `family.decision_nodes`. Only the first two guard IDs have fixed meanings across reports. Zero means never and one means always.
+
+In [the after-analysis callback](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_driver_impl/src/lib.rs#L320-L336), the driver maps every generated body to its local compiler owner. It asks the type context for `typeck` and `mir_borrowck` once per demand. The driver checks that repeated requests for one owner return the very same allocated objects in this compiler session. It serializes only the demand, the type table size, selected resolution names and a reuse flag. These names are observations of type-dependent paths. They do not enumerate every dependency the compiler read.
+
+The [coordinator](../src/compiler/native.rs) rejects missing, reordered, extra or inconsistent reads. When the driver is requested, a successful process with an invalid receipt leaves the batch unresolved. Compilations with errors take the diagnostic isolation path. Refinement by direct invocation is disabled for this mode. The [independent verifier](../evaluation/verify.py) checks that successful guarded facts have a matching receipt.
+
+## Results
+
+[The paired run](https://github.com/nazeeh111/Branchline/actions/runs/52156680185) used Rust commit `b90dc1e597db0bbc0cab0eccb39747b1a9d7e607`. Each column describes the successful generated batches for the same three revisions and two consumers.
+
+| Observation | [Fresh compiler state](../evaluation/results/native/plain/events.json) | [Incremental](../evaluation/results/native/incremental/events.json) |
+|---|---:|---:|
+| Guarded reads | 41 | 41 |
+| Distinct owners, summed across batches | 29 | 29 |
+| Repeated reads of the same objects | 12 | 12 |
+| Type-check provider calls | 29 | 26 |
+| Explicit loads of cached type-check results | 0 | 3 |
+| Borrow-check provider calls | 29 | 29 |
+| Ordinary builds checked separately | 120 | 120 |
+| Disagreements | 0 | 0 |
+
+The self-profiler measures provider calls independently. Counting only exact generated owner names excludes nested constants and closures. Cache hits inside one compiler process also include rustc's own work. An absent provider event alone cannot prove reuse. Only explicit `IncrementalLoadResult` events count as loads here. Rustc decides whether a result can be reused across revisions. A repeated reference within a session and a validated disk load across sessions are different observations.
+
+The [archived data](../evaluation/results/native) contains receipts and selected profile counts. Raw self-profiles can include local paths and are excluded. To reproduce the Cargo witnesses as well, run the experiment in a fresh directory. The [throughput study](../evaluation/README.md) uses the default stable wrapper, with neither driver instrumentation nor profiling in the timed runs.

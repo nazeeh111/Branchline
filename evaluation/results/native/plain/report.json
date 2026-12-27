@@ -1,0 +1,7167 @@
+{
+  "comparisons": [
+    {
+      "candidate": "narrow",
+      "client": "recorder",
+      "regressed": {
+        "count": 3,
+        "minimum": [
+          "compact",
+          "metrics"
+        ],
+        "root": 48,
+        "when": "(compact && (metrics && ((archive && (live && !debug)) || (!archive && !debug))))"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 21,
+        "minimum": [],
+        "root": 72,
+        "when": "((compact && ((metrics && ((archive && (live && debug)) || (!archive && debug))) || (!metrics && (!archive || live)))) || (!compact && (!archive || live)))"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 24,
+        "minimum": [],
+        "root": 5,
+        "when": "(!archive || live)"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "(compact && (metrics && !debug))",
+      "witnesses": [
+        {
+          "after": 133,
+          "attribution_error": null,
+          "before": 132,
+          "causes": [],
+          "condition": {
+            "count": 3,
+            "minimum": [
+              "compact",
+              "metrics"
+            ],
+            "root": 48,
+            "when": "(compact && (metrics && ((archive && (live && !debug)) || (!archive && !debug))))"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 14,
+            "file": "lib.rs",
+            "label": "expected `u16`, found `u8`",
+            "line": 3,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [
+            "compact",
+            "metrics"
+          ],
+          "mask": 3,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 1,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "narrow",
+      "client": "viewer",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 16,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 16,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "preserve",
+      "client": "recorder",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 24,
+        "minimum": [],
+        "root": 5,
+        "when": "(!archive || live)"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 24,
+        "minimum": [],
+        "root": 5,
+        "when": "(!archive || live)"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "preserve",
+      "client": "viewer",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 16,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 16,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 120,
+    "builds": 120,
+    "cargo_checks": 134,
+    "classified": 120,
+    "direct": 0,
+    "projected": 120,
+    "regressions": 3,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 13,
+          "1": 14,
+          "2": 4,
+          "3": 16,
+          "4": 5
+        },
+        "id": "recorder",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 24,
+          "minimum": [],
+          "root": 5,
+          "when": "(!archive || live)"
+        }
+      },
+      {
+        "demands": {
+          "2": 4,
+          "4": 4
+        },
+        "id": "viewer",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 16,
+          "minimum": [
+            "live"
+          ],
+          "root": 4,
+          "when": "live"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 3
+      },
+      {
+        "off": 1,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 4
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 4
+      },
+      {
+        "off": 0,
+        "on": 9,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 9,
+        "var": 3
+      },
+      {
+        "off": 9,
+        "on": 11,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 12,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 8,
+        "var": 3
+      },
+      {
+        "off": 8,
+        "on": 15,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 3
+      },
+      {
+        "off": 0,
+        "on": 19,
+        "var": 2
+      },
+      {
+        "off": 20,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 5,
+        "var": 0
+      },
+      {
+        "off": 13,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 8,
+        "var": 3
+      },
+      {
+        "off": 8,
+        "on": 24,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 25,
+        "var": 1
+      },
+      {
+        "off": 5,
+        "on": 16,
+        "var": 1
+      },
+      {
+        "off": 27,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 14,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 19,
+        "var": 2
+      },
+      {
+        "off": 8,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 3,
+        "on": 31,
+        "var": 1
+      },
+      {
+        "off": 32,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 19,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 8,
+        "on": 0,
+        "var": 3
+      },
+      {
+        "off": 36,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 35,
+        "on": 37,
+        "var": 1
+      },
+      {
+        "off": 38,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 16,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 9,
+        "var": 3
+      },
+      {
+        "off": 9,
+        "on": 41,
+        "var": 2
+      },
+      {
+        "off": 9,
+        "on": 0,
+        "var": 3
+      },
+      {
+        "off": 43,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 44,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 45,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 20,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 13,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 27,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 14,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 32,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 38,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 16,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 45,
+        "var": 0
+      },
+      {
+        "off": 9,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 14,
+        "on": 56,
+        "var": 1
+      },
+      {
+        "off": 57,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 9,
+        "on": 1,
+        "var": 3
+      },
+      {
+        "off": 59,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 4,
+        "on": 60,
+        "var": 1
+      },
+      {
+        "off": 61,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 8,
+        "on": 1,
+        "var": 3
+      },
+      {
+        "off": 63,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 64,
+        "on": 5,
+        "var": 1
+      },
+      {
+        "off": 65,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 13,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 57,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 61,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 65,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 26,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 27,
+        "var": 0
+      },
+      {
+        "off": 63,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 73,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 74,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 65,
+        "on": 5,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 74,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 44,
+        "var": 1
+      },
+      {
+        "off": 78,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 73,
+        "var": 1
+      },
+      {
+        "off": 80,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 64,
+        "on": 65,
+        "var": 0
+      },
+      {
+        "off": 11,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 83,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 84,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 24,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 86,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 87,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 8,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 89,
+        "on": 64,
+        "var": 1
+      },
+      {
+        "off": 90,
+        "on": 65,
+        "var": 0
+      },
+      {
+        "off": 37,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 92,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 59,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 94,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 95,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 15,
+        "on": 4,
+        "var": 2
+      },
+      {
+        "off": 97,
+        "on": 64,
+        "var": 1
+      },
+      {
+        "off": 98,
+        "on": 65,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 78,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 80,
+        "var": 0
+      },
+      {
+        "off": 98,
+        "on": 64,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 84,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 87,
+        "var": 0
+      },
+      {
+        "off": 98,
+        "on": 90,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 83,
+        "var": 1
+      },
+      {
+        "off": 106,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 86,
+        "var": 1
+      },
+      {
+        "off": 108,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 97,
+        "on": 89,
+        "var": 1
+      },
+      {
+        "off": 110,
+        "on": 90,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 11,
+        "var": 2
+      },
+      {
+        "off": 112,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 113,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 24,
+        "var": 2
+      },
+      {
+        "off": 115,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 116,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 15,
+        "on": 89,
+        "var": 1
+      },
+      {
+        "off": 118,
+        "on": 90,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 92,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 95,
+        "var": 0
+      },
+      {
+        "off": 118,
+        "on": 98,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 37,
+        "var": 1
+      },
+      {
+        "off": 123,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 94,
+        "var": 1
+      },
+      {
+        "off": 125,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 15,
+        "on": 97,
+        "var": 1
+      },
+      {
+        "off": 127,
+        "on": 98,
+        "var": 0
+      },
+      {
+        "off": 15,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 129,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 130,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 41,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 132,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 133,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 15,
+        "var": 2
+      },
+      {
+        "off": 135,
+        "on": 97,
+        "var": 1
+      },
+      {
+        "off": 136,
+        "on": 98,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 106,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 108,
+        "var": 0
+      },
+      {
+        "off": 136,
+        "on": 110,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 113,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 116,
+        "var": 0
+      },
+      {
+        "off": 136,
+        "on": 118,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 112,
+        "var": 1
+      },
+      {
+        "off": 144,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 115,
+        "var": 1
+      },
+      {
+        "off": 146,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 135,
+        "on": 15,
+        "var": 1
+      },
+      {
+        "off": 148,
+        "on": 118,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 123,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 125,
+        "var": 0
+      },
+      {
+        "off": 148,
+        "on": 127,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 130,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 133,
+        "var": 0
+      },
+      {
+        "off": 148,
+        "on": 136,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 129,
+        "var": 1
+      },
+      {
+        "off": 156,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 132,
+        "var": 1
+      },
+      {
+        "off": 158,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 135,
+        "on": 136,
+        "var": 0
+      },
+      {
+        "off": 135,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 161,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 41,
+        "var": 2
+      },
+      {
+        "off": 163,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 164,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 135,
+        "var": 1
+      },
+      {
+        "off": 166,
+        "on": 136,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 144,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 146,
+        "var": 0
+      },
+      {
+        "off": 166,
+        "on": 148,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 156,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 158,
+        "var": 0
+      },
+      {
+        "off": 166,
+        "on": 135,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 161,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 164,
+        "var": 0
+      },
+      {
+        "off": 166,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 163,
+        "var": 1
+      },
+      {
+        "off": 177,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 166,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 177,
+        "var": 0
+      },
+      {
+        "off": 97,
+        "on": 4,
+        "var": 1
+      },
+      {
+        "off": 181,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 97,
+        "on": 181,
+        "var": 0
+      },
+      {
+        "off": 127,
+        "on": 181,
+        "var": 0
+      },
+      {
+        "off": 136,
+        "on": 181,
+        "var": 0
+      },
+      {
+        "off": 136,
+        "on": 97,
+        "var": 0
+      },
+      {
+        "off": 136,
+        "on": 127,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 12,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 10,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 7,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 5,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 191,
+        "var": 0
+      }
+    ],
+    "forward": {
+      "compact": 6
+    },
+    "plan": {
+      "consumers": [
+        {
+          "id": "recorder",
+          "probes": [
+            "read-slot",
+            "record",
+            "receive",
+            "trace",
+            "display"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "viewer",
+          "probes": [
+            "receive",
+            "display"
+          ],
+          "support": "live"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "forward": {
+        "compact": "compact"
+      },
+      "package": "pulse-demo",
+      "probes": [
+        {
+          "body": "let _noise = 42;\nlet c = api::Channel::open(7);\nlet _: u16 = c.slot();",
+          "id": "read-slot",
+          "when": "metrics && !debug"
+        },
+        {
+          "body": "let _: [u8; 2] = api::encode(&api::Channel(12));",
+          "id": "record",
+          "when": "archive"
+        },
+        {
+          "body": "let _: api::Channel = api::decode([1,2]);",
+          "id": "receive",
+          "when": "live"
+        },
+        {
+          "body": "let _: u16 = api::Channel(4).0;",
+          "id": "trace",
+          "when": "debug"
+        },
+        {
+          "body": "let _ = api::Channel::open(5);",
+          "id": "display",
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "published",
+          "path": "before"
+        },
+        {
+          "id": "narrow",
+          "path": "after"
+        },
+        {
+          "id": "preserve",
+          "path": "third"
+        }
+      ],
+      "schema": 1,
+      "support": "!archive || live",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "read-slot"
+        ],
+        "barrier": null,
+        "body": "let _noise = 42;\nlet c = api::Channel::open(7);\nlet _: u16 = c.slot();",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "record"
+        ],
+        "barrier": null,
+        "body": "let _: [u8; 2] = api::encode(&api::Channel(12));",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "receive"
+        ],
+        "barrier": null,
+        "body": "let _: api::Channel = api::decode([1,2]);",
+        "id": 2
+      },
+      {
+        "aliases": [
+          "trace"
+        ],
+        "barrier": null,
+        "body": "let _: u16 = api::Channel(4).0;",
+        "id": 3
+      },
+      {
+        "aliases": [
+          "display"
+        ],
+        "barrier": null,
+        "body": "let _ = api::Channel::open(5);",
+        "id": 4
+      }
+    ],
+    "supported": {
+      "count": 24,
+      "minimum": [],
+      "root": 5,
+      "when": "(!archive || live)"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": true,
+    "online": false,
+    "profile_queries": true,
+    "refine": false,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 23,
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 16
+        },
+        {
+          "client": 0,
+          "guard": 29,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 40,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 18,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 48,
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 16
+        },
+        {
+          "client": 0,
+          "guard": 50,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 54,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 22,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 23,
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 16
+        },
+        {
+          "client": 0,
+          "guard": 29,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 40,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 18,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 2,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 5,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 60,
+      "id": 3,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 5,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 60,
+      "id": 4,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 50,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 54,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 22,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 5,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 23,
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 16
+        },
+        {
+          "client": 0,
+          "guard": 29,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 40,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 18,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 34,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 6,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 48,
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 16
+        },
+        {
+          "client": 0,
+          "guard": 50,
+          "query": 1,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 0,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 10
+        },
+        {
+          "client": 0,
+          "guard": 54,
+          "query": 3,
+          "resolutions": [],
+          "shared": false,
+          "typed_nodes": 9
+        },
+        {
+          "client": 0,
+          "guard": 22,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": false,
+          "typed_nodes": 8
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 2,
+          "resolutions": [],
+          "shared": true,
+          "typed_nodes": 10
+        },
+        {
+          "client": 1,
+          "guard": 52,
+          "query": 4,
+          "resolutions": [
+            "pulse_demo::Channel::open"
+          ],
+          "shared": true,
+          "typed_nodes": 8
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 7,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 8,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 9,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 10,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 11,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 12,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 13,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 14,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 15,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 16,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 17,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 18,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 19,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 20,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 21,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 22,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 23,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 24,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 25,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 26,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 27,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 28,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 29,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 30,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 31,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 32,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 33,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 34,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 35,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 36,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 37,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 38,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 39,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 40,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 41,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 42,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 43,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 44,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 45,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 46,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 47,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 48,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 49,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 50,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 51,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 52,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 4,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 53,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 54,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 55,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 56,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 57,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 58,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 59,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 4,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 60,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 61,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 62,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 63,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 64,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 65,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 66,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 4,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 67,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 68,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 69,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 70,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 71,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 72,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 73,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 74,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 75,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 76,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 77,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 78,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 79,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 80,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 81,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 82,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 83,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 60,
+      "id": 84,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 85,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 86,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 87,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 88,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 89,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 90,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 91,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 92,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 93,
+      "items": [
+        0,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 94,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 95,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 96,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 97,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 98,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 99,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 100,
+      "items": [
+        0,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 101,
+      "items": [
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 102,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 103,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 104,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 105,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 106,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 107,
+      "items": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 108,
+      "items": [
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 109,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 110,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 111,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 112,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 113,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 114,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 115,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 116,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 117,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 118,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 119,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 120,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 121,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 122,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 123,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 124,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 125,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 126,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 127,
+      "items": [
+        2,
+        4
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "archive",
+        "live",
+        "debug"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 128,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 129,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "reduce",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "not found in this scope",
+          "line": 2,
+          "message": "cannot find value `c` in this scope",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 60,
+      "id": 130,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 131,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "reduce",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 132,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 14,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 133,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 8,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 9,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 11,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 16,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 12,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 13,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 14,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 15,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 16,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 17,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 17,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 18,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 18,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 19,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 11,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 20,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 21,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 22,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 19,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 23,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 24,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 25,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 26,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 15,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 27,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 28,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 29,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 30,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 31,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 32,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 33,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 34,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 35,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 36,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 11,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 37,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 38,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 39,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 40,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 41,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 42,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 15,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 43,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 44,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 45,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 46,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 47,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 48,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 49,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 50,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 51,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 16,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 52,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 53,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 54,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 55,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 56,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 17,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 57,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 18,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 58,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 59,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 11,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 60,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 61,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 62,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 19,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 63,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 64,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 65,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 66,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 15,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 67,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 68,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 69,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 70,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 71,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 72,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 73,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 74,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 75,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 76,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 11,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 77,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 78,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 79,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 80,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 81,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 82,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 15,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 83,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 84,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 85,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 86,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 87,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 88,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 89,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 90,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 91,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 16,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 92,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 93,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 94,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 95,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 96,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 17,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 97,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 18,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 98,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 99,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 11,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 100,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 101,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 102,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 19,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 103,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 104,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 105,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 106,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 15,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 107,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 108,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 109,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 110,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 111,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 8,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 112,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 9,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 113,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 10,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 114,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 12,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 115,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 24,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 116,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 11,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 117,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 13,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 118,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 14,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 119,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 25,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 120,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 26,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 121,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 28,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 122,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 15,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 123,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 27,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 124,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 29,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 125,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 30,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 126,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 31,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 127,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      18,
+      22
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 23,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 29,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 40,
+            "kind": "item",
+            "query": 3,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 18,
+            "kind": "item",
+            "query": 4,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 48,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 50,
+            "kind": "item",
+            "query": 1,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 54,
+            "kind": "item",
+            "query": 3,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 22,
+            "kind": "item",
+            "query": 4,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 5,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 5,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 4,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 4,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 23,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 29,
+            "kind": "item",
+            "query": 1,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 40,
+            "kind": "item",
+            "query": 3,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 18,
+            "kind": "item",
+            "query": 4,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 48,
+            "kind": "item",
+            "query": 0,
+            "run": 4,
+            "status": "fail"
+          },
+          {
+            "guard": 50,
+            "kind": "item",
+            "query": 1,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 54,
+            "kind": "item",
+            "query": 3,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 22,
+            "kind": "item",
+            "query": 4,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 48,
+        "passed": 72,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 5,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 4,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 4,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 23,
+            "kind": "item",
+            "query": 0,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 29,
+            "kind": "item",
+            "query": 1,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 40,
+            "kind": "item",
+            "query": 3,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 18,
+            "kind": "item",
+            "query": 4,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 48,
+            "kind": "item",
+            "query": 0,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 50,
+            "kind": "item",
+            "query": 1,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 54,
+            "kind": "item",
+            "query": 3,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 22,
+            "kind": "item",
+            "query": 4,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 5,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 5,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 2,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 34,
+            "kind": "item",
+            "query": 4,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 2,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 52,
+            "kind": "item",
+            "query": 4,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.96.0-nightly (f298b8c82 2026-02-24)\nrelease: 1.96.0-nightly\ncommit-hash: f298b8c82da0cba538516b45b04a480fc501d4c0\ncommit-date: 2026-02-24\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.4 vendored)\nlibcurl: 8.15.0-DEV (sys:0.4.83+curl-8.15.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.96.0-nightly (b90dc1e59 2026-03-04)\nbinary: rustc\ncommit-hash: b90dc1e597db0bbc0cab0eccb39747b1a9d7e607\ncommit-date: 2026-03-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0-nightly\nLLVM version: 22.1.0"
+  },
+  "version": "0.1.0"
+}

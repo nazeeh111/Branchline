@@ -9,7 +9,7 @@ on:
       kind:
         type: choice
         required: true
-        options: [native, screenshots, benchmark]
+        options: [native, screenshots, benchmark, history]
 permissions: {}
 jobs:
   archive:
@@ -33,6 +33,7 @@ jobs:
             native) workflow=native; artifact=native-receipts ;;
             screenshots) workflow=ci; artifact=results-ubuntu-24.04-stable ;;
             benchmark) workflow=evaluate; artifact=paired-evidence ;;
+            history) workflow=history; artifact=published-downstreams ;;
             *) exit 2 ;;
           esac
           test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
@@ -80,6 +81,13 @@ jobs:
                       summary = json.loads(archive.read('summary.json'))
                       assert summary['repetitions'] == 3 and summary['summary']['primary']['builds'] == 1920
                       print(archive.read('RESULTS.md').decode())
+                  elif kind == 'history':
+                      for name, n in [('prost-reflect',8), ('protoc-gen-prost',1)]:
+                          report = json.loads(archive.read(name+'/report.json'))
+                          assert report['counts']['direct'] == 3 * n
+                          assert report['counts']['regressions'] == n
+                          assert report['counts']['unresolved_comparisons'] == 0
+                          print(name, report['counts'])
                   else:
                       for mode in ('plain', 'incremental'):
                           report = json.loads(archive.read(mode+'/report.json'))

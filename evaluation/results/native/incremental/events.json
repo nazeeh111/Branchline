@@ -1,0 +1,798 @@
+{
+  "totals": {
+    "IncrementalLoadResult/typeck": 3,
+    "Query/mir_borrowck": 29,
+    "Query/typeck": 26,
+    "QueryCacheHit/mir_borrowck": 41,
+    "QueryCacheHit/typeck": 212,
+    "method resolutions": 17,
+    "owners": 29,
+    "reads": 41,
+    "shared": 12
+  },
+  "runs": [
+    {
+      "run": 0,
+      "counts": {
+        "Query/mir_borrowck": 5,
+        "Query/typeck": 5,
+        "QueryCacheHit/mir_borrowck": 7,
+        "QueryCacheHit/typeck": 52
+      },
+      "warm": false,
+      "items": [
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "counts": {
+        "Query/mir_borrowck": 5,
+        "Query/typeck": 5,
+        "QueryCacheHit/mir_borrowck": 7,
+        "QueryCacheHit/typeck": 52
+      },
+      "warm": false,
+      "items": [
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "counts": {
+        "IncrementalLoadResult/typeck": 1,
+        "Query/mir_borrowck": 5,
+        "Query/typeck": 4,
+        "QueryCacheHit/mir_borrowck": 7,
+        "QueryCacheHit/typeck": 22
+      },
+      "warm": true,
+      "items": [
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "IncrementalLoadResult",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "counts": {},
+      "warm": true,
+      "items": []
+    },
+    {
+      "run": 4,
+      "counts": {},
+      "warm": false,
+      "items": []
+    },
+    {
+      "run": 5,
+      "counts": {
+        "Query/mir_borrowck": 4,
+        "Query/typeck": 4,
+        "QueryCacheHit/mir_borrowck": 6,
+        "QueryCacheHit/typeck": 42
+      },
+      "warm": false,
+      "items": [
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 10
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "run": 6,
+      "counts": {
+        "IncrementalLoadResult/typeck": 1,
+        "Query/mir_borrowck": 5,
+        "Query/typeck": 4,
+        "QueryCacheHit/mir_borrowck": 7,
+        "QueryCacheHit/typeck": 22
+      },
+      "warm": true,
+      "items": [
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "IncrementalLoadResult",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "run": 7,
+      "counts": {
+        "IncrementalLoadResult/typeck": 1,
+        "Query/mir_borrowck": 5,
+        "Query/typeck": 4,
+        "QueryCacheHit/mir_borrowck": 7,
+        "QueryCacheHit/typeck": 22
+      },
+      "warm": true,
+      "items": [
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 0,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 1,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "IncrementalLoadResult",
+          "count": 1
+        },
+        {
+          "item": 2,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 3,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 4
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "mir_borrowck",
+          "event": "QueryCacheHit",
+          "count": 2
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "Query",
+          "count": 1
+        },
+        {
+          "item": 4,
+          "query": "typeck",
+          "event": "QueryCacheHit",
+          "count": 5
+        }
+      ]
+    }
+  ]
+}
