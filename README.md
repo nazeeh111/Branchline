@@ -2,7 +2,7 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Download v0.1.0](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md)
+[Download v0.1.0](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
@@ -31,7 +31,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-Start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) include both commands and the same offline example. See `START.md` in the archive.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-demo.zip) and open `report/report.html`. No installation is needed to explore it.
+
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline

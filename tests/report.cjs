@@ -30,6 +30,7 @@ async function test() {
       await page.goto(url+'/arrayvec');
       const label=id=>page.locator('#'+id).textContent();
       assert.equal(await label('status'),'Regressed');
+      assert.equal(await page.locator('#across').isVisible(),false);
       assert.equal(await page.locator('#grid [data-state=regressed]').count(),64);
       assert.equal(await page.locator('#grid button').count(),256);
       assert.match(await label('details'),/E0282/);
@@ -60,6 +61,17 @@ async function test() {
       await page.goto(url+'/report');
       assert.equal(await page.locator('#grid [data-state=outside]').count(),8);
       assert.equal(await page.locator('#grid [data-state=regressed]').count(),3);
+      assert.equal(await page.locator('#alternatives button').count(),2);
+      assert.match(await label('acrossSummary'),/1 of 2/);
+      const checked=async()=>page.locator('#features label:has(input:checked)').allTextContents();
+      const features=await checked();
+      assert.deepEqual(features,['compact','metrics']);
+      await page.locator('#alternatives button').last().click();
+      assert.equal(await label('status'),'Retained');
+      assert.deepEqual(await checked(),features);
+      await page.locator('#alternatives button').first().click();
+      assert.equal(await label('status'),'Regressed');
+      assert.deepEqual(await checked(),features);
       if(width===1440) {
         await page.getByRole('button',{name:/preserve.*recorder/}).click();
       } else {

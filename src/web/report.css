@@ -90,6 +90,11 @@ main>*{min-width:0}
 input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:var(--accent);margin:0}
 .next{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
 #near{overflow-wrap:anywhere}
+#alternatives{display:flex;flex-wrap:wrap;gap:8px;max-height:280px;overflow:auto}
+#alternatives button{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;min-width:0;max-width:100%}
+#alternatives .swatch{flex-shrink:0}
+#alternatives [aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+#alternatives .label{font-weight:400}
 #details>.item+.item{border-top:1px solid var(--border)}
 .item{display:grid;gap:12px}
 .item p{overflow-wrap:anywhere}

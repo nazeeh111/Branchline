@@ -66,7 +66,10 @@
         if (!holds(fact.guard,mask)) continue;
         const name=fact.query==null ? (fact.kind==='empty'?'Empty carrier':'Whole consumer') :
           family.queries[fact.query].aliases.join(' / ');
-        const trace=fact.run==null ? 'No check' : 'Check '+fact.run;
+        const read=runs[fact.run]?.compiler_reads?.find(r=>r.query===fact.query && r.client===ci && r.guard===fact.guard);
+        const mode=fact.kind==='features'?' · Cargo features':fact.kind==='source'?' · Source predicates':
+          read?(read.shared?' · Shared rustc result':' · rustc result'):'';
+        const trace=fact.run==null ? 'No check' : 'Check '+fact.run+mode;
         const revision=plan.revisions[w.revision].id;
         lines.push({revision,name,trace,run:fact.run,status:fact.status,reason:fact.reason});
       }
@@ -89,9 +92,12 @@
     item.append(line);
     if(w.diagnostic.label) item.append(el('p',w.diagnostic.label));
     if(w.query!=null) item.append(el('pre',family.queries[w.query].body));
-    if(w.slice) item.append(el('pre',w.slice.call));
+    if(w.slice) item.append(el('pre',(w.slice.call.startsWith('use ')?'':'let _ = ')+w.slice.call+';'));
     for(const cause of w.causes||[]) {
-      if (cause.verified) item.append(el('p','Verified by changing '+cause.file+' lines '+cause.first+'–'+cause.last+' ('+cause.edit+')'));
+      if (cause.verified) {
+        const scope=cause.scope==='project'?'on the full project':cause.scope==='witness'?'on the witness':'';
+        item.append(el('p','Verified '+(scope?scope+' ':'')+'by changing '+cause.file+' lines '+cause.first+'–'+cause.last+' ('+cause.edit+')'));
+      }
     }
     const caption='Replay from the report directory with '+(w.features.length?'features '+w.features.join(', '):'no local features');
     item.append(el('p',caption));
@@ -133,7 +139,7 @@
     set('scopeNote',row.target+' · '+row.client);
     if(matches.length) {
       set('detailTitle', matches.length===1?'Regression witness':'Regression witnesses');
-      set('detailSub','The original call compiled on '+plan.revisions[0].id+' and failed on '+row.candidate);
+      set('detailSub','The original client compiled on '+plan.revisions[0].id+' and failed on '+row.candidate);
       for(const w of matches)details.append(showWitness(w));
       return;
     }
@@ -211,6 +217,29 @@
     labelFor(mask);
     if(focusCell)active.focus({preventScroll:true});
   }
+  function compareSelectedBuild() {
+    const root=$('alternatives');
+    root.replaceChildren();
+    const peers=comparisons.map((r,i)=>({r,i})).filter(({r})=>r.client===row.client && r.target===row.target);
+    $('across').hidden=peers.length<2;
+    if(peers.length<2)return;
+    const results=peers.map(({r})=>keys.find(k=>holds(r[k].root,mask))||'outside');
+    const breaks=results.filter(k=>k==='regressed').length;
+    const unknown=results.filter(k=>k==='unresolved').length;
+    set('acrossSummary',results.every(k=>k==='outside')?'This build is outside the support policy':
+      numeric(breaks)+' of '+numeric(peers.length)+' revisions break this build'+(unknown?' · '+numeric(unknown)+' unresolved':''));
+    for(const [j,{r,i}] of peers.entries()){
+      const button=el('button');
+      button.type='button';
+      button.setAttribute('aria-pressed',String(i===index));
+      button.append(swatch(results[j]),el('strong',r.candidate),el('span',label[results[j]],'label'));
+      button.addEventListener('click',()=>{
+        choose(i,mask);
+        root.children[j].focus({preventScroll:true});
+      });
+      root.append(button);
+    }
+  }
   function select(value,focusCell=false) {
     mask=value;
     const state=outcome(mask);
@@ -226,9 +255,10 @@
     $('repair').textContent=destination==='retained'?'Nearest pass':'Nearest break';
     const flips=names.flatMap((f,i)=>other && bit(other.mask,i)!==bit(value,i) ? [(bit(value,i)?'−':'+')+f]:[]);
     set('near',other ? flips.join('  ') : destination==='retained'?'No retained assignment':'No regression in this comparison');
+    compareSelectedBuild();
     updateDetails(state);
   }
-  function choose(n) {
+  function choose(n,preservedMask) {
     index=n;
     row=comparisons[n];
     $('picker').value=String(n);
@@ -247,7 +277,7 @@
       $('counts').append(unit);
     }
     const initial=row.regressed.minimum || row.unresolved.minimum || row.support.minimum;
-    select(maskOf(initial));
+    select(preservedMask ?? maskOf(initial));
   }
   function load() {
     set('crate',plan.package);

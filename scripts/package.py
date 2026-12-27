@@ -31,7 +31,8 @@ def main():
         assert read(path,'--version')=='branchline '+version
         payload['bin/'+binary]=path.read_bytes()
     tracked=read('git','ls-files','--','examples/pulse','LICENSE-APACHE','LICENSE-MIT','docs/plans.md',
-                 'docs/design.md','src/web/OFL.txt','SECURITY.md').splitlines()
+                 'docs/design.md','docs/frontier.md','src/web/OFL.txt','SECURITY.md',
+                 'compiler/build.sh','compiler/driver.rs','compiler/README.md').splitlines()
     for path in tracked:
         if Path(path).is_symlink():
             raise ValueError('unexpected symlink')
@@ -46,6 +47,7 @@ candidate breaks three supported configurations.
 ```sh
 export PATH="$PWD/bin:$PATH"
 branchline check examples/pulse/plan.json --out demo
+branchline frontier demo
 branchline explain demo narrow recorder host compact metrics
 cargo branchline --version
 ```
@@ -53,7 +55,9 @@ cargo branchline --version
 Open `demo/report.html` in a browser, or inspect `demo/summary.md`.
 Read [the input contract](docs/plans.md) before checking your own builds.
 Cargo can execute build scripts and procedural macros. Use trusted projects.
-The optional nightly driver is built separately with the pinned compiler.
+The optional nightly driver is built separately with its pinned compiler.
+Run `bash compiler/build.sh` after installing the components in [the driver guide](compiler/README.md).
+The verification scripts and historical data are available in the linked source repository.
 
 [Source, evaluation and full documentation](https://github.com/nazeeh111/Branchline/tree/{revision})
 """.encode()
