@@ -34,10 +34,10 @@ Put this file next to [the example](../examples/pulse/plan.json). `branchline pl
 | `forward` | Map each additional upstream feature name to a local enabling condition. Cargo computes its transitive closure. |
 | `probes` | Each `body` is a Rust function body. The upstream crate is available as `api`. `when` defaults to true. Identical bodies are interned. |
 | `consumers` | Each has an `id`, an optional additional `support` formula, and a list of probe IDs. If omitted, one consumer named `consumer` uses all probes. |
-| `source` | Instead of probe IDs, a consumer can give a path to a Rust library root that uses `api`. Each assignment runs directly. |
+| `source` | Instead of probe IDs, a consumer can give a path to a Rust library root that uses `api`. By default each assignment runs directly. With `--share-features` the CLI can group equivalent local `cfg` decisions. |
 | `project` | Instead of probes or source, give a downstream package name and directory. See below. |
 
-Names start with an ASCII letter or digit and may contain ASCII letters, digits, `-`, `_`, `+` and `.`. Use Cargo-valid feature and package names. Limits are 64 revisions, 16 targets, 256 consumers and 4,096 probes per family. Avoid giant guard expressions. Decision diagrams have exponential worst cases.
+Names start with an ASCII letter or digit and may contain ASCII letters, digits, `-`, `_`, `+` and `.`. Use Cargo-valid feature and package names. Limits are 64 revisions, 16 targets, 256 consumers and 4,096 probes per family. The combined supported build count must fit in an unsigned 64-bit integer. Split very large policies by consumer or target. Avoid giant guard expressions. Decision diagrams have exponential worst cases.
 
 ## Whole libraries
 
@@ -47,7 +47,7 @@ See [the serde_json control](../evaluation/plans/unchanged.json). A project cons
 {"id":"parser","project":{"package":"serde_json","path":"../serde_json","default_features":true}}
 ```
 
-Branchline builds a disposable Cargo package that depends on this library, forwards the selected local flags to it and patches the selected crates.io dependency to each proposed checkout. The library must directly depend on that package through a normal dependency. Explicit `forward` is unavailable in project mode. Cargo must resolve the patch, and the library's constraints still apply. The harness can adjust its own lockfile to select a compatible version. Original manifests and lockfiles are left in place.
+Branchline builds a disposable Cargo package that depends on this library, forwards the selected local flags to it and patches the selected crates.io dependency to each proposed checkout. The library must directly depend on that package through a normal dependency. Explicit `forward` is unavailable in project mode. Cargo must resolve the patch, and the library's constraints still apply. Branchline checks the target-filtered graph, requires the normal edge in the locked Cargo tree, and checks that the API library actually compiled. The harness can adjust its own lockfile to select a compatible version. Original manifests and lockfiles are left in place.
 
 This assesses the package as a library dependency in a fresh resolution. It omits the application's root lockfile, dev dependencies, binaries and tests. A library using only a path or Git dependency can ignore a crates.io patch. That yields an unresolved result. Always inspect `dependency_edge` in `report.json` before interpreting a migration experiment.
 
@@ -55,19 +55,39 @@ This assesses the package as a library dependency in a fresh resolution. It omit
 
 `--share-features` is an opt-in optimization for `project` consumers. It uses Cargo's local feature declarations to prove when two requests enable the same set of features. For example, if `std` is already included by default, adding it explicitly has no further effect. A representative build is checked with ordinary Cargo and its result can cover the entire group. With `--audit` the remaining members are checked separately. The [serde_json experiment](../evaluation/findings/feature-union/report.json) issued eight representative checks and verified all eight other assignments independently. See [the plan](../evaluation/plans/feature-union.json) and [the equivalence rule](design.md#equivalent-project-features).
 
+### Single Rust source files
+
+If a consumer already lives in a Rust file, describe it with `"source": "client.rs"`. Use `api` to refer to the release under test. Compare the [module](../examples/pulse/client.rs) with its [plan](../examples/pulse/source.json).
+
+```sh
+code=0
+branchline check examples/pulse/source.json --share-features --audit --out work/module || code=$?
+test "$code" = 1
+python3 evaluation/verify.py work/module --replay
+branchline frontier work/module
+```
+
+Here 24 representative Cargo checks cover 72 builds. The audit separately checks the other 48. Three supported configurations regress. The original file stays intact, so method bodies and other declarations can interact normally. With `--share-features` an unsupported observer such as a macro, external module or `cfg_attr` forces direct checks. The report records a `source_partition.barrier` for that case. Keep the original file for witness replays.
+
 ## Discovery and debugging
 
 Use a seed with two revisions, one target and no probes, for example [bytes](../evaluation/seeds/bytes.json). Run from the repository root with Python 3.12+ for the corpus scripts and a nightly compiler for rustdoc JSON.
 
 ```sh
 python3 evaluation/fetch.py bytes
-rustup run nightly branchline discover evaluation/seeds/bytes.json --out .branchline/proposed
+RUSTUP_TOOLCHAIN=nightly-2026-09-01 branchline discover evaluation/seeds/bytes.json --out .branchline/proposed
 branchline check .branchline/proposed/plan.json --attribute --out .branchline/checked
 ```
 
 Discovery visits up to 32 upstream feature vectors and retains at most 256 hypotheses. It looks at public paths, methods, primitive function signatures, enum variants and selected trait impl interactions. `--shadow` also synthesizes local extension-trait conflicts. No proposals or an incomplete search yields exit 3. Read `discovery.json` before using a generated plan. A proposal only becomes a finding if its baseline compiles and its failure is reproduced.
 
 `branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. The [pinned nightly driver](../compiler/README.md) accepts `--driver PATH` and verifies individual compiler reads. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
+
+### Compare multiple revisions
+
+Use [`branchline frontier RESULT`](frontier.md) to compare exact regression sets across candidates. Add `--json` for structured results. This reads a completed report and returns a summary. Use the `check` exit code as the release gate.
+
+A fresh output directory is reserved for each run. Completed reports are never overwritten. An interrupted run can leave a reservation in its directory. Choose a fresh location and keep the old directory for diagnosis.
 
 ## CI
 
@@ -88,11 +108,12 @@ steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
-  - uses: nazeeh111/Branchline@main
+  - uses: nazeeh111/Branchline@v0.1.0
     with:
       plan: compatibility/plan.json
       output: branchline-results
       audit: 'true'
+      share-features: 'true'
 ```
 
 Use the example inside a job on a runner with Rust and the project's dependencies already available. Keep write credentials and secrets away from untrusted builds.

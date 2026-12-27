@@ -1,0 +1,9 @@
+{
+  "cpu_seconds": 1.074803,
+  "wall_seconds": 1.1741972769999904,
+  "incremental": false,
+  "host": "Linux-x86_64",
+  "plan_sha256": "63763295b5afad746b3444a92dfa64b00d32aa42f578ff769d3a892338a24132",
+  "binary_sha256": "3848b1a3b302d44a8a0a4d81ae739a6c12d7d0b2643d083123a7934423f4f81d",
+  "report_sha256": "86f606beb2685760f69b595dce53fa60d6f6b696e8479b63f11f66376d3e6166"
+}

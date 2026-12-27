@@ -1,0 +1,32 @@
+{
+  "path": "witnesses/0000",
+  "query": 1,
+  "condition": {
+    "root": 2,
+    "count": 256,
+    "when": "stream",
+    "minimum": [
+      "stream"
+    ]
+  },
+  "mask": 1,
+  "features": [
+    "stream"
+  ],
+  "diagnostic": {
+    "code": "E0425",
+    "message": "cannot find function `write` in crate `api`",
+    "label": "not found in `api`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 14,
+    "query": 1
+  },
+  "before": 8,
+  "after": 9,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

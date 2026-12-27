@@ -54,6 +54,14 @@
           "before": 3,
           "causes": [
             {
+              "baseline_range": {
+                "end": 633,
+                "start": 617
+              },
+              "candidate_range": {
+                "end": 507,
+                "start": 495
+              },
               "control": 7,
               "edit": "restore mod compiler",
               "file": "src/lib.rs",
@@ -61,6 +69,7 @@
               "intervention": 8,
               "last": 15,
               "restored": 9,
+              "scope": "project",
               "verified": true
             }
           ],
@@ -158,6 +167,7 @@
     "unknown_builds": 0,
     "unresolved_comparisons": 0
   },
+  "evidence_version": 2,
   "exit": 1,
   "family": {
     "clients": [
@@ -172,6 +182,7 @@
         },
         "project": true,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -228,9 +239,23 @@
       "when": "true"
     }
   },
+  "inputs": {
+    "clients": [
+      {
+        "project": "../../../corpus/protoc-gen-prost-0.2.1",
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../corpus/prost-types-0.11.6",
+      "../../../corpus/prost-types-0.11.7",
+      "../../../corpus/prost-types-0.11.8"
+    ]
+  },
   "mode": {
     "attribute": true,
     "audit": false,
+    "cargo_incremental": false,
     "direct": false,
     "incremental": false,
     "max_checks": 2000,
@@ -242,15 +267,17 @@
     "online": false,
     "profile_queries": false,
     "refine": true,
+    "share_features": false,
     "timeout_seconds": 600
   },
   "runs": [
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.6)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 4813,
+      "elapsed_ms": 6406,
       "id": 0,
       "items": [],
       "lane": null,
@@ -264,6 +291,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
       "detail": null,
@@ -332,7 +360,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 823,
+      "elapsed_ms": 1186,
       "id": 1,
       "items": [],
       "lane": null,
@@ -346,11 +374,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 823,
+      "elapsed_ms": 1186,
       "id": 2,
       "items": [],
       "lane": null,
@@ -364,11 +393,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.6)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 205,
+      "elapsed_ms": 402,
       "id": 3,
       "items": [],
       "lane": null,
@@ -382,6 +412,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
       "detail": null,
@@ -450,7 +481,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 280,
+      "elapsed_ms": 492,
       "id": 4,
       "items": [],
       "lane": null,
@@ -464,20 +495,18 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 482,
+      "elapsed_ms": 785,
       "id": 5,
       "items": [],
       "lane": null,
       "local": [],
       "requested": [],
-      "resolved": [
-        "default",
-        "std"
-      ],
+      "resolved": [],
       "revision": "v0.11.6",
       "role": "slice",
       "status": "pass",
@@ -485,6 +514,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -499,16 +529,13 @@
           "query": null
         }
       ],
-      "elapsed_ms": 482,
+      "elapsed_ms": 618,
       "id": 6,
       "items": [],
       "lane": null,
       "local": [],
       "requested": [],
-      "resolved": [
-        "default",
-        "std"
-      ],
+      "resolved": [],
       "revision": "v0.11.7",
       "role": "slice",
       "status": "fail",
@@ -516,30 +543,82 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
-      "dependency_edge": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
       "detail": null,
       "diagnostics": [
         {
           "code": "E0603",
-          "column": 18,
+          "column": 5,
           "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "core.rs",
           "label": "private module",
           "line": 2,
           "message": "module `compiler` is private",
           "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "file_descriptor_set.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
         }
       ],
-      "elapsed_ms": 2808,
+      "elapsed_ms": 6350,
       "id": 7,
       "items": [],
       "lane": null,
       "local": [],
       "requested": [],
-      "resolved": [
-        "default",
-        "std"
-      ],
+      "resolved": [],
       "revision": "v0.11.7",
       "role": "control",
       "status": "fail",
@@ -547,20 +626,18 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
-      "dependency_edge": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 2830,
+      "elapsed_ms": 6317,
       "id": 8,
       "items": [],
       "lane": null,
       "local": [],
       "requested": [],
-      "resolved": [
-        "default",
-        "std"
-      ],
+      "resolved": [],
       "revision": "v0.11.7",
       "role": "intervention",
       "status": "pass",
@@ -568,30 +645,82 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
-      "dependency_edge": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
       "detail": null,
       "diagnostics": [
         {
           "code": "E0603",
-          "column": 18,
+          "column": 5,
           "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "core.rs",
           "label": "private module",
           "line": 2,
           "message": "module `compiler` is private",
           "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "file_descriptor_set.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
         }
       ],
-      "elapsed_ms": 2804,
+      "elapsed_ms": 6377,
       "id": 9,
       "items": [],
       "lane": null,
       "local": [],
       "requested": [],
-      "resolved": [
-        "default",
-        "std"
-      ],
+      "resolved": [],
       "revision": "v0.11.7",
       "role": "restored",
       "status": "fail",
@@ -602,9 +731,7 @@
   "schema": "branchline/1",
   "study": {
     "audit": [],
-    "contexts": [
-      1
-    ],
+    "contexts": [],
     "disagreements": 0,
     "skipped_audits": 0,
     "worlds": [

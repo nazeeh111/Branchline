@@ -10,7 +10,7 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
-prost_types = { package = "prost-types", path = "../../../../../../../corpus/prost-types-0.11.6", default-features = true, features = [] }
+prost_types = { package = "prost-types", path = "../../../../../../../corpus/prost-types-0.11.6", default-features = false, features = ["default","std"] }
 
 [features]
 "serde" = []

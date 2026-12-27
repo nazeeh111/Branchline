@@ -247,6 +247,7 @@
     "unknown_builds": 0,
     "unresolved_comparisons": 0
   },
+  "evidence_version": 2,
   "exit": 1,
   "family": {
     "clients": [
@@ -263,6 +264,7 @@
         },
         "project": false,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -283,6 +285,7 @@
         },
         "project": false,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -303,6 +306,7 @@
         },
         "project": false,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -425,9 +429,30 @@
       "when": "true"
     }
   },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../corpus/itoa-0.4.8",
+      "../../../corpus/itoa-1.0.1"
+    ]
+  },
   "mode": {
     "attribute": true,
     "audit": true,
+    "cargo_incremental": false,
     "direct": false,
     "incremental": false,
     "max_checks": 2000,
@@ -435,18 +460,21 @@
     "max_direct": 1024,
     "max_reductions": 20,
     "max_witnesses": 64,
+    "native_driver": false,
     "online": false,
     "profile_queries": false,
     "refine": true,
+    "share_features": false,
     "timeout_seconds": 600
   },
   "runs": [
     {
+      "client": null,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 6166,
+      "elapsed_ms": 166,
       "id": 0,
       "items": [
         0,
@@ -467,6 +495,7 @@
       "wrapper": true
     },
     {
+      "client": null,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -499,7 +528,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 7145,
+      "elapsed_ms": 166,
       "id": 1,
       "items": [
         0,
@@ -517,6 +546,7 @@
       "wrapper": true
     },
     {
+      "client": null,
       "compiler_parent": 1,
       "dependency_edge": null,
       "detail": null,
@@ -531,7 +561,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 909,
+      "elapsed_ms": 30,
       "id": 2,
       "items": [
         0
@@ -547,6 +577,7 @@
       "wrapper": false
     },
     {
+      "client": null,
       "compiler_parent": 1,
       "dependency_edge": null,
       "detail": null,
@@ -570,7 +601,7 @@
           "query": 2
         }
       ],
-      "elapsed_ms": 1835,
+      "elapsed_ms": 30,
       "id": 3,
       "items": [
         1,
@@ -587,6 +618,7 @@
       "wrapper": false
     },
     {
+      "client": null,
       "compiler_parent": 1,
       "dependency_edge": null,
       "detail": null,
@@ -601,7 +633,7 @@
           "query": 1
         }
       ],
-      "elapsed_ms": 1031,
+      "elapsed_ms": 30,
       "id": 4,
       "items": [
         1
@@ -617,6 +649,7 @@
       "wrapper": false
     },
     {
+      "client": null,
       "compiler_parent": 1,
       "dependency_edge": null,
       "detail": null,
@@ -631,7 +664,7 @@
           "query": 2
         }
       ],
-      "elapsed_ms": 1382,
+      "elapsed_ms": 30,
       "id": 5,
       "items": [
         2
@@ -647,11 +680,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3119,
+      "elapsed_ms": 105,
       "id": 6,
       "items": [
         0
@@ -670,11 +704,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 2893,
+      "elapsed_ms": 105,
       "id": 7,
       "items": [
         1
@@ -693,11 +728,12 @@
       "wrapper": false
     },
     {
+      "client": 2,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 1900,
+      "elapsed_ms": 105,
       "id": 8,
       "items": [
         2
@@ -716,6 +752,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -730,7 +767,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 4488,
+      "elapsed_ms": 105,
       "id": 9,
       "items": [
         0
@@ -746,6 +783,7 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -760,7 +798,7 @@
           "query": 1
         }
       ],
-      "elapsed_ms": 2544,
+      "elapsed_ms": 120,
       "id": 10,
       "items": [
         1
@@ -776,6 +814,7 @@
       "wrapper": false
     },
     {
+      "client": 2,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -790,7 +829,7 @@
           "query": 2
         }
       ],
-      "elapsed_ms": 2724,
+      "elapsed_ms": 121,
       "id": 11,
       "items": [
         2
@@ -806,11 +845,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3560,
+      "elapsed_ms": 121,
       "id": 12,
       "items": [
         0
@@ -829,6 +869,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -843,7 +884,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 2804,
+      "elapsed_ms": 121,
       "id": 13,
       "items": [
         0
@@ -859,11 +900,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 2904,
+      "elapsed_ms": 105,
       "id": 14,
       "items": [
         1
@@ -882,6 +924,7 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -896,7 +939,7 @@
           "query": 1
         }
       ],
-      "elapsed_ms": 2991,
+      "elapsed_ms": 120,
       "id": 15,
       "items": [
         1
@@ -912,11 +955,12 @@
       "wrapper": false
     },
     {
+      "client": 2,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 2649,
+      "elapsed_ms": 105,
       "id": 16,
       "items": [
         2
@@ -935,6 +979,7 @@
       "wrapper": false
     },
     {
+      "client": 2,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -949,7 +994,7 @@
           "query": 2
         }
       ],
-      "elapsed_ms": 5059,
+      "elapsed_ms": 120,
       "id": 17,
       "items": [
         2
@@ -1043,6 +1088,7 @@
         ],
         "failed": 0,
         "passed": 1,
+        "quarantined": 0,
         "revision": 0,
         "support": 1,
         "target": 0,
@@ -1062,6 +1108,7 @@
         ],
         "failed": 0,
         "passed": 1,
+        "quarantined": 0,
         "revision": 0,
         "support": 1,
         "target": 0,
@@ -1081,6 +1128,7 @@
         ],
         "failed": 0,
         "passed": 1,
+        "quarantined": 0,
         "revision": 0,
         "support": 1,
         "target": 0,
@@ -1100,6 +1148,7 @@
         ],
         "failed": 1,
         "passed": 0,
+        "quarantined": 0,
         "revision": 1,
         "support": 1,
         "target": 0,
@@ -1119,6 +1168,7 @@
         ],
         "failed": 1,
         "passed": 0,
+        "quarantined": 0,
         "revision": 1,
         "support": 1,
         "target": 0,
@@ -1138,6 +1188,7 @@
         ],
         "failed": 1,
         "passed": 0,
+        "quarantined": 0,
         "revision": 1,
         "support": 1,
         "target": 0,
@@ -1146,8 +1197,8 @@
     ]
   },
   "toolchain": {
-    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
-    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+    "cargo": "cargo 1.100.0-nightly (e8cb624d5 2026-08-22)\nrelease: 1.100.0-nightly\ncommit-hash: e8cb624d5701824f46a2ec5873cfd59ee3d2f66c\ncommit-date: 2026-08-22\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (0dfb098f3 2026-08-31)\nbinary: rustc\ncommit-hash: 0dfb098f3aeecbe38c2566ca090193280e7349e7\ncommit-date: 2026-08-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.0"
   },
   "version": "0.1.0"
 }

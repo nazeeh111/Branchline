@@ -187,6 +187,7 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
     audit_expected=set()
     quarantines={}
     direct_known=0
+    observed_inputs={}
     for world in study['worlds']:
         ci,ri,ti=key=(world['client'],world['revision'],world['target'])
         require(key in expected_keys,'duplicate or extraneous world')
@@ -197,6 +198,10 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
         for mask in names:
             facts=[fact for fact in world['facts'] if holds(fact['guard'],mask)]
             states=[s for s in ['passed','failed','unresolved'] if holds(world[s],mask)]
+            if controls and mask in input_masks[ci]:
+                supporting=[runs[x['run']] for x in facts if x['status']!='unknown']
+                observed_inputs[ri,mask]=({tuple(sorted(r['resolved'])) for r in supporting},
+                                         {d['code'] for r in supporting for d in r['diagnostics']})
             if mask not in input_masks[ci]:
                 require(not facts and not states,'outside-support verdict')
                 continue
@@ -430,6 +435,12 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                 for r in oracle:
                     outcome=world_results[0,ri,0][r['mask']]
                     require(r['success']==(outcome=='passed'),f'{name} mask {r["mask"]}: compiler disagreement')
+                    resolutions,codes=observed_inputs[ri,r['mask']]
+                    require(resolutions=={tuple(sorted(r['resolved']))},
+                            f'{name} mask {r["mask"]}: upstream feature closure mismatch')
+                    require((r['success'] and not r['codes'] and not codes) or
+                            (not r['success'] and not codes.isdisjoint(r['codes'])),
+                            f'{name} mask {r["mask"]}: mismatched compiler errors')
             out['controls'].append(dict(file=path.name, builds=sum(counters.values()),disagreements=0,
                 cpu_seconds=con['cpu_seconds'],relative_rate=con['cpu_seconds']/timing['cpu_seconds'],
                 same_incremental=timing['incremental']==con['incremental']))

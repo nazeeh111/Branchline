@@ -1,0 +1,34 @@
+{
+  "path": "witnesses/0001",
+  "query": 1,
+  "condition": {
+    "root": 22,
+    "count": 32,
+    "when": "(std && encode)",
+    "minimum": [
+      "std",
+      "encode"
+    ]
+  },
+  "mask": 3,
+  "features": [
+    "std",
+    "encode"
+  ],
+  "diagnostic": {
+    "code": "E0790",
+    "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+    "label": "cannot call associated function of trait",
+    "file": "lib.rs",
+    "line": 3,
+    "column": 21,
+    "query": 1
+  },
+  "before": 18,
+  "after": 19,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

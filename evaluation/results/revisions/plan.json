@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "package": "series",
+  "features": [
+    "compact",
+    "metrics",
+    "borrow",
+    "window",
+    "archive"
+  ],
+  "forward": {
+    "compact": "compact"
+  },
+  "revisions": [
+    {
+      "id": "published",
+      "path": "cases/published"
+    },
+    {
+      "id": "p00",
+      "path": "cases/p00"
+    },
+    {
+      "id": "p01",
+      "path": "cases/p01"
+    },
+    {
+      "id": "p03",
+      "path": "cases/p03"
+    },
+    {
+      "id": "p02",
+      "path": "cases/p02"
+    },
+    {
+      "id": "p06",
+      "path": "cases/p06"
+    },
+    {
+      "id": "p07",
+      "path": "cases/p07"
+    },
+    {
+      "id": "p05",
+      "path": "cases/p05"
+    },
+    {
+      "id": "p04",
+      "path": "cases/p04"
+    },
+    {
+      "id": "p12",
+      "path": "cases/p12"
+    },
+    {
+      "id": "p13",
+      "path": "cases/p13"
+    },
+    {
+      "id": "p15",
+      "path": "cases/p15"
+    },
+    {
+      "id": "p14",
+      "path": "cases/p14"
+    },
+    {
+      "id": "p10",
+      "path": "cases/p10"
+    },
+    {
+      "id": "p11",
+      "path": "cases/p11"
+    },
+    {
+      "id": "p09",
+      "path": "cases/p09"
+    },
+    {
+      "id": "p08",
+      "path": "cases/p08"
+    }
+  ],
+  "probes": [
+    {
+      "id": "always",
+      "body": "let _: u16 = api::stable(5);"
+    },
+    {
+      "id": "read",
+      "when": "metrics",
+      "body": "let _: u16 = api::count();"
+    },
+    {
+      "id": "own",
+      "when": "borrow",
+      "body": "let t = api::Token(9);\napi::take(t);\nlet _: u16 = t.0.wrapping_add(1);"
+    },
+    {
+      "id": "encode",
+      "when": "window",
+      "body": "let _: [u8; 2] = api::encode(8);"
+    },
+    {
+      "id": "archive",
+      "when": "archive",
+      "body": "let _ = api::historical();"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "collector",
+      "support": "!archive || window",
+      "probes": [
+        "always",
+        "read",
+        "own",
+        "encode",
+        "archive"
+      ]
+    },
+    {
+      "id": "viewer",
+      "support": "metrics && !archive",
+      "probes": [
+        "always",
+        "read",
+        "encode"
+      ]
+    }
+  ]
+}

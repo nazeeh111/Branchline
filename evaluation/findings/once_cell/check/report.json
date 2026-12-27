@@ -54,6 +54,11 @@
           "before": 4,
           "causes": [
             {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 14692,
+                "start": 14443
+              },
               "control": 6,
               "edit": "remove impl Clone for OnceBox < T >",
               "file": "src/race.rs",
@@ -61,6 +66,7 @@
               "intervention": 7,
               "last": 450,
               "restored": 8,
+              "scope": "witness",
               "verified": true
             }
           ],
@@ -102,6 +108,7 @@
     "unknown_builds": 0,
     "unresolved_comparisons": 0
   },
+  "evidence_version": 2,
   "exit": 1,
   "family": {
     "clients": [
@@ -118,6 +125,7 @@
         },
         "project": false,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -188,9 +196,22 @@
       "when": "true"
     }
   },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../corpus/once_cell-1.20.2",
+      "../../../corpus/once_cell-1.21.0"
+    ]
+  },
   "mode": {
     "attribute": true,
     "audit": true,
+    "cargo_incremental": false,
     "direct": false,
     "incremental": false,
     "max_checks": 2000,
@@ -198,18 +219,21 @@
     "max_direct": 1024,
     "max_reductions": 20,
     "max_witnesses": 64,
+    "native_driver": false,
     "online": false,
     "profile_queries": false,
     "refine": true,
+    "share_features": false,
     "timeout_seconds": 600
   },
   "runs": [
     {
+      "client": null,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 10555,
+      "elapsed_ms": 196,
       "id": 0,
       "items": [
         0
@@ -230,6 +254,7 @@
       "wrapper": true
     },
     {
+      "client": null,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -244,7 +269,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 8516,
+      "elapsed_ms": 196,
       "id": 1,
       "items": [
         0
@@ -265,11 +290,12 @@
       "wrapper": true
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3783,
+      "elapsed_ms": 105,
       "id": 2,
       "items": [
         0
@@ -290,6 +316,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -304,7 +331,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 7690,
+      "elapsed_ms": 120,
       "id": 3,
       "items": [
         0
@@ -325,11 +352,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3501,
+      "elapsed_ms": 105,
       "id": 4,
       "items": [
         0
@@ -350,6 +378,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -364,7 +393,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 5362,
+      "elapsed_ms": 105,
       "id": 5,
       "items": [
         0
@@ -385,6 +414,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -399,7 +429,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 11041,
+      "elapsed_ms": 196,
       "id": 6,
       "items": [
         0
@@ -420,11 +450,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 7516,
+      "elapsed_ms": 196,
       "id": 7,
       "items": [
         0
@@ -445,6 +476,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -459,7 +491,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 10179,
+      "elapsed_ms": 196,
       "id": 8,
       "items": [
         0
@@ -522,6 +554,7 @@
         ],
         "failed": 0,
         "passed": 1,
+        "quarantined": 0,
         "revision": 0,
         "support": 1,
         "target": 0,
@@ -541,6 +574,7 @@
         ],
         "failed": 1,
         "passed": 0,
+        "quarantined": 0,
         "revision": 1,
         "support": 1,
         "target": 0,
@@ -549,8 +583,8 @@
     ]
   },
   "toolchain": {
-    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
-    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+    "cargo": "cargo 1.100.0-nightly (e8cb624d5 2026-08-22)\nrelease: 1.100.0-nightly\ncommit-hash: e8cb624d5701824f46a2ec5873cfd59ee3d2f66c\ncommit-date: 2026-08-22\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (0dfb098f3 2026-08-31)\nbinary: rustc\ncommit-hash: 0dfb098f3aeecbe38c2566ca090193280e7349e7\ncommit-date: 2026-08-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.0"
   },
   "version": "0.1.0"
 }

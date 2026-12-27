@@ -1,0 +1,353 @@
+{
+  "repetitions": 3,
+  "arms": [
+    "hack",
+    "workspace"
+  ],
+  "trials": [
+    {
+      "case": "arrayvec",
+      "trial": 1,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 26.328873,
+        "workspace": 10.547456,
+        "branchline": 0.9232119999999999
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 1,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 14.123622,
+        "workspace": 6.40623,
+        "branchline": 1.781348
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 1,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.044929,
+        "workspace": 3.115258,
+        "branchline": 0.5794239999999999
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 1,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.314927,
+        "workspace": 3.321792,
+        "branchline": 0.6984859999999999
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 1,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 55.412985,
+        "workspace": 25.474,
+        "branchline": 1.074803
+      }
+    },
+    {
+      "case": "arrayvec",
+      "trial": 2,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 27.49528,
+        "workspace": 10.64039,
+        "branchline": 0.957373
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 2,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 15.043613,
+        "workspace": 6.692526,
+        "branchline": 1.824866
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 2,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.427246,
+        "workspace": 3.218819,
+        "branchline": 0.611154
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 2,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.597476,
+        "workspace": 3.410387,
+        "branchline": 0.725811
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 2,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 57.139545,
+        "workspace": 26.099241,
+        "branchline": 1.043559
+      }
+    },
+    {
+      "case": "arrayvec",
+      "trial": 3,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 27.390763,
+        "workspace": 10.780256999999999,
+        "branchline": 0.9642139999999999
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 3,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 15.038117,
+        "workspace": 6.653725,
+        "branchline": 1.843515
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 3,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.460699,
+        "workspace": 3.218923,
+        "branchline": 0.601721
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 3,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.621319,
+        "workspace": 3.386838,
+        "branchline": 0.7129220000000001
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 3,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 57.717591999999996,
+        "workspace": 25.961593,
+        "branchline": 1.077939
+      }
+    }
+  ],
+  "summary": {
+    "arrayvec": {
+      "builds": 512,
+      "regressions": 64,
+      "median_cpu": {
+        "hack": 27.390763,
+        "workspace": 10.64039,
+        "branchline": 0.957373
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 28.51877250295707,
+          "min": 28.407348368723127,
+          "max": 28.719506399282203
+        },
+        "workspace": {
+          "median": 11.180357265088455,
+          "min": 11.114152999927928,
+          "max": 11.42473884654879
+        }
+      }
+    },
+    "bytes": {
+      "builds": 256,
+      "regressions": 64,
+      "median_cpu": {
+        "hack": 15.038117,
+        "workspace": 6.653725,
+        "branchline": 1.824866
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 8.15730655839524,
+          "min": 7.928614734459521,
+          "max": 8.243680905885693
+        },
+        "workspace": {
+          "median": 3.609260027718787,
+          "min": 3.5962821413895547,
+          "max": 3.6674068123358095
+        }
+      }
+    },
+    "once_cell-clean": {
+      "builds": 128,
+      "regressions": 32,
+      "median_cpu": {
+        "hack": 7.427246,
+        "workspace": 3.218819,
+        "branchline": 0.601721
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 12.158503962555919,
+          "min": 12.152822365557618,
+          "max": 12.398934057478467
+        },
+        "workspace": {
+          "median": 5.349527438796386,
+          "min": 5.266788730827255,
+          "max": 5.376473877505937
+        }
+      }
+    },
+    "once_cell": {
+      "builds": 128,
+      "regressions": 16,
+      "median_cpu": {
+        "hack": 7.597476,
+        "workspace": 3.386838,
+        "branchline": 0.7129220000000001
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 10.47254633593229,
+          "min": 10.467568003240514,
+          "max": 10.690256437590646
+        },
+        "workspace": {
+          "median": 4.75064312785971,
+          "min": 4.698725976872767,
+          "max": 4.75570304916634
+        }
+      }
+    },
+    "itoa": {
+      "builds": 1024,
+      "regressions": 448,
+      "median_cpu": {
+        "hack": 57.139545,
+        "workspace": 25.961593,
+        "branchline": 1.074803
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 53.544395369311246,
+          "min": 51.556410802723846,
+          "max": 54.75449399602706
+        },
+        "workspace": {
+          "median": 24.084473240136965,
+          "min": 23.70108754813673,
+          "max": 25.009837488824303
+        }
+      }
+    },
+    "compatible": {
+      "builds": 896,
+      "regressions": 160,
+      "median_cpu": {
+        "hack": 49.889579,
+        "workspace": 20.551735,
+        "branchline": 3.393393
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 14.632735191893122,
+          "min": 14.463354267255871,
+          "max": 14.724536474260422
+        },
+        "workspace": {
+          "median": 6.057547405006672,
+          "min": 6.056396945476106,
+          "max": 6.111157667028829
+        }
+      }
+    },
+    "primary": {
+      "builds": 1920,
+      "regressions": 608,
+      "median_cpu": {
+        "hack": 107.105684,
+        "workspace": 46.614498,
+        "branchline": 4.436952
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 23.979907023884042,
+          "min": 23.609873343203056,
+          "max": 24.139473223960955
+        },
+        "workspace": {
+          "median": 10.448536255614234,
+          "min": 10.387888814631403,
+          "max": 10.514194428968356
+        }
+      }
+    }
+  }
+}

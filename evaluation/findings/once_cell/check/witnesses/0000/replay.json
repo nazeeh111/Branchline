@@ -28,6 +28,12 @@
       "first": 443,
       "last": 450,
       "edit": "remove impl Clone for OnceBox < T >",
+      "candidate_range": {
+        "start": 14443,
+        "end": 14692
+      },
+      "baseline_range": null,
+      "scope": "witness",
       "control": 6,
       "intervention": 7,
       "restored": 8,

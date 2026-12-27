@@ -1,0 +1,878 @@
+{
+  "schema": "branchline/frontier/1",
+  "baseline": "published",
+  "supported_per_candidate": 32,
+  "comparisons_withheld": false,
+  "candidates": [
+    {
+      "id": "p00",
+      "confirmed": 0,
+      "unresolved": 0,
+      "upper_bound": 0,
+      "strictly_better": []
+    },
+    {
+      "id": "p01",
+      "confirmed": 10,
+      "unresolved": 0,
+      "upper_bound": 10,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "confirmed": 19,
+      "unresolved": 0,
+      "upper_bound": 19,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 19,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 9,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 7,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "confirmed": 12,
+      "unresolved": 0,
+      "upper_bound": 12,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "confirmed": 18,
+      "unresolved": 0,
+      "upper_bound": 18,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 18,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "confirmed": 25,
+      "unresolved": 0,
+      "upper_bound": 25,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 25,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 15,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p03",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 13,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p06",
+          "avoided": 7,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p05",
+          "avoided": 5,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 15,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "confirmed": 20,
+      "unresolved": 0,
+      "upper_bound": 20,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 20,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "confirmed": 10,
+      "unresolved": 0,
+      "upper_bound": 10,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "confirmed": 14,
+      "unresolved": 0,
+      "upper_bound": 14,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 14,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 4,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "confirmed": 22,
+      "unresolved": 0,
+      "upper_bound": 22,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 22,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p05",
+          "avoided": 2,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p12",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p09",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 18,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "confirmed": 26,
+      "unresolved": 0,
+      "upper_bound": 26,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 26,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 16,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p03",
+          "avoided": 7,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 14,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p06",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p07",
+          "avoided": 1,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p05",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 16,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p12",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p13",
+          "avoided": 4,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p14",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p10",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p11",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p09",
+          "avoided": 14,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 22,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "confirmed": 20,
+      "unresolved": 0,
+      "upper_bound": 20,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 20,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p06",
+          "avoided": 2,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p04",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p12",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p10",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "window"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 16,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "confirmed": 14,
+      "unresolved": 0,
+      "upper_bound": 14,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 14,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 2,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "confirmed": 20,
+      "unresolved": 0,
+      "upper_bound": 20,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 20,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 10,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p03",
+          "avoided": 1,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p02",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p10",
+          "avoided": 6,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p09",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 16,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "borrow"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "confirmed": 12,
+      "unresolved": 0,
+      "upper_bound": 12,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 12,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        },
+        {
+          "candidate": "p01",
+          "avoided": 2,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        },
+        {
+          "candidate": "p08",
+          "avoided": 8,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "metrics"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "confirmed": 4,
+      "unresolved": 0,
+      "upper_bound": 4,
+      "strictly_better": [
+        {
+          "candidate": "p00",
+          "avoided": 4,
+          "example": {
+            "client": "collector",
+            "target": "host",
+            "features": [
+              "compact",
+              "window",
+              "archive"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

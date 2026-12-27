@@ -2,9 +2,9 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Historical breaks](evaluation/FINDINGS.md) · [Compiler queries](compiler/README.md) · [Design](docs/design.md) · [Evaluation](evaluation/README.md)
+[Download v0.1.0](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md)
 
-Branchline is an experimental Rust compiler extension and CLI. The default Cargo wrapper works on stable Rust. The optional nightly driver reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also need nightly. Use trusted code, since Cargo can run build scripts and procedural macros.
+Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
 ## A patch release that broke two published crates
 
@@ -23,7 +23,7 @@ In a generated consumer of `arrayvec`, `ArrayString::<16>::new().as_ref().len()`
 | Builds that fail | 0 | 64 |
 | Failure condition | never | `std && text` |
 
-Here `std` is forwarded to the library. `text` activates the downstream call. The other six flags enable distinct downstream code. The [independent Cargo control](evaluation/results/arrayvec-cargo-1.json) and [cargo-hack sweep](evaluation/results/arrayvec-hack-1.json) check every assignment. These are constructed downstream configurations, not a census of projects on crates.io.
+Here `std` is forwarded to the library. `text` activates the downstream call. The other six flags enable distinct downstream code. The [independent Cargo control](evaluation/results/arrayvec-cargo-1.json) and [cargo-hack sweep](evaluation/results/arrayvec-hack-1.json) check every assignment. The counts describe the constructed downstream configurations in this plan.
 
 ![Offline report for arrayvec showing 64 regressed and 192 retained assignments, with the failing Rust statement and replay commands](docs/arrayvec.png)
 
@@ -31,7 +31,7 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-With Rust 1.82 or later, start in the repository root.
+Start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
@@ -41,32 +41,33 @@ target/debug/branchline check examples/pulse/plan.json --out .branchline/demo
 **Exit 1 is expected.** One candidate narrows a return type. It breaks three of the recorder's 24 supported configurations. The viewer and the second candidate remain compatible. Open `.branchline/demo/report.html` to inspect the flags and nearest retained build. You can also query the report and reproduce the witness from the terminal.
 
 ```sh
+target/debug/branchline frontier .branchline/demo
 target/debug/branchline explain .branchline/demo narrow recorder host compact metrics
 cargo check --offline --locked --manifest-path .branchline/demo/witnesses/0000/before/Cargo.toml
 cargo check --offline --locked --manifest-path .branchline/demo/witnesses/0000/after/Cargo.toml
 ```
 
-The last command should emit `E0308`. Omit `--out` on subsequent checks to get a fresh directory. The [example plan](examples/pulse/plan.json) compares three revisions and two consumers. Run `cargo install --locked --path .` to install `branchline` and `cargo branchline` locally.
+The `frontier` command shows which proposals have a strictly smaller regression set and gives an example. The last command should emit `E0308`. Omit `--out` on subsequent checks to get a fresh directory. The [example plan](examples/pulse/plan.json) compares three revisions and two consumers. Run `cargo install --locked --path .` to install `branchline` and `cargo branchline` locally.
 
 ## Measured coverage
 
-The [three-trial Linux evaluation](https://github.com/nazeeh111/Branchline/actions/runs/52145007681) matched every assignment against two exhaustive controls. It measured the engine at [bbc2d7d](https://github.com/nazeeh111/Branchline/tree/bbc2d7d15aeeaab71c2c4466e1953f1a49f86756) with fixed generated consumer plans. Timings include reduction and replay. They exclude discovery and the independent audit.
+The [release study](https://github.com/nazeeh111/Branchline/actions/runs/52181430379) measured [6331aba](https://github.com/nazeeh111/Branchline/tree/6331aba5a28cbd537830318ee427133e99019818) on Linux with Rust 1.94.0. Each of three trials checked every supported assignment against two exhaustive controls. The ratios compare verified configuration verdicts per CPU-hour. Timings include Branchline’s reduction, ordinary replays and report generation. Discovery and independent verification are separate.
 
-| Workload | Builds per trial | vs cargo-hack | vs batched Cargo |
+| Generated workload | Builds per trial | vs cargo-hack | vs batched Cargo |
 |---|---:|---:|---:|
-| Compatible-version pairs | 896 | 17.17× | 7.20× |
-| Including the itoa major migration | 1,920 | 28.81× | 12.61× |
+| Three compatible-version pairs | 896 | 14.63× | 6.06× |
+| Including the itoa major migration | 1,920 | 23.98× | 10.45× |
 
-These are median paired rates of configurations verified per CPU-hour. The large itoa case contributes 1,024 of the 1,920 builds. On bytes alone the gain over batched Cargo was 4.24×. See [all workloads](evaluation/results/linux/RESULTS.md) and [per-trial CPU times](evaluation/results/linux/summary.json). The [Apple Silicon cross-check](evaluation/results/APPLE.md) measured 21.87× and 8.99× on the primary group with separately timed controls. These rates apply to the measured plans. Whole libraries can cost considerably more.
+**The 10× target against both controls was met on the combined Linux workload.** The itoa migration accounts for 1,024 builds. On bytes alone the gain over batched Cargo was 3.61×. The [Apple Silicon cross-check](evaluation/results/APPLE.md) measured 21.87× and 8.99× on the combined group with an earlier engine and separately timed controls. Whole-project checks have different costs. See [each workload](evaluation/results/release/RESULTS.md) and [per-trial CPU times](evaluation/results/release/summary.json).
 
 ## What sharing looks like inside rustc
 
-The [native driver experiment](compiler/README.md) made 41 guarded reads of 29 distinct compiler owners in successful batches. All 12 repeated requests returned the same type-check and borrow-check objects within their sessions. On the incremental pass, rustc loaded three type-check results from earlier revisions. Both modes matched all 120 ordinary Cargo checks. The throughput figures above use the stable wrapper with profiling disabled.
+In a [controlled study of 16 candidate revisions](evaluation/results/revisions/README.md), two clients made 216 guarded requests to 130 compiler owners across successful batches. The driver checked that all 86 repeated reads returned the same type-check and borrow-check objects within their sessions. Across revisions, rustc loaded 74 type-check results from its incremental cache and computed 56. Both modes agreed with the expected regression sets. The incremental run matched 544 separate ordinary builds. [Read how the driver works](compiler/README.md).
 
 ## What is checked
 
 - **Guarded Rust functions** share type-check work across local feature assignments and consumers. A reduced decision diagram tracks when each result applies.
-- **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Optional `--share-features` groups requests that Cargo already makes equivalent. Macros and other unmodeled interactions take a direct path.
+- **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Use `--share-features` to group requests made equivalent by Cargo or by the configuration predicates of a single source file. Macros and other unmodeled interactions take a direct path.
 - **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests individual edits in a disposable copy. `--audit` compares modeled verdicts with separate builds.
 - **Output** includes an offline HTML explorer, `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
 

@@ -23,7 +23,10 @@
           },
           "properties": {
             "code": "E0790",
+            "column": 21,
             "condition": 1,
+            "diagnosticFile": "lib.rs",
+            "line": 3,
             "query": 0
           },
           "ruleId": "branchline.break"
@@ -48,7 +51,10 @@
           },
           "properties": {
             "code": "E0790",
+            "column": 21,
             "condition": 1,
+            "diagnosticFile": "lib.rs",
+            "line": 3,
             "query": 1
           },
           "ruleId": "branchline.break"

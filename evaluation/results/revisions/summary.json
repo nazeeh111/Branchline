@@ -1,0 +1,66 @@
+{
+  "plain": {
+    "observed": {
+      "owners": 130,
+      "requests": 216,
+      "shared": 86,
+      "Query": 130,
+      "IncrementalLoadResult": 0
+    },
+    "checks": {
+      "builds": {
+        "passed": 298,
+        "failed": 246
+      },
+      "comparisons": {
+        "retained": 266,
+        "regressed": 246
+      },
+      "witnesses": 56,
+      "audits": 0,
+      "checks": 274,
+      "controls": []
+    }
+  },
+  "incremental": {
+    "observed": {
+      "owners": 130,
+      "requests": 216,
+      "shared": 86,
+      "Query": 56,
+      "IncrementalLoadResult": 74
+    },
+    "checks": {
+      "builds": {
+        "passed": 298,
+        "failed": 246
+      },
+      "comparisons": {
+        "retained": 266,
+        "regressed": 246
+      },
+      "witnesses": 56,
+      "audits": 544,
+      "checks": 818,
+      "controls": []
+    }
+  },
+  "regressions": {
+    "p00": 0,
+    "p01": 10,
+    "p03": 19,
+    "p02": 12,
+    "p06": 18,
+    "p07": 25,
+    "p05": 20,
+    "p04": 10,
+    "p12": 14,
+    "p13": 22,
+    "p15": 26,
+    "p14": 20,
+    "p10": 14,
+    "p11": 20,
+    "p09": 12,
+    "p08": 4
+  }
+}

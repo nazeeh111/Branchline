@@ -36,6 +36,15 @@
       "first": 15,
       "last": 15,
       "edit": "restore mod compiler",
+      "candidate_range": {
+        "start": 495,
+        "end": 507
+      },
+      "baseline_range": {
+        "start": 617,
+        "end": 633
+      },
+      "scope": "project",
       "control": 77,
       "intervention": 78,
       "restored": 79,

@@ -186,6 +186,7 @@
     "unknown_builds": 0,
     "unresolved_comparisons": 0
   },
+  "evidence_version": 2,
   "exit": 1,
   "family": {
     "clients": [
@@ -200,6 +201,7 @@
         },
         "project": true,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 2,
           "minimum": [],
@@ -218,6 +220,7 @@
         },
         "project": true,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 2,
           "minimum": [],
@@ -293,9 +296,26 @@
       "when": "true"
     }
   },
+  "inputs": {
+    "clients": [
+      {
+        "project": "../../corpus/serde_json-migration-1.0.39",
+        "source": null
+      },
+      {
+        "project": "../../corpus/serde_json-migration-1.0.72",
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../corpus/itoa-0.4.8",
+      "../../corpus/itoa-1.0.1"
+    ]
+  },
   "mode": {
     "attribute": false,
     "audit": false,
+    "cargo_incremental": false,
     "direct": false,
     "incremental": false,
     "max_checks": 2000,
@@ -307,15 +327,17 @@
     "online": false,
     "profile_queries": false,
     "refine": true,
+    "share_features": false,
     "timeout_seconds": 600
   },
   "runs": [
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 131941,
+      "elapsed_ms": 2675,
       "id": 0,
       "items": [],
       "lane": null,
@@ -332,11 +354,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 34704,
+      "elapsed_ms": 786,
       "id": 1,
       "items": [],
       "lane": null,
@@ -355,11 +378,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 54836,
+      "elapsed_ms": 1179,
       "id": 2,
       "items": [],
       "lane": null,
@@ -373,11 +397,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 47688,
+      "elapsed_ms": 876,
       "id": 3,
       "items": [],
       "lane": null,
@@ -393,6 +418,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
       "detail": null,
@@ -470,7 +496,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 32505,
+      "elapsed_ms": 771,
       "id": 4,
       "items": [],
       "lane": null,
@@ -484,6 +510,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
       "detail": null,
@@ -561,7 +588,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 40504,
+      "elapsed_ms": 786,
       "id": 5,
       "items": [],
       "lane": null,
@@ -577,11 +604,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 1.0.1)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 33639,
+      "elapsed_ms": 756,
       "id": 6,
       "items": [],
       "lane": null,
@@ -595,11 +623,12 @@
       "wrapper": false
     },
     {
+      "client": 1,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 1.0.1)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 32344,
+      "elapsed_ms": 831,
       "id": 7,
       "items": [],
       "lane": null,
@@ -615,11 +644,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 7216,
+      "elapsed_ms": 288,
       "id": 8,
       "items": [],
       "lane": null,
@@ -636,6 +666,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
       "detail": null,
@@ -713,7 +744,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 36042,
+      "elapsed_ms": 711,
       "id": 9,
       "items": [],
       "lane": null,
@@ -727,16 +758,20 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3419,
+      "elapsed_ms": 105,
       "id": 10,
       "items": [],
       "lane": null,
       "local": [],
-      "requested": [],
+      "requested": [
+        "default",
+        "std"
+      ],
       "resolved": [
         "default",
         "std"
@@ -748,6 +783,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -762,7 +798,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 5360,
+      "elapsed_ms": 105,
       "id": 11,
       "items": [],
       "lane": null,
@@ -776,11 +812,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 7985,
+      "elapsed_ms": 288,
       "id": 12,
       "items": [],
       "lane": null,
@@ -799,6 +836,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
       "detail": null,
@@ -876,7 +914,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 37091,
+      "elapsed_ms": 756,
       "id": 13,
       "items": [],
       "lane": null,
@@ -892,18 +930,22 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 1763,
+      "elapsed_ms": 105,
       "id": 14,
       "items": [],
       "lane": null,
       "local": [
         "raw_value"
       ],
-      "requested": [],
+      "requested": [
+        "default",
+        "std"
+      ],
       "resolved": [
         "default",
         "std"
@@ -915,6 +957,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -929,7 +972,7 @@
           "query": null
         }
       ],
-      "elapsed_ms": 4010,
+      "elapsed_ms": 120,
       "id": 15,
       "items": [],
       "lane": null,
@@ -948,9 +991,7 @@
   "schema": "branchline/1",
   "study": {
     "audit": [],
-    "contexts": [
-      1
-    ],
+    "contexts": [],
     "disagreements": 0,
     "skipped_audits": 0,
     "worlds": [
@@ -1065,8 +1106,8 @@
     ]
   },
   "toolchain": {
-    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
-    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+    "cargo": "cargo 1.100.0-nightly (e8cb624d5 2026-08-22)\nrelease: 1.100.0-nightly\ncommit-hash: e8cb624d5701824f46a2ec5873cfd59ee3d2f66c\ncommit-date: 2026-08-22\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.21.0-DEV (sys:0.4.90+curl-8.21.0 vendored ssl:OpenSSL/3.6.3)\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (0dfb098f3 2026-08-31)\nbinary: rustc\ncommit-hash: 0dfb098f3aeecbe38c2566ca090193280e7349e7\ncommit-date: 2026-08-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.0"
   },
   "version": "0.1.0"
 }

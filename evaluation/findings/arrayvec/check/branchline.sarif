@@ -23,7 +23,10 @@
           },
           "properties": {
             "code": "E0282",
+            "column": 55,
             "condition": 2,
+            "diagnosticFile": "lib.rs",
+            "line": 2,
             "query": 0
           },
           "ruleId": "branchline.break"

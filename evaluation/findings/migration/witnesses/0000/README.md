@@ -9,7 +9,7 @@ cargo check --manifest-path after/Cargo.toml --locked --offline --lib --no-defau
 
 The manifests refer to the original checkout paths. Keep both source trees and the Cargo cache available.
 
-## Single-call reproduction
+## Single-statement reproduction
 
 The same diagnostic survives in these two small libraries.
 

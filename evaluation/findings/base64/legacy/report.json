@@ -91,6 +91,7 @@
     "unknown_builds": 0,
     "unresolved_comparisons": 0
   },
+  "evidence_version": 2,
   "exit": 1,
   "family": {
     "clients": [
@@ -107,6 +108,7 @@
         },
         "project": false,
         "source": false,
+        "source_partition": null,
         "support": {
           "count": 1,
           "minimum": [],
@@ -177,9 +179,22 @@
       "when": "true"
     }
   },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../corpus/base64-0.21.7",
+      "../../../corpus/base64-0.22.0"
+    ]
+  },
   "mode": {
     "attribute": false,
     "audit": false,
+    "cargo_incremental": false,
     "direct": true,
     "incremental": false,
     "max_checks": 2000,
@@ -187,18 +202,21 @@
     "max_direct": 1024,
     "max_reductions": 20,
     "max_witnesses": 64,
+    "native_driver": false,
     "online": false,
     "profile_queries": false,
     "refine": true,
+    "share_features": false,
     "timeout_seconds": 600
   },
   "runs": [
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 20269,
+      "elapsed_ms": 226,
       "id": 0,
       "items": [
         0
@@ -218,6 +236,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -232,7 +251,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 18154,
+      "elapsed_ms": 241,
       "id": 1,
       "items": [
         0
@@ -252,11 +271,12 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
       "diagnostics": [],
-      "elapsed_ms": 3873,
+      "elapsed_ms": 90,
       "id": 2,
       "items": [
         0
@@ -276,6 +296,7 @@
       "wrapper": false
     },
     {
+      "client": 0,
       "compiler_parent": null,
       "dependency_edge": null,
       "detail": null,
@@ -290,7 +311,7 @@
           "query": 0
         }
       ],
-      "elapsed_ms": 6233,
+      "elapsed_ms": 90,
       "id": 3,
       "items": [
         0
@@ -331,6 +352,7 @@
         ],
         "failed": 0,
         "passed": 1,
+        "quarantined": 0,
         "revision": 0,
         "support": 1,
         "target": 0,
@@ -350,6 +372,7 @@
         ],
         "failed": 1,
         "passed": 0,
+        "quarantined": 0,
         "revision": 1,
         "support": 1,
         "target": 0,
@@ -358,8 +381,8 @@
     ]
   },
   "toolchain": {
-    "cargo": "cargo 1.79.0-nightly (ffa9cf99a 2024-06-03)\nrelease: 1.79.0-nightly\ncommit-hash: ffa9cf99a594e59032757403d4c780b46dc2c43a\ncommit-date: 2024-06-03\nhost: aarch64-apple-darwin\nlibgit2: 1.7.2 (sys:0.18.3 vendored)\nlibcurl: 8.14.1 (sys:0.4.72+curl-8.6.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 1.1.1w  11 Sep 2023\nos: Mac OS 27.3.0 [64-bit]",
-    "rustc": "rustc 1.79.0-nightly (e60d66433 2024-06-10) (1.79.0.0)\nbinary: rustc\ncommit-hash: e60d664335cf0d09f4139712830581271982c403\ncommit-date: 2024-06-10\nhost: aarch64-apple-darwin\nrelease: 1.79.0-nightly\nLLVM version: 17.0.1"
+    "cargo": "cargo 1.79.0 (ffa9cf99a 2024-06-03)\nrelease: 1.79.0\ncommit-hash: ffa9cf99a594e59032757403d4c780b46dc2c43a\ncommit-date: 2024-06-03\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.7.2 (sys:0.18.3 vendored)\nlibcurl: 8.6.0-DEV (sys:0.4.72+curl-8.6.0 vendored ssl:OpenSSL/1.1.1w)\nssl: OpenSSL 1.1.1w  11 Sep 2023\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.79.0 (129f3b996 2024-06-10)\nbinary: rustc\ncommit-hash: 129f3b9964af4d4a709d1383930ade12dfe7c081\ncommit-date: 2024-06-10\nhost: x86_64-unknown-linux-gnu\nrelease: 1.79.0\nLLVM version: 18.1.7"
   },
   "version": "0.1.0"
 }

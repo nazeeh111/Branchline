@@ -10,7 +10,7 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
-itoa = { package = "itoa", path = "../../../../../../corpus/itoa-0.4.8", default-features = true, features = [] }
+itoa = { package = "itoa", path = "../../../../../../corpus/itoa-0.4.8", default-features = false, features = ["default","std"] }
 
 [features]
 "raw_value" = []

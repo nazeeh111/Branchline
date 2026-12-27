@@ -15,26 +15,40 @@ The manual [Evaluate workflow](../.github/workflows/evaluate.yml) runs the same 
 
 ## Inspect the published trial
 
-[Run 52145007681](https://github.com/nazeeh111/Branchline/actions/runs/52145007681) measured [commit bbc2d7d](https://github.com/nazeeh111/Branchline/tree/bbc2d7d15aeeaab71c2c4466e1953f1a49f86756) with Rust 1.94.0 on Ubuntu. All 15 comparisons, controls, per-mask outcomes and Cargo reproductions are under [results/linux](results/linux). The release also carries the original workflow ZIP, SHA-256 `50baf63eb4825f13c2137f6a7ab30d912c31c6d8dc706f19be8a96fa619a4785`.
+[Run 52181430379](https://github.com/nazeeh111/Branchline/actions/runs/52181430379) measured [6331aba](https://github.com/nazeeh111/Branchline/tree/6331aba5a28cbd537830318ee427133e99019818) with Rust 1.94.0 on Ubuntu. All 15 plan trials and their controls, per-mask verdicts, timings and Cargo reproductions are under [results/release](results/release). The [original workflow ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-benchmark.zip) has SHA-256 `2767b16d00fb2d8480cc26491508cd26ab45337a0c259241b45bc52e87f1cbb5`. It also contains the generated HTML pages.
 
 ```sh
-python3 evaluation/table.py evaluation/results/linux
-target/release/branchline render evaluation/results/linux/arrayvec-branchline-1 --out arrayvec.html
+python3 evaluation/table.py evaluation/results/release
+python3 evaluation/history.py evaluation/results/history
+python3 evaluation/search.py evaluation/findings
+target/release/branchline render evaluation/results/release/arrayvec-branchline-1 --out arrayvec.html
 ```
 
-The table can be checked offline without compiling. To execute archived witnesses, fetch the corresponding sources first. The HTML viewer and shorter within-support explanations were added after that measurement. They are excluded from the timed executable at the linked revision.
+The first three commands inspect the saved evidence offline. The last builds a standalone HTML page. To execute Cargo witnesses, fetch the corresponding sources and populate the Cargo cache first.
 
-The primary group contains four generated families. Three use compatible version numbers. The fourth forces an itoa major migration. The separate untyped once_cell control prevents a pre-existing failure from being credited as a new break. Outcomes concern consumer designs in the plans, not observed counts of published dependents. The controlled comparison counts both passing and failing assignments, with one build per side of a release pair. The [Apple Silicon measurements](results/APPLE.md) are a secondary hardware check. Recompute them with `python3 evaluation/apple.py`. Their separate timing schedule excludes them from the paired Linux ratios.
+The primary group contains four generated families. Three use compatible version numbers. The fourth forces an itoa major migration. The mixed once_cell control stays separate. Its untyped `Lazy` was already ambiguous on the baseline. The clean variant supplies the type annotation. Each feature mask selects one downstream build on each side. The new-break count compares pairs, so it has half the denominator of the build count. There are 960 primary pairs, of which 608 regress. The compatible group accounts for 448 pairs and 160 regressions. These are controlled configurations of generated programs. They cannot estimate the prevalence of failures on crates.io.
 
-## Controls
+### Coverage per CPU-hour
 
-- `oracle.py` independently renders a normal Cargo consumer. It checks the entire feature powerset through cargo-hack or invokes Cargo directly. It checks the actual feature schedule and compiler artifacts.
-- `workspace.py` is a stronger batched control. It builds one independent Cargo package per feature assignment, with one workspace per upstream projection, to avoid feature unification. It uses `--keep-going` and two jobs.
-- `measure.py` times the whole CLI, including analysis, reduction and ordinary replays. Each method starts with a fresh target directory and reuses it within the run. CPU is the child process tree's user plus system time measured by the parent. Compare equal verified build counts per CPU-hour. Keep wall time separate. Setup, downloads, the independent verification script and discovery are outside the steady-state comparison.
-- `verify.py` independently expands small families, checks guard coverage, comparison counts, minimum assignments, demand evidence, replay diagnostics and the competitor's per-assignment verdicts. It refuses large expansions. Add `--replay` only with trusted files.
-- `semver.py` runs cargo-semver-checks on default-feature rustdoc JSON with a fixed minor-release lint threshold. It is an API comparison and has no equivalent downstream-throughput metric.
+For a trial, sum child CPU seconds across the included plans. Divide the number of checked configurations by that sum and multiply by 3,600. Compare rates for the same assignments within a trial, then report the median of the three ratios. The primary run covers roughly 1.56 million configuration verdicts per CPU-hour at the median measured CPU cost. This extrapolates from a small workload with many shared obligations.
 
-The workload files describe reproducible generated clients. They do not purport to count real projects affected. `once_cell.json` intentionally retains an early caller whose `Lazy` type is ambiguous even on the baseline. `once_cell-clean.json` supplies the missing type annotation. Report both outcomes.
+| Linux subset | vs cargo-hack | vs two-job batched Cargo |
+|---|---:|---:|
+| Compatible-version pairs | 14.63× | 6.06× |
+| Including the itoa major migration | 23.98× | 10.45× |
+
+The [full table](results/release/RESULTS.md) includes individual results. The primary gain against batched Cargo ranged from 10.39× to 10.51×. Three trials do not establish a general speedup. The [first Linux run](results/linux/RESULTS.md) at [bbc2d7d](https://github.com/nazeeh111/Branchline/actions/runs/52145007681) predates the viewer and several evidence checks. The [Apple Silicon results](results/APPLE.md) use a separate schedule. Neither is pooled into the primary result. Recompute these controls with `python3 evaluation/table.py evaluation/results/linux` and `python3 evaluation/apple.py`.
+
+### What each control does
+
+- [oracle.py](oracle.py) renders a normal downstream Cargo client and runs cargo-hack 0.6.39 over the powerset, or invokes Cargo individually. It checks the actual feature schedule and compiler artifacts.
+- [workspace.py](workspace.py) uses the same consumer renderer as the first control. It builds one independent package per assignment in a workspace per upstream feature request. Separating the requests avoids unification across the intended upstream configurations. The workspace uses `--keep-going` and two jobs.
+- [measure.py](measure.py) times the whole Branchline process tree, including planning, compilation, reduction, paired replays and HTML output. The controls time the Cargo or cargo-hack process trees. Python setup, control package generation and independent checking are outside their timed intervals. The asymmetry favors the controls. Each method starts with a fresh target directory and reuses it within one plan. All measured Linux arms use `CARGO_INCREMENTAL=0`. No run includes fetching, discovery, native profiling or a separate audit in its timed interval.
+- [verify.py](verify.py) independently expands small families and checks guard coverage, exact outcome partitions, minimum assignments, demand evidence, client identity, audit accounting and paired diagnostics. For performance comparisons it checks control identity, every verdict, the resolved upstream features and at least one common diagnostic code for each failed assignment. Different compiler schedules may emit different additional diagnostics. [table.py](table.py) checks the input and binary digests. Only families below the verifier’s explicit expansion limit can enter this table.
+- [replay.py](replay.py) checks trusted Cargo projects with fresh target directories. It verifies exact library targets, normal dependency selection and where the diagnostic originated. Use `--replay` to run before and after, including reductions. With current reports `--replay-edits` also reconstructs attributed source edits from byte ranges in the baseline and candidate. Structural checks without execution cannot prove that an external build really ran.
+- [semver.py](semver.py) runs cargo-semver-checks separately with a fixed minor-release lint threshold. It checks API changes and has no equivalent downstream-throughput metric. [Pinned output](findings/api-lints.json) records each pass and skip count.
+
+The [16-proposal experiment](results/revisions/README.md) records compiler events and tests every revision comparison. The [smaller driver experiment](../compiler/README.md) gives per-owner examples. Neither enters the CPU table.
 
 ## Check a known patch regression with published downstreams
 

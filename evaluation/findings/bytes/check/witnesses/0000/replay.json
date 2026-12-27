@@ -28,6 +28,12 @@
       "first": 1422,
       "last": 1455,
       "edit": "remove impl BufMut for & mut [core :: mem :: MaybeUninit < u8 >]",
+      "candidate_range": {
+        "start": 37642,
+        "end": 38542
+      },
+      "baseline_range": null,
+      "scope": "witness",
       "control": 14,
       "intervention": 15,
       "restored": 16,

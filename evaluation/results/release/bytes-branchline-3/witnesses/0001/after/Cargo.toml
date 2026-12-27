@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "bytes", path = "../../../../../../corpus/bytes-1.5.0", default-features = false, features = ["std"] }
+
+[features]
+"std" = []
+"encode" = []
+"parse" = []
+"split" = []
+"reuse" = []
+"slice" = []
+"compare" = []
