@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A controlled 16-proposal experiment. No dependency on Branchline Python code."""
+"""A controlled 16-proposal experiment. Compare ordinary Cargo, native queries and an explicit mutation model."""
 from collections import Counter
 from itertools import product
 import argparse
@@ -48,7 +48,7 @@ def family():
         'probes': [
             dict(id='always',body='let _: u16 = api::stable(5);'),
             dict(id='read',when='metrics',body='let _: u16 = api::count();'),
-            dict(id='own',when='borrow',body='let t = api::Token(9);\napi::take(t);\nlet _: u16 = t.0;'),
+            dict(id='own',when='borrow',body='let t = api::Token(9);\napi::take(t);\nlet _: u16 = t.0.wrapping_add(1);'),
             dict(id='encode',when='window',body='let _: [u8; 2] = api::encode(8);'),
             dict(id='archive',when='archive',body='let _ = api::historical();'),
         ],
@@ -105,7 +105,9 @@ def check_sets(report, frontier, expected):
                 root=node['on' if bits[node['var']] else 'off']
             if root==1:
                 got[row['candidate']].add((row['client'],bits))
-    require(got==expected,'reported regression set differs from the mutation model')
+    for name in sorted(expected):
+        require(got[name]==expected[name],
+                f'{name}: unexpected {sorted(got[name]-expected[name])}, missing {sorted(expected[name]-got[name])}')
     require({c['id'] for c in frontier['candidates']}==set(expected),'missing revision')
     for candidate in frontier['candidates']:
         name=candidate['id']
