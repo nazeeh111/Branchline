@@ -218,8 +218,8 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     profile=family['clients'][ci]['source_partition']
                     require(d['mode'].get('share_features') and c.get('source') and r['role']=='direct'
                             and not r['items'] and profile['barrier'] is None,'invalid source projection')
-                    for guard,root in profile['guards'].items():
-                        require(holds(root,mask)==expression(guard,names[mask])==expression(guard,r['local']),
+                    for guard,node_id in profile['guards'].items():
+                        require(holds(node_id,mask)==expression(guard,names[mask])==expression(guard,r['local']),
                                 'projected source reads different cfg decisions')
                 elif fact['kind']=='features':
                     require(d['mode'].get('share_features') and c.get('project') and r['role']=='direct'

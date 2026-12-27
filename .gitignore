@@ -14,3 +14,4 @@
 /evaluation/findings/migration-check/
 /evaluation/findings/**/report.html
 /evaluation/results/*-branchline-*/report.html
+/evaluation/findings-ci/

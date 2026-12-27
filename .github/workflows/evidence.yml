@@ -9,7 +9,7 @@ on:
       kind:
         type: choice
         required: true
-        options: [native, screenshots, benchmark, history]
+        options: [native, screenshots, benchmark, history, discovery]
 permissions: {}
 jobs:
   archive:
@@ -34,6 +34,7 @@ jobs:
             screenshots) workflow=ci; artifact=results-ubuntu-24.04-stable ;;
             benchmark) workflow=evaluate; artifact=paired-evidence ;;
             history) workflow=history; artifact=published-downstreams ;;
+            discovery) workflow=discovery; artifact=discovery-evidence ;;
             *) exit 2 ;;
           esac
           test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
@@ -81,10 +82,21 @@ jobs:
                       summary = json.loads(archive.read('summary.json'))
                       assert summary['repetitions'] == 3 and summary['summary']['primary']['builds'] == 1920
                       print(archive.read('RESULTS.md').decode())
+                  elif kind == 'discovery':
+                      for name in ('arrayvec','bytes','once_cell','itoa','semver','base64'):
+                          report = json.loads(archive.read(name+'/check/report.json'))
+                          assert report['evidence_version'] == 2 and not report['study']['disagreements']
+                          print(name,report['counts'])
+                      assert json.loads(archive.read('ryu/discovery.json'))['probes']==0
+                      assert json.loads(archive.read('base64/legacy/report.json'))['counts']['regressions']==1
+                      assert json.loads(archive.read('api-lints.json'))['tool']=='cargo-semver-checks 0.52.0'
                   elif kind == 'history':
                       for name, n in [('prost-reflect',8), ('protoc-gen-prost',1)]:
                           report = json.loads(archive.read(name+'/report.json'))
+                          assert report['evidence_version']==2
                           assert report['counts']['direct'] == 3 * n
+                          for w in report['comparisons'][0]['witnesses']:
+                              assert any(c['scope']=='project' and c['verified'] for c in w['causes'])
                           assert report['counts']['regressions'] == n
                           assert report['counts']['unresolved_comparisons'] == 0
                           print(name, report['counts'])
