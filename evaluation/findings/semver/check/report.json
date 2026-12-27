@@ -1,0 +1,363 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.0.26",
+      "client": "d000-inherent-shadow",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 3,
+          "attribution_error": null,
+          "before": 2,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0061",
+            "column": 30,
+            "file": "lib.rs",
+            "label": "",
+            "line": 4,
+            "message": "this method takes 1 argument but 0 arguments were supplied",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": null,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": false
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 2,
+    "cargo_checks": 4,
+    "classified": 2,
+    "direct": 2,
+    "projected": 0,
+    "regressions": 1,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-inherent-shadow",
+        "needs_direct": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-inherent-shadow",
+          "probes": [
+            "d000-inherent-shadow"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "semver",
+      "probes": [
+        {
+          "body": "trait Extension { fn cmp_precedence(&self); }\nimpl Extension for api::Version { fn cmp_precedence(&self) {} }\nlet _ = |v: &api::Version| v.cmp_precedence();",
+          "id": "d000-inherent-shadow",
+          "origin": {
+            "after": "src/lib.rs:475-480",
+            "before": "src/lib.rs:162-168",
+            "rule": "inherent-shadow",
+            "symbol": "api::Version::cmp_precedence"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.0.16",
+          "path": "../../corpus/semver-1.0.16"
+        },
+        {
+          "id": "v1.0.26",
+          "path": "../../corpus/semver-1.0.26"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-inherent-shadow"
+        ],
+        "barrier": "item or implementation",
+        "body": "trait Extension { fn cmp_precedence(&self); }\nimpl Extension for api::Version { fn cmp_precedence(&self) {} }\nlet _ = |v: &api::Version| v.cmp_precedence();",
+        "id": 0
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 13918,
+      "id": 0,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.16",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0061",
+          "column": 30,
+          "file": "lib.rs",
+          "label": "",
+          "line": 4,
+          "message": "this method takes 1 argument but 0 arguments were supplied",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 16554,
+      "id": 1,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.26",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3913,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.16",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0061",
+          "column": 30,
+          "file": "lib.rs",
+          "label": "",
+          "line": 4,
+          "message": "this method takes 1 argument but 0 arguments were supplied",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 3832,
+      "id": 3,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.26",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

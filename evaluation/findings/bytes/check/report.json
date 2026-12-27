@@ -1,0 +1,1379 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.5.0",
+      "client": "d000-slice-impl-inference",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 13,
+          "attribution_error": null,
+          "before": 12,
+          "causes": [
+            {
+              "control": 14,
+              "edit": "remove impl BufMut for & mut [core :: mem :: MaybeUninit < u8 >]",
+              "file": "src/buf/buf_mut.rs",
+              "first": 1422,
+              "intervention": 15,
+              "last": 1455,
+              "restored": 16,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0790",
+            "column": 21,
+            "file": "lib.rs",
+            "label": "cannot call associated function of trait",
+            "line": 3,
+            "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.5.0",
+      "client": "d001-slice-impl-inference",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 22,
+          "attribution_error": null,
+          "before": 21,
+          "causes": [
+            {
+              "control": 23,
+              "edit": "remove impl BufMut for & mut [core :: mem :: MaybeUninit < u8 >]",
+              "file": "src/buf/buf_mut.rs",
+              "first": 1422,
+              "intervention": 24,
+              "last": 1455,
+              "restored": 25,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0790",
+            "column": 21,
+            "file": "lib.rs",
+            "label": "cannot call associated function of trait",
+            "line": 3,
+            "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+            "query": 1
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 1,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 4,
+    "builds": 4,
+    "cargo_checks": 16,
+    "classified": 4,
+    "direct": 0,
+    "projected": 4,
+    "regressions": 2,
+    "rustc_refinements": 10,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-slice-impl-inference",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d001-slice-impl-inference",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-slice-impl-inference",
+          "probes": [
+            "d000-slice-impl-inference"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d001-slice-impl-inference",
+          "probes": [
+            "d001-slice-impl-inference"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "bytes",
+      "probes": [
+        {
+          "body": "use api::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+          "id": "d000-slice-impl-inference",
+          "origin": {
+            "after": "src/buf/buf_mut.rs:1422-1455",
+            "before": "src/buf/buf_mut.rs:1386-1420",
+            "rule": "slice-impl-inference",
+            "symbol": "api::BufMut"
+          },
+          "when": "true"
+        },
+        {
+          "body": "use api::buf::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+          "id": "d001-slice-impl-inference",
+          "origin": {
+            "after": "src/buf/buf_mut.rs:1422-1455",
+            "before": "src/buf/buf_mut.rs:1386-1420",
+            "rule": "slice-impl-inference",
+            "symbol": "api::buf::BufMut"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.4.0",
+          "path": "../../corpus/bytes-1.4.0"
+        },
+        {
+          "id": "v1.5.0",
+          "path": "../../corpus/bytes-1.5.0"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-slice-impl-inference"
+        ],
+        "barrier": null,
+        "body": "use api::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-slice-impl-inference"
+        ],
+        "barrier": null,
+        "body": "use api::buf::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+        "id": 1
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 14591,
+      "id": 0,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 4,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 4,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        },
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 10,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 10,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 17692,
+      "id": 1,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 4,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 4,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 1349,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 4,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 4,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1906,
+      "id": 3,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3555,
+      "id": 4,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 4367,
+      "id": 5,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 4587,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 3307,
+      "id": 7,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0599",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "method not found in `&mut [_]`",
+          "line": 3,
+          "message": "no method named `put_u8` found for mutable reference `&mut [_]` in the current scope",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 2212,
+      "id": 8,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 1,
+          "file": "lib.rs",
+          "label": "not found in this scope",
+          "line": 4,
+          "message": "cannot find value `buf` in this scope",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 1314,
+      "id": 9,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 685,
+      "id": 10,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 1766,
+      "id": 11,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 5777,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 3755,
+      "id": 13,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 18086,
+      "id": 14,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 16954,
+      "id": 15,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 16856,
+      "id": 16,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0599",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "method not found in `&mut [_]`",
+          "line": 3,
+          "message": "no method named `put_u8` found for mutable reference `&mut [_]` in the current scope",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 2621,
+      "id": 17,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 1,
+          "file": "lib.rs",
+          "label": "not found in this scope",
+          "line": 4,
+          "message": "cannot find value `buf` in this scope",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1940,
+      "id": 18,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1470,
+      "id": 19,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1261,
+      "id": 20,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "reduce",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 4139,
+      "id": 21,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.4.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 6101,
+      "id": 22,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 18348,
+      "id": 23,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 13288,
+      "id": 24,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0790",
+          "column": 21,
+          "file": "lib.rs",
+          "label": "cannot call associated function of trait",
+          "line": 3,
+          "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut [_]`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 15368,
+      "id": 25,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.5.0",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 4,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 5,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 6,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 7,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 3,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

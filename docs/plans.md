@@ -63,7 +63,7 @@ branchline check .branchline/proposed/plan.json --attribute --out .branchline/ch
 
 Discovery visits up to 32 upstream feature vectors and retains at most 256 hypotheses. It looks at public paths, methods, primitive function signatures, enum variants and selected trait impl interactions. `--shadow` also synthesizes local extension-trait conflicts. No proposals or an incomplete search yields exit 3. Read `discovery.json` before using a generated plan. A proposal only becomes a finding if its baseline compiles and its failure is reproduced.
 
-`branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
+`branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. The [pinned nightly driver](../compiler/README.md) accepts `--driver PATH` and verifies individual compiler reads. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
 
 ## CI
 

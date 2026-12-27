@@ -1,0 +1,1153 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.0.1",
+      "client": "d000-copy-removed",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 13,
+          "attribution_error": null,
+          "before": 12,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0382",
+            "column": 66,
+            "file": "lib.rs",
+            "label": "value used here after move",
+            "line": 2,
+            "message": "use of moved value: `value`",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.0.1",
+      "client": "d001-export-removed",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 15,
+          "attribution_error": null,
+          "before": 14,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0432",
+            "column": 5,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "unresolved import `api::fmt`",
+            "query": 1
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 1,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.0.1",
+      "client": "d002-export-removed",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 17,
+          "attribution_error": null,
+          "before": 16,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0432",
+            "column": 5,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "unresolved import `api::write`",
+            "query": 2
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0002",
+          "query": 2,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 6,
+    "builds": 6,
+    "cargo_checks": 14,
+    "classified": 6,
+    "direct": 0,
+    "projected": 6,
+    "regressions": 3,
+    "rustc_refinements": 4,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-copy-removed",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d001-export-removed",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "2": 1
+        },
+        "id": "d002-export-removed",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-copy-removed",
+          "probes": [
+            "d000-copy-removed"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d001-export-removed",
+          "probes": [
+            "d001-export-removed"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d002-export-removed",
+          "probes": [
+            "d002-export-removed"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "itoa",
+      "probes": [
+        {
+          "body": "let _ = |value: api::Buffer| { let _first = value; let _second = value; };",
+          "id": "d000-copy-removed",
+          "origin": {
+            "after": "src/lib.rs:57-59",
+            "before": "src/lib.rs:110-112",
+            "rule": "copy-removed",
+            "symbol": "api::Buffer"
+          },
+          "when": "true"
+        },
+        {
+          "body": "use api::fmt as _;",
+          "id": "d001-export-removed",
+          "origin": {
+            "after": null,
+            "before": "src/lib.rs:95-98",
+            "rule": "export-removed",
+            "symbol": "api::fmt"
+          },
+          "when": "true"
+        },
+        {
+          "body": "use api::write as _;",
+          "id": "d002-export-removed",
+          "origin": {
+            "after": null,
+            "before": "src/lib.rs:84-91",
+            "rule": "export-removed",
+            "symbol": "api::write"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.4.8",
+          "path": "../../corpus/itoa-0.4.8"
+        },
+        {
+          "id": "v1.0.1",
+          "path": "../../corpus/itoa-1.0.1"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-copy-removed"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::Buffer| { let _first = value; let _second = value; };",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-export-removed"
+        ],
+        "barrier": null,
+        "body": "use api::fmt as _;",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "d002-export-removed"
+        ],
+        "barrier": null,
+        "body": "use api::write as _;",
+        "id": 2
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 6166,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "unresolved import `api::fmt`",
+          "query": 1
+        },
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 11,
+          "message": "unresolved import `api::write`",
+          "query": 2
+        },
+        {
+          "code": "E0382",
+          "column": 66,
+          "file": "lib.rs",
+          "label": "value used here after move",
+          "line": 3,
+          "message": "use of moved value: `value`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 7145,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0382",
+          "column": 66,
+          "file": "lib.rs",
+          "label": "value used here after move",
+          "line": 3,
+          "message": "use of moved value: `value`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 909,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "unresolved import `api::fmt`",
+          "query": 1
+        },
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "unresolved import `api::write`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 1835,
+      "id": 3,
+      "items": [
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "unresolved import `api::fmt`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1031,
+      "id": 4,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "unresolved import `api::write`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 1382,
+      "id": 5,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3119,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2893,
+      "id": 7,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 1900,
+      "id": 8,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0382",
+          "column": 66,
+          "file": "lib.rs",
+          "label": "value used here after move",
+          "line": 2,
+          "message": "use of moved value: `value`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 4488,
+      "id": 9,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "unresolved import `api::fmt`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 2544,
+      "id": 10,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "unresolved import `api::write`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 2724,
+      "id": 11,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3560,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0382",
+          "column": 66,
+          "file": "lib.rs",
+          "label": "value used here after move",
+          "line": 2,
+          "message": "use of moved value: `value`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 2804,
+      "id": 13,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2904,
+      "id": 14,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "unresolved import `api::fmt`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 2991,
+      "id": 15,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2649,
+      "id": 16,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0432",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "unresolved import `api::write`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 5059,
+      "id": 17,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 6,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 7,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 8,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 9,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 11,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 5,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

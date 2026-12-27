@@ -2,11 +2,17 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Correctness and design](docs/design.md) · [Reproduce the evaluation](evaluation/README.md)
+[Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Historical breaks](evaluation/FINDINGS.md) · [Compiler queries](compiler/README.md) · [Design](docs/design.md) · [Evaluation](evaluation/README.md)
 
-Branchline is an experimental Rust compiler extension and CLI. It uses Cargo's compiler-wrapper interface. Stable Rust works for checks. Automatic API discovery and query profiling need nightly. Use trusted code, since Cargo can run build scripts and procedural macros.
+Branchline is an experimental Rust compiler extension and CLI. The default Cargo wrapper works on stable Rust. The optional nightly driver reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also need nightly. Use trusted code, since Cargo can run build scripts and procedural macros.
 
-## A real example
+## A patch release that broke two published crates
+
+[Branchline reproduced a historical regression](evaluation/FINDINGS.md#nine-builds-broken-by-a-patch-release) in `prost-types` using the original `protoc-gen-prost` and `prost-reflect` packages. All nine tested configurations passed on 0.11.6, failed on 0.11.7 and passed again on 0.11.8. Each failure reduced to `use prost_types::compiler;`. Restoring the visibility of that module fixed each reproduction.
+
+Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-source-compatibility-hazards-from-additive-changes) in bytes and once_cell. In each case, adding a trait implementation changed what an existing Rust program meant.
+
+## Reading the configuration map
 
 In a generated consumer of `arrayvec`, `ArrayString::<16>::new().as_ref().len()` builds on 0.7.4. On 0.7.6 an extra `AsRef<Path>` implementation makes the receiver ambiguous when `std` is enabled. The [known upstream report](https://github.com/bluss/arrayvec/issues/276) describes the same inference problem.
 
@@ -18,6 +24,10 @@ In a generated consumer of `arrayvec`, `ArrayString::<16>::new().as_ref().len()`
 | Failure condition | never | `std && text` |
 
 Here `std` is forwarded to the library. `text` activates the downstream call. The other six flags enable distinct downstream code. The [independent Cargo control](evaluation/results/arrayvec-cargo-1.json) and [cargo-hack sweep](evaluation/results/arrayvec-hack-1.json) check every assignment. These are constructed downstream configurations, not a census of projects on crates.io.
+
+![Offline report for arrayvec showing 64 regressed and 192 retained assignments, with the failing Rust statement and replay commands](docs/arrayvec.png)
+
+Each square represents a downstream feature combination. The highlighted example has both `std` and `text` enabled. Turn either off to recover a build that passes.
 
 ## Try the example
 
@@ -48,6 +58,10 @@ The [three-trial Linux evaluation](https://github.com/nazeeh111/Branchline/actio
 | Including the itoa major migration | 1,920 | 28.81× | 12.61× |
 
 These are median paired rates of configurations verified per CPU-hour. The large itoa case contributes 1,024 of the 1,920 builds. On bytes alone the gain over batched Cargo was 4.24×. See [all workloads](evaluation/results/linux/RESULTS.md) and [per-trial CPU times](evaluation/results/linux/summary.json). Whole Cargo projects use the direct path and should not be expected to see the same gains.
+
+## What sharing looks like inside rustc
+
+The [native driver experiment](compiler/README.md) made 41 guarded reads of 29 distinct compiler owners in successful batches. All 12 repeated requests returned the same type-check and borrow-check objects within their sessions. On the incremental pass, rustc loaded three type-check results from earlier revisions. Both modes matched all 120 ordinary Cargo checks. The throughput figures above use the stable wrapper with profiling disabled.
 
 ## What is checked
 

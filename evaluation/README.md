@@ -1,6 +1,6 @@
 # Reproduce a result
 
-Use Python 3.12+, Rust 1.82+, Cargo and cargo-hack. The control runs used cargo-hack 0.6.39. Work from a fresh checkout. The first command fetches the upstream tag archives listed in [the corpus lock](corpus.lock.json), checks SHA-256 and package identities, and refuses to overwrite changed files. It accepts an archive cache with `--cache DIR`.
+Start with the [historical cases](FINDINGS.md) for evidence on published libraries and generated client failures. Use Python 3.12+, Rust 1.82+, Cargo and cargo-hack. The control runs used cargo-hack 0.6.39. Work from a fresh checkout. The first command fetches the upstream tag and crates.io archives listed in [the corpus lock](corpus.lock.json), checks SHA-256 and package identities, and refuses to overwrite changed files. It accepts an archive cache with `--cache DIR`.
 
 ```sh
 python3 evaluation/fetch.py arrayvec
@@ -35,6 +35,16 @@ The primary group contains four generated families. Three use compatible version
 - `semver.py` runs cargo-semver-checks on default-feature rustdoc JSON with a fixed minor-release lint threshold. It is an API comparison and has no equivalent downstream-throughput metric.
 
 The workload files describe reproducible generated clients. They do not purport to count real projects affected. `once_cell.json` intentionally retains an early caller whose `Lazy` type is ambiguous even on the baseline. `once_cell-clean.json` supplies the missing type annotation. Report both outcomes.
+
+## Check a known patch regression with published downstreams
+
+The [published downstreams workflow](../.github/workflows/history.yml) reruns the exact `prost-types` test on Ubuntu with Rust 1.94.0. The registry checksums in `corpus.lock.json` include the yanked version 0.11.7. The script downloads archives directly to reproduce history. It never adds that release to Branchline’s dependencies. `history.py` fills Cargo’s registry cache in a temporary project before starting the offline comparison. The [result](FINDINGS.md) counts 27 whole builds, separate from the throughput benchmark.
+
+```sh
+python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost
+cargo build --locked --bin branchline
+python3 evaluation/history.py work/published --binary target/debug/branchline --replay
+```
 
 ## Real library controls
 

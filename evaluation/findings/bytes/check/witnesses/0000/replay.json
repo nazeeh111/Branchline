@@ -1,0 +1,39 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0790",
+    "message": "cannot call associated function on trait without specifying the corresponding `impl` type",
+    "label": "cannot call associated function of trait",
+    "file": "lib.rs",
+    "line": 3,
+    "column": 21,
+    "query": 0
+  },
+  "before": 12,
+  "after": 13,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [
+    {
+      "file": "src/buf/buf_mut.rs",
+      "first": 1422,
+      "last": 1455,
+      "edit": "remove impl BufMut for & mut [core :: mem :: MaybeUninit < u8 >]",
+      "control": 14,
+      "intervention": 15,
+      "restored": 16,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

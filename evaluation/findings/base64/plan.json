@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "base64",
+  "revisions": [
+    {
+      "id": "v0.21.7",
+      "path": "../../corpus/base64-0.21.7"
+    },
+    {
+      "id": "v0.22.0",
+      "path": "../../corpus/base64-0.22.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-unit-variant",
+      "when": "true",
+      "body": "let _: api::DecodeError = api::DecodeError::InvalidLength;",
+      "origin": {
+        "rule": "unit-variant",
+        "symbol": "api::DecodeError::InvalidLength",
+        "before": "src/decode.rs:19-19",
+        "after": "src/decode.rs:21-21"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-unit-variant",
+      "support": "true",
+      "probes": [
+        "d000-unit-variant"
+      ]
+    }
+  ]
+}

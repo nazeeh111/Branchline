@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "package": "itoa",
+  "revisions": [
+    {
+      "id": "v0.4.8",
+      "path": "../../corpus/itoa-0.4.8"
+    },
+    {
+      "id": "v1.0.1",
+      "path": "../../corpus/itoa-1.0.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-copy-removed",
+      "when": "true",
+      "body": "let _ = |value: api::Buffer| { let _first = value; let _second = value; };",
+      "origin": {
+        "rule": "copy-removed",
+        "symbol": "api::Buffer",
+        "before": "src/lib.rs:110-112",
+        "after": "src/lib.rs:57-59"
+      }
+    },
+    {
+      "id": "d001-export-removed",
+      "when": "true",
+      "body": "use api::fmt as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::fmt",
+        "before": "src/lib.rs:95-98",
+        "after": null
+      }
+    },
+    {
+      "id": "d002-export-removed",
+      "when": "true",
+      "body": "use api::write as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::write",
+        "before": "src/lib.rs:84-91",
+        "after": null
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-copy-removed",
+      "support": "true",
+      "probes": [
+        "d000-copy-removed"
+      ]
+    },
+    {
+      "id": "d001-export-removed",
+      "support": "true",
+      "probes": [
+        "d001-export-removed"
+      ]
+    },
+    {
+      "id": "d002-export-removed",
+      "support": "true",
+      "probes": [
+        "d002-export-removed"
+      ]
+    }
+  ]
+}

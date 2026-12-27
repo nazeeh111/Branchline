@@ -1,0 +1,28 @@
+{
+  "path": "witnesses/0000",
+  "query": null,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0061",
+    "message": "this method takes 1 argument but 0 arguments were supplied",
+    "label": "",
+    "file": "lib.rs",
+    "line": 4,
+    "column": 30,
+    "query": 0
+  },
+  "before": 2,
+  "after": 3,
+  "statement_minimal": false,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

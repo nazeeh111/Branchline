@@ -1,0 +1,28 @@
+{
+  "path": "witnesses/0000",
+  "query": null,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `DecodeError`, found enum constructor",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 27,
+    "query": 0
+  },
+  "before": 2,
+  "after": 3,
+  "statement_minimal": false,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

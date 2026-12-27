@@ -1,0 +1,590 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.7.6",
+      "client": "d000-as-ref-inference",
+      "regressed": {
+        "count": 1,
+        "minimum": [
+          "std"
+        ],
+        "root": 2,
+        "when": "std"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [
+          "std"
+        ],
+        "root": 2,
+        "when": "std"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 5,
+          "attribution_error": null,
+          "before": 4,
+          "causes": [
+            {
+              "control": 6,
+              "edit": "remove impl AsRef < Path > for ArrayString < CAP >",
+              "file": "src/array_string.rs",
+              "first": 506,
+              "intervention": 7,
+              "last": 511,
+              "restored": 8,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "std"
+            ],
+            "root": 2,
+            "when": "std"
+          },
+          "diagnostic": {
+            "code": "E0282",
+            "column": 55,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [
+            "std"
+          ],
+          "mask": 1,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 2,
+    "builds": 2,
+    "cargo_checks": 9,
+    "classified": 2,
+    "direct": 0,
+    "projected": 2,
+    "regressions": 1,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 2
+        },
+        "id": "d000-as-ref-inference",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [
+            "std"
+          ],
+          "root": 2,
+          "when": "std"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      }
+    ],
+    "forward": {
+      "std": 2
+    },
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-as-ref-inference",
+          "probes": [
+            "d000-as-ref-inference"
+          ],
+          "support": "(std)"
+        }
+      ],
+      "default_features": false,
+      "features": [
+        "std"
+      ],
+      "forward": {
+        "std": "std"
+      },
+      "package": "arrayvec",
+      "probes": [
+        {
+          "body": "let _ = |value: api::ArrayString<16>| { let _ = value.as_ref().len(); };",
+          "id": "d000-as-ref-inference",
+          "origin": {
+            "after": "src/array_string.rs:507-511",
+            "before": "src/array_string.rs:491-494",
+            "rule": "as-ref-inference",
+            "symbol": "api::ArrayString"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.7.4",
+          "path": "../../corpus/arrayvec-0.7.4"
+        },
+        {
+          "id": "v0.7.6",
+          "path": "../../corpus/arrayvec-0.7.6"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-as-ref-inference"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::ArrayString<16>| { let _ = value.as_ref().len(); };",
+        "id": 0
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [
+        "std"
+      ],
+      "root": 2,
+      "when": "std"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 10923,
+      "id": 0,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 55,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 14747,
+      "id": 1,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 4130,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 55,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 3224,
+      "id": 3,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2298,
+      "id": 4,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 55,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 5710,
+      "id": 5,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 55,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 19074,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 10011,
+      "id": 7,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 55,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 8743,
+      "id": 8,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 2,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 3,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      2
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 2,
+        "revision": 0,
+        "support": 2,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "fail"
+          }
+        ],
+        "failed": 2,
+        "passed": 0,
+        "revision": 1,
+        "support": 2,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

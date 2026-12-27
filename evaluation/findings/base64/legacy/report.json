@@ -1,0 +1,365 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.22.0",
+      "client": "d000-unit-variant",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 3,
+          "attribution_error": null,
+          "before": 2,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 27,
+            "file": "lib.rs",
+            "label": "expected `DecodeError`, found enum constructor",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": null,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": false
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 2,
+    "cargo_checks": 4,
+    "classified": 2,
+    "direct": 2,
+    "projected": 0,
+    "regressions": 1,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-unit-variant",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-unit-variant",
+          "probes": [
+            "d000-unit-variant"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "base64",
+      "probes": [
+        {
+          "body": "let _: api::DecodeError = api::DecodeError::InvalidLength;",
+          "id": "d000-unit-variant",
+          "origin": {
+            "after": "src/decode.rs:21-21",
+            "before": "src/decode.rs:19-19",
+            "rule": "unit-variant",
+            "symbol": "api::DecodeError::InvalidLength"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.21.7",
+          "path": "../../corpus/base64-0.21.7"
+        },
+        {
+          "id": "v0.22.0",
+          "path": "../../corpus/base64-0.22.0"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-unit-variant"
+        ],
+        "barrier": null,
+        "body": "let _: api::DecodeError = api::DecodeError::InvalidLength;",
+        "id": 0
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": false,
+    "direct": true,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 20269,
+      "id": 0,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.21.7",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 27,
+          "file": "lib.rs",
+          "label": "expected `DecodeError`, found enum constructor",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 18154,
+      "id": 1,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.22.0",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3873,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.21.7",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 27,
+          "file": "lib.rs",
+          "label": "expected `DecodeError`, found enum constructor",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 6233,
+      "id": 3,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.22.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.79.0-nightly (ffa9cf99a 2024-06-03)\nrelease: 1.79.0-nightly\ncommit-hash: ffa9cf99a594e59032757403d4c780b46dc2c43a\ncommit-date: 2024-06-03\nhost: aarch64-apple-darwin\nlibgit2: 1.7.2 (sys:0.18.3 vendored)\nlibcurl: 8.14.1 (sys:0.4.72+curl-8.6.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 1.1.1w  11 Sep 2023\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.79.0-nightly (e60d66433 2024-06-10) (1.79.0.0)\nbinary: rustc\ncommit-hash: e60d664335cf0d09f4139712830581271982c403\ncommit-date: 2024-06-10\nhost: aarch64-apple-darwin\nrelease: 1.79.0-nightly\nLLVM version: 17.0.1"
+  },
+  "version": "0.1.0"
+}

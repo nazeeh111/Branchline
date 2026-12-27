@@ -1,0 +1,28 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0382",
+    "message": "use of moved value: `value`",
+    "label": "value used here after move",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 66,
+    "query": 0
+  },
+  "before": 12,
+  "after": 13,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

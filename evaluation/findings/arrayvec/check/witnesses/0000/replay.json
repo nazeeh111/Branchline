@@ -1,0 +1,43 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 2,
+    "count": 1,
+    "when": "std",
+    "minimum": [
+      "std"
+    ]
+  },
+  "mask": 1,
+  "features": [
+    "std"
+  ],
+  "diagnostic": {
+    "code": "E0282",
+    "message": "type annotations needed",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 55,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [
+    {
+      "file": "src/array_string.rs",
+      "first": 506,
+      "last": 511,
+      "edit": "remove impl AsRef < Path > for ArrayString < CAP >",
+      "control": 6,
+      "intervention": 7,
+      "restored": 8,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

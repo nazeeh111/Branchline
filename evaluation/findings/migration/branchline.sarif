@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.4.8 → v1.0.1 on host breaks serde_json-1.0.39 when !raw_value. E0425: cannot find function `write` in crate `itoa`"
+          },
+          "properties": {
+            "code": "E0425",
+            "column": 15,
+            "condition": 2,
+            "diagnosticFile": "ser.rs",
+            "line": 1641,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.4.8 → v1.0.1 on host breaks serde_json-1.0.39 when raw_value. E0425: cannot find function `write` in crate `itoa`"
+          },
+          "properties": {
+            "code": "E0425",
+            "column": 15,
+            "condition": 3,
+            "diagnosticFile": "ser.rs",
+            "line": 1641,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Branchline",
+          "rules": [
+            {
+              "id": "branchline.break",
+              "shortDescription": {
+                "text": "Downstream build regression"
+              }
+            },
+            {
+              "id": "branchline.unresolved",
+              "shortDescription": {
+                "text": "Incomplete comparison"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "semver",
+  "revisions": [
+    {
+      "id": "v1.0.16",
+      "path": "../../corpus/semver-1.0.16"
+    },
+    {
+      "id": "v1.0.26",
+      "path": "../../corpus/semver-1.0.26"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-inherent-shadow",
+      "when": "true",
+      "body": "trait Extension { fn cmp_precedence(&self); }\nimpl Extension for api::Version { fn cmp_precedence(&self) {} }\nlet _ = |v: &api::Version| v.cmp_precedence();",
+      "origin": {
+        "rule": "inherent-shadow",
+        "symbol": "api::Version::cmp_precedence",
+        "before": "src/lib.rs:162-168",
+        "after": "src/lib.rs:475-480"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-inherent-shadow",
+      "support": "true",
+      "probes": [
+        "d000-inherent-shadow"
+      ]
+    }
+  ]
+}

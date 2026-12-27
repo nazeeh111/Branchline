@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+client = { path = "../../../../../corpus/serde_json-migration-1.0.39", package = "serde_json", default-features = true }
+
+[patch.crates-io]
+"itoa" = { path = "../../../../../corpus/itoa-0.4.8" }
+
+[features]
+"raw_value" = ["client/raw_value"]

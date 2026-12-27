@@ -1,0 +1,39 @@
+{
+  "path": "witnesses/0001",
+  "query": null,
+  "condition": {
+    "root": 3,
+    "count": 1,
+    "when": "raw_value",
+    "minimum": [
+      "raw_value"
+    ]
+  },
+  "mask": 1,
+  "features": [
+    "raw_value"
+  ],
+  "diagnostic": {
+    "code": "E0425",
+    "message": "cannot find function `write` in crate `itoa`",
+    "label": "not found in `itoa`",
+    "file": "ser.rs",
+    "line": 1641,
+    "column": 15,
+    "query": null
+  },
+  "before": 12,
+  "after": 13,
+  "statement_minimal": false,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": {
+    "before": 14,
+    "after": 15,
+    "source_file": "ser.rs",
+    "source_line": 1641,
+    "call": "itoa::write(&mut Vec::<u8>::new(), 1u8)",
+    "path": "witnesses/0001/minimal"
+  }
+}

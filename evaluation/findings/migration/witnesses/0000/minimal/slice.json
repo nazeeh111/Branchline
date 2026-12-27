@@ -1,0 +1,8 @@
+{
+  "before": 10,
+  "after": 11,
+  "source_file": "ser.rs",
+  "source_line": 1641,
+  "call": "itoa::write(&mut Vec::<u8>::new(), 1u8)",
+  "path": "witnesses/0000/minimal"
+}

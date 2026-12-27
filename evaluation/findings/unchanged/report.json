@@ -1,0 +1,456 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.0.15",
+      "client": "serde_json-1.0.145",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 4,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 4,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 8,
+    "cargo_checks": 8,
+    "classified": 8,
+    "direct": 8,
+    "projected": 0,
+    "regressions": 0,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 0,
+  "family": {
+    "clients": [
+      {
+        "demands": {},
+        "id": "serde_json-1.0.145",
+        "needs_direct": {
+          "count": 4,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 4,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 1,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 2,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 4,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 2,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 2,
+        "var": 0
+      },
+      {
+        "off": 2,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "serde_json-1.0.145",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "serde_json",
+            "path": "../corpus/serde_json-1.0.145"
+          },
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "forward": {},
+      "package": "itoa",
+      "probes": [],
+      "revisions": [
+        {
+          "id": "v1.0.1",
+          "path": "../corpus/itoa-1.0.1"
+        },
+        {
+          "id": "v1.0.15",
+          "path": "../corpus/itoa-1.0.15"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [],
+    "supported": {
+      "count": 4,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 154675,
+      "id": 0,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 69939,
+      "id": 1,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 46729,
+      "id": 2,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45243,
+      "id": 3,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 35278,
+      "id": 4,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 41975,
+      "id": 5,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45138,
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 46986,
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 6,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "direct",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "direct",
+            "query": null,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 6,
+            "kind": "direct",
+            "query": null,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "direct",
+            "query": null,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "direct",
+            "query": null,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

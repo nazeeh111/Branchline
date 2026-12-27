@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "once_cell",
+  "revisions": [
+    {
+      "id": "v1.20.2",
+      "path": "../../corpus/once_cell-1.20.2"
+    },
+    {
+      "id": "v1.21.0",
+      "path": "../../corpus/once_cell-1.21.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::race::OnceBox<u32>| { let _: &api::race::OnceBox<u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::race::OnceBox",
+        "before": "src/race.rs:301-304",
+        "after": "src/race.rs:443-450"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

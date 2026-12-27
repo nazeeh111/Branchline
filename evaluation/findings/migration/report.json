@@ -1,0 +1,1072 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.0.1",
+      "client": "serde_json-1.0.39",
+      "regressed": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 9,
+          "attribution_error": null,
+          "before": 8,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 2,
+            "when": "!raw_value"
+          },
+          "diagnostic": {
+            "code": "E0425",
+            "column": 15,
+            "file": "ser.rs",
+            "label": "not found in `itoa`",
+            "line": 1641,
+            "message": "cannot find function `write` in crate `itoa`",
+            "query": null
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 11,
+            "before": 10,
+            "call": "itoa::write(&mut Vec::<u8>::new(), 1u8)",
+            "path": "witnesses/0000/minimal",
+            "source_file": "ser.rs",
+            "source_line": 1641
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 13,
+          "attribution_error": null,
+          "before": 12,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "raw_value"
+            ],
+            "root": 3,
+            "when": "raw_value"
+          },
+          "diagnostic": {
+            "code": "E0425",
+            "column": 15,
+            "file": "ser.rs",
+            "label": "not found in `itoa`",
+            "line": 1641,
+            "message": "cannot find function `write` in crate `itoa`",
+            "query": null
+          },
+          "features": [
+            "raw_value"
+          ],
+          "mask": 1,
+          "path": "witnesses/0001",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 15,
+            "before": 14,
+            "call": "itoa::write(&mut Vec::<u8>::new(), 1u8)",
+            "path": "witnesses/0001/minimal",
+            "source_file": "ser.rs",
+            "source_line": 1641
+          },
+          "statement_minimal": false
+        }
+      ]
+    },
+    {
+      "candidate": "v1.0.1",
+      "client": "serde_json-1.0.72",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 8,
+    "cargo_checks": 16,
+    "classified": 8,
+    "direct": 8,
+    "projected": 0,
+    "regressions": 2,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {},
+        "id": "serde_json-1.0.39",
+        "needs_direct": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {},
+        "id": "serde_json-1.0.72",
+        "needs_direct": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "serde_json-1.0.39",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "serde_json",
+            "path": "../corpus/serde_json-migration-1.0.39"
+          },
+          "support": "true"
+        },
+        {
+          "id": "serde_json-1.0.72",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "serde_json",
+            "path": "../corpus/serde_json-migration-1.0.72"
+          },
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "raw_value"
+      ],
+      "forward": {},
+      "package": "itoa",
+      "probes": [],
+      "revisions": [
+        {
+          "id": "v0.4.8",
+          "path": "../corpus/itoa-0.4.8"
+        },
+        {
+          "id": "v1.0.1",
+          "path": "../corpus/itoa-1.0.1"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [],
+    "supported": {
+      "count": 2,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 131941,
+      "id": 0,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 34704,
+      "id": 1,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 54836,
+      "id": 2,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.4.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 47688,
+      "id": 3,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.4.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1641,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1650,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1659,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1668,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1677,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1686,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1695,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1704,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 32505,
+      "id": 4,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1641,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1650,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1659,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1668,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1677,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1686,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1695,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1704,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 40504,
+      "id": 5,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 33639,
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.72 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 32344,
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 7216,
+      "id": 8,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1641,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1650,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1659,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1668,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1677,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1686,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1695,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1704,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 36042,
+      "id": 9,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3419,
+      "id": 10,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "lib.rs",
+          "label": "not found in `itoa`",
+          "line": 2,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 5360,
+      "id": 11,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 0.4.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 7985,
+      "id": 12,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.39 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1641,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1650,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1659,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1668,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1677,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1686,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1695,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        },
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "ser.rs",
+          "label": "not found in `itoa`",
+          "line": 1704,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 37091,
+      "id": 13,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 1763,
+      "id": 14,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.4.8",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0425",
+          "column": 15,
+          "file": "lib.rs",
+          "label": "not found in `itoa`",
+          "line": 2,
+          "message": "cannot find function `write` in crate `itoa`",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 4010,
+      "id": 15,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "direct",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "direct",
+            "query": null,
+            "run": 4,
+            "status": "fail"
+          },
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 5,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 2,
+            "kind": "direct",
+            "query": null,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 3,
+            "kind": "direct",
+            "query": null,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

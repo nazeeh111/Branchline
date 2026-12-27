@@ -1,0 +1,28 @@
+{
+  "path": "witnesses/0002",
+  "query": 2,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0432",
+    "message": "unresolved import `api::write`",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 5,
+    "query": 2
+  },
+  "before": 16,
+  "after": 17,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

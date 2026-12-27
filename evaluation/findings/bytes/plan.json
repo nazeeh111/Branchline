@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "package": "bytes",
+  "revisions": [
+    {
+      "id": "v1.4.0",
+      "path": "../../corpus/bytes-1.4.0"
+    },
+    {
+      "id": "v1.5.0",
+      "path": "../../corpus/bytes-1.5.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-slice-impl-inference",
+      "when": "true",
+      "body": "use api::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+      "origin": {
+        "rule": "slice-impl-inference",
+        "symbol": "api::BufMut",
+        "before": "src/buf/buf_mut.rs:1386-1420",
+        "after": "src/buf/buf_mut.rs:1422-1455"
+      }
+    },
+    {
+      "id": "d001-slice-impl-inference",
+      "when": "true",
+      "body": "use api::buf::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);",
+      "origin": {
+        "rule": "slice-impl-inference",
+        "symbol": "api::buf::BufMut",
+        "before": "src/buf/buf_mut.rs:1386-1420",
+        "after": "src/buf/buf_mut.rs:1422-1455"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-slice-impl-inference",
+      "support": "true",
+      "probes": [
+        "d000-slice-impl-inference"
+      ]
+    },
+    {
+      "id": "d001-slice-impl-inference",
+      "support": "true",
+      "probes": [
+        "d001-slice-impl-inference"
+      ]
+    }
+  ]
+}

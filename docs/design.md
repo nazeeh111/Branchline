@@ -1,6 +1,6 @@
 # Guarded compiler queries
 
-Branchline answers a finite question. For each downstream consumer, target and assignment allowed by its support predicate, does the generated or explicitly selected library still check? It compares a baseline to each candidate separately. The reusable units are isolated downstream items. The tool does not enumerate arbitrary Rust programs.
+Branchline answers a finite question. For each downstream consumer, target and assignment allowed by its support predicate, does the generated or explicitly selected library still check? It compares a baseline to each candidate separately. The reusable units are isolated downstream items. The tool does not enumerate arbitrary Rust programs. One assignment selects a set of local features. A guard is the Boolean expression identifying exactly those assignments where a fact applies.
 
 ## Where work is shared
 
@@ -31,7 +31,7 @@ The same shortcut is available for statement deletion trials. Final witnesses al
 
 The normal path shares the baseline and interns equal demands per upstream context. Distinct physical revisions get separate Cargo checks. The experimental `--incremental` path creates a private compiler cache per target, upstream request vector and ordered item list. It gives an isolated generated carrier a stable working directory and logical identity across revisions. Only a check-only leaf with no extern inputs can also receive a stable logical crate identity. No such artifact is used by ordinary witness replays.
 
-rustc still owns red-green invalidation. Branchline does not declare an internal query green or force a cached answer. It can observe query-provider and incremental-load events with nightly self-profiling. Different compilers can invalidate more or fewer queries. Treat the lane as experimental and combine it with `--audit`. A configuration disagreement invalidates the affected projection. Use separate processes for different toolchains.
+rustc still owns red-green invalidation. Branchline does not declare an internal query green or force a cached answer. It can observe query-provider and incremental-load events with nightly self-profiling. Different compilers can invalidate more or fewer queries. Treat the lane as experimental and combine it with `--audit`. The [optional pinned driver](../compiler/README.md) queries both type checking and borrow checking during the compiler’s after-analysis callback and records one receipt per client demand. Rustc validates reuse. The guard constrains projection of the answer. An audit collects all predictions before it invalidates any. A failed or unavailable audit of a known projection moves the affected compiler context to unresolved for every consumer sharing that target and revision. Direct observations keep their own status. Use separate processes for different toolchains.
 
 ## Locating a cause
 
@@ -47,4 +47,4 @@ rustc still owns red-green invalidation. Branchline does not declare an internal
 
 ## Upstream path
 
-A compiler-native design would attach a guard to every read edge, including negative name lookups, trait selection, macro expansion, target and environment inputs. A new revision would validate the ordered read trace, split on the first changed observation and join only semantically equal outcomes. Diagnostics would retain world-specific spans. Untracked dependencies and side effects would force singleton execution. This remains an upstream design, beyond the shipped wrapper. The current CLI already compares up to 63 proposed checkouts against one baseline regardless of who or what authored them.
+A compiler-native design would attach a guard to every read edge, including negative name lookups, trait selection, macro expansion, target and environment inputs. A new revision would validate the ordered read trace, split on the first changed observation and join only semantically equal outcomes. Diagnostics would retain world-specific spans. Untracked dependencies and side effects would force singleton execution. The shipped driver tracks reads at the function boundary. Guarding the compiler’s internal dependency graph remains an upstream research problem. The current CLI already compares up to 63 proposed checkouts against one baseline regardless of who or what authored them.
