@@ -1,0 +1,42 @@
+name: Archive verified evidence
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the exact paired artifact and attach it to the release draft
+        run: |
+          set -euo pipefail
+          zip=branchline-0.1.0-linux-evaluation.zip
+          sha=50baf63eb4825f13c2137f6a7ab30d912c31c6d8dc706f19be8a96fa619a4785
+          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh run view 52145007681 --json conclusion --jq .conclusion)" = success
+          gh api "repos/$GH_REPO/actions/artifacts/17990865667/zip" > "$zip"
+          echo "$sha  $zip" | sha256sum --check
+          python3 - "$zip" <<'PY'
+          import json, pathlib, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              assert archive.testzip() is None
+              assert archive.read('commit.txt').decode().strip()=='bbc2d7d15aeeaab71c2c4466e1953f1a49f86756'
+              for name in archive.namelist():
+                  path=pathlib.PurePosixPath(name)
+                  assert not path.is_absolute() and '..' not in path.parts
+                  data=archive.read(name)
+                  for marker in (b'github_pat_', b'ghp_', b'BEGIN PRIVATE KEY', b'/home/runner/', b'/Users/'):
+                      assert marker not in data, name
+              summary=json.loads(archive.read('summary.json'))
+              assert summary['repetitions']==3 and summary['summary']['primary']['builds']==1920
+              print(archive.read('RESULTS.md').decode())
+          PY
+          gh release upload v0.1.0 "$zip"
+          test "$(gh release view v0.1.0 --json assets --jq '.assets[]|select(.name=="branchline-0.1.0-linux-evaluation.zip")|.digest')" = "sha256:$sha"
