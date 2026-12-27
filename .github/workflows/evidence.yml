@@ -9,7 +9,7 @@ on:
       kind:
         type: choice
         required: true
-        options: [native, screenshots, benchmark, history, discovery]
+        options: [native, screenshots, benchmark, history, discovery, revisions]
 permissions: {}
 jobs:
   archive:
@@ -35,6 +35,7 @@ jobs:
             benchmark) workflow=evaluate; artifact=paired-evidence ;;
             history) workflow=history; artifact=published-downstreams ;;
             discovery) workflow=discovery; artifact=discovery-evidence ;;
+            revisions) workflow=revisions; artifact=revision-family ;;
             *) exit 2 ;;
           esac
           test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
@@ -82,6 +83,12 @@ jobs:
                       summary = json.loads(archive.read('summary.json'))
                       assert summary['repetitions'] == 3 and summary['summary']['primary']['builds'] == 1920
                       print(archive.read('RESULTS.md').decode())
+                  elif kind == 'revisions':
+                      assert not any('profiles/' in n for n in archive.namelist())
+                      result = json.loads(archive.read('summary.json'))
+                      assert len(result['regressions']) == 16
+                      assert result['incremental']['checks']['audits'] == 544
+                      print(result)
                   elif kind == 'discovery':
                       for name in ('arrayvec','bytes','once_cell','itoa','semver','base64'):
                           report = json.loads(archive.read(name+'/check/report.json'))
