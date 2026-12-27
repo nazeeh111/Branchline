@@ -265,3 +265,31 @@ fn rejects_malformed_contracts_before_cargo() {
         );
     }
 }
+
+#[test]
+fn direct_checks_each_revision_even_for_an_identical_path() {
+    let f = Fixture::new();
+    let path = f.plan(json!({"revisions":[
+        {"id":"old","path":"old"}, {"id":"copy","path":"old"}
+    ]}));
+    let report = f.run(&path, "direct", 0, &["--direct"]);
+    assert_eq!(report["counts"]["direct"], 2);
+    assert_eq!(report["runs"].as_array().unwrap().len(), 2);
+    let projected = f.run(&path, "shared", 0, &[]);
+    assert_eq!(projected["runs"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn excessive_aggregate_is_rejected_before_any_build() {
+    let f = Fixture::new();
+    let features: Vec<_> = (0..48).map(|i| format!("v{i}")).collect();
+    let consumers: Vec<_> = (0..256).map(|i| json!({"id":format!("c{i}")})).collect();
+    let revisions: Vec<_> = (0..64)
+        .map(|i| json!({"id":format!("r{i}"),"path":"old"}))
+        .collect();
+    let plan=f.plan(json!({"features":features,"consumers":consumers,"revisions":revisions,
+        "targets":["host","i686-unknown-linux-gnu","wasm32-unknown-unknown","aarch64-apple-darwin"]}));
+    let result = exe().arg("plan").arg(plan).output().unwrap();
+    assert_eq!(result.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("supported build count"));
+}

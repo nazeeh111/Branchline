@@ -123,7 +123,8 @@ impl Runner {
         requested: &[String],
         local: &[String],
     ) -> Result<Option<Run>> {
-        if !self.settings.refine
+        if self.settings.driver.is_some()
+            || !self.settings.refine
             || self.settings.query_profile
             || self.settings.incremental
             || !matches!(b.role, "batch" | "reduce")
@@ -196,6 +197,7 @@ impl Runner {
             detail: (status == Status::Unknown)
                 .then(|| format!("rustc refinement incomplete (exit {exit:?})")),
             wrapper: false,
+            compiler_reads: None,
             lane: None,
             compiler_parent: Some(parent.id),
             elapsed_ms: begin.elapsed().as_millis(),

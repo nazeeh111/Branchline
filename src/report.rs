@@ -104,15 +104,25 @@ fn sarif(f: &Family, rows: &[Comparison]) -> Value {
     for row in rows {
         for w in &row.witnesses {
             let d = &w.diagnostic;
-            issues.push(json!({
+            let mut result = json!({
                 "ruleId":"branchline.break","level":"error",
                 "message":{"text":format!("{} → {} on {} breaks {} when {}. {}: {}",f.plan.revisions[0].id,row.candidate,row.target,row.client,w.condition.when,d.code,d.message)},
-                "locations":[{"physicalLocation":{
+                "properties":{"condition":w.condition.root,"query":w.query,"code":d.code,
+                    "diagnosticFile":d.file,"line":d.line,"column":d.column}
+            });
+            // A whole project can point outside the report. Never attribute
+            // a downstream diagnostic to the generated dependency harness.
+            if f.clients
+                .iter()
+                .any(|c| c.id == row.client && c.project.is_none() && c.source.is_none())
+                && d.file == "lib.rs"
+            {
+                result["locations"] = json!([{"physicalLocation":{
                     "artifactLocation":{"uri":format!("{}/after/src/lib.rs",w.path)},
                     "region":{"startLine":d.line.max(1),"startColumn":d.column.max(1)}
-                }}],
-                "properties":{"condition":w.condition.root,"query":w.query,"code":d.code}
-            }));
+                }}]);
+            }
+            issues.push(result);
         }
         if row.unresolved.count > 0 {
             issues.push(json!({"ruleId":"branchline.unresolved","level":"warning",
@@ -158,7 +168,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
     let report = json!({
         "schema":"branchline/1","version":env!("CARGO_PKG_VERSION"),"exit":exit,
         "toolchain":{"rustc":version("rustc")?,"cargo":version("cargo")?},
-        "mode":{"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
+        "mode":{"native_driver":ctrl.driver.is_some(),"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
             "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
             "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
         "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,

@@ -23,6 +23,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
   --incremental         Route corresponding revision batches through one rustc cache
+  --driver PATH         Use the pinned nightly driver for guarded rustc queries
   --profile-queries     Record rustc query events (requires nightly)
   --online              Allow Cargo network access (offline by default)
   --cargo-only          Ask Cargo to drive even small refinement checks
@@ -118,6 +119,7 @@ fn run() -> Result<i32> {
                     "--direct" => s.direct = true,
                     "--audit" => s.audit = true,
                     "--profile-queries" => s.query_profile = true,
+                    "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
                     "--attribute" => s.attribute = true,
                     "--online" => s.online = true,
@@ -131,8 +133,25 @@ fn run() -> Result<i32> {
                     _ => return Err(format!("unknown option {arg}").into()),
                 }
             }
-            if s.direct && (s.audit || s.query_profile) {
-                return Err("--direct excludes --audit and --profile-queries".into());
+            if s.direct && (s.audit || s.query_profile || s.driver.is_some() || s.incremental) {
+                return Err(
+                    "--direct excludes --audit, --driver, --incremental and --profile-queries"
+                        .into(),
+                );
+            }
+            if let Some(driver) = &s.driver {
+                let actual = compiler::version(compiler::path_string(driver)?)?;
+                let expected = compiler::version("rustc")?;
+                for key in ["commit-hash: ", "host: "] {
+                    let required = expected
+                        .lines()
+                        .find(|s| s.starts_with(key))
+                        .ok_or("unidentified rustc")?;
+                    if !actual.lines().any(|line| line == required) {
+                        return Err("the driver and active rustc must match exactly".into());
+                    }
+                }
+                s.refine = false;
             }
             if s.timeout == 0 {
                 return Err("timeout must be positive".into());

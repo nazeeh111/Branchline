@@ -30,6 +30,8 @@ pub struct World {
     pub failed: Id,
     pub unresolved: Id,
     pub direct: Id,
+    /// Do not discard the original facts when a later audit invalidates them.
+    pub quarantined: Id,
     pub facts: Vec<Fact>,
 }
 
@@ -44,6 +46,7 @@ impl World {
             failed: NO,
             unresolved: NO,
             direct: NO,
+            quarantined: NO,
             facts: vec![],
         }
     }
@@ -78,6 +81,17 @@ impl World {
         self.unresolved = bdd.minus(self.support, known);
         debug_assert_eq!(bdd.minus(covered, self.support), NO);
         debug_assert_eq!(bdd.minus(self.support, covered), NO);
+    }
+
+    fn quarantine(&mut self, bdd: &mut Bdd, context: Id, reason: &str) {
+        let affected = bdd.and(context, self.support);
+        let projected = bdd.minus(affected, self.direct);
+        let zone = bdd.minus(projected, self.quarantined);
+        self.quarantined = bdd.or(self.quarantined, zone);
+        self.passed = bdd.minus(self.passed, zone);
+        self.failed = bdd.minus(self.failed, zone);
+        self.unresolved = bdd.or(self.unresolved, zone);
+        self.issue(zone, reason);
     }
 }
 
@@ -144,13 +158,26 @@ fn fused(
     t: usize,
     mask: u64,
     ids: Vec<usize>,
-    empty: bool,
+    demands: &[(usize, Option<usize>, Id)],
 ) -> Result<BTreeMap<Option<usize>, Proof>> {
+    let empty = demands.iter().any(|(_, query, _)| query.is_none());
     let mut proofs = BTreeMap::new();
     let mut work: Vec<_> = ids.chunks(128).map(|s| s.to_vec()).collect();
     let mut pass = None;
     while let Some(batch) = work.pop() {
-        let run = runner.check(f, Build::new(r, t, mask, batch.clone(), "batch"))?;
+        let mut build = Build::new(r, t, mask, batch.clone(), "batch");
+        if runner.settings.driver.is_some() {
+            for &(client, item, guard) in demands {
+                if let Some(query) = item.filter(|q| batch.contains(q)) {
+                    build.demands.push(crate::compiler::native::Demand {
+                        query,
+                        client,
+                        guard,
+                    });
+                }
+            }
+        }
+        let run = runner.check(f, build)?;
         let mut proof = Proof::new(runner, run);
         if proof.status == Status::Fail {
             let diagnostics = &runner.runs[run.unwrap()].diagnostics;
@@ -258,7 +285,6 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
             // add no query. An empty carrier still needs dependency evidence.
             let mut demands = vec![];
             let mut items = BTreeSet::new();
-            let mut empty = false;
             for (ci, c) in f.clients.iter().enumerate() {
                 let region = f.bdd.and(context, c.support);
                 let eligible = f.bdd.minus(region, c.unsafe_region);
@@ -276,12 +302,11 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
                     silent = f.bdd.minus(silent, guard);
                 }
                 if silent != NO {
-                    empty = true;
                     demands.push((ci, None, silent));
                 }
             }
             if !demands.is_empty() {
-                groups.push((mask, items.into_iter().collect::<Vec<_>>(), demands, empty));
+                groups.push((mask, items.into_iter().collect::<Vec<_>>(), demands));
             }
         }
     }
@@ -290,7 +315,8 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
         // same revision selected by several proposals is evaluated only once.
         let mut seen = BTreeMap::new();
         for r in 0..f.paths.len() {
-            if let Some(&first) = seen.get(&f.paths[r]) {
+            let declared = f.plan.revisions[r].path.as_os_str();
+            if let Some(&first) = seen.get(declared) {
                 let first: usize = first;
                 for ci in 0..f.clients.len() {
                     let mut w = study.worlds[first + ci].clone();
@@ -299,15 +325,17 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
                 }
                 continue;
             }
-            seen.insert(f.paths[r].clone(), study.worlds.len());
+            if !runner.settings.direct {
+                seen.insert(declared.to_owned(), study.worlds.len());
+            }
             let mut worlds: Vec<_> = f
                 .clients
                 .iter()
                 .enumerate()
                 .map(|(ci, c)| World::new(ci, r, t, c.support))
                 .collect();
-            for (mask, items, demands, empty) in &groups {
-                let proofs = fused(f, runner, r, t, *mask, items.clone(), *empty)?;
+            for (mask, items, demands) in &groups {
+                let proofs = fused(f, runner, r, t, *mask, items.clone(), demands)?;
                 for &(ci, q, g) in demands {
                     let kind = if q.is_some() { "item" } else { "empty" };
                     worlds[ci].facts.push(proofs[&q].fact(g, q, kind));
@@ -336,7 +364,7 @@ pub fn audit(f: &mut Family, runner: &mut Runner, study: &mut Study) -> Result<(
         return Ok(());
     }
     let mut limit = runner.settings.max_direct;
-    for w in &mut study.worlds {
+    for w in &study.worlds {
         let mut pending = f.bdd.minus(w.support, w.direct);
         while pending != NO && limit > 0 && runner.left() > 0 {
             let mask = f.bdd.minimum(pending).unwrap();
@@ -362,29 +390,76 @@ pub fn audit(f: &mut Family, runner: &mut Runner, study: &mut Study) -> Result<(
                 observed,
                 run,
             });
-            if predicted != Status::Unknown && observed != predicted {
-                // Quarantine the whole projection, not just this witness. An
-                // invalid independence assumption might affect sibling worlds.
-                let context = f.context(mask);
-                if observed != Status::Unknown {
-                    study.disagreements += 1;
-                }
-                let zone = f.bdd.and(context, w.support);
-                w.passed = f.bdd.minus(w.passed, zone);
-                w.failed = f.bdd.minus(w.failed, zone);
-                w.unresolved = f.bdd.or(w.unresolved, zone);
-                w.issue(
-                    zone,
-                    if observed == Status::Unknown {
-                        "audit incomplete"
-                    } else {
-                        "audit disagreed"
-                    },
-                );
-            }
             limit -= 1;
         }
         study.skipped_audits += f.bdd.count(pending);
     }
+    reconcile(f, study);
     Ok(())
+}
+
+// Collect every prediction against the original model before invalidating a
+// shared compiler context. A mismatch can affect other clients of that batch.
+fn reconcile(f: &mut Family, study: &mut Study) {
+    let mut bad = BTreeMap::new();
+    for a in &study.audit {
+        if a.predicted == Status::Unknown || a.predicted == a.observed {
+            continue;
+        }
+        let disagreement = a.observed != Status::Unknown;
+        study.disagreements += usize::from(disagreement);
+        let context = f.context(a.mask);
+        let key = (a.revision, a.target, context);
+        *bad.entry(key).or_insert(false) |= disagreement;
+    }
+    for ((revision, target, context), disagreed) in bad {
+        let reason = if disagreed {
+            "audit disagreed"
+        } else {
+            "audit incomplete"
+        };
+        for w in &mut study.worlds {
+            if w.target == target && f.paths[w.revision] == f.paths[revision] {
+                w.quarantine(&mut f.bdd, context, reason);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn audit_is_order_independent_and_quarantines_all_batch_consumers() {
+        let mut f = Family::load(std::path::Path::new("examples/pulse/plan.json")).unwrap();
+        let mut study = Study::default();
+        for (idx, c) in f.clients.iter().enumerate() {
+            let mut w = World::new(idx, 0, 0, c.support);
+            w.passed = c.support;
+            study.worlds.push(w);
+        }
+        let context = f.context(0);
+        let direct = f.bdd.point(8);
+        study.worlds[1].direct = direct;
+        for (mask, observed) in [(0, Status::Unknown), (2, Status::Fail), (8, Status::Fail)] {
+            study.audit.push(Audit {
+                client: 0,
+                revision: 0,
+                target: 0,
+                mask,
+                predicted: Status::Pass,
+                observed,
+                run: 0,
+            });
+        }
+        reconcile(&mut f, &mut study);
+        assert_eq!(study.disagreements, 2);
+        assert_eq!(study.worlds[0].unresolved, context);
+        let affected = f.bdd.and(context, f.clients[1].support);
+        let zone = f.bdd.minus(affected, direct);
+        assert_eq!(study.worlds[1].quarantined, zone);
+        assert!(f.bdd.holds(study.worlds[1].passed, 8));
+        assert!(f.bdd.holds(study.worlds[0].passed, 1));
+        assert_eq!(study.worlds[0].facts.len(), 1);
+    }
 }

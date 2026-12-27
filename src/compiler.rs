@@ -1,5 +1,6 @@
 //! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
 //! Probes such as rustc -vV are passed through without instrumentation.
+pub mod native;
 mod refine;
 use crate::{model::Family, Result};
 use serde::{Deserialize, Serialize};
@@ -18,6 +19,7 @@ const REQUEST: &str = "BRANCHLINE_COMPILER_REQUEST";
 #[derive(Serialize, Deserialize)]
 struct Request {
     selected: Vec<usize>,
+    driver: Option<PathBuf>,
     profile: Option<PathBuf>,
     lane: Option<PathBuf>,
     package: PathBuf,
@@ -32,14 +34,24 @@ pub fn wrapper() -> Result<Option<i32>> {
     let mut args = env::args_os().skip(1);
     let compiler = args.next().ok_or("wrapper missing compiler")?;
     let args = args.collect::<Vec<_>>();
-    let mut cmd = Command::new(compiler);
-    cmd.env_remove(REQUEST);
     let req: Request = serde_json::from_slice(&fs::read(path)?)?;
     let subject = args
         .windows(2)
         .any(|a| a[0] == "--crate-name" && a[1] == SUBJECT)
         && env::var_os("CARGO_MANIFEST_DIR").as_deref().map(Path::new)
             == req.source.parent().and_then(Path::parent);
+    let mut cmd = match (&req.driver, subject) {
+        (Some(driver), true) => {
+            let mut driver = Command::new(driver);
+            driver.env(
+                "BRANCHLINE_QUERY_DIR",
+                req.receipt.parent().ok_or("no query directory")?,
+            );
+            driver
+        }
+        _ => Command::new(compiler),
+    };
+    cmd.env_remove(REQUEST);
     // A leaf may adopt a stable logical identity only in this private, check-only
     // target tree. No ordinary Cargo build, artifact consumer or dependency graph
     // with a second external crate ever sees the rewritten metadata.
@@ -92,7 +104,7 @@ pub fn wrapper() -> Result<Option<i32>> {
         }) {
             return Err("compiler root does not match the query carrier".into());
         }
-        if req.profile.is_none() && req.lane.is_none() {
+        if req.profile.is_none() && req.lane.is_none() && req.driver.is_none() {
             if let Some(call) = refine::Invocation::capture(&cmd, &args) {
                 fs::write(
                     req.receipt.with_file_name("compiler.json"),
@@ -201,6 +213,8 @@ pub struct Run {
     pub diagnostics: Vec<Diagnostic>,
     pub detail: Option<String>,
     pub wrapper: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub compiler_reads: Option<Vec<native::Read>>,
     pub compiler_parent: Option<usize>,
     pub lane: Option<usize>,
     pub elapsed_ms: u128,
@@ -240,6 +254,7 @@ pub struct Settings {
     pub max_witnesses: usize,
     pub timeout: u64,
     pub query_profile: bool,
+    pub driver: Option<PathBuf>,
     pub incremental: bool,
     pub online: bool,
     pub direct: bool,
@@ -257,6 +272,7 @@ impl Default for Settings {
             max_witnesses: 64,
             timeout: 600,
             query_profile: false,
+            driver: None,
             incremental: false,
             online: false,
             direct: false,
@@ -281,6 +297,7 @@ pub struct Build<'a> {
     pub mask: u64,
     pub items: Vec<usize>,
     pub role: &'static str,
+    pub demands: Vec<native::Demand>,
     pub source: Option<&'a Path>,
     pub replacement: Option<&'a str>,
     pub package: Option<&'a Path>,
@@ -302,6 +319,7 @@ impl<'a> Build<'a> {
             mask,
             items,
             role,
+            demands: vec![],
             source: None,
             replacement: None,
             package: None,
@@ -690,8 +708,12 @@ impl Runner {
             } else {
                 None
             };
+            if self.settings.driver.is_some() {
+                native::write(&dir, &b.demands)?;
+            }
             let request = Request {
                 selected: b.items.clone(),
+                driver: self.settings.driver.clone(),
                 profile,
                 lane,
                 package: dep.to_owned(),
@@ -754,6 +776,7 @@ impl Runner {
             diagnostics: vec![],
             detail: unavailable,
             wrapper,
+            compiler_reads: None,
             compiler_parent: None,
             lane: lane_id,
             elapsed_ms: start.elapsed().as_millis(),
@@ -761,6 +784,15 @@ impl Runner {
         if run.detail.is_none() {
             let client = b.project.map(|p| p.path.as_path()).unwrap_or(&dir);
             classify(&mut run, &dir, dep, client, exit, &lines)?;
+        }
+        if self.settings.driver.is_some() && b.role == "batch" && run.status == Status::Pass {
+            match native::read(&dir, &b.demands) {
+                Ok(reads) => run.compiler_reads = Some(reads),
+                Err(e) => {
+                    run.status = Status::Unknown;
+                    run.detail = Some(format!("native compiler evidence incomplete: {e}"));
+                }
+            }
         }
         if let Some(save) = b.save {
             fs::create_dir_all(save.join("src"))?;

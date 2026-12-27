@@ -138,7 +138,22 @@ def validate(root, controls, execute, policy_limit=1_000_000):
     require(set(qid)==set(probes) and len(qid)==sum(len(q['aliases']) for q in queries),'missing probe aliases')
     for i,q in enumerate(queries):
         require(q['id']==i and all(probes[p]['body']==q['body'] for p in q['aliases']),'query alias mismatch')
+    read_set=set()
+    native=d['mode'].get('native_driver',False)
     for i,r in enumerate(runs):
+        if native and r['role']=='batch' and r['status']=='pass':
+            answers={}
+            for record in r['compiler_reads']:
+                q=record['query']
+                answer=(record['typed_nodes'],tuple(record['resolutions']))
+                require(q in r['items'] and record['shared']==(q in answers)
+                        and answers.setdefault(q,answer)==answer,'inconsistent native receipt')
+                key=(i,q,record['client'],record['guard'])
+                require(key not in read_set, 'duplicate native read')
+                read_set.add(key)
+            require(set(answers)==set(r['items']), 'missing native query evidence')
+        else:
+            require(r.get('compiler_reads') is None,'unexpected native evidence')
         require(r['id']==i and r['revision'] in revs and r['target'] in targets,'bad run reference')
         if r['status']=='fail':
             require(r['diagnostics'],'coded downstream diagnostic required')
@@ -169,6 +184,10 @@ def validate(root, controls, execute, policy_limit=1_000_000):
     expected_keys=set(itertools.product(range(len(clients)),range(len(revs)),range(len(targets))))
     world_results={}
     counters=Counter()
+    audit_predictions={}
+    audit_expected=set()
+    quarantines={}
+    direct_known=0
     for world in study['worlds']:
         ci,ri,ti=key=(world['client'],world['revision'],world['target'])
         require(key in expected_keys,'duplicate or extraneous world')
@@ -183,13 +202,9 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                 require(not facts and not states,'outside-support verdict')
                 continue
             require(len(states)==1 and facts,'missing or overlapping verdict')
-            statuses=set()
             present=set()
-            missing=False
             for fact in facts:
-                statuses.add(fact['status'])
                 if fact['status']=='unknown':
-                    missing=True
                     require(fact.get('reason'),'unexplained unknown')
                     continue
                 r=runs[fact['run']]
@@ -211,28 +226,61 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                         q=fact['query']
                         require(q in r['items'] and q in active[ci,mask] and queries[q]['barrier'] is None,'invalid demand')
                         present.add(q)
+                        if native and r['status']=='pass':
+                            require((r['id'],q,ci,fact['guard']) in read_set,'compiler evidence lacks this exact guard')
                         if r['status']=='fail':
                             require(r['items']==[q] and any(x['query']==q for x in r['diagnostics']),'unisolated failure')
                     else:
                         require(fact['kind']=='empty' and not active[ci,mask] and r['status']=='pass','invalid empty set')
-            require(missing or active[ci,mask]==present,'not every active body has evidence')
-            expected='failed' if 'fail' in statuses else 'unresolved' if missing else 'passed'
+            original=[f for f in facts if f.get('reason') not in ('audit incomplete','audit disagreed')]
+            require(original,'quarantine without original evidence')
+            statuses={f['status'] for f in original}
+            require('unknown' in statuses or active[ci,mask]==present,'not every active body has evidence')
+            predicted='fail' if 'fail' in statuses else 'unknown' if 'unknown' in statuses else 'pass'
+            direct=any(f['kind']=='direct' for f in original)
+            require(direct==holds(world['direct'],mask),'direct summary does not match facts')
+            if direct:
+                direct_known+=int(predicted!='unknown')
+            elif d['mode']['audit']:
+                audit_expected.add((key,mask))
+            audit_predictions[key,mask]=predicted
+            expected={'fail':'failed','pass':'passed','unknown':'unresolved'}[predicted]
+            quarantined=holds(world.get('quarantined',0),mask)
+            require(quarantined==(len(facts)>len(original)),'audit invalidation fact mismatch')
+            if quarantined:
+                require(not direct,'direct observation was invalidated')
+                quarantines[key,mask]=[f.get('reason') for f in facts if f not in original]
+                expected='unresolved'
             require(states==[expected],f'fact disagreement in {key}, mask {mask}')
             outcomes[mask]=expected
             counters[expected]+=1
         world_results[key]=outcomes
     require(not expected_keys,'missing worlds')
     audit_keys=set()
+    disputed=set()
+    mismatches=0
     for a in study['audit']:
         key=(a['client'],a['revision'],a['target'])
         require((key,a['mask']) not in audit_keys,'duplicate audit')
         audit_keys.add((key,a['mask']))
         r=runs[a['run']]
-        require(r['role']=='audit' and a['predicted']==a['observed']==r['status'] and
-                sorted(r['local'])==names[a['mask']], 'independent audit failed')
-    if d['mode']['audit']:
-        require(study['skipped_audits']==0 and len(audit_keys)+d['counts']['direct']==sum(counters.values()),
-                'incomplete audit')
+        ci,ri,ti=key
+        m=a['mask']
+        require((key,m) in audit_expected and a['predicted']==audit_predictions[key,m] and
+                r['role']=='audit' and a['observed']==r['status'] and r['revision']==revs[ri] and
+                r['target']==targets[ti] and sorted(r['local'])==names[m] and set(r['items'])==active[ci,m],
+                'inconsistent independent audit')
+        if a['predicted']!='unknown' and a['observed']!=a['predicted']:
+            mismatches+=int(a['observed']!='unknown')
+            disputed.add((plan['revisions'][ri]['path'],ti,tuple(r['requested'])))
+    require(study['skipped_audits']==len(audit_expected-audit_keys),'incorrect skipped audit count')
+    require(study['disagreements']==mismatches,'incorrect audit mismatch count')
+    for key,m in audit_expected:
+        _,ri,ti=key
+        requested=tuple(sorted(k for k,g in plan['forward'].items() if expression(g,names[m])))
+        if (plan['revisions'][ri]['path'],ti,requested) in disputed:
+            require((key,m) in quarantines,'audit disagreement credited a shared batch')
+    require(not quarantines or disputed,'unsupported quarantine')
     pairs={(ci,ri,ti) for ci,ri,ti in world_results if ri}
     tally=Counter()
     witnesses=0
@@ -295,6 +343,11 @@ def validate(root, controls, execute, policy_limit=1_000_000):
             check_region(row[key],region)
     require(not pairs,'missing comparison')
     counts=d['counts']
+    expected_exit=4 if mismatches else 1 if tally['regressed'] else 3 if (
+        tally['unresolved'] or study['skipped_audits'] or not counts['classified']) else 0
+    require(d['exit']==expected_exit,'incorrect exit status')
+    require(counts['direct']==direct_known and counts['projected']+direct_known==counts['classified']
+            and counts['audit_checks']==len(audit_keys), 'incorrect evidence totals')
     require(counts['regressions']==tally['regressed'] and counts['unresolved_comparisons']==tally['unresolved']
             and counts['builds']==sum(counters.values()) and counts['unknown_builds']==counters['unresolved']
             and counts['classified']==counters['passed']+counters['failed'] and counts['cargo_checks']==sum(r.get('compiler_parent') is None for r in runs)
@@ -303,6 +356,7 @@ def validate(root, controls, execute, policy_limit=1_000_000):
     out=dict(builds=dict(counters), comparisons=dict(tally), witnesses=witnesses, audits=len(study['audit']),
              checks=len(runs), controls=[])
     if controls:
+        require(not study['skipped_audits'] and not disputed,'incomplete audit in timed comparison')
         require(len(clients)==len(targets)==1 and not counters['unresolved'] and not tally['unresolved'],'incomplete or multi-client result')
         timing=json.loads((root/'timing.json').read_text())
         require(timing['report_sha256']==hashlib.sha256(report_path.read_bytes()).hexdigest(),'report digest mismatch')

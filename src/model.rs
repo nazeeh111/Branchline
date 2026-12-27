@@ -303,6 +303,17 @@ impl Family {
                 project,
             });
         }
+        // Every per-region count fits in 48 bits. A Cartesian product of
+        // consumers, revisions and targets may exceed JSON's u64 value range.
+        let assignments: u128 = clients
+            .iter()
+            .map(|c| u128::from(bdd.count(c.support)))
+            .sum();
+        if assignments * plan.revisions.len() as u128 * plan.targets.len() as u128
+            > u64::MAX as u128
+        {
+            return Err("supported build count exceeds u64; split the consumers or revisions into separate plans".into());
+        }
         Ok(Self {
             plan,
             paths,

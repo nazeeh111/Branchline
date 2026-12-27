@@ -1,0 +1,59 @@
+name: Native compiler queries
+on:
+  push:
+    paths:
+      - 'compiler/**'
+      - 'src/**'
+      - 'examples/pulse/**'
+      - 'evaluation/verify.py'
+      - 'evaluation/profile.py'
+      - '.github/workflows/native.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rustc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build a pinned rustc_driver extension
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev --component llvm-tools-preview
+          bash compiler/build.sh
+          cargo build --locked --bin branchline
+      - name: Query real type-check and borrow-check results across two consumers
+        run: |
+          set -euo pipefail
+          mkdir proof
+          git rev-parse HEAD > proof/commit.txt
+          for mode in plain incremental; do
+            flags=()
+            if [ "$mode" = incremental ]; then flags+=(--incremental); fi
+            code=0
+            target/debug/branchline check examples/pulse/plan.json --out "proof/$mode" \
+              --driver target/branchline-driver --audit --profile-queries "${flags[@]}" || code=$?
+            cat "proof/$mode/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            cat "proof/$mode/summary.md"
+            test "$code" = 1
+            python3 evaluation/verify.py "proof/$mode" --replay
+            python3 compiler/check.py "proof/$mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Save receipts without private compiler data
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: native-receipts
+          path: |
+            proof/commit.txt
+            proof/*/report.json
+            proof/*/summary.md
+            proof/*/events.json
+          retention-days: 30
+          if-no-files-found: warn
