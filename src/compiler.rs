@@ -643,8 +643,9 @@ impl Runner {
             f.bdd.features(b.mask)
         };
         let src = b.source.unwrap_or(Path::new("src/lib.rs"));
+        let standalone = b.is_slice();
         let alias = |manifest: String| {
-            if b.is_slice() {
+            if standalone {
                 manifest.replacen(
                     "\napi = ",
                     &format!("\n{} = ", f.plan.package.replace('-', "_")),

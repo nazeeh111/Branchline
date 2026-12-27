@@ -9,6 +9,7 @@ on:
       - 'evaluation/plans/prost-*.json'
       - 'evaluation/plans/protoc-gen-prost.json'
       - 'evaluation/corpus.lock.json'
+      - 'src/compiler.rs'
       - 'src/project.rs'
       - 'src/slice.rs'
       - 'src/cause.rs'
