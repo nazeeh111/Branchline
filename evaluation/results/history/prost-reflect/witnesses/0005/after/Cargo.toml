@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+client = { path = "../../../../../../corpus/prost-reflect-0.10.2", package = "prost-reflect", default-features = true }
+
+[patch.crates-io]
+"prost-types" = { path = "../../../../../../corpus/prost-types-0.11.7" }
+
+[features]
+"serde" = ["client/serde"]
+"derive" = ["client/derive"]
+"text-format" = ["client/text-format"]

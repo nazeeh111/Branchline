@@ -1,0 +1,8 @@
+{
+  "before": 5,
+  "after": 6,
+  "source_file": "lib.rs",
+  "source_line": 13,
+  "call": "use prost_types::compiler",
+  "path": "witnesses/0000/minimal"
+}

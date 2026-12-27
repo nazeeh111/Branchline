@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": null,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0603",
+    "message": "module `compiler` is private",
+    "label": "private module",
+    "file": "lib.rs",
+    "line": 13,
+    "column": 5,
+    "query": null
+  },
+  "before": 3,
+  "after": 4,
+  "statement_minimal": false,
+  "reductions": 0,
+  "causes": [
+    {
+      "file": "src/lib.rs",
+      "first": 15,
+      "last": 15,
+      "edit": "restore mod compiler",
+      "control": 7,
+      "intervention": 8,
+      "restored": 9,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": {
+    "before": 5,
+    "after": 6,
+    "source_file": "lib.rs",
+    "source_line": 13,
+    "call": "use prost_types::compiler",
+    "path": "witnesses/0000/minimal"
+  }
+}

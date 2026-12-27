@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (!serde && (!derive && !text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 4,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (serde && (!derive && !text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 8,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (!serde && (derive && !text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 11,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (!serde && (!derive && text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 17,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (serde && (derive && !text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 24,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (serde && (!derive && text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 28,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (!serde && (derive && text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 30,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        },
+        {
+          "level": "error",
+          "message": {
+            "text": "v0.11.6 → v0.11.7 on host breaks prost-reflect-0.10.2 when (serde && (derive && text-format)). E0603: module `compiler` is private"
+          },
+          "properties": {
+            "code": "E0603",
+            "column": 18,
+            "condition": 33,
+            "diagnosticFile": "wkt.rs",
+            "line": 45,
+            "query": null
+          },
+          "ruleId": "branchline.break"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Branchline",
+          "rules": [
+            {
+              "id": "branchline.break",
+              "shortDescription": {
+                "text": "Downstream build regression"
+              }
+            },
+            {
+              "id": "branchline.unresolved",
+              "shortDescription": {
+                "text": "Incomplete comparison"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

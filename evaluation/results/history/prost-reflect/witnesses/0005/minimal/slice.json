@@ -1,0 +1,8 @@
+{
+  "before": 61,
+  "after": 62,
+  "source_file": "wkt.rs",
+  "source_line": 45,
+  "call": "use prost_types::compiler",
+  "path": "witnesses/0005/minimal"
+}

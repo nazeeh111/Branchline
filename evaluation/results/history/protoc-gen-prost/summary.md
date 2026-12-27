@@ -1,0 +1,20 @@
+# Branchline · prost-types
+
+Baseline `v0.11.6`. Each row partitions the supported feature assignments for one consumer and target.
+
+| Candidate | Consumer | Target | Retained | Regressed | Repaired | Failing on both | Unresolved |
+|---|---|---|---:|---:|---:|---:|---:|
+| v0.11.7 | protoc-gen-prost-0.2.1 | host | 0 | 1 | 0 | 0 | 0 |
+| v0.11.8 | protoc-gen-prost-0.2.1 | host | 1 | 0 | 0 | 0 | 0 |
+
+## v0.11.7 / protoc-gen-prost-0.2.1 / host
+
+- `E0603` under `true` · [1 assignments](witnesses/0000/README.md)
+  - Verified by intervention at src/lib.rs lines 15–15 (restore mod compiler)
+
+## Evidence
+
+10 checks including reduction and replay. 0 independent audit checks, 0 disagreements, 0 skipped audits. Query guard IDs refer to `report.json`. The `@n` notation abbreviates long expressions.
+
+
+A retained result concerns only the declared consumer, compiler environment and `cargo check --lib`. It says nothing about linking, runtime behavior or unmodeled downstream code.

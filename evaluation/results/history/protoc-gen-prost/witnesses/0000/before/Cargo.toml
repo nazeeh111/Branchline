@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+client = { path = "../../../../../../corpus/protoc-gen-prost-0.2.1", package = "protoc-gen-prost", default-features = true }
+
+[patch.crates-io]
+"prost-types" = { path = "../../../../../../corpus/prost-types-0.11.6" }
+
+[features]

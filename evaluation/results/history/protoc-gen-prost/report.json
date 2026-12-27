@@ -1,0 +1,678 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.11.7",
+      "client": "protoc-gen-prost-0.2.1",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 4,
+          "attribution_error": null,
+          "before": 3,
+          "causes": [
+            {
+              "control": 7,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 8,
+              "last": 15,
+              "restored": 9,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 5,
+            "file": "lib.rs",
+            "label": "private module",
+            "line": 13,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 6,
+            "before": 5,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0000/minimal",
+            "source_file": "lib.rs",
+            "source_line": 13
+          },
+          "statement_minimal": false
+        }
+      ]
+    },
+    {
+      "candidate": "v0.11.8",
+      "client": "protoc-gen-prost-0.2.1",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 3,
+    "cargo_checks": 10,
+    "classified": 3,
+    "direct": 3,
+    "projected": 0,
+    "regressions": 1,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {},
+        "id": "protoc-gen-prost-0.2.1",
+        "needs_direct": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "protoc-gen-prost-0.2.1",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "protoc-gen-prost",
+            "path": "../corpus/protoc-gen-prost-0.2.1"
+          },
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "prost-types",
+      "probes": [],
+      "revisions": [
+        {
+          "id": "v0.11.6",
+          "path": "../corpus/prost-types-0.11.6"
+        },
+        {
+          "id": "v0.11.7",
+          "path": "../corpus/prost-types-0.11.7"
+        },
+        {
+          "id": "v0.11.8",
+          "path": "../corpus/prost-types-0.11.8"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 4813,
+      "id": 0,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "core.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "file_descriptor_set.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 823,
+      "id": 1,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 823,
+      "id": 2,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 205,
+      "id": 3,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "protoc-gen-prost 0.2.1 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 5,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 13,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "generator.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "core.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "file_descriptor_set.rs",
+          "label": "private module",
+          "line": 3,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 280,
+      "id": 4,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 482,
+      "id": 5,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 482,
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2808,
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2830,
+      "id": 8,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2804,
+      "id": 9,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "direct",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,50 @@
+{
+  "path": "witnesses/0001",
+  "query": null,
+  "condition": {
+    "root": 8,
+    "count": 1,
+    "when": "(serde && (!derive && !text-format))",
+    "minimum": [
+      "serde"
+    ]
+  },
+  "mask": 1,
+  "features": [
+    "serde"
+  ],
+  "diagnostic": {
+    "code": "E0603",
+    "message": "module `compiler` is private",
+    "label": "private module",
+    "file": "wkt.rs",
+    "line": 45,
+    "column": 18,
+    "query": null
+  },
+  "before": 31,
+  "after": 32,
+  "statement_minimal": false,
+  "reductions": 0,
+  "causes": [
+    {
+      "file": "src/lib.rs",
+      "first": 15,
+      "last": 15,
+      "edit": "restore mod compiler",
+      "control": 35,
+      "intervention": 36,
+      "restored": 37,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": {
+    "before": 33,
+    "after": 34,
+    "source_file": "wkt.rs",
+    "source_line": 45,
+    "call": "use prost_types::compiler",
+    "path": "witnesses/0001/minimal"
+  }
+}

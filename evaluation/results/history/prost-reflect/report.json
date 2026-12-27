@@ -1,0 +1,3699 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.11.7",
+      "client": "prost-reflect-0.10.2",
+      "regressed": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 25,
+          "attribution_error": null,
+          "before": 24,
+          "causes": [
+            {
+              "control": 28,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 29,
+              "last": 15,
+              "restored": 30,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 4,
+            "when": "(!serde && (!derive && !text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 27,
+            "before": 26,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0000/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 32,
+          "attribution_error": null,
+          "before": 31,
+          "causes": [
+            {
+              "control": 35,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 36,
+              "last": 15,
+              "restored": 37,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "serde"
+            ],
+            "root": 8,
+            "when": "(serde && (!derive && !text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "serde"
+          ],
+          "mask": 1,
+          "path": "witnesses/0001",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 34,
+            "before": 33,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0001/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 39,
+          "attribution_error": null,
+          "before": 38,
+          "causes": [
+            {
+              "control": 42,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 43,
+              "last": 15,
+              "restored": 44,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "derive"
+            ],
+            "root": 11,
+            "when": "(!serde && (derive && !text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "derive"
+          ],
+          "mask": 2,
+          "path": "witnesses/0002",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 41,
+            "before": 40,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0002/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 46,
+          "attribution_error": null,
+          "before": 45,
+          "causes": [
+            {
+              "control": 49,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 50,
+              "last": 15,
+              "restored": 51,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "text-format"
+            ],
+            "root": 17,
+            "when": "(!serde && (!derive && text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "text-format"
+          ],
+          "mask": 4,
+          "path": "witnesses/0003",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 48,
+            "before": 47,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0003/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 53,
+          "attribution_error": null,
+          "before": 52,
+          "causes": [
+            {
+              "control": 56,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 57,
+              "last": 15,
+              "restored": 58,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "serde",
+              "derive"
+            ],
+            "root": 24,
+            "when": "(serde && (derive && !text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "serde",
+            "derive"
+          ],
+          "mask": 3,
+          "path": "witnesses/0004",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 55,
+            "before": 54,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0004/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 60,
+          "attribution_error": null,
+          "before": 59,
+          "causes": [
+            {
+              "control": 63,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 64,
+              "last": 15,
+              "restored": 65,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "serde",
+              "text-format"
+            ],
+            "root": 28,
+            "when": "(serde && (!derive && text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "serde",
+            "text-format"
+          ],
+          "mask": 5,
+          "path": "witnesses/0005",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 62,
+            "before": 61,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0005/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 67,
+          "attribution_error": null,
+          "before": 66,
+          "causes": [
+            {
+              "control": 70,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 71,
+              "last": 15,
+              "restored": 72,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "derive",
+              "text-format"
+            ],
+            "root": 30,
+            "when": "(!serde && (derive && text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "derive",
+            "text-format"
+          ],
+          "mask": 6,
+          "path": "witnesses/0006",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 69,
+            "before": 68,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0006/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        },
+        {
+          "after": 74,
+          "attribution_error": null,
+          "before": 73,
+          "causes": [
+            {
+              "control": 77,
+              "edit": "restore mod compiler",
+              "file": "src/lib.rs",
+              "first": 15,
+              "intervention": 78,
+              "last": 15,
+              "restored": 79,
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [
+              "serde",
+              "derive",
+              "text-format"
+            ],
+            "root": 33,
+            "when": "(serde && (derive && text-format))"
+          },
+          "diagnostic": {
+            "code": "E0603",
+            "column": 18,
+            "file": "wkt.rs",
+            "label": "private module",
+            "line": 45,
+            "message": "module `compiler` is private",
+            "query": null
+          },
+          "features": [
+            "serde",
+            "derive",
+            "text-format"
+          ],
+          "mask": 7,
+          "path": "witnesses/0007",
+          "query": null,
+          "reductions": 0,
+          "slice": {
+            "after": 76,
+            "before": 75,
+            "call": "use prost_types::compiler",
+            "path": "witnesses/0007/minimal",
+            "source_file": "wkt.rs",
+            "source_line": 45
+          },
+          "statement_minimal": false
+        }
+      ]
+    },
+    {
+      "candidate": "v0.11.8",
+      "client": "prost-reflect-0.10.2",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 24,
+    "cargo_checks": 80,
+    "classified": 24,
+    "direct": 24,
+    "projected": 0,
+    "regressions": 8,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {},
+        "id": "prost-reflect-0.10.2",
+        "needs_direct": {
+          "count": 8,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 8,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 2,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 3,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 5,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 6,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 6,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 2,
+        "var": 1
+      },
+      {
+        "off": 10,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 2,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 5,
+        "var": 1
+      },
+      {
+        "off": 13,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 6,
+        "var": 0
+      },
+      {
+        "off": 5,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 16,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 2,
+        "var": 1
+      },
+      {
+        "off": 18,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 2,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 20,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 5,
+        "var": 1
+      },
+      {
+        "off": 22,
+        "on": 6,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 10,
+        "var": 0
+      },
+      {
+        "off": 18,
+        "on": 2,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 13,
+        "var": 0
+      },
+      {
+        "off": 22,
+        "on": 5,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 16,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 20,
+        "var": 0
+      },
+      {
+        "off": 22,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 18,
+        "var": 0
+      },
+      {
+        "off": 18,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 22,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "prost-reflect-0.10.2",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "prost-reflect",
+            "path": "../corpus/prost-reflect-0.10.2"
+          },
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "forward": {},
+      "package": "prost-types",
+      "probes": [],
+      "revisions": [
+        {
+          "id": "v0.11.6",
+          "path": "../corpus/prost-types-0.11.6"
+        },
+        {
+          "id": "v0.11.7",
+          "path": "../corpus/prost-types-0.11.7"
+        },
+        {
+          "id": "v0.11.8",
+          "path": "../corpus/prost-types-0.11.8"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [],
+    "supported": {
+      "count": 8,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": true,
+    "audit": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3352,
+      "id": 0,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2162,
+      "id": 1,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 726,
+      "id": 2,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 3875,
+      "id": 3,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 743,
+      "id": 4,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 879,
+      "id": 5,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 878,
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 879,
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 983,
+      "id": 8,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 697,
+      "id": 9,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 591,
+      "id": 10,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 1119,
+      "id": 11,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 698,
+      "id": 12,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 849,
+      "id": 13,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 727,
+      "id": 14,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 849,
+      "id": 15,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "direct",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 1013,
+      "id": 16,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 728,
+      "id": 17,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 621,
+      "id": 18,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 1164,
+      "id": 19,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 728,
+      "id": 20,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 879,
+      "id": 21,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 772,
+      "id": 22,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.8)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 879,
+      "id": 23,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.8",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 138,
+      "id": 24,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 591,
+      "id": 25,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 618,
+      "id": 26,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 482,
+      "id": 27,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2813,
+      "id": 28,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2799,
+      "id": 29,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2818,
+      "id": 30,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 139,
+      "id": 31,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 697,
+      "id": 32,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 33,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 34,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2818,
+      "id": 35,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2851,
+      "id": 36,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2798,
+      "id": 37,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 138,
+      "id": 38,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 591,
+      "id": 39,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 40,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 41,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2779,
+      "id": 42,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2802,
+      "id": 43,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2802,
+      "id": 44,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 139,
+      "id": 45,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 727,
+      "id": 46,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 47,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 48,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2830,
+      "id": 49,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2803,
+      "id": 50,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2801,
+      "id": 51,
+      "items": [],
+      "lane": null,
+      "local": [
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 140,
+      "id": 52,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 698,
+      "id": 53,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 54,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 55,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2795,
+      "id": 56,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2819,
+      "id": 57,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2769,
+      "id": 58,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 155,
+      "id": 59,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 849,
+      "id": 60,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 61,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 62,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2790,
+      "id": 63,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2787,
+      "id": 64,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2811,
+      "id": 65,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 139,
+      "id": 66,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 727,
+      "id": 67,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 68,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 69,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2815,
+      "id": 70,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2832,
+      "id": 71,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2779,
+      "id": 72,
+      "items": [],
+      "lane": null,
+      "local": [
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.6)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 155,
+      "id": 73,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "prost-reflect 0.10.2 -> prost_types (prost-types 0.11.7)",
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 45,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 46,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 47,
+          "message": "module `compiler` is private",
+          "query": null
+        },
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "wkt.rs",
+          "label": "private module",
+          "line": 48,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 849,
+      "id": 74,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 75,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.6",
+      "role": "slice",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 76,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "slice",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2813,
+      "id": 77,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2814,
+      "id": 78,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0603",
+          "column": 18,
+          "file": "lib.rs",
+          "label": "private module",
+          "line": 2,
+          "message": "module `compiler` is private",
+          "query": null
+        }
+      ],
+      "elapsed_ms": 2786,
+      "id": 79,
+      "items": [],
+      "lane": null,
+      "local": [
+        "serde",
+        "derive",
+        "text-format"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.11.7",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 4,
+            "kind": "direct",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "direct",
+            "query": null,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "direct",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 17,
+            "kind": "direct",
+            "query": null,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 24,
+            "kind": "direct",
+            "query": null,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 28,
+            "kind": "direct",
+            "query": null,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 30,
+            "kind": "direct",
+            "query": null,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 33,
+            "kind": "direct",
+            "query": null,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 4,
+            "kind": "direct",
+            "query": null,
+            "run": 8,
+            "status": "fail"
+          },
+          {
+            "guard": 8,
+            "kind": "direct",
+            "query": null,
+            "run": 9,
+            "status": "fail"
+          },
+          {
+            "guard": 11,
+            "kind": "direct",
+            "query": null,
+            "run": 10,
+            "status": "fail"
+          },
+          {
+            "guard": 17,
+            "kind": "direct",
+            "query": null,
+            "run": 11,
+            "status": "fail"
+          },
+          {
+            "guard": 24,
+            "kind": "direct",
+            "query": null,
+            "run": 12,
+            "status": "fail"
+          },
+          {
+            "guard": 28,
+            "kind": "direct",
+            "query": null,
+            "run": 13,
+            "status": "fail"
+          },
+          {
+            "guard": 30,
+            "kind": "direct",
+            "query": null,
+            "run": 14,
+            "status": "fail"
+          },
+          {
+            "guard": 33,
+            "kind": "direct",
+            "query": null,
+            "run": 15,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 1,
+        "facts": [
+          {
+            "guard": 4,
+            "kind": "direct",
+            "query": null,
+            "run": 16,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "direct",
+            "query": null,
+            "run": 17,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "direct",
+            "query": null,
+            "run": 18,
+            "status": "pass"
+          },
+          {
+            "guard": 17,
+            "kind": "direct",
+            "query": null,
+            "run": 19,
+            "status": "pass"
+          },
+          {
+            "guard": 24,
+            "kind": "direct",
+            "query": null,
+            "run": 20,
+            "status": "pass"
+          },
+          {
+            "guard": 28,
+            "kind": "direct",
+            "query": null,
+            "run": 21,
+            "status": "pass"
+          },
+          {
+            "guard": 30,
+            "kind": "direct",
+            "query": null,
+            "run": 22,
+            "status": "pass"
+          },
+          {
+            "guard": 33,
+            "kind": "direct",
+            "query": null,
+            "run": 23,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.1.0"
+}
