@@ -10,7 +10,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-const HELP:&str = "\
+const HELP: &str = "\
 Branchline  ·  compare downstream Rust builds across release candidates
 
   branchline plan PLAN.json
@@ -20,9 +20,12 @@ Branchline  ·  compare downstream Rust builds across release candidates
 
   --direct              Check each assignment with ordinary Cargo
   --audit               Cross-check projections with ordinary Cargo
-  --attribute           Test candidate edits in an isolated copy\n  --incremental         Route corresponding revision batches through one rustc cache\n  --profile-queries     Record rustc query events (requires nightly)
+  --attribute           Test candidate edits in an isolated copy
+  --incremental         Route corresponding revision batches through one rustc cache
+  --profile-queries     Record rustc query events (requires nightly)
   --online              Allow Cargo network access (offline by default)
-  --max-checks N        Cargo invocation budget including witnesses (2000)
+  --cargo-only          Ask Cargo to drive even small refinement checks
+  --max-checks N        Compilation budget including witnesses (2000)
   --max-contexts N      Dependency feature partitions (256)
   --max-direct N        Per-phase pointwise check ceiling (1024)
   --max-witnesses N     Paired witness ceiling (64)
@@ -105,6 +108,7 @@ fn run() -> Result<i32> {
                     "--incremental" => s.incremental = true,
                     "--attribute" => s.attribute = true,
                     "--online" => s.online = true,
+                    "--cargo-only" => s.refine = false,
                     "--max-checks" => s.max_checks = next()?.parse()?,
                     "--max-contexts" => s.max_contexts = next()?.parse()?,
                     "--max-direct" => s.max_direct = next()?.parse()?,

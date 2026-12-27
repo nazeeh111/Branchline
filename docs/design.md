@@ -21,6 +21,12 @@ This is a conditional argument, not a mechanized proof of all Rust semantics. Th
 
 For baseline pass set P and fail set F, and candidate pass Q and fail G, the four concrete outcomes are intersections of P or F with Q or G. Everything else is unresolved. The new-break intersection P ∩ G is further restricted to regions with paired replay evidence. Failures on both sides are reported separately. Overlapping witnesses are counted once by union. The cardinality of a reduced diagram accounts for every skipped variable. Minimum assignments break ties by numeric bitmask in manifest order.
 
+## Rechecking a subset
+
+For a known Cargo metadata-only invocation, the wrapper retains the argument vector in private scratch storage. If a batch fails, the next subset can go straight to rustc with the same dependency metadata and a fresh output directory. The lookup requires matching revision, target and upstream feature request, and the child may only ask for items present in that parent. No incremental directory or profiling flags are inherited. The evidence points to that parent. A single successful compiler exit still needs a metadata artifact. A compiler crash or missing result supplies no positive evidence.
+
+The same shortcut is available for statement deletion trials. Final witnesses always run through ordinary Cargo. Use `--cargo-only` to disable this refinement, or use `--direct` to disable projection altogether.
+
 ## Revision reuse
 
 The normal path shares the baseline and interns equal demands per upstream context. Distinct physical revisions get separate Cargo checks. The experimental `--incremental` path creates a private compiler cache per target, upstream request vector and ordered item list. It gives an isolated generated carrier a stable working directory and logical identity across revisions. Only a check-only leaf with no extern inputs can also receive a stable logical crate identity. No such artifact is used by ordinary witness replays.

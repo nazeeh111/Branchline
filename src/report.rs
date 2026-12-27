@@ -78,7 +78,7 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
             )?;
         }
     }
-    writeln!(&mut out,"\n## Evidence\n\n{} Cargo invocations including reduction and replay. {} independent audit checks, {} disagreements, {} skipped audits. Query guard IDs refer to `report.json`. The `@n` notation abbreviates long expressions.\n",
+    writeln!(&mut out,"\n## Evidence\n\n{} checks including reduction and replay. {} independent audit checks, {} disagreements, {} skipped audits. Query guard IDs refer to `report.json`. The `@n` notation abbreviates long expressions.\n",
         runner.runs.len(),study.audit.len(),study.disagreements,study.skipped_audits)?;
     let mut details = std::collections::BTreeSet::new();
     for w in &study.worlds {
@@ -158,13 +158,13 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
     let report = json!({
         "schema":"branchline/1","version":env!("CARGO_PKG_VERSION"),"exit":exit,
         "toolchain":{"rustc":version("rustc")?,"cargo":version("cargo")?},
-        "mode":{"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
+        "mode":{"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
             "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
             "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
         "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,
         "counts":{"builds":total,"classified":known,"direct":direct,"projected":known-direct,
             "unknown_builds":total-known,"regressions":regressions,"unresolved_comparisons":unresolved,
-            "cargo_checks":runner.runs.len(),"audit_checks":study.audit.len()}
+            "cargo_checks":runner.cargo_checks(),"rustc_refinements":runner.runs.len()-runner.cargo_checks(),"audit_checks":study.audit.len()}
     });
     fs::write(
         runner.out.join("summary.md"),
@@ -197,7 +197,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         }
     }
     println!(
-        "{known}/{total} builds classified · {} Cargo checks · {} audit disagreements\n{}",
+        "{known}/{total} builds classified · {} checks · {} audit disagreements\n{}",
         runner.runs.len(),
         study.disagreements,
         runner.out.join("report.json").display()

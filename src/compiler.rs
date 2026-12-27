@@ -1,5 +1,6 @@
 //! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
-//! Non-subject compiler calls (including rustc -vV) go through unmodified.
+//! Probes such as rustc -vV are passed through without instrumentation.
+mod refine;
 use crate::{model::Family, Result};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -90,6 +91,14 @@ pub fn wrapper() -> Result<Option<i32>> {
                 && p.canonicalize().ok().as_ref() == Some(&req.source)
         }) {
             return Err("compiler root does not match the query carrier".into());
+        }
+        if req.profile.is_none() && req.lane.is_none() {
+            if let Some(call) = refine::Invocation::capture(&cmd, &args) {
+                fs::write(
+                    req.receipt.with_file_name("compiler.json"),
+                    serde_json::to_vec(&call)?,
+                )?;
+            }
         }
         cmd.args(["--check-cfg", "cfg(branchline_query, values(any()))"]);
         for id in &req.selected {
@@ -192,6 +201,7 @@ pub struct Run {
     pub diagnostics: Vec<Diagnostic>,
     pub detail: Option<String>,
     pub wrapper: bool,
+    pub compiler_parent: Option<usize>,
     pub lane: Option<usize>,
     pub elapsed_ms: u128,
 }
@@ -235,6 +245,7 @@ pub struct Settings {
     pub direct: bool,
     pub audit: bool,
     pub attribute: bool,
+    pub refine: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -251,6 +262,7 @@ impl Default for Settings {
             direct: false,
             audit: false,
             attribute: false,
+            refine: true,
         }
     }
 }
@@ -419,7 +431,7 @@ fn same_manifest(event: &serde_json::Value, dir: &Path) -> bool {
 }
 
 fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Option<Diagnostic> {
-    let m = &value["message"];
+    let m = value;
     if m["level"] != "error" {
         return None;
     }
@@ -509,7 +521,7 @@ fn classify(
                         .as_str()
                         .is_some_and(|m| m.contains("internal compiler error"));
                 if same_manifest(&v, client) && v["target"]["kind"][0] != "custom-build" {
-                    if let Some(d) = diagnostic(&v, lines) {
+                    if let Some(d) = diagnostic(&v["message"], lines) {
                         run.diagnostics.push(d);
                     }
                 }
@@ -585,6 +597,12 @@ impl Runner {
             lanes: BTreeMap::new(),
         })
     }
+    pub fn cargo_checks(&self) -> usize {
+        self.runs
+            .iter()
+            .filter(|r| r.compiler_parent.is_none())
+            .count()
+    }
     pub fn left(&self) -> usize {
         self.settings.max_checks.saturating_sub(self.runs.len())
     }
@@ -623,6 +641,10 @@ impl Runner {
         let (source, lines) = carrier(f, &b);
         if b.source.is_none() {
             fs::write(dir.join(src), &source)?;
+        }
+        if let Some(refined) = self.refine(f, &b, &dir, &lines, &requested, &local)? {
+            self.runs.push(refined);
+            return Ok(Some(id));
         }
         let mut cmd = cargo_command(self.settings.online, &self.scratch.0.join("target"));
         if b.package.is_some() {
@@ -732,6 +754,7 @@ impl Runner {
             diagnostics: vec![],
             detail: unavailable,
             wrapper,
+            compiler_parent: None,
             lane: lane_id,
             elapsed_ms: start.elapsed().as_millis(),
         };

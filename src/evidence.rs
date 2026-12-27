@@ -134,7 +134,13 @@ fn reduce(
     let mut changes = 0;
     let mut attempts = 0;
     'sweep: loop {
-        for next in deletions(&body)? {
+        let choices = deletions(&body)?;
+        // A single statement is already deletion-minimal. Its empty replacement
+        // contains no user span capable of reproducing this primary diagnostic.
+        if choices.len() <= 1 {
+            return Ok((Some(body), true, changes));
+        }
+        for next in choices {
             if attempts >= runner.settings.max_reductions || runner.left() < 4 {
                 return Ok((Some(body), false, changes));
             }

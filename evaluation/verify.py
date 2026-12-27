@@ -143,7 +143,15 @@ def validate(root, controls, execute, policy_limit=1_000_000):
         if r['status']=='fail':
             require(r['diagnostics'],'coded downstream diagnostic required')
         if r['role']=='batch' and r['status']!='unknown':
-            require(r['wrapper'],'missing compiler receipt')
+            if r.get('compiler_parent') is None:
+                require(r['wrapper'],'missing compiler receipt')
+            else:
+                ref=r['compiler_parent']
+                require(0<=ref<i, 'forward or invalid compiler reference')
+                parent=runs[ref]
+                require(parent['role']=='batch' and parent['wrapper'] and parent['status']!='unknown'
+                        and all(parent[k]==r[k] for k in ('revision','target','requested','resolved'))
+                        and set(r['items']) < set(parent['items']), 'invalid rustc refinement')
     input_masks={}
     active={}
     for ci,c in enumerate(plan['consumers']):
@@ -286,7 +294,8 @@ def validate(root, controls, execute, policy_limit=1_000_000):
     counts=d['counts']
     require(counts['regressions']==tally['regressed'] and counts['unresolved_comparisons']==tally['unresolved']
             and counts['builds']==sum(counters.values()) and counts['unknown_builds']==counters['unresolved']
-            and counts['classified']==counters['passed']+counters['failed'] and counts['cargo_checks']==len(runs),
+            and counts['classified']==counters['passed']+counters['failed'] and counts['cargo_checks']==sum(r.get('compiler_parent') is None for r in runs)
+            and counts.get('rustc_refinements',0)==sum(r.get('compiler_parent') is not None for r in runs),
             'incorrect aggregate')
     out=dict(builds=dict(counters), comparisons=dict(tally), witnesses=witnesses, audits=len(study['audit']),
              checks=len(runs), controls=[])

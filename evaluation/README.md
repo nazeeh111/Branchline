@@ -11,6 +11,8 @@ python3 evaluation/verify.py work/trial/arrayvec-branchline-1 work/trial/arrayve
 
 Cargo builds are offline after setup. Run `python3 evaluation/fetch.py` without package names for the complete corpus. For an initial smoke test use `python3 evaluation/oracle.py evaluation/plans/arrayvec.json work/smoke.json --mode cargo --limit 5` after creating `work`.
 
+The manual [Evaluate workflow](../.github/workflows/evaluate.yml) runs the same benchmark on a single clean Linux runner. It fixes the compiler and cargo-hack versions, rotates the execution order, checks every trial, and publishes the raw per-assignment results. To run the full set locally after fetching all packages, omit `--packages` and use `--repetitions 3`. Run `python3 evaluation/table.py work/trial --save` to recompute the table for a three-trial run. Use a fresh directory for each experiment.
+
 ## Controls
 
 - `oracle.py` independently renders a normal Cargo consumer. It checks the entire feature powerset through cargo-hack or invokes Cargo directly. It checks the actual feature schedule and compiler artifacts.

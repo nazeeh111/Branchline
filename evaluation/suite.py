@@ -49,7 +49,7 @@ def main():
                 branch=args.out/f'{name}-branchline-{k}'
                 controls=[args.out/f'{name}-{a}-{k}.json' for a in args.arms if a!='branchline']
                 proc=subprocess.run([sys.executable,HERE/'verify.py',branch,*controls],check=True,
-                                    capture_output=True,text=True)
+                                    stdout=subprocess.PIPE,text=True)
                 print(json.loads(proc.stdout),flush=True)
 
 
