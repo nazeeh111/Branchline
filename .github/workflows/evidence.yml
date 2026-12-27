@@ -1,6 +1,15 @@
 name: Archive verified evidence
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful run on the main branch of this repository
+        required: true
+        type: string
+      kind:
+        type: choice
+        required: true
+        options: [native, screenshots, benchmark]
 permissions: {}
 jobs:
   archive:
@@ -13,30 +22,73 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      KIND: ${{ inputs.kind }}
+      RUN_ID: ${{ inputs.run_id }}
     steps:
-      - name: Verify the exact paired artifact and attach it to the release draft
+      - name: Check provenance and attach verified data to the draft
         run: |
           set -euo pipefail
-          zip=branchline-0.1.0-linux-evaluation.zip
-          sha=50baf63eb4825f13c2137f6a7ab30d912c31c6d8dc706f19be8a96fa619a4785
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          case "$KIND" in
+            native) workflow=native; artifact=native-receipts ;;
+            screenshots) workflow=ci; artifact=results-ubuntu-24.04-stable ;;
+            benchmark) workflow=evaluate; artifact=paired-evidence ;;
+            *) exit 2 ;;
+          esac
           test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
-          test "$(gh run view 52145007681 --json conclusion --jq .conclusion)" = success
-          gh api "repos/$GH_REPO/actions/artifacts/17990865667/zip" > "$zip"
-          echo "$sha  $zip" | sha256sum --check
-          python3 - "$zip" <<'PY'
+          dest="branchline-0.1.0-$KIND.zip"
+          base="repos/$GH_REPO/actions/runs/$RUN_ID"
+          gh api "$base" > run.json
+          commit=$(jq -er --arg repo "$GH_REPO" --arg path ".github/workflows/$workflow.yml" '
+            select(.path==$path and .head_repository.full_name==$repo and .head_branch=="main"
+              and (.event=="push" or .event=="workflow_dispatch")
+              and .status=="completed" and .conclusion=="success") | .head_sha' run.json)
+          [[ "$commit" =~ ^[a-f0-9]{40}$ ]]
+          gh api "$base/artifacts" | jq -e --arg asset "$artifact" '
+            [.artifacts[] | select(.name==$asset and .expired==false)] |
+            if length==1 then .[0] else error("ambiguous artifact") end' > artifact.json
+          digest=$(jq -r .digest artifact.json)
+          id=$(jq -r .id artifact.json)
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > downloaded.zip
+          echo "${digest#sha256:}  downloaded.zip" | sha256sum --check
+          python3 - "$KIND" "$commit" "$dest" <<'PY'
           import json, pathlib, sys, zipfile
-          with zipfile.ZipFile(sys.argv[1]) as archive:
+          kind, commit, dest = sys.argv[1:]
+          with zipfile.ZipFile('downloaded.zip') as archive:
+              assert sum(f.file_size for f in archive.infolist()) < 100_000_000
+              assert len(set(archive.namelist())) == len(archive.namelist())
               assert archive.testzip() is None
-              assert archive.read('commit.txt').decode().strip()=='bbc2d7d15aeeaab71c2c4466e1953f1a49f86756'
-              for name in archive.namelist():
-                  path=pathlib.PurePosixPath(name)
-                  assert not path.is_absolute() and '..' not in path.parts
-                  data=archive.read(name)
-                  for marker in (b'github_pat_', b'ghp_', b'BEGIN PRIVATE KEY', b'/home/runner/', b'/Users/'):
-                      assert marker not in data, name
-              summary=json.loads(archive.read('summary.json'))
-              assert summary['repetitions']==3 and summary['summary']['primary']['builds']==1920
-              print(archive.read('RESULTS.md').decode())
+              if kind == 'screenshots':
+                  with zipfile.ZipFile(dest, 'x') as out:
+                      for width in [1440, 768, 390]:
+                          name = f'screens/arrayvec-{width}.png'
+                          data = archive.read(name)
+                          assert data.startswith(b'\x89PNG\r\n\x1a\n')
+                          assert int.from_bytes(data[16:20], 'big') == width
+                          out.writestr(name, data)
+                      out.writestr('commit.txt', commit + '\n')
+              else:
+                  assert archive.read('commit.txt').decode().strip() == commit
+                  for name in archive.namelist():
+                      path = pathlib.PurePosixPath(name)
+                      assert not path.is_absolute() and '..' not in path.parts and '\\' not in name
+                      data = archive.read(name)
+                      for marker in (b'github_pat_', b'ghp_', b'BEGIN PRIVATE KEY', b'/home/runner/', b'/Users/'):
+                          assert marker not in data, name
+                  if kind == 'benchmark':
+                      summary = json.loads(archive.read('summary.json'))
+                      assert summary['repetitions'] == 3 and summary['summary']['primary']['builds'] == 1920
+                      print(archive.read('RESULTS.md').decode())
+                  else:
+                      for mode in ('plain', 'incremental'):
+                          report = json.loads(archive.read(mode+'/report.json'))
+                          assert report['counts']['audit_checks'] == 120 and report['study']['disagreements'] == 0
+                          assert report['counts']['regressions'] == 3
+                          print(mode, json.loads(archive.read(mode+'/events.json'))['totals'])
+                  pathlib.Path('downloaded.zip').rename(dest)
           PY
-          gh release upload v0.1.0 "$zip"
-          test "$(gh release view v0.1.0 --json assets --jq '.assets[]|select(.name=="branchline-0.1.0-linux-evaluation.zip")|.digest')" = "sha256:$sha"
+          sha=$(sha256sum "$dest" | cut -d ' ' -f 1)
+          gh release upload v0.1.0 "$dest"
+          gh release view v0.1.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
+            '.assets[]|select(.name==$name and .digest==$digest)|{name,digest}'
