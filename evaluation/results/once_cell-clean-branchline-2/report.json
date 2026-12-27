@@ -1,0 +1,697 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.21.0",
+      "client": "consumer",
+      "regressed": {
+        "count": 32,
+        "minimum": [
+          "alias"
+        ],
+        "root": 2,
+        "when": "alias"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 32,
+        "minimum": [],
+        "root": 8,
+        "when": "!alias"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 64,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "alias",
+      "witnesses": [
+        {
+          "after": 5,
+          "attribution_error": null,
+          "before": 4,
+          "causes": [],
+          "condition": {
+            "count": 32,
+            "minimum": [
+              "alias"
+            ],
+            "root": 2,
+            "when": "alias"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 79,
+            "file": "lib.rs",
+            "label": "expected `&OnceBox<u32>`, found `OnceBox<u32>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 1
+          },
+          "features": [
+            "alias"
+          ],
+          "mask": 1,
+          "path": "witnesses/0000",
+          "query": 1,
+          "reductions": 0,
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 128,
+    "cargo_checks": 4,
+    "classified": 128,
+    "direct": 0,
+    "projected": 128,
+    "regressions": 32,
+    "rustc_refinements": 2,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1,
+          "1": 2,
+          "2": 3,
+          "3": 4,
+          "4": 5,
+          "5": 6,
+          "6": 7
+        },
+        "id": "consumer",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "support": {
+          "count": 64,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 3
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 4
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 5
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 3
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 4
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 5
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "consumer",
+          "probes": [
+            "base",
+            "alias",
+            "inspect",
+            "cache",
+            "owned",
+            "set",
+            "synchronous"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "alias",
+        "inspect",
+        "cache",
+        "owned",
+        "set",
+        "synchronous"
+      ],
+      "forward": {},
+      "package": "once_cell",
+      "probes": [
+        {
+          "body": "let _ = api::race::OnceBox::<u32>::new();",
+          "id": "base",
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::race::OnceBox<u32>| { let _: &api::race::OnceBox<u32> = value.clone(); };",
+          "id": "alias",
+          "when": "alias"
+        },
+        {
+          "body": "let _ = api::race::OnceBox::<u32>::new().get();",
+          "id": "inspect",
+          "when": "inspect"
+        },
+        {
+          "body": "let c = api::unsync::OnceCell::new(); let _ = c.get_or_init(|| 9);",
+          "id": "cache",
+          "when": "cache"
+        },
+        {
+          "body": "let _ = api::sync::OnceCell::<String>::new().into_inner();",
+          "id": "owned",
+          "when": "owned"
+        },
+        {
+          "body": "let _ = api::race::OnceBox::new().set(Box::new(5u32));",
+          "id": "set",
+          "when": "set"
+        },
+        {
+          "body": "let _: api::sync::Lazy<u8, _> = api::sync::Lazy::new(|| 17u8);",
+          "id": "synchronous",
+          "when": "synchronous"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.20.2",
+          "path": "../corpus/once_cell-1.20.2"
+        },
+        {
+          "id": "v1.21.0",
+          "path": "../corpus/once_cell-1.21.0"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "base"
+        ],
+        "barrier": null,
+        "body": "let _ = api::race::OnceBox::<u32>::new();",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "alias"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::race::OnceBox<u32>| { let _: &api::race::OnceBox<u32> = value.clone(); };",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "inspect"
+        ],
+        "barrier": null,
+        "body": "let _ = api::race::OnceBox::<u32>::new().get();",
+        "id": 2
+      },
+      {
+        "aliases": [
+          "cache"
+        ],
+        "barrier": null,
+        "body": "let c = api::unsync::OnceCell::new(); let _ = c.get_or_init(|| 9);",
+        "id": 3
+      },
+      {
+        "aliases": [
+          "owned"
+        ],
+        "barrier": null,
+        "body": "let _ = api::sync::OnceCell::<String>::new().into_inner();",
+        "id": 4
+      },
+      {
+        "aliases": [
+          "set"
+        ],
+        "barrier": null,
+        "body": "let _ = api::race::OnceBox::new().set(Box::new(5u32));",
+        "id": 5
+      },
+      {
+        "aliases": [
+          "synchronous"
+        ],
+        "barrier": null,
+        "body": "let _: api::sync::Lazy<u8, _> = api::sync::Lazy::new(|| 17u8);",
+        "id": 6
+      }
+    ],
+    "supported": {
+      "count": 64,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 17476,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.20.2",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 79,
+          "file": "lib.rs",
+          "label": "expected `&OnceBox<u32>`, found `OnceBox<u32>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 20871,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.21.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 79,
+          "file": "lib.rs",
+          "label": "expected `&OnceBox<u32>`, found `OnceBox<u32>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 2052,
+      "id": 2,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.21.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2903,
+      "id": 3,
+      "items": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.21.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 7016,
+      "id": 4,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "alias"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.20.2",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 79,
+          "file": "lib.rs",
+          "label": "expected `&OnceBox<u32>`, found `OnceBox<u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 6523,
+      "id": 5,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "alias"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "race",
+        "std"
+      ],
+      "revision": "v1.21.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 4,
+            "kind": "item",
+            "query": 3,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 5,
+            "kind": "item",
+            "query": 4,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 6,
+            "kind": "item",
+            "query": 5,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 7,
+            "kind": "item",
+            "query": 6,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 2,
+            "status": "fail"
+          },
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 2,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 4,
+            "kind": "item",
+            "query": 3,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 5,
+            "kind": "item",
+            "query": 4,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 6,
+            "kind": "item",
+            "query": 5,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 7,
+            "kind": "item",
+            "query": 6,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 2,
+        "passed": 8,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "package": "itoa",
+  "revisions": [
+    {"id": "v1.0.1", "path": "../corpus/itoa-1.0.1"},
+    {"id": "v1.0.15", "path": "../corpus/itoa-1.0.15"}
+  ],
+  "features": ["std","float_roundtrip","raw_value"],
+  "consumers": [
+    {"id": "serde_json-1.0.145", "project": {"package": "serde_json", "path": "../corpus/serde_json-1.0.145"}}
+  ]
+}

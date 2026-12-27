@@ -1,0 +1,32 @@
+{
+  "path": "witnesses/0000",
+  "query": 1,
+  "condition": {
+    "root": 2,
+    "count": 32,
+    "when": "alias",
+    "minimum": [
+      "alias"
+    ]
+  },
+  "mask": 1,
+  "features": [
+    "alias"
+  ],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&OnceBox<u32>`, found `OnceBox<u32>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 79,
+    "query": 1
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

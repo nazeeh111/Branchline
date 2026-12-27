@@ -210,6 +210,8 @@ pub struct Run {
     pub items: Vec<usize>,
     pub status: Status,
     pub dependency_edge: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_closure: Option<crate::closure::Closure>,
     pub diagnostics: Vec<Diagnostic>,
     pub detail: Option<String>,
     pub wrapper: bool,
@@ -258,6 +260,7 @@ pub struct Settings {
     pub incremental: bool,
     pub online: bool,
     pub direct: bool,
+    pub share_features: bool,
     pub audit: bool,
     pub attribute: bool,
     pub refine: bool,
@@ -276,6 +279,7 @@ impl Default for Settings {
             incremental: false,
             online: false,
             direct: false,
+            share_features: false,
             audit: false,
             attribute: false,
             refine: true,
@@ -739,6 +743,7 @@ impl Runner {
         }
         let start = Instant::now();
         let mut edge = None;
+        let mut feature_closure = None;
         let mut unavailable = None;
         if let Some(project) = b.project {
             let selection = crate::project::Selection {
@@ -750,8 +755,11 @@ impl Runner {
                 timeout: self.settings.timeout,
             };
             match selection.verify(project, dep, &f.plan.package) {
-                Ok(desc) => {
-                    edge = Some(desc);
+                Ok(selected) => {
+                    edge = Some(selected.edge);
+                    if self.settings.share_features && b.role == "direct" {
+                        feature_closure = selected.closure;
+                    }
                     cmd.arg("--locked");
                 }
                 Err(e) => unavailable = Some(e.to_string()),
@@ -778,6 +786,7 @@ impl Runner {
             items: b.items,
             status: Status::Unknown,
             dependency_edge: edge,
+            feature_closure,
             diagnostics: vec![],
             detail: unavailable,
             wrapper,

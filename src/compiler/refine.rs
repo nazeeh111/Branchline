@@ -193,6 +193,7 @@ impl Runner {
             items: b.items.clone(),
             status,
             dependency_edge: None,
+            feature_closure: None,
             diagnostics,
             detail: (status == Status::Unknown)
                 .then(|| format!("rustc refinement incomplete (exit {exit:?})")),

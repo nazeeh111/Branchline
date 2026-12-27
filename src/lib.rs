@@ -7,6 +7,7 @@ pub mod engine;
 pub mod evidence;
 
 mod cli;
+pub mod closure;
 pub mod report;
 pub use cli::entry;
 pub mod cause;

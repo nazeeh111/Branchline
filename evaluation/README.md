@@ -24,7 +24,7 @@ target/release/branchline render evaluation/results/linux/arrayvec-branchline-1 
 
 The table can be checked offline without compiling. To execute archived witnesses, fetch the corresponding sources first. The HTML viewer and shorter within-support explanations were added after that measurement. They are excluded from the timed executable at the linked revision.
 
-The primary group contains four generated families. Three use compatible version numbers. The fourth forces an itoa major migration. The separate untyped once_cell control prevents a pre-existing failure from being credited as a new break. Outcomes concern consumer designs in the plans, not observed counts of published dependents. The controlled comparison counts both passing and failing assignments, with one build per side of a release pair. The separate Apple Silicon runs in the parent directory are secondary hardware checks and do not enter the Linux ratios.
+The primary group contains four generated families. Three use compatible version numbers. The fourth forces an itoa major migration. The separate untyped once_cell control prevents a pre-existing failure from being credited as a new break. Outcomes concern consumer designs in the plans, not observed counts of published dependents. The controlled comparison counts both passing and failing assignments, with one build per side of a release pair. The [Apple Silicon measurements](results/APPLE.md) are a secondary hardware check. Recompute them with `python3 evaluation/apple.py`. Their separate timing schedule excludes them from the paired Linux ratios.
 
 ## Controls
 

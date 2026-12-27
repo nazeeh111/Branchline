@@ -87,7 +87,12 @@ fn metadata(
     Ok(serde_json::from_slice(&fs::read(dir.join("stdout"))?)?)
 }
 
-fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<String> {
+pub struct Selected {
+    pub edge: String,
+    pub closure: Option<crate::closure::Closure>,
+}
+
+fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<Selected> {
     let packages = data["packages"].as_array()?;
     let package = |p: &Path| {
         packages.iter().find(|v| {
@@ -108,14 +113,17 @@ fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<String> {
                 .as_array()
                 .is_some_and(|kinds| kinds.iter().any(|d| d["kind"].is_null()))
     })?;
-    Some(format!(
-        "{} {} -> {} ({} {})",
-        client["name"].as_str()?,
-        client["version"].as_str()?,
-        edge["name"].as_str()?,
-        actual["name"].as_str()?,
-        actual["version"].as_str()?
-    ))
+    Some(Selected {
+        closure: crate::closure::Closure::new(client, node, project.default_features),
+        edge: format!(
+            "{} {} -> {} ({} {})",
+            client["name"].as_str()?,
+            client["version"].as_str()?,
+            edge["name"].as_str()?,
+            actual["name"].as_str()?,
+            actual["version"].as_str()?
+        ),
+    })
 }
 
 pub struct Selection<'a> {
@@ -128,7 +136,7 @@ pub struct Selection<'a> {
 }
 
 impl Selection<'_> {
-    pub fn verify(&self, project: &Project, dep: &Path, name: &str) -> Result<String> {
+    pub fn verify(&self, project: &Project, dep: &Path, name: &str) -> Result<Selected> {
         let resolve = || {
             metadata(
                 self.dir,

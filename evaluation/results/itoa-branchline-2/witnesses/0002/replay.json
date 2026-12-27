@@ -1,0 +1,32 @@
+{
+  "path": "witnesses/0002",
+  "query": 3,
+  "condition": {
+    "root": 4,
+    "count": 256,
+    "when": "copy",
+    "minimum": [
+      "copy"
+    ]
+  },
+  "mask": 4,
+  "features": [
+    "copy"
+  ],
+  "diagnostic": {
+    "code": "E0382",
+    "message": "use of moved value: `buffer`",
+    "label": "value used here after move",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 60,
+    "query": 3
+  },
+  "before": 15,
+  "after": 16,
+  "statement_minimal": true,
+  "reductions": 0,
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

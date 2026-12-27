@@ -331,3 +331,36 @@ fn private_module_in_a_project_reduces_to_an_import_and_a_visibility_edit() {
     assert!(issue.get("locations").is_none());
     assert_eq!(issue["properties"]["diagnosticFile"], "lib.rs");
 }
+
+#[test]
+fn cargo_feature_implications_can_share_whole_consumers() {
+    let f = Fixture::new();
+    let dir = f.path("client");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(
+        dir.join("src/lib.rs"),
+        "#[cfg(feature=\"go\")]\npub fn use_it(){ bl_input::old_only(); }\n",
+    )
+    .unwrap();
+    fs::write(dir.join("Cargo.toml"),"[package]\nname=\"downstream\"\nversion=\"1.0.0\"\nedition=\"2021\"\n[dependencies]\nbl_input=\"1\"\n[features]\ndefault=[\"always\"]\nalways=[]\ngo=[]\nall=[\"go\"]\n").unwrap();
+    let p = f.plan(json!({"features":["all","go","always"],
+        "consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}));
+    let result = f.run(&p, "shared", 1, &["--share-features", "--audit"]);
+    assert_eq!(result["counts"]["builds"], 16);
+    assert_eq!(result["counts"]["direct"], 6);
+    assert_eq!(result["counts"]["projected"], 10);
+    assert_eq!(result["counts"]["audit_checks"], 10);
+    assert_eq!(result["counts"]["regressions"], 6);
+    assert_eq!(result["study"]["disagreements"], 0);
+    assert_eq!(
+        result["comparisons"][0]["witnesses"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(result["runs"][0]["feature_closure"]["resolved"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("always")));
+}

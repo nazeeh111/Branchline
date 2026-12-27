@@ -11,7 +11,7 @@ Branchline checked the published archives, including the yanked `prost-types` 0.
 | [protoc-gen-prost 0.2.1](plans/protoc-gen-prost.json) | 1 pass | 1 fail | 1 pass |
 | [prost-reflect 0.10.2](plans/prost-reflect.json) | 8 pass | 8 fail | 8 pass |
 
-The [original run](https://github.com/nazeeh111/Branchline/actions/runs/52159921314) checked 27 whole builds and produced nine paired witnesses. The verifier checked that Cargo selected the intended direct dependency, that the registry packages in each old/new witness lock agreed and that each ordinary Cargo replay produced the expected diagnostic. Every E0603 failure reduced to this import.
+The [published archive](results/history/README.md) contains the reports, exact Cargo locks and both sizes of reproduction. The [original run](https://github.com/nazeeh111/Branchline/actions/runs/52159921314) checked 27 whole builds and produced nine paired witnesses. The verifier checked that Cargo selected the intended direct dependency, that the registry packages in each old/new witness lock agreed and that each ordinary Cargo replay produced the expected diagnostic. Every E0603 failure reduced to this import.
 
 ```rust
 use prost_types::compiler;

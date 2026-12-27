@@ -1,0 +1,994 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.0.15",
+      "client": "serde_json-1.0.145",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 8,
+    "builds": 16,
+    "cargo_checks": 16,
+    "classified": 16,
+    "direct": 8,
+    "projected": 8,
+    "regressions": 0,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "exit": 0,
+  "family": {
+    "clients": [
+      {
+        "demands": {},
+        "id": "serde_json-1.0.145",
+        "needs_direct": {
+          "count": 8,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        },
+        "project": true,
+        "source": false,
+        "support": {
+          "count": 8,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 2,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 3,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 7,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 2,
+        "var": 1
+      },
+      {
+        "off": 10,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 2,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 7,
+        "var": 1
+      },
+      {
+        "off": 7,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 14,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 2,
+        "var": 1
+      },
+      {
+        "off": 16,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 2,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 7,
+        "var": 1
+      },
+      {
+        "off": 19,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 9,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 9,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 10,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 13,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 7,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 14,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 18,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 19,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 16,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "serde_json-1.0.145",
+          "probes": [],
+          "project": {
+            "default_features": true,
+            "package": "serde_json",
+            "path": "../corpus/serde_json-1.0.145"
+          },
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "std",
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "forward": {},
+      "package": "itoa",
+      "probes": [],
+      "revisions": [
+        {
+          "id": "v1.0.1",
+          "path": "../corpus/itoa-1.0.1"
+        },
+        {
+          "id": "v1.0.15",
+          "path": "../corpus/itoa-1.0.15"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [],
+    "supported": {
+      "count": 8,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "mode": {
+    "attribute": false,
+    "audit": true,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "share_features": true,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 203410,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "std"
+        ]
+      },
+      "id": 0,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 80687,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "float_roundtrip",
+          "std"
+        ]
+      },
+      "id": 1,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 76671,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "raw_value",
+          "std"
+        ]
+      },
+      "id": 2,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 81637,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "float_roundtrip",
+          "raw_value",
+          "std"
+        ]
+      },
+      "id": 3,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 51841,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "std"
+        ]
+      },
+      "id": 4,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 56340,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "float_roundtrip",
+          "std"
+        ]
+      },
+      "id": 5,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 51851,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "raw_value",
+          "std"
+        ]
+      },
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 64319,
+      "feature_closure": {
+        "defaults": true,
+        "edges": {
+          "alloc": [],
+          "arbitrary_precision": [],
+          "default": [
+            "std"
+          ],
+          "float_roundtrip": [],
+          "indexmap": [],
+          "preserve_order": [
+            "indexmap",
+            "std"
+          ],
+          "raw_value": [],
+          "std": [],
+          "unbounded_depth": []
+        },
+        "resolved": [
+          "default",
+          "float_roundtrip",
+          "raw_value",
+          "std"
+        ]
+      },
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "direct",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 15972,
+      "id": 8,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 5699,
+      "id": 9,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 7297,
+      "id": 10,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.1)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 9794,
+      "id": 11,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 9769,
+      "id": 12,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 9610,
+      "id": 13,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "float_roundtrip"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 7224,
+      "id": 14,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "compiler_parent": null,
+      "dependency_edge": "serde_json 1.0.145 -> itoa (itoa 1.0.15)",
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 6666,
+      "id": 15,
+      "items": [],
+      "lane": null,
+      "local": [
+        "std",
+        "float_roundtrip",
+        "raw_value"
+      ],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.0.15",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 8,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 9,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 11,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 12,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 13,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 14,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 15,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 21,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "features",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 10,
+            "kind": "features",
+            "query": null,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 14,
+            "kind": "features",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 19,
+            "kind": "features",
+            "query": null,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 21,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "features",
+            "query": null,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 10,
+            "kind": "features",
+            "query": null,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 14,
+            "kind": "features",
+            "query": null,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 19,
+            "kind": "features",
+            "query": null,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

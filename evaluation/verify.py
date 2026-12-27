@@ -56,6 +56,23 @@ def expression(s, selected):
     return values[0]
 
 
+def effective(closure, request):
+    # A fixed point of the declared positive edges. Deliberately independent
+    # of the Rust implementation, which constructs one predicate per flag.
+    graph = closure['edges']
+    require(set(request) <= set(graph), 'undeclared project feature')
+    names = set(request)
+    if closure['defaults'] and 'default' in graph:
+        names.add('default')
+    while True:
+        reached = names.union(*(graph[n] for n in names))
+        require(reached<=set(graph) and not any(set(n)&set(':/?') for n in reached),
+                'non-local implication')
+        if reached==names:
+            return names
+        names=reached
+
+
 def signature(d):
     return (d['code'], d['message'], d['label'])
 
@@ -213,7 +230,15 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                         'cross-revision evidence')
                 demanded=sorted(edge for edge,guard in plan['forward'].items() if expression(guard,names[mask]))
                 require(r['requested']==demanded and set(demanded)<=set(r['resolved']),'forwarding mismatch')
-                if fact['kind']=='direct':
+                if fact['kind']=='features':
+                    require(d['mode'].get('share_features') and c.get('project') and r['role']=='direct'
+                            and r.get('dependency_edge') and not r['items'], 'invalid project projection')
+                    cert=r['feature_closure']
+                    require(cert['defaults']==c['project']['default_features'],'project defaults differ')
+                    closure=effective(cert,r['local'])
+                    require(closure==effective(cert,names[mask]) and closure<=set(cert['resolved']),
+                            'the projected request does not enable the same features')
+                elif fact['kind']=='direct':
                     require(r['role']=='direct' and sorted(r['local'])==names[mask] and set(r['items'])==active[ci,mask],
                             'different concrete assignment')
                     if c.get('project'):
@@ -237,7 +262,8 @@ def validate(root, controls, execute, policy_limit=1_000_000):
             statuses={f['status'] for f in original}
             require('unknown' in statuses or active[ci,mask]==present,'not every active body has evidence')
             predicted='fail' if 'fail' in statuses else 'unknown' if 'unknown' in statuses else 'pass'
-            direct=any(f['kind']=='direct' for f in original)
+            direct=any(f['kind']=='direct' or (
+                f['kind']=='features' and sorted(runs[f['run']]['local'])==names[mask]) for f in original)
             require(direct==holds(world['direct'],mask),'direct summary does not match facts')
             if direct:
                 direct_known+=int(predicted!='unknown')

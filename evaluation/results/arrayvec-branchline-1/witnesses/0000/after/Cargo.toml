@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "arrayvec", path = "../../../../../corpus/arrayvec-0.7.6", default-features = false, features = ["std"] }
+
+[features]
+"std" = []
+"text" = []
+"append" = []
+"compare" = []
+"retain" = []
+"encode" = []
+"format" = []
+"truncate" = []

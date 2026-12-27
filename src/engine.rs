@@ -254,9 +254,23 @@ fn pointwise(
         let point = f.bdd.point(mask);
         let id = point_check(f, runner, w, mask, "direct")?;
         let proof = Proof::new(runner, id);
-        w.facts.push(proof.fact(point, None, "direct"));
+        let mut region = point;
+        if proof.status != Status::Unknown {
+            if let Some(closure) = id.and_then(|i| runner.runs[i].feature_closure.as_ref()) {
+                if let Some(class) = closure.class(&mut f.bdd, &f.plan.features, mask) {
+                    region = f.bdd.and(remaining, class);
+                    debug_assert!(f.bdd.holds(region, mask));
+                }
+            }
+        }
+        let kind = if region == point {
+            "direct"
+        } else {
+            "features"
+        };
+        w.facts.push(proof.fact(region, None, kind));
         w.direct = f.bdd.or(w.direct, point);
-        remaining = f.bdd.minus(remaining, point);
+        remaining = f.bdd.minus(remaining, region);
         *limit -= 1;
     }
     w.issue(

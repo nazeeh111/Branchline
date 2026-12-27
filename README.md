@@ -57,7 +57,7 @@ The [three-trial Linux evaluation](https://github.com/nazeeh111/Branchline/actio
 | Compatible-version pairs | 896 | 17.17× | 7.20× |
 | Including the itoa major migration | 1,920 | 28.81× | 12.61× |
 
-These are median paired rates of configurations verified per CPU-hour. The large itoa case contributes 1,024 of the 1,920 builds. On bytes alone the gain over batched Cargo was 4.24×. See [all workloads](evaluation/results/linux/RESULTS.md) and [per-trial CPU times](evaluation/results/linux/summary.json). Whole Cargo projects use the direct path and should not be expected to see the same gains.
+These are median paired rates of configurations verified per CPU-hour. The large itoa case contributes 1,024 of the 1,920 builds. On bytes alone the gain over batched Cargo was 4.24×. See [all workloads](evaluation/results/linux/RESULTS.md) and [per-trial CPU times](evaluation/results/linux/summary.json). The [Apple Silicon cross-check](evaluation/results/APPLE.md) measured 21.87× and 8.99× on the primary group with separately timed controls. These rates apply to the measured plans. Whole libraries can cost considerably more.
 
 ## What sharing looks like inside rustc
 
@@ -66,7 +66,7 @@ The [native driver experiment](compiler/README.md) made 41 guarded reads of 29 d
 ## What is checked
 
 - **Guarded Rust functions** share type-check work across local feature assignments and consumers. A reduced decision diagram tracks when each result applies.
-- **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Macros and other unmodeled interactions take a direct path.
+- **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Optional `--share-features` groups requests that Cargo already makes equivalent. Macros and other unmodeled interactions take a direct path.
 - **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests individual edits in a disposable copy. `--audit` compares modeled verdicts with separate builds.
 - **Output** includes an offline HTML explorer, `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
 

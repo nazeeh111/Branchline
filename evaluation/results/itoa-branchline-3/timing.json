@@ -1,0 +1,9 @@
+{
+  "cpu_seconds": 3.299886,
+  "wall_seconds": 62.03899933399953,
+  "incremental": false,
+  "host": "Darwin-arm64",
+  "plan_sha256": "63763295b5afad746b3444a92dfa64b00d32aa42f578ff769d3a892338a24132",
+  "binary_sha256": "673a75a62b8aa208bd7a01daf9795d1bf14a2f5e39568922153d50ac411e846b",
+  "report_sha256": "a04ef58f53814215e1405ca3ecbb2488381c927ff72978909239b8877467ad90"
+}

@@ -146,9 +146,8 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         direct += w
             .facts
             .iter()
-            .filter(|x| x.kind == "direct" && x.status != Status::Unknown)
-            .map(|x| f.bdd.count(x.guard) as u128)
-            .sum::<u128>();
+            .filter(|x| matches!(x.kind, "direct" | "features") && x.status != Status::Unknown)
+            .count() as u128;
     }
     let regressions = rows.iter().map(|r| r.regressed.count as u128).sum::<u128>();
     let unresolved = rows
@@ -168,7 +167,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
     let report = json!({
         "schema":"branchline/1","version":env!("CARGO_PKG_VERSION"),"exit":exit,
         "toolchain":{"rustc":version("rustc")?,"cargo":version("cargo")?},
-        "mode":{"native_driver":ctrl.driver.is_some(),"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
+        "mode":{"share_features":ctrl.share_features,"native_driver":ctrl.driver.is_some(),"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
             "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
             "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
         "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,

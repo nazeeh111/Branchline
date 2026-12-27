@@ -20,6 +20,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline render REPORT --out FILE.html
 
   --direct              Check each assignment with ordinary Cargo
+  --share-features      Group equivalent requests for whole Cargo consumers
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
   --incremental         Route corresponding revision batches through one rustc cache
@@ -118,6 +119,7 @@ fn run() -> Result<i32> {
                     "--out" => out = Some(PathBuf::from(next()?)),
                     "--direct" => s.direct = true,
                     "--audit" => s.audit = true,
+                    "--share-features" => s.share_features = true,
                     "--profile-queries" => s.query_profile = true,
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
@@ -133,9 +135,15 @@ fn run() -> Result<i32> {
                     _ => return Err(format!("unknown option {arg}").into()),
                 }
             }
-            if s.direct && (s.audit || s.query_profile || s.driver.is_some() || s.incremental) {
+            if s.direct
+                && (s.audit
+                    || s.query_profile
+                    || s.driver.is_some()
+                    || s.incremental
+                    || s.share_features)
+            {
                 return Err(
-                    "--direct excludes --audit, --driver, --incremental and --profile-queries"
+                    "--direct excludes --share-features, --audit, --driver, --incremental and --profile-queries"
                         .into(),
                 );
             }

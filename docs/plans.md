@@ -51,6 +51,10 @@ Branchline builds a disposable Cargo package that depends on this library, forwa
 
 This assesses the package as a library dependency in a fresh resolution. It omits the application's root lockfile, dev dependencies, binaries and tests. A library using only a path or Git dependency can ignore a crates.io patch. That yields an unresolved result. Always inspect `dependency_edge` in `report.json` before interpreting a migration experiment.
 
+### Equivalent requests in complete libraries
+
+`--share-features` is an opt-in optimization for `project` consumers. It uses Cargo's local feature declarations to prove when two requests enable the same set of features. For example, if `std` is already included by default, adding it explicitly has no further effect. A representative build is checked with ordinary Cargo and its result can cover the entire group. With `--audit` the remaining members are checked separately. The [serde_json experiment](../evaluation/findings/feature-union/report.json) issued eight representative checks and verified all eight other assignments independently. See [the plan](../evaluation/plans/feature-union.json) and [the equivalence rule](design.md#equivalent-project-features).
+
 ## Discovery and debugging
 
 Use a seed with two revisions, one target and no probes, for example [bytes](../evaluation/seeds/bytes.json). Run from the repository root with Python 3.12+ for the corpus scripts and a nightly compiler for rustdoc JSON.
@@ -81,7 +85,7 @@ Treat every nonzero exit as requiring review. Retain the entire output directory
 permissions:
   contents: read
 steps:
-  - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
   - uses: nazeeh111/Branchline@main

@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "itoa", path = "../../../../../corpus/itoa-0.4.8", default-features = true, features = [] }
+
+[features]
+"stream" = []
+"formatter" = []
+"copy" = []
+"sequence" = []
+"delta" = []
+"index" = []
+"tag" = []
+"batch" = []
+"width" = []
