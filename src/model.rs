@@ -98,6 +98,7 @@ pub struct Client {
     pub id: String,
     pub support: Id,
     pub unsafe_region: Id,
+    pub source_partition: Option<crate::source::Partition>,
     pub demands: BTreeMap<usize, Id>,
     pub source: Option<PathBuf>,
     pub project: Option<Project>,
@@ -294,8 +295,12 @@ impl Family {
                     unsafe_region = bdd.or(unsafe_region, region);
                 }
             }
+            let source_partition = source
+                .as_ref()
+                .map(|path| crate::source::Partition::inspect(path, &plan.features, &mut bdd));
             clients.push(Client {
                 id: c.id.clone(),
+                source_partition,
                 support,
                 unsafe_region,
                 demands,

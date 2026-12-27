@@ -202,6 +202,7 @@ impl Diagnostic {
 pub struct Run {
     pub id: usize,
     pub role: String,
+    pub client: Option<usize>,
     pub revision: String,
     pub target: String,
     pub requested: Vec<String>,
@@ -288,9 +289,12 @@ impl Default for Settings {
 }
 
 pub struct Runner {
+    _lease: crate::output::Lease,
     scratch: Scratch,
     pub out: PathBuf,
     pub settings: Settings,
+    pub rustc_version: String,
+    host: String,
     pub runs: Vec<Run>,
     lanes: BTreeMap<(usize, Vec<String>, Vec<usize>), usize>,
 }
@@ -301,6 +305,8 @@ pub struct Build<'a> {
     pub mask: u64,
     pub items: Vec<usize>,
     pub role: &'static str,
+    pub client: Option<usize>,
+    pub api_features: Option<Vec<String>>,
     pub demands: Vec<native::Demand>,
     pub source: Option<&'a Path>,
     pub replacement: Option<&'a str>,
@@ -327,6 +333,8 @@ impl<'a> Build<'a> {
             mask,
             items,
             role,
+            client: None,
+            api_features: None,
             demands: vec![],
             source: None,
             replacement: None,
@@ -350,25 +358,14 @@ pub fn manifest(
     dep: &Path,
     source: &Path,
     requested: &[String],
-    export: bool,
+    default_features: bool,
 ) -> Result<String> {
     let mut s = format!(
         "[workspace]\n\n[package]\nname = \"{SUBJECT}\"\nversion = \"0.0.0\"\nedition = \"2021\"\npublish = false\n\n[lib]\npath = {}\n\n[dependencies]\napi = {{ package = {}, path = {}, default-features = {}, features = {} }}\n\n[features]\n",
         quoted(path_string(source)?), quoted(&f.plan.package), quoted(path_string(dep)?),
-        f.plan.default_features,serde_json::to_string(requested)?);
+        default_features,serde_json::to_string(requested)?);
     for feature in &f.plan.features {
-        let mapped: Vec<_> = f
-            .plan
-            .forward
-            .iter()
-            .filter(|(_, g)| export && *g == feature)
-            .map(|(name, _)| format!("api/{name}"))
-            .collect();
-        s.push_str(&format!(
-            "{} = {}\n",
-            quoted(feature),
-            serde_json::to_string(&mapped)?
-        ));
+        s.push_str(&format!("{} = []\n", quoted(feature)));
     }
     Ok(s)
 }
@@ -403,9 +400,16 @@ fn carrier(f: &Family, b: &Build<'_>) -> (String, BTreeMap<usize, usize>) {
     (text, lines)
 }
 
+fn rustc() -> std::ffi::OsString {
+    env::var_os("RUSTC")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "rustc".into())
+}
+
 pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
     let mut cmd = Command::new("cargo");
-    cmd.env("CARGO_TARGET_DIR", target_dir)
+    cmd.env("RUSTC", rustc())
+        .env("CARGO_TARGET_DIR", target_dir)
         .env("RUSTC_WORKSPACE_WRAPPER", "")
         .env("RUSTC_WRAPPER", "")
         .env_remove(REQUEST)
@@ -448,6 +452,14 @@ pub fn execute(cmd: &mut Command, dir: &Path, timeout: u64) -> Result<Option<i32
         }
         thread::sleep(Duration::from_millis(15));
     }
+}
+
+fn library(event: &serde_json::Value) -> bool {
+    event["target"]["kind"].as_array().is_some_and(|kinds| {
+        kinds
+            .iter()
+            .any(|v| matches!(v.as_str(), Some("lib" | "rlib" | "dylib" | "proc-macro")))
+    })
 }
 
 fn same_manifest(event: &serde_json::Value, dir: &Path) -> bool {
@@ -510,6 +522,7 @@ fn classify(
     let mut api = false;
     let mut client_seen = dir == client;
     let mut subject = false;
+    let mut conflicting_units = false;
     let mut compiler_bug = false;
     let mut first_error = None;
     for line in stdout.lines() {
@@ -517,18 +530,19 @@ fn classify(
             continue;
         };
         match v["reason"].as_str() {
-            Some("compiler-artifact")
-                if same_manifest(&v, dep) && v["target"]["kind"][0] != "custom-build" =>
-            {
+            Some("compiler-artifact") if same_manifest(&v, dep) && library(&v) => {
+                let mut features: Vec<String> = serde_json::from_value(v["features"].clone())?;
+                features.sort();
+                // Metadata can unify host and normal dependency features.
+                // With different compiled units, a slice cannot safely guess.
+                conflicting_units |= api && run.resolved != features;
+                run.resolved = features;
                 api = true;
-                run.resolved = serde_json::from_value(v["features"].clone())?;
             }
-            Some("compiler-artifact") if same_manifest(&v, dir) => {
+            Some("compiler-artifact") if same_manifest(&v, dir) && library(&v) => {
                 subject = v["fresh"] == false;
             }
-            Some("compiler-artifact")
-                if same_manifest(&v, client) && v["target"]["kind"][0] != "custom-build" =>
-            {
+            Some("compiler-artifact") if same_manifest(&v, client) && library(&v) => {
                 client_seen = true;
             }
             Some("compiler-message") => {
@@ -546,7 +560,7 @@ fn classify(
                     || m["message"]
                         .as_str()
                         .is_some_and(|m| m.contains("internal compiler error"));
-                if same_manifest(&v, client) && v["target"]["kind"][0] != "custom-build" {
+                if same_manifest(&v, client) && library(&v) {
                     if let Some(d) = diagnostic(&v["message"], lines) {
                         run.diagnostics.push(d);
                     }
@@ -559,8 +573,10 @@ fn classify(
         }
     }
     let observed = run.role != "batch" || run.wrapper;
-    let ordinary =
-        !compiler_bug && !stderr.contains("internal compiler error") && !stderr.contains("signal:");
+    let ordinary = !conflicting_units
+        && !compiler_bug
+        && !stderr.contains("internal compiler error")
+        && !stderr.contains("signal:");
     run.status = match (exit, finished) {
         (Some(0), Some(true))
             if observed
@@ -580,6 +596,8 @@ fn classify(
     if run.status == Status::Unknown {
         let why = if exit.is_none() {
             "Cargo timeout".to_owned()
+        } else if conflicting_units {
+            "cannot distinguish multiple dependency units with different features".to_owned()
         } else if !ordinary {
             "compiler crash or signal".to_owned()
         } else if let Some(msg) = first_error {
@@ -606,16 +624,18 @@ fn classify(
 
 impl Runner {
     pub fn new(out: &Path, settings: Settings) -> Result<Self> {
-        fs::create_dir_all(out)?;
+        let rustc_version = version("rustc")?;
+        let host = rustc_version
+            .lines()
+            .find_map(|line| line.strip_prefix("host: "))
+            .ok_or("rustc did not report a host triple")?
+            .to_owned();
+        let lease = crate::output::Lease::acquire(out)?;
         let out = out.canonicalize()?;
-        if fs::read_dir(&out)?.next().is_some() {
-            return Err(format!(
-                "output {} is not empty, choose a new run directory",
-                out.display()
-            )
-            .into());
-        }
         Ok(Self {
+            _lease: lease,
+            rustc_version,
+            host,
             scratch: Scratch::new()?,
             out,
             settings,
@@ -640,7 +660,11 @@ impl Runner {
         let dir = self.scratch.0.join(format!("unit{id}"));
         fs::create_dir_all(dir.join("src"))?;
         let dep = b.package.unwrap_or(&f.paths[b.revision]);
-        let requested = f.dependency_features(b.mask);
+        let defaults = b.api_features.is_none() && f.plan.default_features;
+        let requested = b
+            .api_features
+            .clone()
+            .unwrap_or_else(|| f.dependency_features(b.mask));
         let local = if b.role == "batch" {
             vec![]
         } else {
@@ -662,7 +686,7 @@ impl Runner {
         let toml = if let Some(project) = b.project {
             crate::project::manifest(f, dep, project, None)?
         } else {
-            alias(manifest(f, dep, src, &requested, false)?)
+            alias(manifest(f, dep, src, &requested, defaults)?)
         };
         fs::write(dir.join("Cargo.toml"), &toml)?;
         let (source, lines) = carrier(f, &b);
@@ -674,7 +698,9 @@ impl Runner {
             return Ok(Some(id));
         }
         let mut cmd = cargo_command(self.settings.online, &self.scratch.0.join("target"));
-        if b.package.is_some() {
+        // Reusing the same external source path can make Cargo return a fresh
+        // artifact for its host instead of independently observing the check.
+        if b.package.is_some() || b.source.is_some() {
             let target = dir.join("controlled-target");
             fs::create_dir(&target)?;
             cmd.env("CARGO_TARGET_DIR", target);
@@ -750,7 +776,7 @@ impl Runner {
                 dir: &dir,
                 target_dir: &self.scratch.0.join("target"),
                 flags: &local,
-                target,
+                target: if target == "host" { &self.host } else { target },
                 online: self.settings.online,
                 timeout: self.settings.timeout,
             };
@@ -778,6 +804,7 @@ impl Runner {
         let mut run = Run {
             id,
             role: b.role.into(),
+            client: b.client,
             revision: f.plan.revisions[b.revision].id.clone(),
             target: target.clone(),
             requested,
@@ -815,7 +842,7 @@ impl Runner {
             } else {
                 let dep = crate::project::relative(&save, dep);
                 let source = crate::project::relative(&save, src);
-                alias(manifest(f, &dep, &source, &run.requested, false)?)
+                alias(manifest(f, &dep, &source, &run.requested, defaults)?)
             };
             fs::write(save.join("Cargo.toml"), saved)?;
             if b.source.is_none() {
@@ -831,7 +858,12 @@ impl Runner {
 }
 
 pub fn version(command: &str) -> Result<String> {
-    let out = Command::new(command).arg("-Vv").output()?;
+    let executable = if command == "rustc" {
+        rustc()
+    } else {
+        command.into()
+    };
+    let out = Command::new(executable).arg("-Vv").output()?;
     if !out.status.success() {
         return Err(format!("cannot run {command} -Vv").into());
     }

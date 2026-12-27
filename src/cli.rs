@@ -18,9 +18,10 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline check PLAN.json [--out DIR] [OPTIONS]
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
   branchline render REPORT --out FILE.html
+  branchline frontier REPORT [--json]
 
   --direct              Check each assignment with ordinary Cargo
-  --share-features      Group equivalent requests for whole Cargo consumers
+  --share-features      Group equivalent Cargo and single-file feature requests
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
   --incremental         Route corresponding revision batches through one rustc cache
@@ -74,6 +75,19 @@ fn run() -> Result<i32> {
                 return Err("unexpected discover argument".into());
             }
             crate::discover::run(Path::new(&seed), Path::new(&dir), shadow)
+        }
+        "frontier" => {
+            let path = args.next().ok_or("expected a saved report")?;
+            let json = match args.next().as_deref() {
+                None => false,
+                Some("--json") => true,
+                _ => return Err("expected --json".into()),
+            };
+            if args.next().is_some() {
+                return Err("unexpected frontier argument".into());
+            }
+            crate::frontier::run(Path::new(&path), json)?;
+            Ok(0)
         }
         "render" => {
             let src = args.next().ok_or("expected a saved report")?;

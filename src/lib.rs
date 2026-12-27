@@ -8,7 +8,10 @@ pub mod evidence;
 
 mod cli;
 pub mod closure;
+mod frontier;
+mod output;
 pub mod report;
+pub mod source;
 pub use cli::entry;
 pub mod cause;
 pub mod discover;

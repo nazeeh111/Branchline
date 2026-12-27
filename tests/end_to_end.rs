@@ -364,3 +364,188 @@ fn cargo_feature_implications_can_share_whole_consumers() {
         .unwrap()
         .contains(&json!("always")));
 }
+
+#[test]
+fn cfg_partition_preserves_cross_item_interactions_and_forwarded_features() {
+    let f = Fixture::new();
+    fs::write(
+        f.path("client.rs"),
+        r#"
+        /// The two declarations must remain in the same crate.
+        pub struct Holder(pub u16);
+        #[cfg(all(feature="a",any(feature="b",feature="c")))]
+        pub fn load() -> Holder { Holder(api::word()) }
+    "#,
+    )
+    .unwrap();
+    let p = f.plan(json!({"features":["a","b","c","d"],"forward":{"extra":"d"},
+        "consumers":[{"id":"crate","source":"client.rs"}]}));
+    let v = f.run(&p, "classes", 1, &["--share-features", "--audit"]);
+    assert_eq!(v["counts"]["direct"], 8);
+    assert_eq!(v["counts"]["projected"], 24);
+    assert_eq!(v["counts"]["audit_checks"], 24);
+    assert_eq!(v["counts"]["regressions"], 6);
+    assert_eq!(v["study"]["disagreements"], 0);
+    assert_eq!(
+        v["comparisons"][0]["witnesses"].as_array().unwrap().len(),
+        2
+    );
+    fs::write(
+        f.path("client.rs"),
+        "pub const ACTIVE: bool = cfg!(feature=\"a\");\n",
+    )
+    .unwrap();
+    let opaque = f.run(&p, "single", 3, &["--share-features", "--max-direct", "2"]);
+    assert_eq!(opaque["counts"]["projected"], 0);
+    assert_eq!(opaque["counts"]["unknown_builds"], 30);
+}
+
+#[test]
+fn dominance_accounts_for_uncertainty_and_does_not_read_the_checkout() {
+    let f = Fixture::new();
+    let path = Path::new("evaluation/results/native/plain");
+    let run = |p: &Path| exe().arg("frontier").arg(p).arg("--json").output().unwrap();
+    let out = run(path);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let result: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(result["supported_per_candidate"], 40);
+    assert_eq!(
+        result["candidates"][0]["strictly_better"][0]["candidate"],
+        "preserve"
+    );
+    assert_eq!(result["candidates"][0]["strictly_better"][0]["avoided"], 3);
+    let mut report: Value =
+        serde_json::from_slice(&fs::read(path.join("report.json")).unwrap()).unwrap();
+    let root = f.path("copy.json");
+    report["comparisons"][2]["unresolved"] = report["comparisons"][2]["retained"].clone();
+    report["comparisons"][2]["retained"] = report["comparisons"][2]["regressed"].clone();
+    fs::write(&root, serde_json::to_vec(&report).unwrap()).unwrap();
+    let partial = run(&root);
+    assert!(partial.status.success());
+    let result: Value = serde_json::from_slice(&partial.stdout).unwrap();
+    assert_eq!(result["candidates"][0]["strictly_better"], json!([]));
+    report["comparisons"][2]["retained"] = report["comparisons"][2]["unresolved"].clone();
+    fs::write(&root, serde_json::to_vec(&report).unwrap()).unwrap();
+    assert_eq!(run(&root).status.code(), Some(2));
+}
+
+#[test]
+fn inactive_normal_edge_cannot_be_supplied_by_a_build_dependency() {
+    let f = Fixture::new();
+    let dir = f.path("client");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("src/lib.rs"), "pub fn live() {}\n").unwrap();
+    fs::write(
+        dir.join("build.rs"),
+        "fn main(){ let _=bl_input::word(); }\n",
+    )
+    .unwrap();
+    fs::write(
+        dir.join("Cargo.toml"),
+        r#"[package]
+name="downstream"
+version="1.2.3"
+edition="2021"
+[build-dependencies]
+bl_input="1"
+[target.'cfg(any())'.dependencies]
+bl_input="1"
+"#,
+    )
+    .unwrap();
+    let version = branchline::compiler::version("rustc").unwrap();
+    let host = version
+        .lines()
+        .find_map(|x| x.strip_prefix("host: "))
+        .unwrap();
+    let p=f.plan(json!({"targets":["host",host],"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}));
+    let v = f.run(&p, "inactive", 3, &[]);
+    assert_eq!(v["counts"]["unknown_builds"], 4);
+    assert!(v["runs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|r| r["dependency_edge"].is_null()));
+}
+
+#[test]
+fn skipped_audits_and_direct_only_families_respect_budgets() {
+    let f = Fixture::new();
+    let p = f.plan(json!({"features":["a"],"probes":[{"id":"call","body":"let _=api::word();"}]}));
+    let v = f.run(&p, "skipped", 3, &["--audit", "--max-direct", "0"]);
+    assert_eq!(v["study"]["skipped_audits"], 4);
+    assert_eq!(v["counts"]["unresolved_comparisons"], 2);
+    assert_eq!(v["comparisons"][0]["retained"]["count"], 0);
+    let flags: Vec<_> = (0..48).map(|i| format!("f{i}")).collect();
+    let forward: std::collections::BTreeMap<_, _> = flags.iter().map(|s| (s, s)).collect();
+    let p=f.plan(json!({"features":flags,"forward":forward,"consumers":[{"id":"file","source":"old/src/lib.rs"}]}));
+    let v = f.run(
+        &p,
+        "no-batch",
+        3,
+        &["--max-checks", "0", "--max-contexts", "1"],
+    );
+    assert_eq!(v["study"]["contexts"], json!([]));
+    assert_eq!(v["counts"]["unknown_builds"], 1u64 << 49);
+}
+
+#[test]
+fn an_intervention_must_repair_the_actual_feature_branch_of_a_project() {
+    let f = Fixture::new();
+    for name in ["old", "new"] {
+        let dir = f.path(name);
+        fs::write(
+            dir.join("src/lib.rs"),
+            r#"#[cfg(feature="extra")] include!("chosen.rs");
+#[cfg(not(feature="extra"))] include!("alternate.rs");"#,
+        )
+        .unwrap();
+        for file in ["chosen.rs", "alternate.rs"] {
+            fs::write(
+                dir.join("src").join(file),
+                if name == "old" {
+                    "pub mod hidden {}"
+                } else {
+                    "mod hidden {}"
+                },
+            )
+            .unwrap();
+        }
+    }
+    let client = f.path("client");
+    fs::create_dir_all(client.join("src")).unwrap();
+    fs::write(client.join("src/lib.rs"), "use bl_input::hidden;\n").unwrap();
+    fs::write(
+        client.join("Cargo.toml"),
+        r#"[package]
+name="downstream"
+version="0.1.0"
+edition="2021"
+[dependencies]
+bl_input={version="1",features=["extra"]}
+"#,
+    )
+    .unwrap();
+    let p = f.plan(
+        json!({"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}),
+    );
+    let v = f.run(&p, "repair", 1, &["--attribute"]);
+    let w = &v["comparisons"][0]["witnesses"][0];
+    let causes = w["causes"].as_array().unwrap();
+    assert!(causes
+        .iter()
+        .any(|a| a["verified"] == true && a["file"] == "src/chosen.rs" && a["scope"] == "project"));
+    assert!(!causes
+        .iter()
+        .any(|a| a["verified"] == true && a["file"] == "src/alternate.rs"));
+    for r in v["runs"].as_array().unwrap() {
+        assert_eq!(r["resolved"], json!(["extra"]));
+        if r["role"] != "slice" {
+            assert!(r["dependency_edge"].is_string());
+        }
+    }
+}

@@ -9,11 +9,9 @@ from collections import Counter
 import hashlib
 import itertools
 import json
-import os
 from pathlib import Path
 import re
-import subprocess
-import tempfile
+from replay import intervene, replay, signature
 
 
 def require(ok, explanation):
@@ -73,50 +71,34 @@ def effective(closure, request):
         names=reached
 
 
-def signature(d):
-    return (d['code'], d['message'], d['label'])
+def check_control(con, expected):
+    mode=con.get('mode')
+    require(mode in ('workspace','hack','cargo') and (expected is None or mode==expected),
+            f'control identity mismatch: {mode} versus {expected}')
+    if mode=='workspace':
+        require(con.get('jobs')==2,'unexpected workspace job count')
+    if mode=='hack':
+        require(con.get('cargo hack --version')=='cargo-hack 0.6.39','unexpected cargo-hack version')
 
 
-def replay(root, w, target):
-    env=dict(os.environ,CARGO_NET_OFFLINE='true',RUSTC_WRAPPER='',RUSTC_WORKSPACE_WRAPPER='',
-             CARGO_ENCODED_RUSTFLAGS='', CARGO_TERM_COLOR='never')
-    for key in ['CARGO_BUILD_TARGET','CARGO_BUILD_BUILD_DIR','BRANCHLINE_COMPILER_REQUEST']:
-        env.pop(key,None)
-    witness=(root / w['path']).resolve()
-    require(witness.is_relative_to(root.resolve()/'witnesses'),'unexpected witness path')
-    with tempfile.TemporaryDirectory(prefix='branchline-replay-') as t:
-        for side in ['before','after']:
-            env['CARGO_TARGET_DIR']=str(Path(t)/side)
-            Path(env['CARGO_TARGET_DIR']).mkdir()
-            cmd=['cargo','check','--locked','--offline','--lib','--no-default-features','--message-format=json']
-            if w['features']:
-                cmd+=['--features',','.join(w['features'])]
-            if target!='host':
-                cmd+=['--target',target]
-            proc=subprocess.run(cmd,cwd=witness/side,capture_output=True,env=env,timeout=900)
-            messages=[json.loads(line) for line in proc.stdout.splitlines() if line.startswith(b'{')]
-            finish=[m['success'] for m in messages if m['reason']=='build-finished']
-            require(finish==[side=='before'] and proc.returncode==(0 if side=='before' else 101),
-                    f'unexpected {side} replay: {proc.stderr[-1200:]!r}')
-            if side=='after':
-                observed=[]
-                for event in messages:
-                    if event['reason']!='compiler-message':
-                        continue
-                    msg=event['message']
-                    if msg['level']=='error' and msg.get('code'):
-                        for span in msg['spans']:
-                            if span.get('is_primary'):
-                                observed.append((msg['code']['code'],msg['message'],span.get('label') or ''))
-                require(signature(w['diagnostic']) in observed, f'diagnostic changed: {observed[:5]}')
-
-
-def validate(root, controls, execute, policy_limit=1_000_000):
+def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, arms=None):
     report_path = root/'report.json'
     d=json.loads(report_path.read_text())
     require(d['schema']=='branchline/1', 'unknown report')
     family,study,runs=d['family'],d['study'],d['runs']
     plan=family['plan']
+    version=d.get('evidence_version',1)
+    require(version in (1,2), 'unknown evidence version')
+    if version==2:
+        require(len(d['inputs']['revisions'])==len(plan['revisions']) and
+                len(d['inputs']['clients'])==len(plan['consumers']), 'incomplete input identities')
+        for c,entry in zip(plan['consumers'],d['inputs']['clients']):
+            require(all(bool(c.get(k))==bool(entry[k]) for k in ('source','project')),'client input type changed')
+    if edits:
+        require(execute and version==2,'edit replay requires current evidence and ordinary replay')
+    def owner(r,ci):
+        if version==2:
+            require(r.get('client')==ci,'evidence for a different client')
     features=plan['features']
     variables=len(features)
     nodes=family['decision_nodes']
@@ -221,6 +203,8 @@ def validate(root, controls, execute, policy_limit=1_000_000):
             require(len(states)==1 and facts,'missing or overlapping verdict')
             present=set()
             for fact in facts:
+                if fact['kind'] in ('direct','features','source') and fact['run'] is not None:
+                    owner(runs[fact['run']],ci)
                 if fact['status']=='unknown':
                     require(fact.get('reason'),'unexplained unknown')
                     continue
@@ -230,7 +214,14 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                         'cross-revision evidence')
                 demanded=sorted(edge for edge,guard in plan['forward'].items() if expression(guard,names[mask]))
                 require(r['requested']==demanded and set(demanded)<=set(r['resolved']),'forwarding mismatch')
-                if fact['kind']=='features':
+                if fact['kind']=='source':
+                    profile=family['clients'][ci]['source_partition']
+                    require(d['mode'].get('share_features') and c.get('source') and r['role']=='direct'
+                            and not r['items'] and profile['barrier'] is None,'invalid source projection')
+                    for guard,root in profile['guards'].items():
+                        require(holds(root,mask)==expression(guard,names[mask])==expression(guard,r['local']),
+                                'projected source reads different cfg decisions')
+                elif fact['kind']=='features':
                     require(d['mode'].get('share_features') and c.get('project') and r['role']=='direct'
                             and r.get('dependency_edge') and not r['items'], 'invalid project projection')
                     cert=r['feature_closure']
@@ -257,13 +248,13 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                             require(r['items']==[q] and any(x['query']==q for x in r['diagnostics']),'unisolated failure')
                     else:
                         require(fact['kind']=='empty' and not active[ci,mask] and r['status']=='pass','invalid empty set')
-            original=[f for f in facts if f.get('reason') not in ('audit incomplete','audit disagreed')]
+            original=[f for f in facts if f.get('reason') not in ('audit incomplete','audit disagreed','audit skipped')]
             require(original,'quarantine without original evidence')
             statuses={f['status'] for f in original}
             require('unknown' in statuses or active[ci,mask]==present,'not every active body has evidence')
             predicted='fail' if 'fail' in statuses else 'unknown' if 'unknown' in statuses else 'pass'
             direct=any(f['kind']=='direct' or (
-                f['kind']=='features' and sorted(runs[f['run']]['local'])==names[mask]) for f in original)
+                f['kind'] in ('features','source') and sorted(runs[f['run']]['local'])==names[mask]) for f in original)
             require(direct==holds(world['direct'],mask),'direct summary does not match facts')
             if direct:
                 direct_known+=int(predicted!='unknown')
@@ -292,6 +283,7 @@ def validate(root, controls, execute, policy_limit=1_000_000):
         r=runs[a['run']]
         ci,ri,ti=key
         m=a['mask']
+        owner(r,ci)
         require((key,m) in audit_expected and a['predicted']==audit_predictions[key,m] and
                 r['role']=='audit' and a['observed']==r['status'] and r['revision']==revs[ri] and
                 r['target']==targets[ti] and sorted(r['local'])==names[m] and set(r['items'])==active[ci,m],
@@ -306,7 +298,10 @@ def validate(root, controls, execute, policy_limit=1_000_000):
         requested=tuple(sorted(k for k,g in plan['forward'].items() if expression(g,names[m])))
         if (plan['revisions'][ri]['path'],ti,requested) in disputed:
             require((key,m) in quarantines,'audit disagreement credited a shared batch')
-    require(not quarantines or disputed,'unsupported quarantine')
+    skipped=audit_expected-audit_keys
+    if version==2:
+        require(skipped <= set(quarantines), 'skipped audit credited a projection')
+    require(all(k in skipped or disputed for k in quarantines),'unsupported quarantine')
     pairs={(ci,ri,ti) for ci,ri,ti in world_results if ri}
     tally=Counter()
     witnesses=0
@@ -321,6 +316,10 @@ def validate(root, controls, execute, policy_limit=1_000_000):
         for w in row['witnesses']:
             require(re.fullmatch(r'witnesses/[0-9]+',w['path']) is not None,'unsafe witness path')
             a,b=runs[w['before']],runs[w['after']]
+            owner(a,ci)
+            owner(b,ci)
+            if plan['consumers'][ci].get('project'):
+                require(a.get('dependency_edge') and b.get('dependency_edge'), 'missing replay edge')
             require(a['role']==b['role']=='replay' and a['status']=='pass' and b['status']=='fail' and
                     a['revision']==revs[0] and b['revision']==revs[ri] and a['target']==b['target']==targets[ti] and
                     a['local']==b['local']==w['features'] and a['items']==b['items'], 'incomplete pair')
@@ -340,19 +339,45 @@ def validate(root, controls, execute, policy_limit=1_000_000):
             witnesses+=1
             for cause in w.get('causes',[]):
                 if cause['verified']:
-                    experiment=[runs[cause[k]] for k in ('control','intervention','restored')]
+                    steps=['control','intervention','restored']
+                    ids=[cause[k] for k in steps]
+                    require(w['after']<ids[0]<ids[1]<ids[2]<len(runs),'invalid intervention sequence')
+                    experiment=[runs[index] for index in ids]
+                    require([r['role'] for r in experiment]==steps,'incorrect intervention roles')
+                    for r in experiment:
+                        owner(r,ci)
+                        require(all(r[k]==b[k] for k in ('revision','target','items','local','requested','resolved')),
+                                'intervention changed the input configuration')
+                    if version==2:
+                        scope='project' if plan['consumers'][ci].get('project') else 'witness'
+                        require(cause['scope']==scope and all(r.get('dependency_edge')==b.get('dependency_edge')
+                                for r in experiment),'intervention changed the selected client')
+                        require(1<=cause['first']<=cause['last'] and
+                                0<=cause['candidate_range']['start']<cause['candidate_range']['end'],
+                                'invalid intervention scope')
+                        require((cause['baseline_range'] is None)==cause['edit'].startswith('remove impl '),
+                                'intervention description differs from source operation')
                     require([r['status'] for r in experiment]==['fail','pass','fail'] and
                             all(any(signature(x)==signature(w['diagnostic']) for x in r['diagnostics']) for r in experiment[::2]),
                             'incorrect intervention')
             if w.get('slice'):
                 sl=w['slice']
                 x, y=runs[sl['before']],runs[sl['after']]
+                require(sl['path']==w['path']+'/minimal','unexpected slice path')
+                for side,origin in [(x,a),(y,b)]:
+                    owner(side,ci)
+                    require(all(side[k]==origin[k] for k in ('target','revision','local','resolved')),
+                            'slice dropped an input feature or changed revisions')
                 require(x['role']==y['role']=='slice' and x['status']=='pass' and y['status']=='fail' and
                         any(signature(t)==signature(w['diagnostic']) for t in y['diagnostics']), 'slice changed the diagnostic')
                 if execute:
-                    replay(root,dict(w,path=sl['path']),row['target'])
+                    replay(root,dict(sl,diagnostic=w['diagnostic']),row['target'],d,ci,reduced=True)
             if execute:
-                replay(root,w,row['target'])
+                replay(root,w,row['target'],d,ci)
+            if edits:
+                for cause in w.get('causes',[]):
+                    if cause['verified']:
+                        intervene(root,w,cause,d)
         states={s:set() for s in ['retained','regressed','repaired','still_failing','unresolved','unconfirmed']}
         for m in before:
             verdict={('passed','passed'):'retained',('passed','failed'):'regressed',
@@ -386,8 +411,16 @@ def validate(root, controls, execute, policy_limit=1_000_000):
         require(len(clients)==len(targets)==1 and not counters['unresolved'] and not tally['unresolved'],'incomplete or multi-client result')
         timing=json.loads((root/'timing.json').read_text())
         require(timing['report_sha256']==hashlib.sha256(report_path.read_bytes()).hexdigest(),'report digest mismatch')
-        for path in controls:
+        require(not d['mode']['incremental'],'custom compiler cache not permitted in the benchmark')
+        if version==2:
+            require(timing['incremental']==d['mode']['cargo_incremental'],'timing and Cargo modes differ')
+        if arms is not None:
+            require(len(arms)==len(controls),'missing control')
+        for index,path in enumerate(controls):
             con=json.loads(path.read_text())
+            implied=re.search(r'-(workspace|hack|cargo)-[0-9]+[.]json$',path.name)
+            expected=arms[index] if arms is not None else implied[1] if implied else None
+            check_control(con,expected)
             require(timing['plan_sha256']==con['plan_sha256'] and timing['host']==con['host'] and
                     d['toolchain']['rustc']==con['rustc -Vv'] and d['toolchain']['cargo'].splitlines()[0]==con['cargo -V']
                     and features==con['features'] and set(revs)==set(con['revisions']), 'control inputs differ')
@@ -408,5 +441,6 @@ if __name__ == '__main__':
     parser.add_argument('result_dir',type=Path)
     parser.add_argument('controls',type=Path,nargs='*')
     parser.add_argument('--replay',action='store_true',help='execute only with trusted local artifacts')
+    parser.add_argument('--replay-edits',action='store_true',help='also reconstruct verified edits in temporary copies')
     args=parser.parse_args()
-    print(json.dumps(validate(args.result_dir,args.controls,args.replay),indent=2))
+    print(json.dumps(validate(args.result_dir,args.controls,args.replay or args.replay_edits,edits=args.replay_edits),indent=2))

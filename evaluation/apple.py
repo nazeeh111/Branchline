@@ -26,7 +26,7 @@ def summarize():
             # them in the archive but compare only the three matched runs.
             hack = trial if name=='itoa' else trial+1
             paths = [ROOT/f'{name}-hack-{hack}.json', ROOT/f'{name}-workspace-{trial}.json']
-            data = validate(measured, paths, False)
+            data = validate(measured, paths, False, arms=['hack','workspace'])
             require(not data['builds'].get('unresolved',0),'incomplete benchmark')
             for arm, control in zip(('hack','workspace'), data['controls']):
                 require(control['same_incremental'] and control['disagreements']==0,'unmatched control')

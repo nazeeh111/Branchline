@@ -118,8 +118,9 @@ pub fn minimize(
     mask: u64,
     path: &str,
     old_new: (usize, usize),
-    diag: &Diagnostic,
+    witness: (&Diagnostic, usize, usize),
 ) -> Result<Option<Slice>> {
+    let (diag, old_run, new_run) = witness;
     let Some(project) = &f.clients[client].project else {
         return Ok(None);
     };
@@ -154,6 +155,9 @@ pub fn minimize(
         let dest = format!("{path}/minimal");
         let check = |runner: &mut Runner, r, side: &str| -> Result<usize> {
             let mut build = Build::new(r, target, mask, vec![], "slice");
+            let replay = if r == 0 { old_run } else { new_run };
+            build.client = Some(client);
+            build.api_features = Some(runner.runs[replay].resolved.clone());
             build.replacement = Some(&body);
             build.save = Some(runner.out.join(&dest).join(side));
             runner
@@ -161,12 +165,17 @@ pub fn minimize(
                 .ok_or_else(|| "slice check budget exhausted".into())
         };
         let before = check(runner, 0, "before")?;
-        if runner.runs[before].status != Status::Pass {
+        if runner.runs[before].status != Status::Pass
+            || runner.runs[before].resolved != runner.runs[old_run].resolved
+        {
             continue;
         }
         let after = check(runner, revision, "after")?;
         let observed = &runner.runs[after];
-        if observed.status == Status::Fail && observed.diagnostics.iter().any(|d| d.matches(diag)) {
+        if observed.status == Status::Fail
+            && observed.resolved == runner.runs[new_run].resolved
+            && observed.diagnostics.iter().any(|d| d.matches(diag))
+        {
             let metadata = Slice {
                 before,
                 after,

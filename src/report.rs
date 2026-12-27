@@ -17,7 +17,7 @@ pub fn plan(f: &Family) -> Value {
             json!({
                 "id":c.id, "support":Region::new(&f.bdd,c.support),
                 "needs_direct":Region::new(&f.bdd,c.unsafe_region),
-                "demands":c.demands, "source":c.source.is_some(),"project":c.project.is_some()
+                "demands":c.demands, "source":c.source.is_some(), "source_partition":c.source_partition,"project":c.project.is_some()
             })
         })
         .collect();
@@ -146,7 +146,9 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         direct += w
             .facts
             .iter()
-            .filter(|x| matches!(x.kind, "direct" | "features") && x.status != Status::Unknown)
+            .filter(|x| {
+                matches!(x.kind, "direct" | "features" | "source") && x.status != Status::Unknown
+            })
             .count() as u128;
     }
     let regressions = rows.iter().map(|r| r.regressed.count as u128).sum::<u128>();
@@ -164,10 +166,28 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         0
     };
     let ctrl = &runner.settings;
+    let path_from_report = |p: &Path| crate::project::relative(&runner.out, p);
+    let revisions: Vec<_> = f.paths.iter().map(|p| path_from_report(p)).collect();
+    let clients: Vec<_> = f
+        .clients
+        .iter()
+        .map(|c| {
+            json!({
+                "source": c.source.as_deref().map(path_from_report),
+                "project": c.project.as_ref().map(|p| path_from_report(&p.path)),
+            })
+        })
+        .collect();
+    let cargo_incremental = match std::env::var("CARGO_INCREMENTAL").as_deref() {
+        Ok("0") => Some(false),
+        Ok("1") => Some(true),
+        _ => None,
+    };
     let report = json!({
-        "schema":"branchline/1","version":env!("CARGO_PKG_VERSION"),"exit":exit,
-        "toolchain":{"rustc":version("rustc")?,"cargo":version("cargo")?},
-        "mode":{"share_features":ctrl.share_features,"native_driver":ctrl.driver.is_some(),"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
+        "inputs":{"revisions":revisions,"clients":clients},
+        "schema":"branchline/1","evidence_version":2,"version":env!("CARGO_PKG_VERSION"),"exit":exit,
+        "toolchain":{"rustc":runner.rustc_version,"cargo":version("cargo")?},
+        "mode":{"cargo_incremental":cargo_incremental,"share_features":ctrl.share_features,"native_driver":ctrl.driver.is_some(),"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"refine":ctrl.refine,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
             "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
             "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
         "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,
@@ -215,13 +235,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
     Ok(exit)
 }
 
-pub fn explain(
-    path: &Path,
-    candidate: &str,
-    consumer: &str,
-    target: &str,
-    enabled: &[String],
-) -> Result<()> {
+pub(crate) fn load(path: &Path) -> Result<(Value, Vec<String>, crate::guard::Bdd)> {
     let path = if path.is_dir() {
         path.join("report.json")
     } else {
@@ -233,9 +247,6 @@ pub fn explain(
     }
     let family = &v["family"];
     let names: Vec<String> = serde_json::from_value(family["plan"]["features"].clone())?;
-    if enabled.iter().any(|n| !names.contains(n)) {
-        return Err("undeclared feature".into());
-    }
     let nodes: Vec<crate::guard::Node> = serde_json::from_value(family["decision_nodes"].clone())?;
     if names.len() > 48 {
         return Err("too many features".into());
@@ -251,6 +262,21 @@ pub fn explain(
             return Err("invalid guard table".into());
         }
     }
+    Ok((v, names, diagram))
+}
+
+pub fn explain(
+    path: &Path,
+    candidate: &str,
+    consumer: &str,
+    target: &str,
+    enabled: &[String],
+) -> Result<()> {
+    let (v, names, diagram) = load(path)?;
+    let limit = diagram.nodes.len() + 2;
+    if enabled.iter().any(|n| !names.contains(n)) {
+        return Err("undeclared feature".into());
+    }
     let mask = names
         .iter()
         .enumerate()
@@ -258,7 +284,7 @@ pub fn explain(
         .fold(0u64, |m, (i, _)| m | (1u64 << i));
     let holds = |root: &Value| -> Result<bool> {
         let id = serde_json::from_value::<Id>(root.clone())?;
-        if id >= nodes.len() + 2 {
+        if id >= limit {
             return Err("invalid root".into());
         }
         Ok(diagram.holds(id, mask))

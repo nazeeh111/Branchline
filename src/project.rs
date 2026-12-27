@@ -73,9 +73,9 @@ fn metadata(
     if !flags.is_empty() {
         cmd.arg("--features").arg(flags.join(","));
     }
-    if target != "host" {
-        cmd.args(["--filter-platform", target]);
-    }
+    // Unfiltered metadata includes normal edges from inactive platforms.
+    // The caller resolves "host" to the concrete compiler target.
+    cmd.args(["--filter-platform", target]);
     if execute(&mut cmd, dir, timeout)? != Some(0) {
         let err = fs::read_to_string(dir.join("stderr"))?;
         return Err(format!(
@@ -90,6 +90,8 @@ fn metadata(
 pub struct Selected {
     pub edge: String,
     pub closure: Option<crate::closure::Closure>,
+    normal_client: String,
+    normal_api: String,
 }
 
 fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<Selected> {
@@ -113,7 +115,20 @@ fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<Selected> 
                 .as_array()
                 .is_some_and(|kinds| kinds.iter().any(|d| d["kind"].is_null()))
     })?;
+    let package_line = |p: &Value, path: &Path| -> Option<String> {
+        let path = path.to_str()?;
+        if path.contains(['\n', '\r']) {
+            return None;
+        }
+        Some(format!(
+            "{} v{} ({path})",
+            p["name"].as_str()?,
+            p["version"].as_str()?
+        ))
+    };
     Some(Selected {
+        normal_client: package_line(client, &project.path)?,
+        normal_api: package_line(actual, dep)?,
         closure: crate::closure::Closure::new(client, node, project.default_features),
         edge: format!(
             "{} {} -> {} ({} {})",
@@ -136,6 +151,44 @@ pub struct Selection<'a> {
 }
 
 impl Selection<'_> {
+    // An active build dependency can leave an *inactive* normal dep_kind in
+    // cargo metadata even with --filter-platform. Independently demand the
+    // two edges in the normal-only tree of the exact same locked harness.
+    fn confirm_normal(&self, selected: Selected) -> Result<Selected> {
+        let mut cmd = cargo_command(self.online, self.target_dir);
+        cmd.args([
+            "tree",
+            "--locked",
+            "--edges",
+            "normal",
+            "--prefix",
+            "depth",
+            "--format",
+            "{p}",
+            "--no-default-features",
+            "--no-dedupe",
+            "--depth",
+            "2",
+            "--target",
+            self.target,
+        ]);
+        if !self.flags.is_empty() {
+            cmd.arg("--features").arg(self.flags.join(","));
+        }
+        if execute(&mut cmd, self.dir, self.timeout)? != Some(0) {
+            return Err("could not verify the active Cargo dependency tree".into());
+        }
+        let tree = fs::read_to_string(self.dir.join("stdout"))?;
+        let mut in_client = false;
+        for line in tree.lines() {
+            if let Some(name) = line.strip_prefix('1') {
+                in_client = name == selected.normal_client;
+            } else if in_client && line.strip_prefix('2') == Some(selected.normal_api.as_str()) {
+                return Ok(selected);
+            }
+        }
+        Err("the patched package is absent from the active normal dependency tree".into())
+    }
     pub fn verify(&self, project: &Project, dep: &Path, name: &str) -> Result<Selected> {
         let resolve = || {
             metadata(
@@ -149,7 +202,7 @@ impl Selection<'_> {
         };
         let initial = resolve()?;
         if let Some(edge) = direct_edge(&initial, project, dep) {
-            return Ok(edge);
+            return self.confirm_normal(edge);
         }
         // Pin only our disposable harness lock. The consumer's own manifest,
         // lockfile and dependency constraints remain untouched.
@@ -179,10 +232,10 @@ impl Selection<'_> {
             )
             .into());
         }
-        direct_edge(&resolve()?, project, dep).ok_or_else(|| {
+        let selected = direct_edge(&resolve()?, project, dep).ok_or_else(|| {
             format!("Cargo did not resolve a direct normal dependency on the proposed {name}")
-                .into()
-        })
+        })?;
+        self.confirm_normal(selected)
     }
 }
 

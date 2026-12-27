@@ -185,6 +185,7 @@ impl Runner {
         Ok(Some(Run {
             id: self.runs.len(),
             role: b.role.into(),
+            client: b.client,
             revision: parent.revision.clone(),
             target: parent.target.clone(),
             requested: requested.to_vec(),

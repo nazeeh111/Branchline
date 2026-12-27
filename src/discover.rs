@@ -24,7 +24,13 @@ impl Doc {
         let dir = &scratch.0;
         let dep = &f.paths[rev];
         let requested = f.dependency_features(mask);
-        let manifest = manifest(f, dep, Path::new("lib.rs"), &requested, false)?;
+        let manifest = manifest(
+            f,
+            dep,
+            Path::new("lib.rs"),
+            &requested,
+            f.plan.default_features,
+        )?;
         fs::write(dir.join("Cargo.toml"), manifest)?;
         fs::write(dir.join("lib.rs"), "")?;
         let output = dir.join("target");
@@ -434,10 +440,7 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
                 .into(),
         );
     }
-    fs::create_dir_all(out)?;
-    if fs::read_dir(out)?.next().is_some() {
-        return Err("discovery output must be empty".into());
-    }
+    let _lease = crate::output::Lease::acquire(out)?;
     let mut pending = f.support;
     let mut contexts = vec![];
     let mut partial = false;
@@ -485,6 +488,7 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
     }
     partial |= pending != NO || proposals.len() > 256;
     let mut plan = f.plan;
+    let seed_support = plan.consumers[0].support.clone();
     plan.consumers.clear();
     for (i, (guard, proposal)) in proposals.into_iter().take(256).enumerate() {
         let id = format!("d{i:03}-{}", proposal.origin.rule);
@@ -496,7 +500,11 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
         });
         plan.consumers.push(Consumer {
             id: id.clone(),
-            support: guard,
+            support: if seed_support == "true" {
+                guard
+            } else {
+                format!("({seed_support}) && ({guard})")
+            },
             probes: vec![id],
             source: None,
             project: None,

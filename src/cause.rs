@@ -24,6 +24,11 @@ pub struct Cause {
     pub first: usize,
     pub last: usize,
     pub edit: String,
+    /// Half-open UTF-8 byte ranges in the original files. A missing
+    /// baseline range means that the selected candidate node was removed.
+    pub candidate_range: Range<usize>,
+    pub baseline_range: Option<Range<usize>>,
+    pub scope: &'static str,
     pub control: usize,
     pub intervention: Option<usize>,
     pub restored: Option<usize>,
@@ -185,6 +190,8 @@ fn copy_package(from: &Path, to: &Path, quota: &mut u64) -> Result<()> {
 }
 
 pub struct Request<'a> {
+    pub client: usize,
+    pub after: usize,
     pub revision: usize,
     pub target: usize,
     pub mask: u64,
@@ -230,12 +237,12 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             continue;
         }
         if next.is_impl && same.is_empty() {
-            candidates.push((!explicit, next, "", format!("remove impl {}", next.key)));
+            candidates.push((!explicit, next, None, format!("remove impl {}", next.key)));
         } else if !next.is_impl && same.len() == 1 && same[0].text != next.text {
             candidates.push((
                 !explicit,
                 next,
-                same[0].text.as_str(),
+                Some(same[0]),
                 format!("restore {}", next.key),
             ));
         }
@@ -256,7 +263,13 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             req.query.into_iter().collect(),
             role,
         );
-        b.replacement = Some(req.body);
+        b.client = Some(req.client);
+        b.project = f.clients[req.client].project.as_ref();
+        // In project mode the slice only helps find candidate edits. Test
+        // each edit with the original client and its dependency choices.
+        if b.project.is_none() {
+            b.replacement = Some(req.body);
+        }
         b.package = Some(&dir);
         runner
             .check(f, b)?
@@ -264,6 +277,8 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
     };
     let matches = |runner: &Runner, id: usize| {
         runner.runs[id].status == Status::Fail
+            && runner.runs[id].resolved == runner.runs[req.after].resolved
+            && runner.runs[id].dependency_edge == runner.runs[req.after].dependency_edge
             && runner.runs[id]
                 .diagnostics
                 .iter()
@@ -279,7 +294,10 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             return Err("candidate copy changed during attribution".into());
         }
         let mut edited = source.clone();
-        edited.replace_range(entry.range.clone(), replacement);
+        edited.replace_range(
+            entry.range.clone(),
+            replacement.map_or("", |original| original.text.as_str()),
+        );
         syn::parse_file(&edited)?;
         let control = check(runner, "control")?;
         let mut cause = Cause {
@@ -287,6 +305,13 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             first: entry.first,
             last: entry.last,
             edit,
+            candidate_range: entry.range.clone(),
+            baseline_range: replacement.map(|original| original.range.clone()),
+            scope: if f.clients[req.client].project.is_some() {
+                "project"
+            } else {
+                "witness"
+            },
             control,
             intervention: None,
             restored: None,
@@ -302,8 +327,11 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             fs::write(&file, source)?;
             let restored = check(runner, "restored")?;
             cause.restored = Some(restored);
-            cause.verified =
-                runner.runs[intervention].status == Status::Pass && matches(runner, restored);
+            cause.verified = runner.runs[intervention].status == Status::Pass
+                && runner.runs[intervention].resolved == runner.runs[req.after].resolved
+                && runner.runs[intervention].dependency_edge
+                    == runner.runs[req.after].dependency_edge
+                && matches(runner, restored);
         }
         let done = cause.verified;
         causes.push(cause);

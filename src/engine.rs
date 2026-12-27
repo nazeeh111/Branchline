@@ -237,6 +237,7 @@ fn point_check(
     role: &'static str,
 ) -> Result<Option<usize>> {
     let mut b = Build::new(w.revision, w.target, mask, f.active(w.client, mask), role);
+    b.client = Some(w.client);
     b.source = f.clients[w.client].source.as_deref();
     b.project = f.clients[w.client].project.as_ref();
     runner.check(f, b)
@@ -263,8 +264,22 @@ fn pointwise(
                 }
             }
         }
+        if runner.settings.share_features
+            && proof.status != Status::Unknown
+            && f.clients[w.client].source.is_some()
+        {
+            let context = f.context(mask);
+            let c = &f.clients[w.client];
+            if let (Some(profile), Some(path)) = (&c.source_partition, &c.source) {
+                if let Some(class) = profile.class(path, &mut f.bdd, context, mask) {
+                    region = f.bdd.and(remaining, class);
+                }
+            }
+        }
         let kind = if region == point {
             "direct"
+        } else if f.clients[w.client].source.is_some() {
+            "source"
         } else {
             "features"
         };
@@ -286,11 +301,17 @@ fn pointwise(
 
 pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
     let mut study = Study::default();
-    let mut pending = f.support;
+    // A direct-only assignment never contributes a compiler batch. In
+    // particular, do not enumerate all forwarded feature vectors of a project.
+    let mut pending = NO;
+    for c in &f.clients {
+        let eligible = f.bdd.minus(c.support, c.unsafe_region);
+        pending = f.bdd.or(pending, eligible);
+    }
     let mut limit = runner.settings.max_direct;
     let mut groups = vec![];
     if !runner.settings.direct {
-        while pending != NO && groups.len() < runner.settings.max_contexts {
+        while pending != NO && study.contexts.len() < runner.settings.max_contexts {
             let mask = f.bdd.minimum(pending).unwrap();
             let context = f.context(mask);
             pending = f.bdd.minus(pending, context);
@@ -378,7 +399,8 @@ pub fn audit(f: &mut Family, runner: &mut Runner, study: &mut Study) -> Result<(
         return Ok(());
     }
     let mut limit = runner.settings.max_direct;
-    for w in &study.worlds {
+    let mut skipped = Vec::new();
+    for (idx, w) in study.worlds.iter().enumerate() {
         let mut pending = f.bdd.minus(w.support, w.direct);
         while pending != NO && limit > 0 && runner.left() > 0 {
             let mask = f.bdd.minimum(pending).unwrap();
@@ -407,8 +429,14 @@ pub fn audit(f: &mut Family, runner: &mut Runner, study: &mut Study) -> Result<(
             limit -= 1;
         }
         study.skipped_audits += f.bdd.count(pending);
+        if pending != NO {
+            skipped.push((idx, pending));
+        }
     }
     reconcile(f, study);
+    for (idx, region) in skipped {
+        study.worlds[idx].quarantine(&mut f.bdd, region, "audit skipped");
+    }
     Ok(())
 }
 

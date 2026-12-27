@@ -11,6 +11,8 @@ from verify import validate, require
 
 def summarize(directory, repetitions, arms):
     rows=[]
+    binaries=set()
+    require(repetitions>0 and len(set(arms))==len(arms) and bool(arms),"invalid trial or method list")
     for trial in range(1,repetitions+1):
         for name in PACKAGES:
             root=directory/f'{name}-branchline-{trial}'
@@ -18,7 +20,9 @@ def summarize(directory, repetitions, arms):
             plan=HERE/'plans'/f'{name}.json'
             require(hashlib.sha256(plan.read_bytes()).hexdigest()==timing['plan_sha256'],'changed plan')
             paths=[directory/f'{name}-{a}-{trial}.json' for a in arms]
-            check=validate(root,paths,False)
+            binaries.add(timing['binary_sha256'])
+            require(len(binaries)==1,'binary drift across trials')
+            check=validate(root,paths,False,arms=arms)
             require(all(c['same_incremental'] for c in check['controls']),'incremental modes differ')
             times={a:c['cpu_seconds'] for a,c in zip(arms,check['controls'])}
             times['branchline']=timing['cpu_seconds']

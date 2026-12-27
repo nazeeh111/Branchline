@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "package": "pulse-demo",
+  "revisions": [
+    {"id": "published", "path": "before"},
+    {"id": "narrow", "path": "after"},
+    {"id": "preserve", "path": "third"}
+  ],
+  "features": ["compact", "metrics", "archive", "live", "debug"],
+  "support": "!archive || live",
+  "forward": {"compact": "compact"},
+  "consumers": [{"id": "module", "source": "client.rs"}]
+}

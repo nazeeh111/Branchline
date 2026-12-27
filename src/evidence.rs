@@ -93,6 +93,7 @@ fn check_source(
         items,
         if save.is_some() { "replay" } else { "reduce" },
     );
+    req.client = Some(spec.client);
     req.replacement = body;
     req.source = f.clients[spec.client].source.as_deref();
     req.project = f.clients[spec.client].project.as_ref();
@@ -233,7 +234,7 @@ fn replay(
         spec.mask,
         &path,
         (spec.revision, spec.target),
-        &diagnostic,
+        (&diagnostic, before, after),
     )?;
     let reduced = slice.as_ref().map(crate::slice::Slice::body);
     if let (true, Some(source)) = (
@@ -241,6 +242,8 @@ fn replay(
         body.as_deref().or(reduced.as_deref()),
     ) {
         let request = crate::cause::Request {
+            client: spec.client,
+            after,
             revision: spec.revision,
             target: spec.target,
             mask: spec.mask,

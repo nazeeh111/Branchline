@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/history.yml'
       - 'evaluation/history.py'
+      - 'evaluation/replay.py'
+      - 'evaluation/verify.py'
       - 'evaluation/plans/prost-*.json'
       - 'evaluation/plans/protoc-gen-prost.json'
       - 'evaluation/corpus.lock.json'
@@ -35,6 +37,8 @@ jobs:
       - name: Compare the last good, broken and fixed versions
         run: |
           python3 evaluation/history.py evaluation/results/history-ci --binary target/debug/branchline --replay
+          target/debug/branchline frontier evaluation/results/history-ci/prost-reflect
+          target/debug/branchline frontier evaluation/results/history-ci/protoc-gen-prost
           git rev-parse HEAD > evaluation/results/history-ci/commit.txt
           for report in evaluation/results/history-ci/*/summary.md; do cat "$report" >> "$GITHUB_STEP_SUMMARY"; done
           python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost

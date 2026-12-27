@@ -41,7 +41,9 @@ jobs:
           code=0
           target/debug/branchline check examples/pulse/plan.json --out run --audit --attribute || code=$?
           test "$code" = 1
-          python3 evaluation/verify.py run --replay
+          python3 evaluation/verify.py run --replay-edits
+          target/debug/branchline frontier run --json > "$RUNNER_TEMP/frontier.json"
+          python3 evaluation/test_evidence.py target/debug/branchline
           python3 - <<'PY'
           import json
           data=json.load(open("run/report.json"))
@@ -80,13 +82,53 @@ jobs:
           rustup toolchain install nightly --profile minimal
           cargo build --locked --bin branchline
           python3 evaluation/fetch.py bytes
-          rustup run nightly target/debug/branchline discover evaluation/seeds/bytes.json --out discovery
+          python3 - <<'PY'
+          import json
+          seed=json.load(open('evaluation/seeds/bytes.json'))
+          seed['features']=['supported']
+          seed['consumers']=[{'id':'user','support':'supported'}]
+          json.dump(seed,open('evaluation/seeds/limited-ci.json','w'))
+          PY
+          rustup run nightly target/debug/branchline discover evaluation/seeds/limited-ci.json --out discovery
           code=0
           target/debug/branchline check discovery/plan.json --attribute --out result || code=$?
           test "$code" = 1
-          python3 evaluation/verify.py result --replay
+          python3 evaluation/verify.py result --replay-edits
           python3 - <<'PY'
           import json
           data=json.load(open("result/report.json"))
+          assert data["comparisons"]
+          assert all(r["support"]["count"]==1 and r["support"]["minimum"]==["supported"] for r in data["comparisons"])
           assert any(c["verified"] for row in data["comparisons"] for w in row["witnesses"] for c in w["causes"])
+          PY
+
+  downstream-action:
+    name: Exercise the composite action on ordinary Rust source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: gate
+        continue-on-error: true
+        with:
+          plan: examples/pulse/source.json
+          output: module-report
+          audit: 'true'
+          share-features: 'true'
+      - name: Check the expected CI failure and replay it
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          python3 evaluation/verify.py module-report --replay
+          python3 - <<'PY'
+          import json
+          d=json.load(open('module-report/report.json'))
+          c=d['counts']
+          assert d['exit']==1 and c['regressions']==3 and c['builds']==72
+          assert c['projected']==c['audit_checks']==48 and c['direct']==24
+          assert not d['study']['disagreements']
           PY

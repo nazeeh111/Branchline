@@ -54,12 +54,12 @@ def verify(path, package, replay):
         require(w['diagnostic']['code'] == 'E0603', 'wrong compiler diagnostic')
         require(w.get('slice') and w['slice']['call'] == 'use prost_types::compiler',
                 'a one-statement reduction was not reproduced')
-        require(any(c['verified'] and c['edit'] == 'restore mod compiler' for c in w['causes']),
+        require(any(c['verified'] and c.get('scope') == 'project' and c['edit'] == 'restore mod compiler' for c in w['causes']),
                 'expected a verified intervention on compiler visibility')
         root = path / w['path']
         require(registry(root/'before/Cargo.lock') == registry(root/'after/Cargo.lock'),
                 'registry resolution changed in the paired reproducer')
-    checked = validate(path, [], replay)
+    checked = validate(path, [], replay, edits=replay)
     print(package, checked, flush=True)
 
 
@@ -67,7 +67,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('out', type=Path)
     p.add_argument('--binary', type=Path, help='generate a fresh result before verification')
-    p.add_argument('--replay', action='store_true', help='run ordinary offline Cargo on each trusted witness')
+    p.add_argument('--replay', action='store_true', help='run ordinary offline Cargo on each trusted witness and reconstruct its verified edits')
     args = p.parse_args()
     if args.binary:
         args.out.mkdir(parents=True, exist_ok=False)

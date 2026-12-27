@@ -12,15 +12,25 @@ inputs:
     description: Set true to recheck projected configurations with ordinary Cargo
     required: false
     default: 'false'
+  share-features:
+    description: Reuse equivalent Cargo feature requests or source cfg decisions
+    required: false
+    default: 'false'
+outputs:
+  exit-code:
+    description: Branchline check exit status
+    value: ${{ steps.check.outputs.exit-code }}
 runs:
   using: composite
   steps:
     - name: Compile and run Branchline
+      id: check
       shell: bash
       env:
         PLAN_FILE: ${{ inputs.plan }}
         OUTPUT_DIR: ${{ inputs.output }}
         AUDIT_MODE: ${{ inputs.audit }}
+        SHARE_FEATURES: ${{ inputs.share-features }}
       run: |
         set -euo pipefail
         cache=$(mktemp -d "$RUNNER_TEMP/branchline-bin.XXXXXXXX")
@@ -31,8 +41,14 @@ runs:
           false) ;;
           *) echo "audit must be true or false" >&2; exit 2 ;;
         esac
+        case "$SHARE_FEATURES" in
+          true) flags+=(--share-features) ;;
+          false) ;;
+          *) echo "share-features must be true or false" >&2; exit 2 ;;
+        esac
         code=0
         "$cache/release/branchline" check "$PLAN_FILE" --out "$OUTPUT_DIR" "${flags[@]}" || code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         if [[ -f "$OUTPUT_DIR/summary.md" && $code != 2 ]]; then
           cat "$OUTPUT_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
         fi
