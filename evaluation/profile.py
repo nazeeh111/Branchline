@@ -57,9 +57,17 @@ def events(path):
             yield event, text(query)
 
 
+def item_id(key):
+    # A query such as __bl_q2::{constant#0} belongs to a different
+    # definition. Only the exact compiler owner represents the guarded body.
+    found = re.search(r'::__bl_q(\d+)(?:\)|$)', key)
+    return int(found[1]) if found else None
+
+
 def summarize(root):
     report = json.loads((root / 'report.json').read_text())
     result = []
+    lanes = set()
     for run in report['runs']:
         if not run['wrapper']:
             continue
@@ -73,18 +81,23 @@ def summarize(root):
             counts[kind] += 1
             if '<unmapped>' in key:
                 counts['unmapped_' + kind] += 1
-            item = re.search(r'::__bl_q(\d+)(?:\)|$)', key)
-            if item:
-                item_queries[(int(item[1]), label, kind)] += 1
+            item = item_id(key)
+            if item is not None:
+                item_queries[(item, label, kind)] += 1
         requested = set(run['items'])
         observed = {q for q, _, _ in item_queries}
         if not observed <= requested:
             raise ValueError(f'unexpected compiler item in run {run["id"]}')
+        lane = run.get('lane')
+        warm = lane is not None and lane in lanes
         if run['status']=='pass':
             for q in requested:
-                if sum(item_queries.get((q, kind, 'Query'), 0) for kind in ('typeck','typeck_root')) != 1:
-                    raise ValueError(f'expected one typeck provider for q{q} in run {run["id"]}: {item_queries}')
-        result.append(dict(run=run['id'], counts=dict(counts), queries=[
+                providers = sum(item_queries.get((q, k, 'Query'), 0) for k in ('typeck','typeck_root'))
+                if providers > 1 or (not warm and providers != 1):
+                    raise ValueError(f'unexpected typeck provider count for q{q} in run {run["id"]}: {providers}')
+            if lane is not None:
+                lanes.add(lane)
+        result.append(dict(run=run['id'], warm=warm, counts=dict(counts), queries=[
             dict(item=i, query=q, event=e, count=n) for (i,q,e), n in sorted(item_queries.items())
         ]))
     if not result:

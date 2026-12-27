@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'evaluation'))
-from profile import events  # noqa: E402
+from profile import summarize  # noqa: E402
 
 
 def check(directory):
@@ -17,18 +17,19 @@ def check(directory):
     assert report['study']['disagreements'] == counts['unresolved_comparisons'] == 0
     totals = Counter()
     event_rows = []
+    profiles = {p['run']: p for p in summarize(directory)}
     for run in report['runs']:
         if not run['wrapper']:
             continue
-        files = list((directory / 'profiles' / str(run['id'])).glob('*.mm_profdata'))
-        if len(files) != 1:
-            raise ValueError(f"expected one rustc profile for run {run['id']}")
+        profile = profiles[run['id']]
         observed = Counter()
-        for kind, label in events(files[0]):
-            name, _, key = label.partition('\x1e')
-            if name in ('typeck', 'typeck_root', 'mir_borrowck', 'mir_borrowck_root') and '::__bl_q' in key:
-                observed[kind + '/' + name] += 1
-        event_rows.append(dict(run=run['id'], counts=dict(sorted(observed.items()))))
+        tracked = []
+        for event in profile['queries']:
+            if event['query'] in ('typeck', 'typeck_root', 'mir_borrowck', 'mir_borrowck_root'):
+                observed[event['event'] + '/' + event['query']] += event['count']
+                tracked.append(event)
+        event_rows.append(dict(run=run['id'], counts=dict(sorted(observed.items())),
+                               warm=profile['warm'], items=tracked))
         reads = run.get('compiler_reads')
         if run['status'] != 'pass':
             assert not reads
