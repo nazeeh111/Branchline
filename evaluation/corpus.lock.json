@@ -152,5 +152,40 @@
     "repo": "dtolnay/ryu",
     "tag": "0.2.8",
     "sha256": "aab799d6c264a6cf7baa1eefb6ee5147bb71096db4c6184a83d49e283ee9e98f"
+  },
+  {
+    "package": "prost-types",
+    "version": "0.11.6",
+    "source": "crates.io",
+    "sha256": "a5e0526209433e96d83d750dd81a99118edbc55739e7e61a46764fd2ad537788",
+    "yanked": false
+  },
+  {
+    "package": "prost-types",
+    "version": "0.11.7",
+    "source": "crates.io",
+    "sha256": "7de56acd5cc9642cac2a9518d4c8c53818905398fe42d33235859e0d542a7695",
+    "yanked": true
+  },
+  {
+    "package": "prost-types",
+    "version": "0.11.8",
+    "source": "crates.io",
+    "sha256": "379119666929a1afd7a043aa6cf96fa67a6dce9af60c88095a4686dbce4c9c88",
+    "yanked": false
+  },
+  {
+    "package": "prost-reflect",
+    "version": "0.10.2",
+    "source": "crates.io",
+    "sha256": "b1c848c6e1773cb6f51228eda412c8872a61d24cb11a22efe7f9ea88fbff4f70",
+    "yanked": false
+  },
+  {
+    "package": "protoc-gen-prost",
+    "version": "0.2.1",
+    "source": "crates.io",
+    "sha256": "7b8bb34a371e2d605272113dad6213daae5e3e5158abe65570e19349884b9d00",
+    "yanked": false
   }
 ]

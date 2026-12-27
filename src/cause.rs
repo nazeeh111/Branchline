@@ -101,6 +101,16 @@ impl<'ast> Visit<'ast> for Collect<'_> {
     }
     fn visit_item_mod(&mut self, i: &'ast syn::ItemMod) {
         if i.ident != "tests" {
+            // Restrict the edit to visibility and the module name. Preserve
+            // candidate attributes, the entire module body and child files.
+            let start = if matches!(i.vis, syn::Visibility::Inherited) {
+                i.mod_token.span()
+            } else {
+                i.vis.span()
+            };
+            if let Some(span) = start.join(i.ident.span()) {
+                self.add(span, format!("mod {}", i.ident), i.ident.to_string(), false);
+            }
             visit::visit_item_mod(self, i);
         }
     }
@@ -178,7 +188,7 @@ pub struct Request<'a> {
     pub revision: usize,
     pub target: usize,
     pub mask: u64,
-    pub query: usize,
+    pub query: Option<usize>,
     pub body: &'a str,
     pub expected: &'a Diagnostic,
 }
@@ -196,7 +206,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         .plan
         .probes
         .iter()
-        .find(|p| p.body == f.queries[req.query].body)
+        .find(|p| req.query.is_some_and(|q| p.body == f.queries[q].body))
         .and_then(|p| p.origin.as_ref())
         .and_then(|o| o.after.as_deref());
     let mut candidates = vec![];
@@ -239,7 +249,13 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
     let dir = scratch.0.join("candidate");
     copy_package(&f.paths[req.revision], &dir, &mut (64 * 1024 * 1024))?;
     let check = |runner: &mut Runner, role| -> Result<usize> {
-        let mut b = Build::new(req.revision, req.target, req.mask, vec![req.query], role);
+        let mut b = Build::new(
+            req.revision,
+            req.target,
+            req.mask,
+            req.query.into_iter().collect(),
+            role,
+        );
         b.replacement = Some(req.body);
         b.package = Some(&dir);
         runner

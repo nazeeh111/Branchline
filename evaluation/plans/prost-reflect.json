@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "package": "prost-types",
+  "revisions": [
+    {
+      "id": "v0.11.6",
+      "path": "../corpus/prost-types-0.11.6"
+    },
+    {
+      "id": "v0.11.7",
+      "path": "../corpus/prost-types-0.11.7"
+    },
+    {
+      "id": "v0.11.8",
+      "path": "../corpus/prost-types-0.11.8"
+    }
+  ],
+  "features": [
+    "serde",
+    "derive",
+    "text-format"
+  ],
+  "consumers": [
+    {
+      "id": "prost-reflect-0.10.2",
+      "project": {
+        "package": "prost-reflect",
+        "path": "../corpus/prost-reflect-0.10.2"
+      }
+    }
+  ]
+}

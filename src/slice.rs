@@ -1,4 +1,4 @@
-//! Extract a single missing call from a real consumer. Argument guesses
+//! Extract a missing call or newly private import from a consumer. Guesses
 //! are only search proposals. Both Cargo builds are the acceptance test.
 use crate::{
     compiler::{Build, Diagnostic, Runner, Status},
@@ -20,6 +20,20 @@ pub struct Slice {
     pub source_line: usize,
     pub call: String,
     pub path: String,
+}
+
+impl Slice {
+    pub fn body(&self) -> String {
+        statement(&self.call)
+    }
+}
+
+fn statement(call: &str) -> String {
+    if call.starts_with("use ") {
+        format!("{call};")
+    } else {
+        format!("let _ = {call};")
+    }
 }
 
 struct Missing<'a> {
@@ -109,7 +123,7 @@ pub fn minimize(
     let Some(project) = &f.clients[client].project else {
         return Ok(None);
     };
-    if diag.code != "E0425" || !diag.file.ends_with(".rs") {
+    if !matches!(diag.code.as_str(), "E0425" | "E0603") || !diag.file.ends_with(".rs") {
         return Ok(None);
     }
     let alias = f.plan.package.replace('-', "_");
@@ -120,19 +134,23 @@ pub fn minimize(
     {
         return Ok(None);
     }
-    let Some(arity) = find_call(&project.path, diag, &alias, name)? else {
-        return Ok(None);
+    let calls = if diag.code == "E0603" {
+        vec![format!("use {alias}::{name}")]
+    } else {
+        let Some(arity) = find_call(&project.path, diag, &alias, name)? else {
+            return Ok(None);
+        };
+        guesses(arity)
+            .into_iter()
+            .map(|args| format!("{alias}::{name}({args})"))
+            .collect()
     };
     let (revision, target) = old_new;
-    for args in guesses(arity)
-        .into_iter()
-        .take(runner.settings.max_reductions)
-    {
+    for call in calls.into_iter().take(runner.settings.max_reductions) {
         if runner.left() < 2 {
             break;
         }
-        let call = format!("{alias}::{name}({args})");
-        let body = format!("let _ = {call};");
+        let body = statement(&call);
         let dest = format!("{path}/minimal");
         let check = |runner: &mut Runner, r, side: &str| -> Result<usize> {
             let mut build = Build::new(r, target, mask, vec![], "slice");

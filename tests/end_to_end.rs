@@ -293,3 +293,41 @@ fn excessive_aggregate_is_rejected_before_any_build() {
     assert_eq!(result.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&result.stderr).contains("supported build count"));
 }
+
+#[test]
+fn private_module_in_a_project_reduces_to_an_import_and_a_visibility_edit() {
+    let f = Fixture::new();
+    fs::write(
+        f.path("old/src/lib.rs"),
+        "pub mod messages { pub struct Original; }\n",
+    )
+    .unwrap();
+    let source = "#[allow(dead_code)]\nmod messages { pub struct Original; pub struct New; }\n";
+    fs::write(f.path("new/src/lib.rs"), source).unwrap();
+    let dir = f.path("client");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("Cargo.toml"),"[package]\nname=\"downstream\"\nversion=\"1.2.3\"\nedition=\"2021\"\n[dependencies]\nbl_input=\"1\"\n").unwrap();
+    fs::write(
+        dir.join("src/lib.rs"),
+        "use bl_input::messages::Original;\npub fn make() -> Original {Original}\n",
+    )
+    .unwrap();
+    let plan = f.plan(
+        json!({"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}),
+    );
+    let result = f.run(&plan, "out", 1, &["--attribute"]);
+    let witness = &result["comparisons"][0]["witnesses"][0];
+    assert_eq!(witness["diagnostic"]["code"], "E0603");
+    assert_eq!(witness["slice"]["call"], "use bl_input::messages");
+    assert_eq!(witness["causes"][0]["verified"], true);
+    assert_eq!(witness["causes"][0]["edit"], "restore mod messages");
+    assert_eq!(
+        fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
+        source
+    );
+    let sarif: Value =
+        serde_json::from_slice(&fs::read(f.path("out/branchline.sarif")).unwrap()).unwrap();
+    let issue = &sarif["runs"][0]["results"][0];
+    assert!(issue.get("locations").is_none());
+    assert_eq!(issue["properties"]["diagnosticFile"], "lib.rs");
+}

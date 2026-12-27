@@ -306,6 +306,10 @@ pub struct Build<'a> {
 }
 
 impl<'a> Build<'a> {
+    fn is_slice(&self) -> bool {
+        self.items.is_empty() && self.replacement.is_some()
+    }
+
     pub fn new(
         revision: usize,
         target: usize,
@@ -370,9 +374,9 @@ pub fn emit_item(id: usize, body: &str) -> String {
 }
 
 fn carrier(f: &Family, b: &Build<'_>) -> (String, BTreeMap<usize, usize>) {
-    if b.role == "slice" {
+    if b.is_slice() {
         return (
-            emit_item(0, b.replacement.expect("synthetic call")),
+            emit_item(0, b.replacement.expect("synthetic statement")),
             BTreeMap::new(),
         );
     }
@@ -640,7 +644,7 @@ impl Runner {
         };
         let src = b.source.unwrap_or(Path::new("src/lib.rs"));
         let alias = |manifest: String| {
-            if b.role == "slice" {
+            if b.is_slice() {
                 manifest.replacen(
                     "\napi = ",
                     &format!("\n{} = ", f.plan.package.replace('-', "_")),

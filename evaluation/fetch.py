@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Materialize exact upstream tags without touching an existing source tree."""
+"""Verify tag archives or published crate bytes before materializing a source tree."""
 import argparse
 import hashlib
 import io
@@ -31,7 +31,10 @@ def materialize(record, cache):
     if archive and archive.is_file():
         data = archive.read_bytes()
     else:
-        url = f"https://codeload.github.com/{record['repo']}/tar.gz/refs/tags/{record['tag']}"
+        if record.get('source') == 'crates.io':
+            url = f"https://static.crates.io/crates/{record['package']}/{name}.crate"
+        else:
+            url = f"https://codeload.github.com/{record['repo']}/tar.gz/refs/tags/{record['tag']}"
         with urlopen(url, timeout=120) as response:
             data = response.read(32 * 1024 * 1024)
     if hashlib.sha256(data).hexdigest() != record['sha256']:

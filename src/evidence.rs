@@ -226,22 +226,6 @@ fn replay(
     fs::write(root.join("README.md"), readme)?;
     let mut causes = vec![];
     let mut attribution_error = None;
-    if let (true, Some(query), Some(source)) =
-        (runner.settings.attribute, spec.query, body.as_deref())
-    {
-        let request = crate::cause::Request {
-            revision: spec.revision,
-            target: spec.target,
-            mask: spec.mask,
-            query,
-            body: source,
-            expected: &diagnostic,
-        };
-        match crate::cause::test(f, runner, request) {
-            Ok(items) => causes = items,
-            Err(e) => attribution_error = Some(e.to_string()),
-        }
-    }
     let slice = crate::slice::minimize(
         f,
         runner,
@@ -251,12 +235,30 @@ fn replay(
         (spec.revision, spec.target),
         &diagnostic,
     )?;
+    let reduced = slice.as_ref().map(crate::slice::Slice::body);
+    if let (true, Some(source)) = (
+        runner.settings.attribute,
+        body.as_deref().or(reduced.as_deref()),
+    ) {
+        let request = crate::cause::Request {
+            revision: spec.revision,
+            target: spec.target,
+            mask: spec.mask,
+            query: spec.query,
+            body: source,
+            expected: &diagnostic,
+        };
+        match crate::cause::test(f, runner, request) {
+            Ok(items) => causes = items,
+            Err(e) => attribution_error = Some(e.to_string()),
+        }
+    }
     if slice.is_some() {
         use std::io::Write;
         let mut file = fs::OpenOptions::new()
             .append(true)
             .open(root.join("README.md"))?;
-        writeln!(file,"\n## Single-call reproduction\n\nThe same diagnostic survives in these two small libraries.\n\n```sh\ncargo check --manifest-path minimal/before/Cargo.toml {flags}\ncargo check --manifest-path minimal/after/Cargo.toml {flags}\n```")?;
+        writeln!(file,"\n## Single-statement reproduction\n\nThe same diagnostic survives in these two small libraries.\n\n```sh\ncargo check --manifest-path minimal/before/Cargo.toml {flags}\ncargo check --manifest-path minimal/after/Cargo.toml {flags}\n```")?;
     }
     let w = Witness {
         path,

@@ -1,0 +1,47 @@
+name: Published downstreams
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'history/**']
+    paths:
+      - '.github/workflows/history.yml'
+      - 'evaluation/history.py'
+      - 'evaluation/plans/prost-*.json'
+      - 'evaluation/plans/protoc-gen-prost.json'
+      - 'evaluation/corpus.lock.json'
+      - 'src/project.rs'
+      - 'src/slice.rs'
+      - 'src/cause.rs'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch unmodified registry archives including the yanked patch release
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+          cargo test --locked --test end_to_end private_module_in_a_project
+          python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost
+      - name: Compare the last good, broken and fixed versions
+        run: |
+          python3 evaluation/history.py evaluation/results/history-ci --binary target/debug/branchline --replay
+          git rev-parse HEAD > evaluation/results/history-ci/commit.txt
+          for report in evaluation/results/history-ci/*/summary.md; do cat "$report" >> "$GITHUB_STEP_SUMMARY"; done
+          python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost
+      - name: Archive reports, lockfiles and replays
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: published-downstreams
+          path: evaluation/results/history-ci
+          if-no-files-found: warn
+          retention-days: 30

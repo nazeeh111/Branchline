@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "package": "prost-types",
+  "revisions": [
+    {
+      "id": "v0.11.6",
+      "path": "../corpus/prost-types-0.11.6"
+    },
+    {
+      "id": "v0.11.7",
+      "path": "../corpus/prost-types-0.11.7"
+    },
+    {
+      "id": "v0.11.8",
+      "path": "../corpus/prost-types-0.11.8"
+    }
+  ],
+  "features": [],
+  "consumers": [
+    {
+      "id": "protoc-gen-prost-0.2.1",
+      "project": {
+        "package": "protoc-gen-prost",
+        "path": "../corpus/protoc-gen-prost-0.2.1"
+      }
+    }
+  ]
+}
