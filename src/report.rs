@@ -174,6 +174,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         runner.out.join("branchline.sarif"),
         serde_json::to_vec_pretty(&sarif(f, rows))?,
     )?;
+    fs::write(runner.out.join("report.html"), crate::web::render(&report)?)?;
     // Publish report.json last. An interrupted output directory is never reused.
     let staged = runner.out.join(".report.pending");
     fs::write(&staged, serde_json::to_vec_pretty(&report)?)?;
@@ -190,7 +191,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
             row.unresolved.count
         );
         if row.regressed.count > 0 {
-            println!("  {}", row.regressed.when);
+            println!("  Within support: {}", row.within_support);
         }
         for w in &row.witnesses {
             println!("  {}  {}", w.diagnostic.code, w.path);
@@ -227,20 +228,31 @@ pub fn explain(
         return Err("undeclared feature".into());
     }
     let nodes: Vec<crate::guard::Node> = serde_json::from_value(family["decision_nodes"].clone())?;
-    let holds = |root: &Value| -> Result<bool> {
-        let mut id = serde_json::from_value::<Id>(root.clone())?;
-        while id >= 2 {
-            let n = nodes.get(id - 2).ok_or("bad guard reference")?;
-            if n.off >= id || n.on >= id || n.var >= names.len() {
-                return Err("invalid decision node".into());
-            }
-            id = if enabled.contains(&names[n.var]) {
-                n.on
-            } else {
-                n.off
-            };
+    if names.len() > 48 {
+        return Err("too many features".into());
+    }
+    let mut diagram = crate::guard::Bdd::new(&names);
+    for (i, node) in nodes.iter().enumerate() {
+        let valid = |child: usize| child < 2 || (child < i + 2 && nodes[child - 2].var > node.var);
+        if node.var >= names.len()
+            || !valid(node.off)
+            || !valid(node.on)
+            || diagram.mk(node.var, node.off, node.on) != i + 2
+        {
+            return Err("invalid guard table".into());
         }
-        Ok(id == 1)
+    }
+    let mask = names
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| enabled.contains(n))
+        .fold(0u64, |m, (i, _)| m | (1u64 << i));
+    let holds = |root: &Value| -> Result<bool> {
+        let id = serde_json::from_value::<Id>(root.clone())?;
+        if id >= nodes.len() + 2 {
+            return Err("invalid root".into());
+        }
+        Ok(diagram.holds(id, mask))
     };
     let row = v["comparisons"]
         .as_array()
@@ -260,7 +272,28 @@ pub fn explain(
         "unresolved",
     ] {
         if holds(&row[key]["root"])? {
-            println!("{key} when {}", row[key]["when"]);
+            let rule = if key == "regressed" {
+                row["within_support"].as_str()
+            } else {
+                None
+            };
+            println!(
+                "{key} within support when {}",
+                rule.or_else(|| row[key]["when"].as_str())
+                    .ok_or("missing rule")?
+            );
+        }
+    }
+    if !holds(&row["retained"]["root"])? {
+        let goal = serde_json::from_value::<Id>(row["retained"]["root"].clone())?;
+        if let Some(safe) = diagram.closest(goal, mask) {
+            let swaps: Vec<_> = names
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| (mask ^ safe) & (1 << i) != 0)
+                .map(|(i, name)| format!("{}{name}", if safe & (1 << i) == 0 { "-" } else { "+" }))
+                .collect();
+            println!("Nearest retained assignment: {}", swaps.join(" "));
         }
     }
     for w in row["witnesses"].as_array().ok_or("missing witnesses")? {

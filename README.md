@@ -28,7 +28,7 @@ cargo build --locked --bin branchline
 target/debug/branchline check examples/pulse/plan.json --out .branchline/demo
 ```
 
-**Exit 1 is expected.** One candidate narrows a return type. It breaks three of the recorder's 24 supported configurations. The viewer and the second candidate remain compatible. Inspect the exact case and reproduce it without Branchline.
+**Exit 1 is expected.** One candidate narrows a return type. It breaks three of the recorder's 24 supported configurations. The viewer and the second candidate remain compatible. Open `.branchline/demo/report.html` to inspect the flags and nearest retained build. You can also query the report and reproduce the witness from the terminal.
 
 ```sh
 target/debug/branchline explain .branchline/demo narrow recorder host compact metrics
@@ -38,12 +38,23 @@ cargo check --offline --locked --manifest-path .branchline/demo/witnesses/0000/a
 
 The last command should emit `E0308`. Omit `--out` on subsequent checks to get a fresh directory. The [example plan](examples/pulse/plan.json) compares three revisions and two consumers. Run `cargo install --locked --path .` to install `branchline` and `cargo branchline` locally.
 
+## Measured coverage
+
+The [three-trial Linux evaluation](https://github.com/nazeeh111/Branchline/actions/runs/52145007681) matched every assignment against two exhaustive controls. It measured the engine at [bbc2d7d](https://github.com/nazeeh111/Branchline/tree/bbc2d7d15aeeaab71c2c4466e1953f1a49f86756) with fixed generated consumer plans. Timings include reduction and replay. They exclude discovery and the independent audit.
+
+| Workload | Builds per trial | vs cargo-hack | vs batched Cargo |
+|---|---:|---:|---:|
+| Compatible-version pairs | 896 | 17.17× | 7.20× |
+| Including the itoa major migration | 1,920 | 28.81× | 12.61× |
+
+These are median paired rates of configurations verified per CPU-hour. The large itoa case contributes 1,024 of the 1,920 builds. On bytes alone the gain over batched Cargo was 4.24×. See [all workloads](evaluation/results/linux/RESULTS.md) and [per-trial CPU times](evaluation/results/linux/summary.json). Whole Cargo projects use the direct path and should not be expected to see the same gains.
+
 ## What is checked
 
 - **Guarded Rust functions** share type-check work across local feature assignments and consumers. A reduced decision diagram tracks when each result applies.
 - **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Macros and other unmodeled interactions take a direct path.
 - **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests individual edits in a disposable copy. `--audit` compares modeled verdicts with separate builds.
-- **Output** includes `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
+- **Output** includes an offline HTML explorer, `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
 
 The unit of compatibility is `cargo check --lib` under the declared policy. A clean result does not establish runtime, linking, test, MSRV or ecosystem-wide compatibility. The [design notes](docs/design.md) specify the assumptions behind reuse.
 
@@ -59,4 +70,4 @@ cargo test --locked
 
 For a bug report, include the compiler version, the smallest plan you can share and what ordinary Cargo did. Review reports for private paths and source before posting. See [security guidance](SECURITY.md).
 
-Licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.
+The embedded [DM Sans](src/web/OFL.txt) subset uses the SIL Open Font License. Original project code is licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your option.

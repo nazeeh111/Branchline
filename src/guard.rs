@@ -160,6 +160,60 @@ impl Bdd {
         }
         b
     }
+    /// Drop a flag only when existentially forgetting it preserves every
+    /// verdict on the declared support. The result need not be a shortest formula.
+    pub fn within(&mut self, set: Id, support: Id) -> Id {
+        fn forget(b: &mut Bdd, g: Id, var: usize, memo: &mut HashMap<Id, Id>) -> Id {
+            if b.level(g) > var {
+                return g;
+            }
+            if let Some(&known) = memo.get(&g) {
+                return known;
+            }
+            let n = b.nodes[g - 2];
+            let value = if n.var == var {
+                b.or(n.off, n.on)
+            } else {
+                let lo = forget(b, n.off, var, memo);
+                let hi = forget(b, n.on, var, memo);
+                b.mk(n.var, lo, hi)
+            };
+            memo.insert(g, value);
+            value
+        }
+        if support == YES || set == NO {
+            return set;
+        }
+        let mut out = set;
+        for i in 0..self.names.len() {
+            let possible = forget(self, out, i, &mut HashMap::new());
+            if self.and(possible, support) == set {
+                out = possible;
+            }
+        }
+        out
+    }
+
+    /// Shortest Hamming edit to a satisfying assignment. Variables absent
+    /// on the chosen path retain the caller's value.
+    pub fn closest(&self, goal: Id, current: u64) -> Option<u64> {
+        let mut flips = vec![None, Some(0u64)];
+        for n in self.nodes.iter().take(goal.saturating_sub(1)) {
+            let mask = 1 << n.var;
+            let (keep, change) = if current & mask == 0 {
+                (n.off, n.on)
+            } else {
+                (n.on, n.off)
+            };
+            let best = flips[keep]
+                .into_iter()
+                .chain(flips[change].map(|x| x | mask))
+                .min_by_key(|v| (v.count_ones(), *v));
+            flips.push(best);
+        }
+        flips[goal].map(|delta| current ^ delta)
+    }
+
     pub fn expression(&self, id: Id) -> String {
         fn print(diagram: &Bdd, id: Id, left: &mut usize) -> String {
             if id < 2 {
@@ -306,6 +360,22 @@ mod tests {
                 assert_eq!(b.minus(roots[a], roots[c]), roots[a & !c]);
             }
         }
+    }
+    #[test]
+    fn explanation_is_relative_to_support_and_uses_shortest_flips() {
+        let mut b = Bdd::new(&["a".into(), "b".into(), "c".into()]);
+        let policy = b.parse("!b || c").unwrap();
+        let issue = b.parse("a && (!b || c)").unwrap();
+        let formula = b.within(issue, policy);
+        assert_eq!(formula, b.var(0));
+        for i in 0..8 {
+            assert_eq!(b.holds(issue, i), b.holds(formula, i) && b.holds(policy, i));
+            let nearest = (0..8)
+                .filter(|&j| b.holds(issue, j))
+                .min_by_key(|&j| ((j ^ i).count_ones(), j ^ i));
+            assert_eq!(b.closest(issue, i), nearest);
+        }
+        assert_eq!(b.closest(NO, 2), None);
     }
     #[test]
     fn precedence_and_errors() {

@@ -1,0 +1,353 @@
+{
+  "repetitions": 3,
+  "arms": [
+    "hack",
+    "workspace"
+  ],
+  "trials": [
+    {
+      "case": "arrayvec",
+      "trial": 1,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 26.236877,
+        "workspace": 10.539374,
+        "branchline": 0.772743
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 1,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 14.631837999999998,
+        "workspace": 6.513824,
+        "branchline": 1.53511
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 1,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.125111,
+        "workspace": 3.1257289999999998,
+        "branchline": 0.480867
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 1,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.3307269999999995,
+        "workspace": 3.339102,
+        "branchline": 0.576492
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 1,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 56.533008,
+        "workspace": 26.179284000000003,
+        "branchline": 0.820581
+      }
+    },
+    {
+      "case": "arrayvec",
+      "trial": 2,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 27.394984,
+        "workspace": 10.607562999999999,
+        "branchline": 0.776415
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 2,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 15.161417,
+        "workspace": 6.82983,
+        "branchline": 1.6407479999999999
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 2,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.449078,
+        "workspace": 3.176405,
+        "branchline": 0.49508699999999994
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 2,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.543985,
+        "workspace": 3.344994,
+        "branchline": 0.5803339999999999
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 2,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 57.327354,
+        "workspace": 25.850497,
+        "branchline": 0.84564
+      }
+    },
+    {
+      "case": "arrayvec",
+      "trial": 3,
+      "builds": 512,
+      "regressions": 64,
+      "retained": 192,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 26.183678,
+        "workspace": 10.439078,
+        "branchline": 0.7724219999999999
+      }
+    },
+    {
+      "case": "bytes",
+      "trial": 3,
+      "builds": 256,
+      "regressions": 64,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 14.503882999999998,
+        "workspace": 6.527640999999999,
+        "branchline": 1.539715
+      }
+    },
+    {
+      "case": "once_cell-clean",
+      "trial": 3,
+      "builds": 128,
+      "regressions": 32,
+      "retained": 32,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 7.17594,
+        "workspace": 3.188554,
+        "branchline": 0.48587899999999995
+      }
+    },
+    {
+      "case": "once_cell",
+      "trial": 3,
+      "builds": 128,
+      "regressions": 16,
+      "retained": 16,
+      "still_failing": 32,
+      "cpu": {
+        "hack": 7.361555000000001,
+        "workspace": 3.34196,
+        "branchline": 0.5776779999999999
+      }
+    },
+    {
+      "case": "itoa",
+      "trial": 3,
+      "builds": 1024,
+      "regressions": 448,
+      "retained": 64,
+      "still_failing": 0,
+      "cpu": {
+        "hack": 57.080586,
+        "workspace": 25.773533999999998,
+        "branchline": 0.8447309999999999
+      }
+    }
+  ],
+  "summary": {
+    "arrayvec": {
+      "builds": 512,
+      "regressions": 64,
+      "median_cpu": {
+        "hack": 26.236877,
+        "workspace": 10.539374,
+        "branchline": 0.772743
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 33.95291448774043,
+          "min": 33.89815152856858,
+          "max": 35.28394479756316
+        },
+        "workspace": {
+          "median": 13.638912290373385,
+          "min": 13.514734173806547,
+          "max": 13.662233470502244
+        }
+      }
+    },
+    "bytes": {
+      "builds": 256,
+      "regressions": 64,
+      "median_cpu": {
+        "hack": 14.631837999999998,
+        "workspace": 6.527640999999999,
+        "branchline": 1.539715
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 9.419849127923024,
+          "min": 9.240551870244548,
+          "max": 9.531458983395325
+        },
+        "workspace": {
+          "median": 4.239512507184771,
+          "min": 4.1626319215382255,
+          "max": 4.2432294754121855
+        }
+      }
+    },
+    "once_cell-clean": {
+      "builds": 128,
+      "regressions": 32,
+      "median_cpu": {
+        "hack": 7.17594,
+        "workspace": 3.176405,
+        "branchline": 0.48587899999999995
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 14.817217650618572,
+          "min": 14.768985693969075,
+          "max": 15.045997976113291
+        },
+        "workspace": {
+          "median": 6.500194440458588,
+          "min": 6.4158521633571475,
+          "max": 6.562444559242116
+        }
+      }
+    },
+    "once_cell": {
+      "builds": 128,
+      "regressions": 16,
+      "median_cpu": {
+        "hack": 7.361555000000001,
+        "workspace": 3.34196,
+        "branchline": 0.5776779999999999
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 12.743353563750052,
+          "min": 12.716094932800454,
+          "max": 12.999384837007657
+        },
+        "workspace": {
+          "median": 5.785160591194403,
+          "min": 5.763911816298891,
+          "max": 5.792104660602402
+        }
+      }
+    },
+    "itoa": {
+      "builds": 1024,
+      "regressions": 448,
+      "median_cpu": {
+        "hack": 57.080586,
+        "workspace": 25.850497,
+        "branchline": 0.8447309999999999
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 67.79167730949341,
+          "min": 67.57250059486393,
+          "max": 68.89387884925438
+        },
+        "workspace": {
+          "median": 30.56915117544109,
+          "min": 30.510936617692497,
+          "max": 31.90335140589412
+        }
+      }
+    },
+    "compatible": {
+      "builds": 896,
+      "regressions": 160,
+      "median_cpu": {
+        "hack": 47.993826,
+        "workspace": 20.178927,
+        "branchline": 2.7980159999999996
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 17.17073705897502,
+          "min": 17.106228484754915,
+          "max": 17.209983791847154
+        },
+        "workspace": {
+          "median": 7.203415920423616,
+          "min": 7.07830646407417,
+          "max": 7.2359100232364675
+        }
+      }
+    },
+    "primary": {
+      "builds": 1920,
+      "regressions": 608,
+      "median_cpu": {
+        "hack": 104.944087,
+        "workspace": 46.358211000000004,
+        "branchline": 3.642747
+      },
+      "relative_rate": {
+        "hack": {
+          "median": 28.80905179525232,
+          "min": 28.561994363858442,
+          "max": 28.9604092315936
+        },
+        "workspace": {
+          "median": 12.608289019248385,
+          "min": 12.364463834758336,
+          "max": 12.844096682432417
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · Release impact</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__STYLES__
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round" stroke-width="3">
+        <path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/>
+      </g>
+    </svg>
+    Branchline
+  </div>
+  <div class="scope"><span>Release report</span><span class="slash">/</span><strong id="crate"></strong></div>
+  <button type="button" id="download" class="utility">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg>
+    Save JSON
+  </button>
+</header>
+<div class="layout">
+  <aside>
+    <div class="label">Baseline</div>
+    <div id="base"></div>
+    <div id="comparison-label" class="label">Comparisons</div>
+    <nav id="choices" aria-labelledby="comparison-label"></nav>
+    <div class="run-details"><div class="label">Run details</div><dl id="run"></dl></div>
+  </aside>
+  <main>
+    <noscript>Open summary.md for the text report. The interactive explorer needs JavaScript.</noscript>
+    <div id="invalid" role="alert" hidden></div>
+    <div class="mobile"><label for="picker">Comparison</label><select id="picker"></select></div>
+    <div class="title">
+      <div><h1 id="name">Release impact</h1><p id="sub"></p></div>
+      <button id="reset" type="button">Smallest break</button>
+    </div>
+    <section id="counts" class="panel" aria-label="Outcomes across the whole comparison"></section>
+    <div class="split">
+      <section id="map" class="panel">
+        <div class="head"><h2>Configuration map</h2><p id="slice"></p></div>
+        <div class="body">
+          <div id="grid" role="group" aria-label="Feature assignments, use the arrow keys to move"></div>
+          <div id="legend"></div>
+          <p id="hint">Select a cell to inspect its features</p>
+        </div>
+      </section>
+      <section class="panel" id="selection">
+        <div class="head"><div class="pair"><h2>Selected build</h2><span id="status" role="status"></span></div><p id="current"></p></div>
+        <div class="body">
+          <div id="features" role="group" aria-label="Features of the selected build"></div>
+          <div class="next"><span id="near"></span><button type="button" id="repair">Nearest pass</button></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="head"><div class="pair"><h2 id="detailTitle">Compiler evidence</h2><span class="label" id="scopeNote"></span></div><p id="detailSub"></p></div>
+      <div id="details"></div>
+    </section>
+    <details class="panel" id="evidence">
+      <summary>Checks for this selection</summary>
+      <div id="trace"></div>
+    </details>
+    <footer id="compiler"></footer>
+  </main>
+</div>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!-- Embedded DM Sans subset. License follows.
+__LICENSE__
+-->
+</body>
+</html>

@@ -288,6 +288,9 @@ def validate(root, controls, execute, policy_limit=1_000_000):
                 states['unconfirmed'].add(m)
             states[verdict].add(m)
             tally[verdict]+=1
+        if "within_support" in row and "@" not in row["within_support"]:
+            require({m for m in before if expression(row["within_support"],names[m])}==verified,
+                    "abbreviated guard changes a supported outcome")
         for key,region in states.items():
             check_region(row[key],region)
     require(not pairs,'missing comparison')

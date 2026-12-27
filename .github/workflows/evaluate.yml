@@ -31,13 +31,13 @@ jobs:
           python3 evaluation/fetch.py arrayvec bytes once_cell itoa
       - name: Run matched end-to-end trials
         run: |
-          mkdir -p evaluation/results/linux
-          git rev-parse HEAD > evaluation/results/linux/commit.txt
-          python3 evaluation/suite.py --binary target/release/branchline --out evaluation/results/linux --repetitions "$TRIALS"
-          python3 evaluation/table.py evaluation/results/linux --repetitions "$TRIALS" --save >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p evaluation/results/ci
+          git rev-parse HEAD > evaluation/results/ci/commit.txt
+          python3 evaluation/suite.py --binary target/release/branchline --out evaluation/results/ci --repetitions "$TRIALS"
+          python3 evaluation/table.py evaluation/results/ci --repetitions "$TRIALS" --save >> "$GITHUB_STEP_SUMMARY"
       - name: Recheck first-trial witnesses without Branchline
         run: |
-          for result in evaluation/results/linux/*-branchline-1; do
+          for result in evaluation/results/ci/*-branchline-1; do
             python3 evaluation/verify.py "$result" --replay
           done
       - name: Preserve the raw evidence
@@ -45,6 +45,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: paired-evidence
-          path: evaluation/results/linux
+          path: evaluation/results/ci
           retention-days: 30
           if-no-files-found: warn

@@ -50,6 +50,16 @@ jobs:
           assert data["counts"]["unresolved_comparisons"] == 0
           PY
           cat run/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Test the offline report with public fixtures
+        if: matrix.rust == 'stable' && runner.os == 'Linux'
+        run: |
+          target/debug/branchline render evaluation/results/linux/arrayvec-branchline-1 --out run/arrayvec.html
+          code=0
+          target/debug/branchline check examples/pulse/plan.json --out partial --max-checks 0 || code=$?
+          test "$code" = 3
+          cp partial/report.html run/unknown.html
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/report.cjs run run/screens
       - name: Preserve the demo evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

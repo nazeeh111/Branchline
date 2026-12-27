@@ -13,6 +13,19 @@ Cargo builds are offline after setup. Run `python3 evaluation/fetch.py` without 
 
 The manual [Evaluate workflow](../.github/workflows/evaluate.yml) runs the same benchmark on a single clean Linux runner. It fixes the compiler and cargo-hack versions, rotates the execution order, checks every trial, and publishes the raw per-assignment results. To run the full set locally after fetching all packages, omit `--packages` and use `--repetitions 3`. Run `python3 evaluation/table.py work/trial --save` to recompute the table for a three-trial run. Use a fresh directory for each experiment.
 
+## Inspect the published trial
+
+[Run 52145007681](https://github.com/nazeeh111/Branchline/actions/runs/52145007681) measured [commit bbc2d7d](https://github.com/nazeeh111/Branchline/tree/bbc2d7d15aeeaab71c2c4466e1953f1a49f86756) with Rust 1.94.0 on Ubuntu. All 15 comparisons, controls, per-mask outcomes and Cargo reproductions are under [results/linux](results/linux). The release also carries the original workflow ZIP, SHA-256 `50baf63eb4825f13c2137f6a7ab30d912c31c6d8dc706f19be8a96fa619a4785`.
+
+```sh
+python3 evaluation/table.py evaluation/results/linux
+target/release/branchline render evaluation/results/linux/arrayvec-branchline-1 --out arrayvec.html
+```
+
+The table can be checked offline without compiling. To execute archived witnesses, fetch the corresponding sources first. The HTML viewer and shorter within-support explanations were added after that measurement. They are excluded from the timed executable at the linked revision.
+
+The primary group contains four generated families. Three use compatible version numbers. The fourth forces an itoa major migration. The separate untyped once_cell control prevents a pre-existing failure from being credited as a new break. Outcomes concern consumer designs in the plans, not observed counts of published dependents. The controlled comparison counts both passing and failing assignments, with one build per side of a release pair. The separate Apple Silicon runs in the parent directory are secondary hardware checks and do not enter the Linux ratios.
+
 ## Controls
 
 - `oracle.py` independently renders a normal Cargo consumer. It checks the entire feature powerset through cargo-hack or invokes Cargo directly. It checks the actual feature schedule and compiler artifacts.

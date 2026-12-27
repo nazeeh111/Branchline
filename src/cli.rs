@@ -17,6 +17,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline discover SEED.json --out DIR [--shadow]
   branchline check PLAN.json [--out DIR] [OPTIONS]
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
+  branchline render REPORT --out FILE.html
 
   --direct              Check each assignment with ordinary Cargo
   --audit               Cross-check projections with ordinary Cargo
@@ -71,6 +72,18 @@ fn run() -> Result<i32> {
                 return Err("unexpected discover argument".into());
             }
             crate::discover::run(Path::new(&seed), Path::new(&dir), shadow)
+        }
+        "render" => {
+            let src = args.next().ok_or("expected a saved report")?;
+            if args.next().as_deref() != Some("--out") {
+                return Err("render needs --out FILE.html".into());
+            }
+            let dest = args.next().ok_or("expected an HTML output filename")?;
+            if args.next().is_some() {
+                return Err("unexpected render argument".into());
+            }
+            crate::web::from_saved(Path::new(&src), Path::new(&dest))?;
+            Ok(0)
         }
         "explain" => {
             let rest = args.collect::<Vec<_>>();

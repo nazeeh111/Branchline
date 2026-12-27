@@ -55,6 +55,7 @@ pub struct Comparison {
     pub support: Region,
     pub retained: Region,
     pub regressed: Region,
+    pub within_support: String,
     pub repaired: Region,
     pub still_failing: Region,
     pub unresolved: Region,
@@ -330,6 +331,7 @@ pub fn compare(f: &mut Family, runner: &mut Runner, study: &Study) -> Result<Vec
         let unconfirmed = f.bdd.minus(raw, confirmed);
         let unknown = f.bdd.or(base.unresolved, new.unresolved);
         let unresolved = f.bdd.or(unknown, unconfirmed);
+        let concise = f.bdd.within(confirmed, new.support);
         let b = &f.bdd;
         let stats = [retained, repaired, still_failing, confirmed, unresolved];
         if stats.iter().map(|&g| b.count(g)).sum::<u64>() != b.count(new.support) {
@@ -342,6 +344,7 @@ pub fn compare(f: &mut Family, runner: &mut Runner, study: &Study) -> Result<Vec
             support: Region::new(b, new.support),
             retained: Region::new(b, retained),
             regressed: Region::new(b, confirmed),
+            within_support: b.expression(concise),
             repaired: Region::new(b, repaired),
             still_failing: Region::new(b, still_failing),
             unresolved: Region::new(b, unresolved),

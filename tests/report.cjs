@@ -1,0 +1,81 @@
+// CI uses a fresh, anonymous Chromium process on a GitHub-hosted runner.
+// Only the public example and the checked-in Linux controls are served.
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+
+async function test() {
+  const root = process.argv[2];
+  const artifacts = process.argv[3];
+  fs.mkdirSync(artifacts,{recursive:true});
+  const files = new Map(['report','arrayvec','unknown','migration'].filter(n=>fs.existsSync(path.join(root,n+'.html')))
+      .map(n=>['/'+n,fs.readFileSync(path.join(root,n+'.html'))]));
+  const server=http.createServer((req,res)=>{
+    if (!files.has(req.url)) return res.writeHead(404).end();
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(files.get(req.url));
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const url='http://127.0.0.1:'+server.address().port;
+  let browser;
+  try {
+    browser=await chromium.launch({channel:'chrome',headless:true});
+    const page=await browser.newPage();
+    const issues=[];
+    page.on('pageerror',err=>issues.push(err.message));
+    page.on('request',req=>{if(!req.url().startsWith(url+'/')&&!req.url().startsWith('data:'))issues.push('external request');});
+    for(const width of [1440,768,390]) {
+      await page.setViewportSize({width,height:900});
+      await page.goto(url+'/arrayvec');
+      const label=id=>page.locator('#'+id).textContent();
+      assert.equal(await label('status'),'Regressed');
+      assert.equal(await page.locator('#grid [data-state=regressed]').count(),64);
+      assert.equal(await page.locator('#grid button').count(),256);
+      assert.match(await label('details'),/E0282/);
+      await page.evaluate(()=>document.fonts.ready);
+      const metrics=await page.evaluate(()=>({
+        width:document.documentElement.scrollWidth,
+        viewport:innerWidth,
+        loaded:[...document.fonts].some(f=>f.family.includes('DM Sans') && f.status==='loaded'),
+        overflow:Array.from(document.querySelectorAll('main section, main .panel, header, .count, .title')).filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)
+      }));
+      console.log('Report layout',metrics);
+      assert.equal(metrics.loaded,true);
+      assert.equal(metrics.width,metrics.viewport);
+      assert.deepEqual(metrics.overflow,[]);
+      await page.screenshot({path:path.join(artifacts,'arrayvec-'+width+'.png'),fullPage:true});
+      await page.getByRole('button',{name:'Nearest pass'}).click();
+      assert.equal(await label('status'),'Retained');
+      assert.equal(await page.locator('#features input:checked').count(),1);
+      await page.getByRole('button',{name:'Smallest break'}).click();
+      await page.getByRole('checkbox',{name:'std',exact:true}).uncheck();
+      assert.equal(await label('status'),'Retained');
+      await page.getByRole('checkbox',{name:'std',exact:true}).check();
+      assert.equal(await label('status'),'Regressed');
+      await page.locator('#grid button').first().click();
+      assert.equal(await label('status'),'Retained');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#grid button[aria-pressed=true]').count(),1);
+      await page.goto(url+'/report');
+      assert.equal(await page.locator('#grid [data-state=outside]').count(),8);
+      assert.equal(await page.locator('#grid [data-state=regressed]').count(),3);
+      if(width===1440) {
+        await page.getByRole('button',{name:/preserve.*recorder/}).click();
+      } else {
+        await page.locator('#picker').selectOption('2');
+      }
+      assert.equal(await label('status'),'Retained');
+      assert.equal(await page.locator('#grid [data-state=regressed]').count(),0);
+      await page.goto(url+'/unknown');
+      assert.equal(await label('status'),'Unresolved');
+      assert.match(await label('details'),/budget/);
+    }
+    assert.deepEqual(issues,[]);
+  } finally {
+    if(browser)await browser.close();
+    server.close();
+  }
+}
+
+test().catch(error=>{console.error(error);process.exitCode=1;});
