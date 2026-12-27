@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-12-27",
+  "service": "GitHub issues search (open and closed, limit 15)",
+  "scope": "Issue titles and bodies in the named repositories. Absence here does not establish novelty.",
+  "queries": [
+    {
+      "query": "repo:tokio-rs/bytes \"BufMut\" \"inference\"",
+      "items": []
+    },
+    {
+      "query": "repo:tokio-rs/bytes \"E0283\"",
+      "items": []
+    },
+    {
+      "query": "repo:tokio-rs/bytes \"MaybeUninit\" \"breaking\"",
+      "items": [
+        [
+          "Suggestion: `BufMut::advance_mut` should make `cnt > self.remaining_mut()` unsound",
+          "https://github.com/tokio-rs/bytes/issues/760"
+        ]
+      ]
+    },
+    {
+      "query": "repo:matklad/once_cell \"OnceBox\" \"clone\"",
+      "items": [
+        [
+          "once_cell::race::OnceArc",
+          "https://github.com/matklad/once_cell/issues/288"
+        ]
+      ]
+    },
+    {
+      "query": "repo:matklad/once_cell \"OnceBox\" \"E0308\"",
+      "items": []
+    },
+    {
+      "query": "repo:bluss/arrayvec \"ArrayString\" \"type inference\"",
+      "items": [
+        [
+          "Type inference breakage in 0.7.5 on ArrayString::as_ref",
+          "https://github.com/bluss/arrayvec/issues/276"
+        ]
+      ]
+    }
+  ]
+}

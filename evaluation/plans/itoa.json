@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "package": "itoa",
+  "revisions": [
+    {"id": "v0.4.8", "path": "../corpus/itoa-0.4.8"},
+    {"id": "v1.0.1", "path": "../corpus/itoa-1.0.1"}
+  ],
+  "features": ["stream", "formatter", "copy", "sequence", "delta", "index", "tag", "batch", "width"],
+  "probes": [
+    {"id": "scratch", "body": "let _buffer = api::Buffer::new();"},
+    {"id": "stream", "when": "stream", "body": "let _ = api::write(&mut Vec::<u8>::new(), 17i8);"},
+    {"id": "formatter", "when": "formatter", "body": "let _ = api::fmt(&mut String::new(), 42u32);"},
+    {"id": "copy", "when": "copy", "body": "let buffer = api::Buffer::new(); let _a = buffer; let _b = buffer;"},
+    {"id": "sequence", "when": "sequence", "body": "let _ = |x: u64| api::Buffer::new().format(x).to_string();"},
+    {"id": "delta", "when": "delta", "body": "let _ = |x: i64| api::Buffer::new().format(x).starts_with('-');"},
+    {"id": "index", "when": "index", "body": "let mut b = api::Buffer::new(); let _: &str = b.format(13usize);"},
+    {"id": "tag", "when": "tag", "body": "let mut name = String::from(\"tag-\"); name.push_str(api::Buffer::new().format(8u8));"},
+    {"id": "batch", "when": "batch", "body": "let mut b = api::Buffer::new(); let mut sink = Vec::new(); for x in 0..4u16 { sink.extend_from_slice(b.format(x).as_bytes()); }"},
+    {"id": "width", "when": "width", "body": "let _ = api::Buffer::new().format(i32::MIN).len();"}
+  ]
+}

@@ -1,0 +1,267 @@
+use branchline::compiler::Scratch;
+use serde_json::{json, Value};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+fn exe() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_branchline"))
+}
+
+struct Fixture(Scratch);
+impl Fixture {
+    fn new() -> Self {
+        let s = Self(Scratch::new().unwrap());
+        for (id, version, source) in [
+            (
+                "old",
+                "1.0.0",
+                "pub fn word()->u16 { 4 }\npub fn old_only(){}\n",
+            ),
+            (
+                "new",
+                "1.0.1",
+                "pub fn word()->u8 { 4 }\npub fn new_only(){}\n",
+            ),
+        ] {
+            let root = s.path(id);
+            fs::create_dir_all(root.join("src")).unwrap();
+            fs::write(root.join("Cargo.toml"),format!("[package]\nname=\"bl_input\"\nversion=\"{version}\"\nedition=\"2021\"\n[features]\nextra=[]\n")).unwrap();
+            fs::write(root.join("src/lib.rs"), source).unwrap();
+        }
+        s
+    }
+    fn path(&self, name: &str) -> PathBuf {
+        self.0 .0.join(name)
+    }
+    fn plan(&self, extra: Value) -> PathBuf {
+        let mut plan = json!({"schema":1,"package":"bl_input",
+            "revisions":[{"id":"published","path":"old"},{"id":"proposed","path":"new"}]});
+        plan.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        let dest = self.path("plan.json");
+        fs::write(&dest, serde_json::to_vec(&plan).unwrap()).unwrap();
+        dest
+    }
+    fn run(&self, plan: &Path, name: &str, code: i32, args: &[&str]) -> Value {
+        let dest = self.path(name);
+        let result = exe()
+            .arg("check")
+            .arg(plan)
+            .arg("--out")
+            .arg(&dest)
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(
+            result.status.code(),
+            Some(code),
+            "{} {}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+        serde_json::from_slice(&fs::read(dest.join("report.json")).unwrap()).unwrap()
+    }
+}
+
+#[test]
+fn exact_partitions_replay_and_revision_lanes() {
+    let f = Fixture::new();
+    let plan = f.plan(json!({
+        "features":["read","new","other"],
+        "support":"!other || read",
+        "probes":[
+            {"id":"narrow","body":"let _noise = 2;\nlet _: u16 = api::word();","when":"read"},
+            {"id":"fixed","body":"api::new_only();","when":"new"},
+            {"id":"dup","body":"let _noise = 2;\nlet _: u16 = api::word();","when":"other"}
+        ]
+    }));
+    let report = f.run(
+        &plan,
+        "verified",
+        1,
+        &["--audit", "--incremental", "--attribute"],
+    );
+    let row = &report["comparisons"][0];
+    assert_eq!(report["family"]["queries"].as_array().unwrap().len(), 2);
+    assert_eq!(row["retained"]["count"], 1);
+    assert_eq!(row["regressed"]["count"], 2);
+    assert_eq!(row["still_failing"]["count"], 2);
+    assert_eq!(row["repaired"]["count"], 1);
+    assert_eq!(row["unresolved"]["count"], 0);
+    assert_eq!(report["study"]["disagreements"], 0);
+    assert_eq!(report["counts"]["audit_checks"], 12);
+    let w = &row["witnesses"][0];
+    assert_eq!(w["features"], json!(["read"]));
+    assert_eq!(w["statement_minimal"], true);
+    assert_eq!(w["reductions"], 1);
+    assert_eq!(w["diagnostic"]["code"], "E0308");
+    assert_eq!(w["causes"][0]["verified"], true);
+    for (side, ok) in [("before", true), ("after", false)] {
+        let dir = f
+            .path("verified")
+            .join(w["path"].as_str().unwrap())
+            .join(side);
+        let body = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
+        assert!(!body.contains("noise"));
+        assert!(!body.contains("cfg"));
+        let out = Command::new("cargo")
+            .current_dir(dir)
+            .args([
+                "check",
+                "--lib",
+                "--offline",
+                "--locked",
+                "--features",
+                "read",
+            ])
+            .env("CARGO_TARGET_DIR", f.path("target"))
+            .env("RUSTC_WORKSPACE_WRAPPER", "")
+            .output()
+            .unwrap();
+        assert_eq!(
+            out.status.success(),
+            ok,
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        if !ok {
+            assert!(String::from_utf8_lossy(&out.stderr).contains("E0308"));
+        }
+    }
+    let lookup = exe()
+        .arg("explain")
+        .arg(f.path("verified"))
+        .args(["proposed", "consumer", "host", "read"])
+        .output()
+        .unwrap();
+    assert!(lookup.status.success() && String::from_utf8_lossy(&lookup.stdout).contains("E0308"));
+    let saved = fs::read(f.path("verified/report.json")).unwrap();
+    let again = exe()
+        .arg("check")
+        .arg(plan)
+        .arg("--out")
+        .arg(f.path("verified"))
+        .output()
+        .unwrap();
+    assert_eq!(again.status.code(), Some(2));
+    assert_eq!(saved, fs::read(f.path("verified/report.json")).unwrap());
+}
+
+#[test]
+fn unobservable_errors_missing_sdk_and_budget_are_never_green() {
+    let f = Fixture::new();
+    let plan = f.plan(
+        json!({"features":["a","b"],"probes":[{"id":"api","body":"api::old_only();","when":"a"}]}),
+    );
+    for (tag, opts) in [
+        ("tiny", ["--max-checks", "0"]),
+        ("no_context", ["--max-contexts", "0"]),
+        ("no_direct", ["--max-witnesses", "0"]),
+    ] {
+        let v = f.run(&plan, tag, 3, &opts);
+        assert!(v["comparisons"][0]["unresolved"]["count"].as_u64().unwrap() > 0);
+        assert_eq!(v["counts"]["regressions"], 0);
+    }
+    let p = f.plan(json!({"targets":["not-a-rust-triple"]}));
+    let missing = f.run(&p, "missing", 3, &[]);
+    assert_eq!(missing["counts"]["unknown_builds"], 2);
+    let p = f.plan(json!({"probes":[{"id":"uncoded","body":"compile_error!(\"stop\");"}]}));
+    let uncoded = f.run(&p, "uncoded", 3, &[]);
+    assert_eq!(uncoded["counts"]["unknown_builds"], 2);
+}
+
+#[test]
+fn fallback_is_local_and_observes_real_cargo_features() {
+    let f = Fixture::new();
+    let p = f.plan(json!({"features":["opaque"],"probes":[
+        {"id":"safe","body":"let _ = api::word();"},
+        {"id":"macro","body":"#[cfg(feature = \"opaque\")] api::old_only();","when":"opaque"}]}));
+    let v = f.run(&p, "opaque", 1, &["--audit"]);
+    assert_eq!(v["counts"]["direct"], 2);
+    assert_eq!(v["counts"]["audit_checks"], 2);
+    assert_eq!(v["counts"]["regressions"], 1);
+    assert_eq!(
+        v["comparisons"][0]["regressed"]["minimum"],
+        json!(["opaque"])
+    );
+    assert_eq!(v["family"]["queries"][1]["barrier"], "attribute");
+}
+
+#[test]
+fn private_graph_must_select_actual_dependency() {
+    let f = Fixture::new();
+    let dir = f.path("client");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    let source = "pub fn use_it() { let _: u16 = bl_input::word(); }\n";
+    let toml="[package]\nname=\"downstream\"\nversion=\"0.2.0\"\nedition=\"2021\"\n[dependencies]\nbl_input=\"1\"\n";
+    fs::write(dir.join("src/lib.rs"), source).unwrap();
+    fs::write(dir.join("Cargo.toml"), toml).unwrap();
+    let p = f.plan(
+        json!({"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}),
+    );
+    let v = f.run(&p, "project", 1, &[]);
+    assert_eq!(v["counts"]["direct"], 2);
+    assert!(v["runs"][0]["dependency_edge"]
+        .as_str()
+        .unwrap()
+        .contains("1.0.0"));
+    assert!(v["runs"][1]["dependency_edge"]
+        .as_str()
+        .unwrap()
+        .contains("1.0.1"));
+    assert_eq!(fs::read_to_string(dir.join("Cargo.toml")).unwrap(), toml);
+    assert!(!dir.join("Cargo.lock").exists());
+    fs::write(
+        dir.join("Cargo.toml"),
+        toml.replace("bl_input=\"1\"", "bl_input={path=\"../old\"}"),
+    )
+    .unwrap();
+    let ignored = f.run(&p, "ignored", 3, &[]);
+    assert_eq!(ignored["counts"]["regressions"], 0);
+    assert_eq!(ignored["counts"]["unresolved_comparisons"], 1);
+}
+
+#[test]
+fn huge_sparse_support_stays_symbolic() {
+    let f = Fixture::new();
+    let names = (0..45).map(|i| format!("f{i}")).collect::<Vec<_>>();
+    let p = f.plan(
+        json!({"features":names,"support":"f0 && (!f1 || f42)","forward":{"extra":"f9 || f10"},
+        "probes":[{"id":"word","body":"let _: u16 = api::word();","when":"f2 && !f44"}]}),
+    );
+    let v = f.run(&p, "symbolic", 1, &[]);
+    assert_eq!(v["comparisons"][0]["support"]["count"], 3u64 << 42);
+    assert_eq!(v["comparisons"][0]["regressed"]["count"], 3u64 << 40);
+    assert_eq!(v["study"]["contexts"].as_array().unwrap().len(), 2);
+    assert!(v["counts"]["cargo_checks"].as_u64().unwrap() < 20);
+}
+
+#[test]
+fn rejects_malformed_contracts_before_cargo() {
+    let f = Fixture::new();
+    for fields in [
+        json!({"features":["a","a"]}),
+        json!({"features":["true"]}),
+        json!({"support":"foo"}),
+        json!({"support":"false"}),
+        json!({"forward":{"dev":"unknown"}}),
+        json!({"consumers":[{"id":"leak","probes":["missing"]}]}),
+        json!({"probes":[{"id":"p","body":"} fn extra() {"}]}),
+        json!({"probes":[{"id":"p","body":"let _ = 1;","typo":true}]}),
+        json!({"targets":["--cfg"]}),
+        json!({"schema":3}),
+    ] {
+        let p = f.plan(fields);
+        let o = exe().arg("plan").arg(p).output().unwrap();
+        assert_eq!(
+            o.status.code(),
+            Some(2),
+            "{}",
+            String::from_utf8_lossy(&o.stdout)
+        );
+    }
+}

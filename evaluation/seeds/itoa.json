@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "package": "itoa",
+  "revisions": [
+    {
+      "id": "v0.4.8",
+      "path": "../corpus/itoa-0.4.8"
+    },
+    {
+      "id": "v1.0.1",
+      "path": "../corpus/itoa-1.0.1"
+    }
+  ]
+}

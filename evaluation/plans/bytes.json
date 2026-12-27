@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "package": "bytes",
+  "revisions": [
+    {"id": "v1.4.0", "path": "../corpus/bytes-1.4.0"},
+    {"id": "v1.5.0", "path": "../corpus/bytes-1.5.0"}
+  ],
+  "features": ["std", "encode", "parse", "split", "reuse", "slice", "compare"],
+  "default_features": false,
+  "forward": {"std": "std"},
+  "probes": [
+    {"id": "header", "body": "let _: api::Bytes = api::Bytes::from_static(b\"HDR\");"},
+    {"id": "encode", "when": "encode", "body": "use api::BufMut;\nlet mut buf = &mut [Default::default(); 8][..];\nbuf.put_u8(1);"},
+    {"id": "parse", "when": "parse", "body": "use api::Buf; let mut data = api::Bytes::from_static(b\"AB\"); let _: u16 = data.get_u16();"},
+    {"id": "split", "when": "split", "body": "let mut buf = api::BytesMut::with_capacity(32); let _ = buf.split();"},
+    {"id": "reuse", "when": "reuse", "body": "let mut buf = api::BytesMut::new(); buf.reserve(16); buf.clear();"},
+    {"id": "slice", "when": "slice", "body": "let _ = api::Bytes::from_static(b\"HEAD\").slice(1..);"},
+    {"id": "compare", "when": "compare", "body": "let _ = api::Bytes::new() == api::Bytes::new();"}
+  ]
+}

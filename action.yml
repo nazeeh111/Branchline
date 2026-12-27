@@ -1,0 +1,39 @@
+name: Branchline downstream gate
+description: Compare Rust consumer builds and fail CI on unconfirmed coverage or a regression.
+inputs:
+  plan:
+    description: Path to the Branchline plan in the checked-out workspace
+    required: true
+  output:
+    description: New directory for the report, SARIF and Cargo witnesses
+    required: false
+    default: branchline-results
+  audit:
+    description: Set true to recheck projected configurations with ordinary Cargo
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Compile and run Branchline
+      shell: bash
+      env:
+        PLAN_FILE: ${{ inputs.plan }}
+        OUTPUT_DIR: ${{ inputs.output }}
+        AUDIT_MODE: ${{ inputs.audit }}
+      run: |
+        set -euo pipefail
+        cache=$(mktemp -d "$RUNNER_TEMP/branchline-bin.XXXXXXXX")
+        (cd "$GITHUB_ACTION_PATH" && cargo build --locked --release --bin branchline --target-dir "$cache")
+        flags=()
+        case "$AUDIT_MODE" in
+          true) flags+=(--audit) ;;
+          false) ;;
+          *) echo "audit must be true or false" >&2; exit 2 ;;
+        esac
+        code=0
+        "$cache/release/branchline" check "$PLAN_FILE" --out "$OUTPUT_DIR" "${flags[@]}" || code=$?
+        if [[ -f "$OUTPUT_DIR/summary.md" && $code != 2 ]]; then
+          cat "$OUTPUT_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"

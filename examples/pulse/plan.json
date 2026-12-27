@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "package": "pulse-demo",
+  "revisions": [
+    {"id": "published", "path": "before"},
+    {"id": "narrow", "path": "after"},
+    {"id": "preserve", "path": "third"}
+  ],
+  "features": ["compact", "metrics", "archive", "live", "debug"],
+  "support": "!archive || live",
+  "forward": {"compact": "compact"},
+  "probes": [
+    {"id": "read-slot", "when": "metrics && !debug", "body": "let _noise = 42;\nlet c = api::Channel::open(7);\nlet _: u16 = c.slot();"},
+    {"id": "record", "when": "archive", "body": "let _: [u8; 2] = api::encode(&api::Channel(12));"},
+    {"id": "receive", "when": "live", "body": "let _: api::Channel = api::decode([1,2]);"},
+    {"id": "trace", "when": "debug", "body": "let _: u16 = api::Channel(4).0;"},
+    {"id": "display", "body": "let _ = api::Channel::open(5);"}
+  ],
+  "consumers": [
+    {"id": "recorder", "probes": ["read-slot","record","receive","trace","display"]},
+    {"id": "viewer", "support": "live", "probes": ["receive","display"]}
+  ]
+}

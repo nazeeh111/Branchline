@@ -1,0 +1,8 @@
+[package]
+name = "pulse-demo"
+version = "1.4.2"
+edition = "2021"
+
+[features]
+default = []
+compact = []

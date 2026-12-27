@@ -1,0 +1,94 @@
+# Write a Branchline plan
+
+Paths are relative to the JSON file. The first revision is the baseline. Every later revision is compared with that same baseline. Put each package's Cargo.toml in the directory named by `path`.
+
+```json
+{
+  "schema": 1,
+  "package": "pulse-demo",
+  "revisions": [
+    {"id": "old", "path": "before"},
+    {"id": "proposal", "path": "after"}
+  ],
+  "features": ["small", "collect"],
+  "default_features": false,
+  "forward": {"compact": "small"},
+  "probes": [{
+    "id": "slot",
+    "when": "collect",
+    "body": "let _: u16 = api::Channel::open(5).slot();"
+  }]
+}
+```
+
+Put this file next to [the example](../examples/pulse/plan.json). `branchline plan FILE` validates it and shows symbolic demand without compiling. `branchline check FILE --out RESULT` analyzes it. Choose a new or empty output directory. Checks default to offline. Pre-fetch dependencies or explicitly use `--online` with trusted packages.
+
+## Fields
+
+| Field | Semantics |
+|---|---|
+| `features` | Up to 48 independent local feature names. The empty list describes one assignment. `default`, `true` and `false` are reserved. |
+| `support` | Boolean formula over local flags, with `!`, `&&`, `||`, parentheses, `true` and `false`. Default is `true`. |
+| `targets` | Host by default, or explicit installed Rust target triples. Use separate runs for different toolchains. |
+| `default_features` | Whether generated clients request the dependency's default features. Defaults to true. |
+| `forward` | Map each additional upstream feature name to a local enabling condition. Cargo computes its transitive closure. |
+| `probes` | Each `body` is a Rust function body. The upstream crate is available as `api`. `when` defaults to true. Identical bodies are interned. |
+| `consumers` | Each has an `id`, an optional additional `support` formula, and a list of probe IDs. If omitted, one consumer named `consumer` uses all probes. |
+| `source` | Instead of probe IDs, a consumer can give a path to a Rust library root that uses `api`. Each assignment runs directly. |
+| `project` | Instead of probes or source, give a downstream package name and directory. See below. |
+
+Names start with an ASCII letter or digit and may contain ASCII letters, digits, `-`, `_`, `+` and `.`. Use Cargo-valid feature and package names. Limits are 64 revisions, 16 targets, 256 consumers and 4,096 probes per family. Avoid giant guard expressions. Decision diagrams have exponential worst cases.
+
+## Whole libraries
+
+See [the serde_json control](../evaluation/plans/unchanged.json). A project consumer can look like this.
+
+```json
+{"id":"parser","project":{"package":"serde_json","path":"../serde_json","default_features":true}}
+```
+
+Branchline builds a disposable Cargo package that depends on this library, forwards the selected local flags to it and patches the selected crates.io dependency to each proposed checkout. The library must directly depend on that package through a normal dependency. Explicit `forward` is unavailable in project mode. Cargo must resolve the patch, and the library's constraints still apply. The harness can adjust its own lockfile to select a compatible version. Original manifests and lockfiles are left in place.
+
+This assesses the package as a library dependency in a fresh resolution. It omits the application's root lockfile, dev dependencies, binaries and tests. A library using only a path or Git dependency can ignore a crates.io patch. That yields an unresolved result. Always inspect `dependency_edge` in `report.json` before interpreting a migration experiment.
+
+## Discovery and debugging
+
+Use a seed with two revisions, one target and no probes, for example [bytes](../evaluation/seeds/bytes.json). Run from the repository root with Python 3.12+ for the corpus scripts and a nightly compiler for rustdoc JSON.
+
+```sh
+python3 evaluation/fetch.py bytes
+rustup run nightly branchline discover evaluation/seeds/bytes.json --out .branchline/proposed
+branchline check .branchline/proposed/plan.json --attribute --out .branchline/checked
+```
+
+Discovery visits up to 32 upstream feature vectors and retains at most 256 hypotheses. It looks at public paths, methods, primitive function signatures, enum variants and selected trait impl interactions. `--shadow` also synthesizes local extension-trait conflicts. No proposals or an incomplete search yields exit 3. Read `discovery.json` before using a generated plan. A proposal only becomes a finding if its baseline compiles and its failure is reproduced.
+
+`branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
+
+## CI
+
+| Exit | Meaning |
+|---|---|
+| 0 | All comparisons resolved without a newly broken consumer |
+| 1 | At least one Cargo-confirmed regression, possibly alongside unresolved cases |
+| 2 | Invalid input or tool failure |
+| 3 | Incomplete analysis or audit, with no confirmed regression |
+| 4 | Direct and projected results disagreed |
+
+Treat every nonzero exit as requiring review. Retain the entire output directory with the checkouts used to produce it. The action builds the CLI from its own source and runs the plan offline. Pin an audited commit SHA when using it across repositories.
+
+```yaml
+permissions:
+  contents: read
+steps:
+  - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    with:
+      persist-credentials: false
+  - uses: nazeeh111/Branchline@main
+    with:
+      plan: compatibility/plan.json
+      output: branchline-results
+      audit: 'true'
+```
+
+Use the example inside a job on a runner with Rust and the project's dependencies already available. Keep write credentials and secrets away from untrusted builds.

@@ -1,0 +1,770 @@
+//! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
+//! Non-subject compiler calls (including rustc -vV) go through unmodified.
+use crate::{model::Family, Result};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::BTreeMap,
+    env, fs,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+const SUBJECT: &str = "branchline_subject";
+const REQUEST: &str = "BRANCHLINE_COMPILER_REQUEST";
+
+#[derive(Serialize, Deserialize)]
+struct Request {
+    selected: Vec<usize>,
+    profile: Option<PathBuf>,
+    lane: Option<PathBuf>,
+    package: PathBuf,
+    receipt: PathBuf,
+    source: PathBuf,
+}
+
+pub fn wrapper() -> Result<Option<i32>> {
+    let Some(path) = env::var_os(REQUEST) else {
+        return Ok(None);
+    };
+    let mut args = env::args_os().skip(1);
+    let compiler = args.next().ok_or("wrapper missing compiler")?;
+    let args = args.collect::<Vec<_>>();
+    let mut cmd = Command::new(compiler);
+    cmd.env_remove(REQUEST);
+    let req: Request = serde_json::from_slice(&fs::read(path)?)?;
+    let subject = args
+        .windows(2)
+        .any(|a| a[0] == "--crate-name" && a[1] == SUBJECT)
+        && env::var_os("CARGO_MANIFEST_DIR").as_deref().map(Path::new)
+            == req.source.parent().and_then(Path::parent);
+    // A leaf may adopt a stable logical identity only in this private, check-only
+    // target tree. No ordinary Cargo build, artifact consumer or dependency graph
+    // with a second external crate ever sees the rewritten metadata.
+    let leaf = env::var_os("CARGO_MANIFEST_DIR").as_deref().map(Path::new)
+        == Some(req.package.as_path())
+        && args
+            .windows(2)
+            .any(|a| a[0] == "--crate-type" && (a[1] == "lib" || a[1] == "rlib"))
+        && !args
+            .iter()
+            .any(|a| a.to_string_lossy().starts_with("--extern"))
+        && args.iter().any(|a| a == "--emit=dep-info,metadata");
+    let mut rewrote = false;
+    for (i, arg) in args.iter().enumerate() {
+        let input = arg.to_string_lossy();
+        let value = if subject {
+            "branchline_query_root"
+        } else {
+            "branchline_leaf"
+        };
+        if req.lane.is_some()
+            && (leaf || subject)
+            && i > 0
+            && args[i - 1] == "-C"
+            && input.starts_with("metadata=")
+        {
+            cmd.arg(format!("metadata={value}"));
+            rewrote = true;
+        } else if req.lane.is_some() && (leaf || subject) && input.starts_with("-Cmetadata=") {
+            cmd.arg(format!("-Cmetadata={value}"));
+            rewrote = true;
+        } else {
+            cmd.arg(arg);
+        }
+    }
+    if leaf && rewrote {
+        if let Some(profile) = &req.profile {
+            fs::write(
+                profile.join("leaf.json"),
+                br#"{"identity":"branchline_leaf"}"#,
+            )?;
+        }
+    }
+    if subject {
+        // A wrapper must only change the compiler call for the generated root.
+        if !args.iter().any(|a| {
+            let p = Path::new(a);
+            p.extension().is_some_and(|e| e == "rs")
+                && p.canonicalize().ok().as_ref() == Some(&req.source)
+        }) {
+            return Err("compiler root does not match the query carrier".into());
+        }
+        cmd.args(["--check-cfg", "cfg(branchline_query, values(any()))"]);
+        for id in &req.selected {
+            cmd.arg("--cfg").arg(format!("branchline_query=\"q{id}\""));
+        }
+        if let Some(lane) = &req.lane {
+            // rustc tracks the working directory. Give the generated root
+            // a persistent location while leaving Cargo's output paths alone.
+            let input = lane.join("src/lib.rs");
+            let bytes = fs::read(&req.source)?;
+            if input.exists() {
+                if fs::read(&input)? != bytes {
+                    return Err("carrier changed within a lane".into());
+                }
+            } else {
+                fs::create_dir_all(lane.join("src"))?;
+                fs::write(&input, bytes)?;
+            }
+            cmd.current_dir(lane)
+                .env("PWD", lane)
+                .arg("-C")
+                .arg(format!("incremental={}", lane.join("cache").display()));
+        }
+        if let Some(profile) = &req.profile {
+            let interesting: Vec<_> = args
+                .iter()
+                .map(|s| s.to_string_lossy())
+                .filter(|s| {
+                    s.starts_with("metadata=")
+                        || s.starts_with("extra-filename=")
+                        || s.starts_with("incremental=")
+                        || s.starts_with("api=")
+                })
+                .map(|s| s.into_owned())
+                .collect();
+            fs::write(
+                profile.join("inputs.json"),
+                serde_json::to_vec_pretty(
+                    &serde_json::json!({"cargo":interesting,"normalized":rewrote}),
+                )?,
+            )?;
+            cmd.arg(format!("-Zself-profile={}", profile.display()))
+                .arg(
+                "-Zself-profile-events=query-provider,query-keys,incr-cache-load,query-cache-hit",
+            );
+        }
+        let file = fs::OpenOptions::new()
+            .create_new(true)
+            .write(true)
+            .open(req.receipt)?;
+        serde_json::to_writer(file, &req.selected)?;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        Err(cmd.exec().into())
+    }
+    #[cfg(not(unix))]
+    {
+        Ok(Some(cmd.status()?.code().unwrap_or(2)))
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    Pass,
+    Fail,
+    Unknown,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Diagnostic {
+    pub code: String,
+    pub message: String,
+    pub label: String,
+    pub file: String,
+    pub line: usize,
+    pub column: usize,
+    pub query: Option<usize>,
+}
+impl Diagnostic {
+    pub fn matches(&self, other: &Diagnostic) -> bool {
+        self.code == other.code && self.message == other.message && self.label == other.label
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Run {
+    pub id: usize,
+    pub role: String,
+    pub revision: String,
+    pub target: String,
+    pub requested: Vec<String>,
+    pub resolved: Vec<String>,
+    pub local: Vec<String>,
+    pub items: Vec<usize>,
+    pub status: Status,
+    pub dependency_edge: Option<String>,
+    pub diagnostics: Vec<Diagnostic>,
+    pub detail: Option<String>,
+    pub wrapper: bool,
+    pub lane: Option<usize>,
+    pub elapsed_ms: u128,
+}
+
+pub struct Scratch(pub PathBuf);
+impl Scratch {
+    pub fn new() -> Result<Self> {
+        let nanos = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
+        let dir = env::temp_dir().join(format!("branchline-{}-{nanos}", std::process::id()));
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.create(&dir)?;
+        let dir = dir.canonicalize()?;
+        fs::create_dir(dir.join("target"))?;
+        Ok(Self(dir))
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        if let Err(e) = fs::remove_dir_all(&self.0) {
+            eprintln!("branchline: scratch cleanup at {}: {e}", self.0.display());
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Settings {
+    pub max_checks: usize,
+    pub max_contexts: usize,
+    pub max_direct: usize,
+    pub max_reductions: usize,
+    pub max_witnesses: usize,
+    pub timeout: u64,
+    pub query_profile: bool,
+    pub incremental: bool,
+    pub online: bool,
+    pub direct: bool,
+    pub audit: bool,
+    pub attribute: bool,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            max_checks: 2000,
+            max_contexts: 256,
+            max_direct: 1024,
+            max_reductions: 20,
+            max_witnesses: 64,
+            timeout: 600,
+            query_profile: false,
+            incremental: false,
+            online: false,
+            direct: false,
+            audit: false,
+            attribute: false,
+        }
+    }
+}
+
+pub struct Runner {
+    scratch: Scratch,
+    pub out: PathBuf,
+    pub settings: Settings,
+    pub runs: Vec<Run>,
+    lanes: BTreeMap<(usize, Vec<String>, Vec<usize>), usize>,
+}
+
+pub struct Build<'a> {
+    pub revision: usize,
+    pub target: usize,
+    pub mask: u64,
+    pub items: Vec<usize>,
+    pub role: &'static str,
+    pub source: Option<&'a Path>,
+    pub replacement: Option<&'a str>,
+    pub package: Option<&'a Path>,
+    pub project: Option<&'a crate::model::Project>,
+    pub save: Option<PathBuf>,
+}
+
+impl<'a> Build<'a> {
+    pub fn new(
+        revision: usize,
+        target: usize,
+        mask: u64,
+        items: Vec<usize>,
+        role: &'static str,
+    ) -> Self {
+        Self {
+            revision,
+            target,
+            mask,
+            items,
+            role,
+            source: None,
+            replacement: None,
+            package: None,
+            project: None,
+            save: None,
+        }
+    }
+}
+
+pub fn quoted(s: &str) -> String {
+    serde_json::to_string(s).expect("strings always serialize")
+}
+pub fn path_string(p: &Path) -> Result<&str> {
+    p.to_str()
+        .ok_or_else(|| "Cargo input path must be UTF-8".into())
+}
+
+pub fn manifest(
+    f: &Family,
+    dep: &Path,
+    source: &Path,
+    requested: &[String],
+    export: bool,
+) -> Result<String> {
+    let mut s = format!(
+        "[workspace]\n\n[package]\nname = \"{SUBJECT}\"\nversion = \"0.0.0\"\nedition = \"2021\"\npublish = false\n\n[lib]\npath = {}\n\n[dependencies]\napi = {{ package = {}, path = {}, default-features = {}, features = {} }}\n\n[features]\n",
+        quoted(path_string(source)?), quoted(&f.plan.package), quoted(path_string(dep)?),
+        f.plan.default_features,serde_json::to_string(requested)?);
+    for feature in &f.plan.features {
+        let mapped: Vec<_> = f
+            .plan
+            .forward
+            .iter()
+            .filter(|(_, g)| export && *g == feature)
+            .map(|(name, _)| format!("api/{name}"))
+            .collect();
+        s.push_str(&format!(
+            "{} = {}\n",
+            quoted(feature),
+            serde_json::to_string(&mapped)?
+        ));
+    }
+    Ok(s)
+}
+
+pub fn emit_item(id: usize, body: &str) -> String {
+    format!("pub fn __bl_q{id}() {{\n{body}\n}}\n")
+}
+
+fn carrier(f: &Family, b: &Build<'_>) -> (String, BTreeMap<usize, usize>) {
+    if b.role == "slice" {
+        return (
+            emit_item(0, b.replacement.expect("synthetic call")),
+            BTreeMap::new(),
+        );
+    }
+    let mut text = String::new();
+    let mut lines = BTreeMap::new();
+    let mut line = 1;
+    for &id in &b.items {
+        if b.role == "batch" {
+            text.push_str(&format!("#[cfg(branchline_query = \"q{id}\")]\n"));
+            line += 1;
+        }
+        let body = b.replacement.unwrap_or(&f.queries[id].body);
+        let chunk = emit_item(id, body);
+        for _ in chunk.lines() {
+            lines.insert(line, id);
+            line += 1;
+        }
+        text.push_str(&chunk);
+    }
+    (text, lines)
+}
+
+pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
+    let mut cmd = Command::new("cargo");
+    cmd.env("CARGO_TARGET_DIR", target_dir)
+        .env("RUSTC_WORKSPACE_WRAPPER", "")
+        .env("RUSTC_WRAPPER", "")
+        .env_remove(REQUEST)
+        .env("CARGO_TERM_COLOR", "never")
+        .env("CARGO_NET_OFFLINE", if online { "false" } else { "true" })
+        .env("CARGO_ENCODED_RUSTFLAGS", "")
+        .env_remove("RUSTFLAGS")
+        .env_remove("CARGO_BUILD_TARGET")
+        .env_remove("CARGO_BUILD_BUILD_DIR");
+    cmd
+}
+
+pub fn execute(cmd: &mut Command, dir: &Path, timeout: u64) -> Result<Option<i32>> {
+    cmd.current_dir(dir)
+        .stdin(Stdio::null())
+        .stdout(fs::File::create(dir.join("stdout"))?)
+        .stderr(fs::File::create(dir.join("stderr"))?);
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    let mut child = cmd.spawn()?;
+    let start = Instant::now();
+    loop {
+        if let Some(status) = child.try_wait()? {
+            return Ok(Some(status.code().unwrap_or(-1)));
+        }
+        if start.elapsed() >= Duration::from_secs(timeout) {
+            #[cfg(unix)]
+            {
+                let _ = Command::new("/bin/kill")
+                    .args(["-KILL", "--", &format!("-{}", child.id())])
+                    .stderr(Stdio::null())
+                    .status();
+            }
+            let _ = child.kill();
+            child.wait()?;
+            return Ok(None);
+        }
+        thread::sleep(Duration::from_millis(15));
+    }
+}
+
+fn same_manifest(event: &serde_json::Value, dir: &Path) -> bool {
+    event["manifest_path"]
+        .as_str()
+        .is_some_and(|p| Path::new(p) == dir.join("Cargo.toml"))
+}
+
+fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Option<Diagnostic> {
+    let m = &value["message"];
+    if m["level"] != "error" {
+        return None;
+    }
+    let code = m["code"]["code"].as_str()?;
+    if code.len() != 5
+        || !code.starts_with('E')
+        || !code[1..].bytes().all(|c| c.is_ascii_digit())
+        || matches!(
+            code,
+            "E0463" | "E0514" | "E0786" | "E0460" | "E0464" | "E0461" | "E0462"
+        )
+    {
+        return None;
+    }
+    let span = m["spans"]
+        .as_array()?
+        .iter()
+        .find(|s| s["is_primary"] == true)?;
+    let file = span["file_name"].as_str()?;
+    let line = span["line_start"].as_u64()? as usize;
+    let query = if file == "src/lib.rs" || file == "src\\lib.rs" {
+        lines.get(&line).copied()
+    } else {
+        None
+    };
+    Some(Diagnostic {
+        code: code.into(),
+        message: m["message"].as_str()?.into(),
+        label: span["label"].as_str().unwrap_or("").into(),
+        file: Path::new(file).file_name()?.to_string_lossy().into_owned(),
+        line,
+        column: span["column_start"].as_u64()? as usize,
+        query,
+    })
+}
+
+/// Cargo's exit code alone cannot distinguish an API regression from a missing
+/// compiler, dependency, SDK, build script failure, ICE, or a resolution error.
+fn classify(
+    run: &mut Run,
+    dir: &Path,
+    dep: &Path,
+    client: &Path,
+    exit: Option<i32>,
+    lines: &BTreeMap<usize, usize>,
+) -> Result<()> {
+    let stdout = fs::read_to_string(dir.join("stdout"))?;
+    let stderr = String::from_utf8_lossy(&fs::read(dir.join("stderr"))?).into_owned();
+    let mut finished = None;
+    let mut api = false;
+    let mut client_seen = dir == client;
+    let mut subject = false;
+    let mut compiler_bug = false;
+    let mut first_error = None;
+    for line in stdout.lines() {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
+            continue;
+        };
+        match v["reason"].as_str() {
+            Some("compiler-artifact")
+                if same_manifest(&v, dep) && v["target"]["kind"][0] != "custom-build" =>
+            {
+                api = true;
+                run.resolved = serde_json::from_value(v["features"].clone())?;
+            }
+            Some("compiler-artifact") if same_manifest(&v, dir) => {
+                subject = v["fresh"] == false;
+            }
+            Some("compiler-artifact")
+                if same_manifest(&v, client) && v["target"]["kind"][0] != "custom-build" =>
+            {
+                client_seen = true;
+            }
+            Some("compiler-message") => {
+                let m = &v["message"];
+                if m["level"] == "error" {
+                    first_error.get_or_insert_with(|| {
+                        m["message"]
+                            .as_str()
+                            .unwrap_or("compiler error")
+                            .to_string()
+                    });
+                }
+                compiler_bug |= m["level"] == "error: internal compiler error"
+                    || m["level"] == "ice"
+                    || m["message"]
+                        .as_str()
+                        .is_some_and(|m| m.contains("internal compiler error"));
+                if same_manifest(&v, client) && v["target"]["kind"][0] != "custom-build" {
+                    if let Some(d) = diagnostic(&v, lines) {
+                        run.diagnostics.push(d);
+                    }
+                }
+            }
+            Some("build-finished") => {
+                finished = v["success"].as_bool();
+            }
+            _ => {}
+        }
+    }
+    let observed = run.role != "batch" || run.wrapper;
+    let ordinary =
+        !compiler_bug && !stderr.contains("internal compiler error") && !stderr.contains("signal:");
+    run.status = match (exit, finished) {
+        (Some(0), Some(true))
+            if observed
+                && api
+                && subject
+                && client_seen
+                && ordinary
+                && run.diagnostics.is_empty() =>
+        {
+            Status::Pass
+        }
+        (Some(101), Some(false)) if observed && api && ordinary && !run.diagnostics.is_empty() => {
+            Status::Fail
+        }
+        _ => Status::Unknown,
+    };
+    if run.status == Status::Unknown {
+        let why = if exit.is_none() {
+            "Cargo timeout".to_owned()
+        } else if !ordinary {
+            "compiler crash or signal".to_owned()
+        } else if let Some(msg) = first_error {
+            msg
+        } else if !observed && api {
+            "missing compiler wrapper receipt".to_owned()
+        } else {
+            let s = stderr
+                .lines()
+                .skip_while(|l| !l.trim_start().starts_with("error"))
+                .take(8)
+                .collect::<Vec<_>>()
+                .join("\n");
+            if s.is_empty() {
+                format!("incomplete Cargo evidence (exit {exit:?}, dependency {api}, subject {subject})")
+            } else {
+                s
+            }
+        };
+        run.detail = Some(why.chars().take(1300).collect());
+    }
+    Ok(())
+}
+
+impl Runner {
+    pub fn new(out: &Path, settings: Settings) -> Result<Self> {
+        fs::create_dir_all(out)?;
+        let out = out.canonicalize()?;
+        if fs::read_dir(&out)?.next().is_some() {
+            return Err(format!(
+                "output {} is not empty, choose a new run directory",
+                out.display()
+            )
+            .into());
+        }
+        Ok(Self {
+            scratch: Scratch::new()?,
+            out,
+            settings,
+            runs: vec![],
+            lanes: BTreeMap::new(),
+        })
+    }
+    pub fn left(&self) -> usize {
+        self.settings.max_checks.saturating_sub(self.runs.len())
+    }
+    pub fn check(&mut self, f: &Family, b: Build<'_>) -> Result<Option<usize>> {
+        if self.left() == 0 {
+            return Ok(None);
+        }
+        let id = self.runs.len();
+        let dir = self.scratch.0.join(format!("unit{id}"));
+        fs::create_dir_all(dir.join("src"))?;
+        let dep = b.package.unwrap_or(&f.paths[b.revision]);
+        let requested = f.dependency_features(b.mask);
+        let local = if b.role == "batch" {
+            vec![]
+        } else {
+            f.bdd.features(b.mask)
+        };
+        let src = b.source.unwrap_or(Path::new("src/lib.rs"));
+        let alias = |manifest: String| {
+            if b.role == "slice" {
+                manifest.replacen(
+                    "\napi = ",
+                    &format!("\n{} = ", f.plan.package.replace('-', "_")),
+                    1,
+                )
+            } else {
+                manifest
+            }
+        };
+        let toml = if let Some(project) = b.project {
+            crate::project::manifest(f, dep, project, None)?
+        } else {
+            alias(manifest(f, dep, src, &requested, false)?)
+        };
+        fs::write(dir.join("Cargo.toml"), &toml)?;
+        let (source, lines) = carrier(f, &b);
+        if b.source.is_none() {
+            fs::write(dir.join(src), &source)?;
+        }
+        let mut cmd = cargo_command(self.settings.online, &self.scratch.0.join("target"));
+        if b.package.is_some() {
+            let target = dir.join("controlled-target");
+            fs::create_dir(&target)?;
+            cmd.env("CARGO_TARGET_DIR", target);
+        }
+        cmd.args([
+            "check",
+            "--lib",
+            "--message-format=json",
+            "--no-default-features",
+        ]);
+        let target = &f.plan.targets[b.target];
+        if target != "host" {
+            cmd.arg("--target").arg(target);
+        }
+        if !local.is_empty() {
+            cmd.arg("--features").arg(local.join(","));
+        }
+        let receipt = dir.join("receipt.json");
+        let mut lane_id = None;
+        if b.role == "batch" {
+            let profile = if self.settings.query_profile {
+                let dest = self.out.join("profiles").join(id.to_string());
+                fs::create_dir_all(&dest)?;
+                Some(dest)
+            } else {
+                None
+            };
+            // Reuse only rustc's own incremental state in a private lane.
+            // rustc revalidates the dependency graph against each new input.
+            let lane = if self.settings.incremental {
+                let next = self.lanes.len();
+                let slot = *self
+                    .lanes
+                    .entry((b.target, requested.clone(), b.items.clone()))
+                    .or_insert(next);
+                lane_id = Some(slot);
+                let dir = self.scratch.0.join(format!("lane{slot}"));
+                fs::create_dir_all(&dir)?;
+                Some(dir)
+            } else {
+                None
+            };
+            let request = Request {
+                selected: b.items.clone(),
+                profile,
+                lane,
+                package: dep.to_owned(),
+                receipt: receipt.clone(),
+                source: dir.join(src),
+            };
+            let file = dir.join("request.json");
+            fs::write(&file, serde_json::to_vec(&request)?)?;
+            if self.settings.incremental {
+                let private = self.scratch.0.join("private-checks");
+                fs::create_dir_all(&private)?;
+                cmd.env("CARGO_TARGET_DIR", private)
+                    .env("RUSTC_WRAPPER", env::current_exe()?);
+            } else {
+                cmd.env("RUSTC_WORKSPACE_WRAPPER", env::current_exe()?);
+            }
+            cmd.env(REQUEST, file);
+        }
+        let start = Instant::now();
+        let mut edge = None;
+        let mut unavailable = None;
+        if let Some(project) = b.project {
+            let selection = crate::project::Selection {
+                dir: &dir,
+                target_dir: &self.scratch.0.join("target"),
+                flags: &local,
+                target,
+                online: self.settings.online,
+                timeout: self.settings.timeout,
+            };
+            match selection.verify(project, dep, &f.plan.package) {
+                Ok(desc) => {
+                    edge = Some(desc);
+                    cmd.arg("--locked");
+                }
+                Err(e) => unavailable = Some(e.to_string()),
+            }
+        }
+        let exit = if unavailable.is_none() {
+            execute(&mut cmd, &dir, self.settings.timeout)?
+        } else {
+            None
+        };
+        let wrapper = fs::read(&receipt)
+            .ok()
+            .and_then(|b| serde_json::from_slice::<Vec<usize>>(&b).ok())
+            .as_ref()
+            == Some(&b.items);
+        let mut run = Run {
+            id,
+            role: b.role.into(),
+            revision: f.plan.revisions[b.revision].id.clone(),
+            target: target.clone(),
+            requested,
+            resolved: vec![],
+            local,
+            items: b.items,
+            status: Status::Unknown,
+            dependency_edge: edge,
+            diagnostics: vec![],
+            detail: unavailable,
+            wrapper,
+            lane: lane_id,
+            elapsed_ms: start.elapsed().as_millis(),
+        };
+        if run.detail.is_none() {
+            let client = b.project.map(|p| p.path.as_path()).unwrap_or(&dir);
+            classify(&mut run, &dir, dep, client, exit, &lines)?;
+        }
+        if let Some(save) = b.save {
+            fs::create_dir_all(save.join("src"))?;
+            let saved = if let Some(project) = b.project {
+                crate::project::manifest(f, dep, project, Some(&save))?
+            } else {
+                let dep = crate::project::relative(&save, dep);
+                let source = crate::project::relative(&save, src);
+                alias(manifest(f, &dep, &source, &run.requested, false)?)
+            };
+            fs::write(save.join("Cargo.toml"), saved)?;
+            if b.source.is_none() {
+                fs::write(save.join(src), source)?;
+            }
+            if dir.join("Cargo.lock").exists() {
+                fs::copy(dir.join("Cargo.lock"), save.join("Cargo.lock"))?;
+            }
+        }
+        self.runs.push(run);
+        Ok(Some(id))
+    }
+}
+
+pub fn version(command: &str) -> Result<String> {
+    let out = Command::new(command).arg("-Vv").output()?;
+    if !out.status.success() {
+        return Err(format!("cannot run {command} -Vv").into());
+    }
+    Ok(String::from_utf8(out.stdout)?.trim().to_owned())
+}

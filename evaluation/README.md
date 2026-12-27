@@ -1,0 +1,39 @@
+# Reproduce a result
+
+Use Python 3.12+, Rust 1.82+, Cargo and cargo-hack. The control runs used cargo-hack 0.6.39. Work from a fresh checkout. The first command fetches the upstream tag archives listed in [the corpus lock](corpus.lock.json), checks SHA-256 and package identities, and refuses to overwrite changed files. It accepts an archive cache with `--cache DIR`.
+
+```sh
+python3 evaluation/fetch.py arrayvec
+cargo build --locked --release --bin branchline
+python3 evaluation/suite.py --binary target/release/branchline --out work/trial --packages arrayvec --repetitions 1
+python3 evaluation/verify.py work/trial/arrayvec-branchline-1 work/trial/arrayvec-hack-1.json work/trial/arrayvec-workspace-1.json --replay
+```
+
+Cargo builds are offline after setup. Run `python3 evaluation/fetch.py` without package names for the complete corpus. For an initial smoke test use `python3 evaluation/oracle.py evaluation/plans/arrayvec.json work/smoke.json --mode cargo --limit 5` after creating `work`.
+
+## Controls
+
+- `oracle.py` independently renders a normal Cargo consumer. It checks the entire feature powerset through cargo-hack or invokes Cargo directly. It checks the actual feature schedule and compiler artifacts.
+- `workspace.py` is a stronger batched control. It builds one independent Cargo package per feature assignment, with one workspace per upstream projection, to avoid feature unification. It uses `--keep-going` and two jobs.
+- `measure.py` times the whole CLI, including analysis, reduction and ordinary replays. Each method starts with a fresh target directory and reuses it within the run. CPU is the child process tree's user plus system time measured by the parent. Compare equal verified build counts per CPU-hour. Keep wall time separate. Setup, downloads, the independent verification script and discovery are outside the steady-state comparison.
+- `verify.py` independently expands small families, checks guard coverage, comparison counts, minimum assignments, demand evidence, replay diagnostics and the competitor's per-assignment verdicts. It refuses large expansions. Add `--replay` only with trusted files.
+- `semver.py` runs cargo-semver-checks on default-feature rustdoc JSON with a fixed minor-release lint threshold. It is an API comparison and has no equivalent downstream-throughput metric.
+
+The workload files describe reproducible generated clients. They do not purport to count real projects affected. `once_cell.json` intentionally retains an early caller whose `Lazy` type is ambiguous even on the baseline. `once_cell-clean.json` supplies the missing type annotation. Report both outcomes.
+
+## Real library controls
+
+```sh
+python3 evaluation/fetch.py
+python3 evaluation/prepare_downstream.py
+target/release/branchline check evaluation/plans/unchanged.json --out work/unchanged
+target/release/branchline check evaluation/plans/migration.json --out work/migration
+```
+
+The first plan checks the untouched serde_json 1.0.145 library against two compatible itoa versions. For the second, the preparation script widens the itoa constraint in isolated copies of serde_json 1.0.39 and 1.0.72 and points the older copy to a pinned ryu. It verifies that all non-manifest files are identical. This deliberately forces a major-version migration outside the original constraints. It should exit 1. Inspect `dependency_edge` in the reports.
+
+## Discovery and attribution
+
+Each file in [seeds](seeds) specifies releases without downstream bodies. Use `branchline discover` on nightly and check the emitted plan with `--attribute`. `--shadow` additionally considers possible downstream extension-trait conflicts. The [issue-search log](results/issue-search.json) records limited prior-report checks. A negative issue search cannot establish first discovery, and a generated client is not evidence of a real affected deployment.
+
+[Raw control measurements](results) include per-mask labels and run metadata. They can be independently checked against a fresh measured run if the compiler, host and plan match. Re-run all arms together when the environment changes.

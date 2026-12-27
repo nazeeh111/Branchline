@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "package": "base64",
+  "revisions": [
+    {
+      "id": "v0.21.7",
+      "path": "../corpus/base64-0.21.7"
+    },
+    {
+      "id": "v0.22.0",
+      "path": "../corpus/base64-0.22.0"
+    }
+  ]
+}

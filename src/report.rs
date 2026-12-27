@@ -1,0 +1,275 @@
+use crate::{
+    compiler::{version, Runner, Status},
+    engine::Study,
+    evidence::{Comparison, Region},
+    guard::Id,
+    model::Family,
+    Result,
+};
+use serde_json::{json, Value};
+use std::{fmt::Write, fs, path::Path};
+
+pub fn plan(f: &Family) -> Value {
+    let clients: Vec<_> = f
+        .clients
+        .iter()
+        .map(|c| {
+            json!({
+                "id":c.id, "support":Region::new(&f.bdd,c.support),
+                "needs_direct":Region::new(&f.bdd,c.unsafe_region),
+                "demands":c.demands, "source":c.source.is_some(),"project":c.project.is_some()
+            })
+        })
+        .collect();
+    json!({
+        "plan":f.plan, "queries":f.queries, "clients":clients, "forward":f.forward,
+        "decision_nodes":f.bdd.nodes, "supported":Region::new(&f.bdd,f.support)
+    })
+}
+
+fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> Result<String> {
+    let mut out=format!("# Branchline · {}\n\nBaseline `{}`. Each row partitions the supported feature assignments for one consumer and target.\n\n",
+        f.plan.package,f.plan.revisions[0].id);
+    out.push_str("| Candidate | Consumer | Target | Retained | Regressed | Repaired | Failing on both | Unresolved |\n|---|---|---|---:|---:|---:|---:|---:|\n");
+    for row in rows {
+        writeln!(
+            &mut out,
+            "| {} | {} | {} | {} | {} | {} | {} | {} |",
+            row.candidate,
+            row.client,
+            row.target,
+            row.retained.count,
+            row.regressed.count,
+            row.repaired.count,
+            row.still_failing.count,
+            row.unresolved.count
+        )?;
+    }
+    for row in rows {
+        if row.witnesses.is_empty() && row.unresolved.count == 0 {
+            continue;
+        }
+        writeln!(
+            &mut out,
+            "\n## {} / {} / {}\n",
+            row.candidate, row.client, row.target
+        )?;
+        for w in &row.witnesses {
+            writeln!(
+                &mut out,
+                "- `{}` under `{}` · [{} assignments]({}/README.md)",
+                w.diagnostic.code, w.condition.when, w.condition.count, w.path
+            )?;
+            for cause in &w.causes {
+                if cause.verified {
+                    writeln!(
+                        &mut out,
+                        "  - Verified by intervention at {} lines {}–{} ({})",
+                        cause.file, cause.first, cause.last, cause.edit
+                    )?;
+                }
+            }
+        }
+        if row.unresolved.count > 0 {
+            writeln!(
+                &mut out,
+                "- Unresolved under `{}`. {} assignments lack a confirmed paired replay.",
+                row.unresolved.when, row.unconfirmed.count
+            )?;
+        }
+    }
+    writeln!(&mut out,"\n## Evidence\n\n{} Cargo invocations including reduction and replay. {} independent audit checks, {} disagreements, {} skipped audits. Query guard IDs refer to `report.json`. The `@n` notation abbreviates long expressions.\n",
+        runner.runs.len(),study.audit.len(),study.disagreements,study.skipped_audits)?;
+    let mut details = std::collections::BTreeSet::new();
+    for w in &study.worlds {
+        for fact in &w.facts {
+            if let Some(reason) = &fact.reason {
+                details.insert(reason.lines().next().unwrap_or("").to_owned());
+            }
+        }
+    }
+    if !details.is_empty() {
+        out.push_str("### Reasons for incomplete checks\n\n");
+        for reason in details.iter().take(20) {
+            // Keep generated diagnostic text inside a safe indented code block.
+            writeln!(&mut out, "    {reason}")?;
+        }
+    }
+    out.push_str("\nA retained result concerns only the declared consumer, compiler environment and `cargo check --lib`. It says nothing about linking, runtime behavior or unmodeled downstream code.\n");
+    Ok(out)
+}
+
+fn sarif(f: &Family, rows: &[Comparison]) -> Value {
+    let mut issues = vec![];
+    for row in rows {
+        for w in &row.witnesses {
+            let d = &w.diagnostic;
+            issues.push(json!({
+                "ruleId":"branchline.break","level":"error",
+                "message":{"text":format!("{} → {} on {} breaks {} when {}. {}: {}",f.plan.revisions[0].id,row.candidate,row.target,row.client,w.condition.when,d.code,d.message)},
+                "locations":[{"physicalLocation":{
+                    "artifactLocation":{"uri":format!("{}/after/src/lib.rs",w.path)},
+                    "region":{"startLine":d.line.max(1),"startColumn":d.column.max(1)}
+                }}],
+                "properties":{"condition":w.condition.root,"query":w.query,"code":d.code}
+            }));
+        }
+        if row.unresolved.count > 0 {
+            issues.push(json!({"ruleId":"branchline.unresolved","level":"warning",
+                "message":{"text":format!("{} / {} / {}: {} assignments unresolved under {}",row.candidate,row.client,row.target,row.unresolved.count,row.unresolved.when)}}));
+        }
+    }
+    json!({"version":"2.1.0","$schema":"https://json.schemastore.org/sarif-2.1.0.json",
+        "runs":[{"tool":{"driver":{"name":"Branchline","version":env!("CARGO_PKG_VERSION"),
+            "rules":[{"id":"branchline.break","shortDescription":{"text":"Downstream build regression"}},
+                     {"id":"branchline.unresolved","shortDescription":{"text":"Incomplete comparison"}}]}},
+            "results":issues}]})
+}
+
+pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> Result<i32> {
+    let mut known = 0u128;
+    let mut direct = 0u128;
+    let mut total = 0u128;
+    for w in &study.worlds {
+        total += f.bdd.count(w.support) as u128;
+        known += (f.bdd.count(w.passed) + f.bdd.count(w.failed)) as u128;
+        direct += w
+            .facts
+            .iter()
+            .filter(|x| x.kind == "direct" && x.status != Status::Unknown)
+            .map(|x| f.bdd.count(x.guard) as u128)
+            .sum::<u128>();
+    }
+    let regressions = rows.iter().map(|r| r.regressed.count as u128).sum::<u128>();
+    let unresolved = rows
+        .iter()
+        .map(|r| r.unresolved.count as u128)
+        .sum::<u128>();
+    let exit = if study.disagreements > 0 {
+        4
+    } else if regressions > 0 {
+        1
+    } else if unresolved > 0 || study.skipped_audits > 0 || known == 0 {
+        3
+    } else {
+        0
+    };
+    let ctrl = &runner.settings;
+    let report = json!({
+        "schema":"branchline/1","version":env!("CARGO_PKG_VERSION"),"exit":exit,
+        "toolchain":{"rustc":version("rustc")?,"cargo":version("cargo")?},
+        "mode":{"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"incremental":ctrl.incremental,"attribute":ctrl.attribute,"online":ctrl.online,
+            "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
+            "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
+        "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,
+        "counts":{"builds":total,"classified":known,"direct":direct,"projected":known-direct,
+            "unknown_builds":total-known,"regressions":regressions,"unresolved_comparisons":unresolved,
+            "cargo_checks":runner.runs.len(),"audit_checks":study.audit.len()}
+    });
+    fs::write(
+        runner.out.join("summary.md"),
+        summary(f, runner, study, rows)?,
+    )?;
+    fs::write(
+        runner.out.join("branchline.sarif"),
+        serde_json::to_vec_pretty(&sarif(f, rows))?,
+    )?;
+    // Publish report.json last. An interrupted output directory is never reused.
+    let staged = runner.out.join(".report.pending");
+    fs::write(&staged, serde_json::to_vec_pretty(&report)?)?;
+    fs::rename(staged, runner.out.join("report.json"))?;
+    for row in rows {
+        println!(
+            "{} → {}  {} [{}]  {}/{} regressed, {} unresolved",
+            f.plan.revisions[0].id,
+            row.candidate,
+            row.client,
+            row.target,
+            row.regressed.count,
+            row.support.count,
+            row.unresolved.count
+        );
+        if row.regressed.count > 0 {
+            println!("  {}", row.regressed.when);
+        }
+        for w in &row.witnesses {
+            println!("  {}  {}", w.diagnostic.code, w.path);
+        }
+    }
+    println!(
+        "{known}/{total} builds classified · {} Cargo checks · {} audit disagreements\n{}",
+        runner.runs.len(),
+        study.disagreements,
+        runner.out.join("report.json").display()
+    );
+    Ok(exit)
+}
+
+pub fn explain(
+    path: &Path,
+    candidate: &str,
+    consumer: &str,
+    target: &str,
+    enabled: &[String],
+) -> Result<()> {
+    let path = if path.is_dir() {
+        path.join("report.json")
+    } else {
+        path.to_owned()
+    };
+    let v: Value = serde_json::from_slice(&fs::read(path)?)?;
+    if v["schema"] != "branchline/1" {
+        return Err("unsupported report format".into());
+    }
+    let family = &v["family"];
+    let names: Vec<String> = serde_json::from_value(family["plan"]["features"].clone())?;
+    if enabled.iter().any(|n| !names.contains(n)) {
+        return Err("undeclared feature".into());
+    }
+    let nodes: Vec<crate::guard::Node> = serde_json::from_value(family["decision_nodes"].clone())?;
+    let holds = |root: &Value| -> Result<bool> {
+        let mut id = serde_json::from_value::<Id>(root.clone())?;
+        while id >= 2 {
+            let n = nodes.get(id - 2).ok_or("bad guard reference")?;
+            if n.off >= id || n.on >= id || n.var >= names.len() {
+                return Err("invalid decision node".into());
+            }
+            id = if enabled.contains(&names[n.var]) {
+                n.on
+            } else {
+                n.off
+            };
+        }
+        Ok(id == 1)
+    };
+    let row = v["comparisons"]
+        .as_array()
+        .ok_or("missing comparisons")?
+        .iter()
+        .find(|r| r["candidate"] == candidate && r["client"] == consumer && r["target"] == target)
+        .ok_or("no comparison for this revision, consumer and target")?;
+    if !holds(&row["support"]["root"])? {
+        println!("outside declared support");
+        return Ok(());
+    }
+    for key in [
+        "retained",
+        "regressed",
+        "repaired",
+        "still_failing",
+        "unresolved",
+    ] {
+        if holds(&row[key]["root"])? {
+            println!("{key} when {}", row[key]["when"]);
+        }
+    }
+    for w in row["witnesses"].as_array().ok_or("missing witnesses")? {
+        if holds(&w["condition"]["root"])? {
+            println!(
+                "{} {}  {}",
+                w["diagnostic"]["code"], w["diagnostic"]["message"], w["path"]
+            );
+        }
+    }
+    Ok(())
+}

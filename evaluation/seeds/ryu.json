@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "package": "ryu",
+  "revisions": [
+    {
+      "id": "v1.0.13",
+      "path": "../corpus/ryu-1.0.13"
+    },
+    {
+      "id": "v1.0.20",
+      "path": "../corpus/ryu-1.0.20"
+    }
+  ]
+}

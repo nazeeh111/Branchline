@@ -1,0 +1,15 @@
+#![forbid(unsafe_code)]
+pub mod guard;
+pub mod model;
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+pub mod compiler;
+pub mod engine;
+pub mod evidence;
+
+mod cli;
+pub mod report;
+pub use cli::entry;
+pub mod cause;
+pub mod discover;
+pub mod project;
+pub mod slice;

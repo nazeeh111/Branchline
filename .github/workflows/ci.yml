@@ -1,0 +1,82 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compiler:
+    name: Rust ${{ matrix.rust }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, rust: stable}
+          - {os: ubuntu-24.04, rust: 1.82.0}
+          - {os: macos-15, rust: stable}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Select Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Check formatting and lints
+        if: matrix.rust == 'stable' && runner.os == 'Linux'
+        run: |
+          rustup component add clippy rustfmt
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Confirm the exact demo verdict and replay the witness
+        run: |
+          cargo build --locked --bin branchline
+          code=0
+          target/debug/branchline check examples/pulse/plan.json --out run --audit --attribute || code=$?
+          test "$code" = 1
+          python3 evaluation/verify.py run --replay
+          python3 - <<'PY'
+          import json
+          data=json.load(open("run/report.json"))
+          assert data["counts"]["regressions"] == 3
+          assert data["counts"]["audit_checks"] == 120
+          assert data["counts"]["unresolved_comparisons"] == 0
+          PY
+          cat run/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve the demo evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: results-${{ matrix.os }}-${{ matrix.rust }}
+          path: run
+          if-no-files-found: error
+          retention-days: 14
+
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Exercise nightly discovery on a historical pair
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo build --locked --bin branchline
+          python3 evaluation/fetch.py bytes
+          rustup run nightly target/debug/branchline discover evaluation/seeds/bytes.json --out discovery
+          code=0
+          target/debug/branchline check discovery/plan.json --attribute --out result || code=$?
+          test "$code" = 1
+          python3 evaluation/verify.py result --replay
+          python3 - <<'PY'
+          import json
+          data=json.load(open("result/report.json"))
+          assert any(c["verified"] for row in data["comparisons"] for w in row["witnesses"] for c in w["causes"])
+          PY

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "package": "once_cell",
+  "revisions": [
+    {"id": "v1.20.2", "path": "../corpus/once_cell-1.20.2"},
+    {"id": "v1.21.0", "path": "../corpus/once_cell-1.21.0"}
+  ],
+  "features": ["alias", "inspect", "cache", "owned", "set", "synchronous"],
+  "probes": [
+    {"id": "base", "body": "let _ = api::race::OnceBox::<u32>::new();"},
+    {"id": "alias", "when": "alias", "body": "let _ = |value: &api::race::OnceBox<u32>| { let _: &api::race::OnceBox<u32> = value.clone(); };"},
+    {"id": "inspect", "when": "inspect", "body": "let _ = api::race::OnceBox::<u32>::new().get();"},
+    {"id": "cache", "when": "cache", "body": "let c = api::unsync::OnceCell::new(); let _ = c.get_or_init(|| 9);"},
+    {"id": "owned", "when": "owned", "body": "let _ = api::sync::OnceCell::<String>::new().into_inner();"},
+    {"id": "set", "when": "set", "body": "let _ = api::race::OnceBox::new().set(Box::new(5u32));"},
+    {"id": "synchronous", "when": "synchronous", "body": "let _ = api::sync::Lazy::new(|| 17u8);"}
+  ]
+}

@@ -1,0 +1,299 @@
+//! Intervene on a single syntax node in an expendable copy. A mere diff or
+//! diagnostic span is never by itself evidence of necessity.
+use crate::{
+    compiler::{Build, Diagnostic, Runner, Scratch, Status},
+    model::Family,
+    Result,
+};
+use quote::ToTokens;
+use serde::Serialize;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    ops::Range,
+    path::{Path, PathBuf},
+};
+use syn::{
+    spanned::Spanned,
+    visit::{self, Visit},
+};
+
+#[derive(Debug, Serialize)]
+pub struct Cause {
+    pub file: String,
+    pub first: usize,
+    pub last: usize,
+    pub edit: String,
+    pub control: usize,
+    pub intervention: Option<usize>,
+    pub restored: Option<usize>,
+    pub verified: bool,
+}
+
+struct Entry {
+    file: PathBuf,
+    range: Range<usize>,
+    first: usize,
+    last: usize,
+    key: String,
+    name: String,
+    text: String,
+    is_impl: bool,
+}
+
+struct Collect<'a> {
+    file: &'a Path,
+    src: &'a str,
+    entries: &'a mut Vec<Entry>,
+}
+
+impl Collect<'_> {
+    fn add(&mut self, span: proc_macro2::Span, key: String, name: String, is_impl: bool) {
+        let range = span.byte_range();
+        if let Some(text) = self.src.get(range.clone()) {
+            self.entries.push(Entry {
+                file: self.file.to_owned(),
+                range,
+                first: span.start().line,
+                last: span.end().line,
+                key,
+                name,
+                text: text.into(),
+                is_impl,
+            });
+        }
+    }
+    fn function(&mut self, func: &syn::Signature, body: &syn::Block, context: String) {
+        // Keep the candidate's visibility, attributes and cfg at the call site.
+        let name = func.ident.to_string();
+        if let Some(span) = func.span().join(body.span()) {
+            self.add(span, format!("{context}::{name}"), name, false);
+        }
+    }
+}
+
+impl<'ast> Visit<'ast> for Collect<'_> {
+    fn visit_item_impl(&mut self, i: &'ast syn::ItemImpl) {
+        let receiver = i.self_ty.to_token_stream().to_string();
+        if let Some((_, path, _)) = &i.trait_ {
+            if let Some(last) = path.segments.last() {
+                self.add(
+                    i.span(),
+                    format!("{} for {receiver}", path.to_token_stream()),
+                    last.ident.to_string(),
+                    true,
+                );
+            }
+        } else {
+            for item in &i.items {
+                if let syn::ImplItem::Fn(m) = item {
+                    if matches!(m.vis, syn::Visibility::Public(_)) {
+                        self.function(&m.sig, &m.block, receiver.clone());
+                    }
+                }
+            }
+        }
+    }
+    fn visit_item_fn(&mut self, i: &'ast syn::ItemFn) {
+        if matches!(i.vis, syn::Visibility::Public(_)) {
+            self.function(&i.sig, &i.block, "free".into());
+        }
+    }
+    fn visit_item_mod(&mut self, i: &'ast syn::ItemMod) {
+        if i.ident != "tests" {
+            visit::visit_item_mod(self, i);
+        }
+    }
+}
+
+fn sources(base: &Path) -> Result<BTreeMap<PathBuf, String>> {
+    let mut result = BTreeMap::new();
+    let mut dirs = vec![PathBuf::from("src")];
+    let mut size = 0u64;
+    while let Some(dir) = dirs.pop() {
+        if !fs::symlink_metadata(base.join(&dir))?.file_type().is_dir() {
+            return Err("non-local source tree".into());
+        }
+        for entry in fs::read_dir(base.join(&dir))? {
+            let e = entry?;
+            if e.file_name().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let rel = dir.join(e.file_name());
+            if e.file_type()?.is_dir() {
+                dirs.push(rel);
+            } else if e.file_type()?.is_file() && rel.extension().is_some_and(|s| s == "rs") {
+                size += e.metadata()?.len();
+                if size > 20 * 1024 * 1024 || result.len() > 4096 {
+                    return Err("source scan limit".into());
+                }
+                result.insert(rel, fs::read_to_string(e.path())?);
+            }
+        }
+    }
+    Ok(result)
+}
+
+fn index(tree: &BTreeMap<PathBuf, String>) -> Vec<Entry> {
+    let mut entries = vec![];
+    for (file, src) in tree {
+        if let Ok(ast) = syn::parse_file(src) {
+            Collect {
+                file,
+                src,
+                entries: &mut entries,
+            }
+            .visit_file(&ast);
+        }
+    }
+    entries
+}
+
+fn copy_package(from: &Path, to: &Path, quota: &mut u64) -> Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let e = entry?;
+        let name = e.file_name();
+        let label = name.to_string_lossy();
+        if label.starts_with('.') || matches!(&*label, "target" | "work" | "node_modules" | "dist")
+        {
+            continue;
+        }
+        let kind = e.file_type()?;
+        if kind.is_dir() {
+            copy_package(&e.path(), &to.join(&name), quota)?;
+        } else if kind.is_file() {
+            *quota = quota
+                .checked_sub(e.metadata()?.len() + 128)
+                .ok_or("copy quota exceeded")?;
+            fs::copy(e.path(), to.join(&name))?;
+        } else {
+            return Err("attribution does not follow symlinks or special files".into());
+        }
+    }
+    Ok(())
+}
+
+pub struct Request<'a> {
+    pub revision: usize,
+    pub target: usize,
+    pub mask: u64,
+    pub query: usize,
+    pub body: &'a str,
+    pub expected: &'a Diagnostic,
+}
+
+pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cause>> {
+    let old = sources(&f.paths[0])?;
+    let new = sources(&f.paths[req.revision])?;
+    let left = index(&old);
+    let right = index(&new);
+    let words: BTreeSet<_> = req
+        .body
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
+        .collect();
+    let orig = f
+        .plan
+        .probes
+        .iter()
+        .find(|p| p.body == f.queries[req.query].body)
+        .and_then(|p| p.origin.as_ref())
+        .and_then(|o| o.after.as_deref());
+    let mut candidates = vec![];
+    for next in &right {
+        let same: Vec<_> = left
+            .iter()
+            .filter(|old| old.key == next.key && old.file == next.file)
+            .collect();
+        let explicit = orig.is_some_and(|o| {
+            o.starts_with(&format!("{}:", next.file.display()))
+                && o.ends_with(&format!("-{}", next.last))
+        });
+        let mut named = words.contains(next.name.as_str());
+        named |= matches!(next.name.as_str(), "AsRef" | "Clone")
+            && words.contains(if next.name == "AsRef" {
+                "as_ref"
+            } else {
+                "clone"
+            });
+        if !explicit && !named {
+            continue;
+        }
+        if next.is_impl && same.is_empty() {
+            candidates.push((!explicit, next, "", format!("remove impl {}", next.key)));
+        } else if !next.is_impl && same.len() == 1 && same[0].text != next.text {
+            candidates.push((
+                !explicit,
+                next,
+                same[0].text.as_str(),
+                format!("restore {}", next.key),
+            ));
+        }
+    }
+    candidates.sort_by_key(|(inferred, entry, _, _)| (*inferred, entry.file.clone(), entry.first));
+    let mut causes = vec![];
+    if candidates.is_empty() {
+        return Ok(causes);
+    }
+    let scratch = Scratch::new()?;
+    let dir = scratch.0.join("candidate");
+    copy_package(&f.paths[req.revision], &dir, &mut (64 * 1024 * 1024))?;
+    let check = |runner: &mut Runner, role| -> Result<usize> {
+        let mut b = Build::new(req.revision, req.target, req.mask, vec![req.query], role);
+        b.replacement = Some(req.body);
+        b.package = Some(&dir);
+        runner
+            .check(f, b)?
+            .ok_or_else(|| "attribution budget".into())
+    };
+    let matches = |runner: &Runner, id: usize| {
+        runner.runs[id].status == Status::Fail
+            && runner.runs[id]
+                .diagnostics
+                .iter()
+                .any(|d| req.expected.matches(d))
+    };
+    for (_, entry, replacement, edit) in candidates.into_iter().take(4) {
+        if runner.left() < 3 {
+            break;
+        }
+        let file = dir.join(&entry.file);
+        let source = &new[&entry.file];
+        if fs::read_to_string(&file)? != *source {
+            return Err("candidate copy changed during attribution".into());
+        }
+        let mut edited = source.clone();
+        edited.replace_range(entry.range.clone(), replacement);
+        syn::parse_file(&edited)?;
+        let control = check(runner, "control")?;
+        let mut cause = Cause {
+            file: entry.file.to_string_lossy().into_owned(),
+            first: entry.first,
+            last: entry.last,
+            edit,
+            control,
+            intervention: None,
+            restored: None,
+            verified: false,
+        };
+        if matches(runner, control) {
+            fs::write(&file, &edited)?;
+            let intervention = check(runner, "intervention")?;
+            cause.intervention = Some(intervention);
+            if fs::read_to_string(&file)? != edited {
+                return Err("modified copy changed during check".into());
+            }
+            fs::write(&file, source)?;
+            let restored = check(runner, "restored")?;
+            cause.restored = Some(restored);
+            cause.verified =
+                runner.runs[intervention].status == Status::Pass && matches(runner, restored);
+        }
+        let done = cause.verified;
+        causes.push(cause);
+        if done {
+            break;
+        }
+    }
+    Ok(causes)
+}

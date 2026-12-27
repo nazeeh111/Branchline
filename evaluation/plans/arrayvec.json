@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "package": "arrayvec",
+  "revisions": [
+    {"id": "v0.7.4", "path": "../corpus/arrayvec-0.7.4"},
+    {"id": "v0.7.6", "path": "../corpus/arrayvec-0.7.6"}
+  ],
+  "features": ["std", "text", "append", "compare", "retain", "encode", "format", "truncate"],
+  "default_features": false,
+  "forward": {"std": "std"},
+  "probes": [
+    {"id": "capacity", "body": "let _ = api::ArrayVec::<u8, 8>::new().capacity();"},
+    {"id": "text", "when": "text", "body": "let _ = api::ArrayString::<16>::new().as_ref().len();"},
+    {"id": "append", "when": "append", "body": "let mut v = api::ArrayVec::<_, 4>::new(); v.push(3u16);"},
+    {"id": "compare", "when": "compare", "body": "let name = api::ArrayString::<12>::new(); let _ = name.as_str() == \"cached\";"},
+    {"id": "retain", "when": "retain", "body": "let mut v = api::ArrayVec::<i32, 4>::new(); v.retain(|x| *x > 0);"},
+    {"id": "encode", "when": "encode", "body": "let _ = api::ArrayString::<8>::from_byte_string(b\"codec-v1\");"},
+    {"id": "format", "when": "format", "body": "use std::fmt::Write; let mut s = api::ArrayString::<12>::new(); let _ = s.write_str(\"hello\");"},
+    {"id": "truncate", "when": "truncate", "body": "let mut s = api::ArrayString::<24>::new(); s.truncate(2);"}
+  ]
+}

@@ -1,0 +1,11 @@
+/.local/
+/.stackplus-review/
+/target/
+/work/
+/dist/
+/.branchline/
+**/__pycache__/
+**/*.pyc
+.DS_Store
+
+/evaluation/corpus/

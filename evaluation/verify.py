@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Independent finite-model certificate verifier and stock Cargo witness replayer.
+
+No Branchline binary, Cargo extension or Rust library is loaded. The expanded
+comparison is deliberately bounded. Oversized families are rejected.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import itertools
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+def require(ok, explanation):
+    if not ok:
+        raise ValueError(explanation)
+
+
+def expression(s, selected):
+    # Independent two-stack parser. No eval or command interpolation.
+    tokens = re.findall(r'[A-Za-z0-9_+.-]+|&&|\|\||[()!]', s)
+    require(''.join(tokens)==''.join(s.split()), f'bad guard {s}')
+    values, ops = [], []
+    priority = {'(':0,'||':1,'&&':2,'!':3}
+
+    def reduce():
+        op = ops.pop()
+        if op=='!':
+            values.append(not values.pop())
+        else:
+            a,b = values.pop(),values.pop()
+            require(op in ('&&','||'),'unbalanced guard')
+            values.append((a and b) if op=='&&' else (a or b))
+
+    for token in tokens:
+        if token == ')':
+            while ops[-1]!='(':
+                reduce()
+            ops.pop()
+        elif token in ('(', '!'):
+            ops.append(token)
+        elif token in priority:
+            while ops and priority[ops[-1]]>=priority[token]:
+                reduce()
+            ops.append(token)
+        else:
+            values.append(token=='true' or token in selected)
+    while ops:
+        reduce()
+    require(len(values)==1,'malformed guard')
+    return values[0]
+
+
+def signature(d):
+    return (d['code'], d['message'], d['label'])
+
+
+def replay(root, w, target):
+    env=dict(os.environ,CARGO_NET_OFFLINE='true',RUSTC_WRAPPER='',RUSTC_WORKSPACE_WRAPPER='',
+             CARGO_ENCODED_RUSTFLAGS='', CARGO_TERM_COLOR='never')
+    for key in ['CARGO_BUILD_TARGET','CARGO_BUILD_BUILD_DIR','BRANCHLINE_COMPILER_REQUEST']:
+        env.pop(key,None)
+    witness=(root / w['path']).resolve()
+    require(witness.is_relative_to(root.resolve()/'witnesses'),'unexpected witness path')
+    with tempfile.TemporaryDirectory(prefix='branchline-replay-') as t:
+        for side in ['before','after']:
+            env['CARGO_TARGET_DIR']=str(Path(t)/side)
+            Path(env['CARGO_TARGET_DIR']).mkdir()
+            cmd=['cargo','check','--locked','--offline','--lib','--no-default-features','--message-format=json']
+            if w['features']:
+                cmd+=['--features',','.join(w['features'])]
+            if target!='host':
+                cmd+=['--target',target]
+            proc=subprocess.run(cmd,cwd=witness/side,capture_output=True,env=env,timeout=900)
+            messages=[json.loads(line) for line in proc.stdout.splitlines() if line.startswith(b'{')]
+            finish=[m['success'] for m in messages if m['reason']=='build-finished']
+            require(finish==[side=='before'] and proc.returncode==(0 if side=='before' else 101),
+                    f'unexpected {side} replay: {proc.stderr[-1200:]!r}')
+            if side=='after':
+                observed=[]
+                for event in messages:
+                    if event['reason']!='compiler-message':
+                        continue
+                    msg=event['message']
+                    if msg['level']=='error' and msg.get('code'):
+                        for span in msg['spans']:
+                            if span.get('is_primary'):
+                                observed.append((msg['code']['code'],msg['message'],span.get('label') or ''))
+                require(signature(w['diagnostic']) in observed, f'diagnostic changed: {observed[:5]}')
+
+
+def validate(root, controls, execute, policy_limit=1_000_000):
+    report_path = root/'report.json'
+    d=json.loads(report_path.read_text())
+    require(d['schema']=='branchline/1', 'unknown report')
+    family,study,runs=d['family'],d['study'],d['runs']
+    plan=family['plan']
+    features=plan['features']
+    variables=len(features)
+    nodes=family['decision_nodes']
+    size=(1<<variables)*len(plan['consumers'])*len(plan['targets'])*len(plan['revisions'])
+    require(size<=policy_limit, f'{size} potential worlds exceed exhaustive check limit {policy_limit}')
+    seen=set()
+    for idx,n in enumerate(nodes,2):
+        key=(n['var'],n['off'],n['on'])
+        require(0<=n['var']<variables and n['off']!=n['on'] and key not in seen,'unreduced graph')
+        seen.add(key)
+        for kid in key[1:]:
+            require(isinstance(kid,int) and 0<=kid<idx and (kid<2 or nodes[kid-2]['var']>n['var']),'unordered node')
+
+    def holds(i,mask):
+        require(isinstance(i,int) and 0<=i<len(nodes)+2,'unknown BDD node')
+        while i>=2:
+            node=nodes[i-2]
+            i=node['on' if mask & (1 << node['var']) else 'off']
+        return i==1
+
+    names={m:sorted(f for i,f in enumerate(features) if m & (1<<i)) for m in range(1<<variables)}
+    def check_region(region, masks):
+        true_set={m for m in names if holds(region['root'],m)}
+        require(true_set==masks and len(true_set)==region['count'],'guard does not match its exact region')
+        best=min(true_set,key=lambda m:(m.bit_count(),m)) if true_set else None
+        require((names[best] if best is not None else None)==(None if region['minimum'] is None else sorted(region['minimum'])),'non-minimum feature assignment')
+        if '@' not in region['when']:
+            require({m for m,v in names.items() if expression(region['when'],v)}==true_set, 'incorrect display formula')
+
+    revs=[r['id'] for r in plan['revisions']]
+    clients=[c['id'] for c in plan['consumers']]
+    targets=plan['targets']
+    probes={p['id']:p for p in plan['probes']}
+    queries=family['queries']
+    qid={p:q['id'] for q in queries for p in q['aliases']}
+    require(set(qid)==set(probes) and len(qid)==sum(len(q['aliases']) for q in queries),'missing probe aliases')
+    for i,q in enumerate(queries):
+        require(q['id']==i and all(probes[p]['body']==q['body'] for p in q['aliases']),'query alias mismatch')
+    for i,r in enumerate(runs):
+        require(r['id']==i and r['revision'] in revs and r['target'] in targets,'bad run reference')
+        if r['status']=='fail':
+            require(r['diagnostics'],'coded downstream diagnostic required')
+        if r['role']=='batch' and r['status']!='unknown':
+            require(r['wrapper'],'missing compiler receipt')
+    input_masks={}
+    active={}
+    for ci,c in enumerate(plan['consumers']):
+        input_masks[ci]=set()
+        for mask,flags in names.items():
+            if expression(plan.get('support','true'),flags) and expression(c.get('support','true'),flags):
+                input_masks[ci].add(mask)
+                active[ci,mask]={qid[p] for p in c['probes'] if expression(probes[p]['when'],flags)}
+        check_region(family['clients'][ci]['support'],input_masks[ci])
+        needs={m for m in input_masks[ci] if c.get('source') or c.get('project') or any(
+            queries[q]['barrier'] is not None for q in active[ci,m])}
+        check_region(family['clients'][ci]['needs_direct'],needs)
+    check_region(family['supported'],set.union(*input_masks.values()))
+
+    expected_keys=set(itertools.product(range(len(clients)),range(len(revs)),range(len(targets))))
+    world_results={}
+    counters=Counter()
+    for world in study['worlds']:
+        ci,ri,ti=key=(world['client'],world['revision'],world['target'])
+        require(key in expected_keys,'duplicate or extraneous world')
+        expected_keys.remove(key)
+        require({m for m in names if holds(world['support'],m)}==input_masks[ci], 'bad world support')
+        c=plan['consumers'][ci]
+        outcomes={}
+        for mask in names:
+            facts=[fact for fact in world['facts'] if holds(fact['guard'],mask)]
+            states=[s for s in ['passed','failed','unresolved'] if holds(world[s],mask)]
+            if mask not in input_masks[ci]:
+                require(not facts and not states,'outside-support verdict')
+                continue
+            require(len(states)==1 and facts,'missing or overlapping verdict')
+            statuses=set()
+            present=set()
+            missing=False
+            for fact in facts:
+                statuses.add(fact['status'])
+                if fact['status']=='unknown':
+                    missing=True
+                    require(fact.get('reason'),'unexplained unknown')
+                    continue
+                r=runs[fact['run']]
+                require(r['status']==fact['status'] and r['target']==targets[ti],'invalid fact reference')
+                require(plan['revisions'][revs.index(r['revision'])]['path']==plan['revisions'][ri]['path'],
+                        'cross-revision evidence')
+                demanded=sorted(edge for edge,guard in plan['forward'].items() if expression(guard,names[mask]))
+                require(r['requested']==demanded and set(demanded)<=set(r['resolved']),'forwarding mismatch')
+                if fact['kind']=='direct':
+                    require(r['role']=='direct' and sorted(r['local'])==names[mask] and set(r['items'])==active[ci,mask],
+                            'different concrete assignment')
+                    if c.get('project'):
+                        require(r.get('dependency_edge'),'selected dependency was not verified')
+                    present.update(r['items'])
+                else:
+                    require(r['role']=='batch' and not holds(family['clients'][ci]['needs_direct']['root'],mask),
+                            'unexpected projection past a barrier')
+                    if fact['kind']=='item':
+                        q=fact['query']
+                        require(q in r['items'] and q in active[ci,mask] and queries[q]['barrier'] is None,'invalid demand')
+                        present.add(q)
+                        if r['status']=='fail':
+                            require(r['items']==[q] and any(x['query']==q for x in r['diagnostics']),'unisolated failure')
+                    else:
+                        require(fact['kind']=='empty' and not active[ci,mask] and r['status']=='pass','invalid empty set')
+            require(missing or active[ci,mask]==present,'not every active body has evidence')
+            expected='failed' if 'fail' in statuses else 'unresolved' if missing else 'passed'
+            require(states==[expected],f'fact disagreement in {key}, mask {mask}')
+            outcomes[mask]=expected
+            counters[expected]+=1
+        world_results[key]=outcomes
+    require(not expected_keys,'missing worlds')
+    audit_keys=set()
+    for a in study['audit']:
+        key=(a['client'],a['revision'],a['target'])
+        require((key,a['mask']) not in audit_keys,'duplicate audit')
+        audit_keys.add((key,a['mask']))
+        r=runs[a['run']]
+        require(r['role']=='audit' and a['predicted']==a['observed']==r['status'] and
+                sorted(r['local'])==names[a['mask']], 'independent audit failed')
+    if d['mode']['audit']:
+        require(study['skipped_audits']==0 and len(audit_keys)+d['counts']['direct']==sum(counters.values()),
+                'incomplete audit')
+    pairs={(ci,ri,ti) for ci,ri,ti in world_results if ri}
+    tally=Counter()
+    witnesses=0
+    for row in d['comparisons']:
+        ci,ri,ti=key=(clients.index(row['client']),revs.index(row['candidate']),targets.index(row['target']))
+        require(key in pairs,'wrong comparison identity')
+        pairs.remove(key)
+        before=world_results[ci,0,ti]
+        after=world_results[key]
+        check_region(row['support'],set(before))
+        verified=set()
+        for w in row['witnesses']:
+            require(re.fullmatch(r'witnesses/[0-9]+',w['path']) is not None,'unsafe witness path')
+            a,b=runs[w['before']],runs[w['after']]
+            require(a['role']==b['role']=='replay' and a['status']=='pass' and b['status']=='fail' and
+                    a['revision']==revs[0] and b['revision']==revs[ri] and a['target']==b['target']==targets[ti] and
+                    a['local']==b['local']==w['features'] and a['items']==b['items'], 'incomplete pair')
+            require(w['diagnostic'] in b['diagnostics'],'diagnostic drift')
+            covered={m for m in names if holds(w['condition']['root'],m)}
+            check_region(w['condition'],covered)
+            require(w['mask'] in covered and sorted(w['features'])==names[w['mask']]==sorted(w['condition']['minimum']),
+                    'wrong witness feature assignment')
+            for m in covered:
+                require(before[m]=='passed' and after[m]=='failed','witness outside regression')
+                matching=[f for world in study['worlds'] if (world['client'],world['revision'],world['target'])==key
+                          for f in world['facts'] if f['status']=='fail' and holds(f['guard'],m) and f['query']==w['query']]
+                require(any(runs[f['run']]['requested']==b['requested'] and any(
+                    signature(x)==signature(w['diagnostic']) for x in runs[f['run']]['diagnostics']) for f in matching),
+                    'witness did not reproduce the originating diagnostic')
+            verified.update(covered)
+            witnesses+=1
+            for cause in w.get('causes',[]):
+                if cause['verified']:
+                    experiment=[runs[cause[k]] for k in ('control','intervention','restored')]
+                    require([r['status'] for r in experiment]==['fail','pass','fail'] and
+                            all(any(signature(x)==signature(w['diagnostic']) for x in r['diagnostics']) for r in experiment[::2]),
+                            'incorrect intervention')
+            if w.get('slice'):
+                sl=w['slice']
+                x, y=runs[sl['before']],runs[sl['after']]
+                require(x['role']==y['role']=='slice' and x['status']=='pass' and y['status']=='fail' and
+                        any(signature(t)==signature(w['diagnostic']) for t in y['diagnostics']), 'slice changed the diagnostic')
+                if execute:
+                    replay(root,dict(w,path=sl['path']),row['target'])
+            if execute:
+                replay(root,w,row['target'])
+        states={s:set() for s in ['retained','regressed','repaired','still_failing','unresolved','unconfirmed']}
+        for m in before:
+            verdict={('passed','passed'):'retained',('passed','failed'):'regressed',
+                     ('failed','passed'):'repaired',('failed','failed'):'still_failing'}.get((before[m],after[m]),'unresolved')
+            if verdict=='regressed' and m not in verified:
+                verdict='unresolved'
+                states['unconfirmed'].add(m)
+            states[verdict].add(m)
+            tally[verdict]+=1
+        for key,region in states.items():
+            check_region(row[key],region)
+    require(not pairs,'missing comparison')
+    counts=d['counts']
+    require(counts['regressions']==tally['regressed'] and counts['unresolved_comparisons']==tally['unresolved']
+            and counts['builds']==sum(counters.values()) and counts['unknown_builds']==counters['unresolved']
+            and counts['classified']==counters['passed']+counters['failed'] and counts['cargo_checks']==len(runs),
+            'incorrect aggregate')
+    out=dict(builds=dict(counters), comparisons=dict(tally), witnesses=witnesses, audits=len(study['audit']),
+             checks=len(runs), controls=[])
+    if controls:
+        require(len(clients)==len(targets)==1 and not counters['unresolved'] and not tally['unresolved'],'incomplete or multi-client result')
+        timing=json.loads((root/'timing.json').read_text())
+        require(timing['report_sha256']==hashlib.sha256(report_path.read_bytes()).hexdigest(),'report digest mismatch')
+        for path in controls:
+            con=json.loads(path.read_text())
+            require(timing['plan_sha256']==con['plan_sha256'] and timing['host']==con['host'] and
+                    d['toolchain']['rustc']==con['rustc -Vv'] and d['toolchain']['cargo'].splitlines()[0]==con['cargo -V']
+                    and features==con['features'] and set(revs)==set(con['revisions']), 'control inputs differ')
+            for ri,name in enumerate(revs):
+                oracle=con['revisions'][name]
+                require(len(oracle)==len(input_masks[0])==len({r['mask'] for r in oracle}),'not exhaustive')
+                for r in oracle:
+                    outcome=world_results[0,ri,0][r['mask']]
+                    require(r['success']==(outcome=='passed'),f'{name} mask {r["mask"]}: compiler disagreement')
+            out['controls'].append(dict(file=path.name, builds=sum(counters.values()),disagreements=0,
+                cpu_seconds=con['cpu_seconds'],relative_rate=con['cpu_seconds']/timing['cpu_seconds'],
+                same_incremental=timing['incremental']==con['incremental']))
+    return out
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('result_dir',type=Path)
+    parser.add_argument('controls',type=Path,nargs='*')
+    parser.add_argument('--replay',action='store_true',help='execute only with trusted local artifacts')
+    args=parser.parse_args()
+    print(json.dumps(validate(args.result_dir,args.controls,args.replay),indent=2))

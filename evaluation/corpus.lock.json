@@ -1,0 +1,156 @@
+[
+  {
+    "package": "arrayvec",
+    "version": "0.7.4",
+    "tag": "0.7.4",
+    "repo": "bluss/arrayvec",
+    "sha256": "ed1a781c7a1154388e435e6d411aa36c0726fce57d0bc5dc94161da50b2c9e2a"
+  },
+  {
+    "package": "arrayvec",
+    "version": "0.7.5",
+    "tag": "0.7.5",
+    "repo": "bluss/arrayvec",
+    "sha256": "e8ddbf57099c1e7a04e9fc12e7d7085d2868aad07e597cb35a27234083291d90"
+  },
+  {
+    "package": "arrayvec",
+    "version": "0.7.6",
+    "tag": "0.7.6",
+    "repo": "bluss/arrayvec",
+    "sha256": "d6df2fe04549cb74b4421b8e80475361eeb439c5aae9050ddda5f111dd61d81c"
+  },
+  {
+    "package": "bytes",
+    "version": "1.4.0",
+    "tag": "v1.4.0",
+    "repo": "tokio-rs/bytes",
+    "sha256": "e5f6cb3b923258f18f3f55c68a6370fa4c7d480b10db2418383c7b92cd03c5a3"
+  },
+  {
+    "package": "bytes",
+    "version": "1.5.0",
+    "tag": "v1.5.0",
+    "repo": "tokio-rs/bytes",
+    "sha256": "9e83c3f8e985ee8d2173514187d99f186871d862ebff9cb4299596d5a776aee9"
+  },
+  {
+    "package": "bytes",
+    "version": "1.6.1",
+    "tag": "v1.6.1",
+    "repo": "tokio-rs/bytes",
+    "sha256": "cec3a105cde00deb08a3b56bace3b610737028c553106233a044dc58e4dd2a94"
+  },
+  {
+    "package": "bytes",
+    "version": "1.7.0",
+    "tag": "v1.7.0",
+    "repo": "tokio-rs/bytes",
+    "sha256": "17b8b95644a596daa500d9f2a1e70fd13f14b190552eb53d5a248eb47da7b86c"
+  },
+  {
+    "package": "itoa",
+    "version": "0.4.8",
+    "tag": "0.4.8",
+    "repo": "dtolnay/itoa",
+    "sha256": "933ad302787c0ad0f5f4d12e6c3f979e22a4c865fa5335e37c205cc32a332580"
+  },
+  {
+    "package": "itoa",
+    "version": "1.0.1",
+    "tag": "1.0.1",
+    "repo": "dtolnay/itoa",
+    "sha256": "e4dd50b68058819e9b2e0bbb0c300d572c6001c2db5c959ab68b382aedd79029"
+  },
+  {
+    "package": "itoa",
+    "version": "1.0.15",
+    "tag": "1.0.15",
+    "repo": "dtolnay/itoa",
+    "sha256": "0903d1f61a72aabb2182605baa310a714ce10b5dc280be7c5c8acb875f27f08b"
+  },
+  {
+    "package": "once_cell",
+    "version": "1.20.2",
+    "tag": "v1.20.2",
+    "repo": "matklad/once_cell",
+    "sha256": "c451e32242643f86db7a3aadac9246f05fb51802ac2c2fa4a51c54dd71324139"
+  },
+  {
+    "package": "once_cell",
+    "version": "1.21.0",
+    "tag": "v1.21.0",
+    "repo": "matklad/once_cell",
+    "sha256": "abfce9270c34e5b8e5fb82adadafb7c24a10b14d622d7c4dfc562a6c502e0e23"
+  },
+  {
+    "package": "semver",
+    "version": "1.0.16",
+    "tag": "1.0.16",
+    "repo": "dtolnay/semver",
+    "sha256": "b9ed2ccca322db1d7a6d1d5764bcfdfde4f99cf6c7bc2d79db58f59d7e9e5251"
+  },
+  {
+    "package": "semver",
+    "version": "1.0.26",
+    "tag": "1.0.26",
+    "repo": "dtolnay/semver",
+    "sha256": "fdd879ad7f0a91b7f4725644d1201c635ca3c79ee91d6a77ff12826067284a46"
+  },
+  {
+    "package": "base64",
+    "version": "0.21.7",
+    "tag": "v0.21.7",
+    "repo": "marshallpierce/rust-base64",
+    "sha256": "b510528018c1020764c4a0309276a8aaf9e7d58669629546b5fabfb997236b60"
+  },
+  {
+    "package": "base64",
+    "version": "0.22.0",
+    "tag": "v0.22.0",
+    "repo": "marshallpierce/rust-base64",
+    "sha256": "e55664a49b65d3bcbefd113a0a39db9456059db1ff2af4a893b339492c7def67"
+  },
+  {
+    "package": "ryu",
+    "version": "1.0.13",
+    "tag": "1.0.13",
+    "repo": "dtolnay/ryu",
+    "sha256": "84b4c8643162ee994967c2a57abbe224e787e1b341bda50c0492778e2df52f97"
+  },
+  {
+    "package": "ryu",
+    "version": "1.0.20",
+    "tag": "1.0.20",
+    "repo": "dtolnay/ryu",
+    "sha256": "d871bbd8614bda9115b384b9e3a4f406cd6dffb0dda50f5f8eeeacee2a7d378c"
+  },
+  {
+    "package": "serde_json",
+    "version": "1.0.39",
+    "repo": "serde-rs/json",
+    "tag": "v1.0.39",
+    "sha256": "c6b8b3bffbf814cba52c5e8fe5e481192e494fcabc91acb2f6044d4be64493ae"
+  },
+  {
+    "package": "serde_json",
+    "version": "1.0.72",
+    "repo": "serde-rs/json",
+    "tag": "v1.0.72",
+    "sha256": "1e4effc166a5ade129470fb49f55dd06a1707c9a7a7f692124946df087140766"
+  },
+  {
+    "package": "serde_json",
+    "version": "1.0.145",
+    "repo": "serde-rs/json",
+    "tag": "v1.0.145",
+    "sha256": "b2f74cae94ba966d2b2189dc5649f99c4278b826a5dc6381493cbaee9b41df83"
+  },
+  {
+    "package": "ryu",
+    "version": "0.2.8",
+    "repo": "dtolnay/ryu",
+    "tag": "0.2.8",
+    "sha256": "aab799d6c264a6cf7baa1eefb6ee5147bb71096db4c6184a83d49e283ee9e98f"
+  }
+]

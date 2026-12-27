@@ -1,0 +1,147 @@
+use crate::{
+    compiler::{self, Runner, Settings},
+    engine, evidence,
+    model::Family,
+    report, Result,
+};
+use std::{
+    env,
+    path::{Path, PathBuf},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+const HELP:&str = "\
+Branchline  ·  compare downstream Rust builds across release candidates
+
+  branchline plan PLAN.json
+  branchline discover SEED.json --out DIR [--shadow]
+  branchline check PLAN.json [--out DIR] [OPTIONS]
+  branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
+
+  --direct              Check each assignment with ordinary Cargo
+  --audit               Cross-check projections with ordinary Cargo
+  --attribute           Test candidate edits in an isolated copy\n  --incremental         Route corresponding revision batches through one rustc cache\n  --profile-queries     Record rustc query events (requires nightly)
+  --online              Allow Cargo network access (offline by default)
+  --max-checks N        Cargo invocation budget including witnesses (2000)
+  --max-contexts N      Dependency feature partitions (256)
+  --max-direct N        Per-phase pointwise check ceiling (1024)
+  --max-witnesses N     Paired witness ceiling (64)
+  --max-reductions N    Statement deletion attempts per witness (20)
+  --timeout SECONDS     Per Cargo process limit (600)
+
+Exit 0 resolved, 1 confirmed break, 2 invalid input or system error,
+3 incomplete, 4 audit mismatch. Use trusted sources only. Cargo runs build scripts.";
+
+fn run() -> Result<i32> {
+    if let Some(code) = compiler::wrapper()? {
+        return Ok(code);
+    }
+    let mut args = env::args().skip(1).peekable();
+    if args.peek().map(String::as_str) == Some("branchline") {
+        args.next();
+    }
+    let Some(command) = args.next() else {
+        println!("{HELP}");
+        return Ok(0);
+    };
+    match command.as_str() {
+        "--help" | "-h" | "help" => {
+            println!("{HELP}");
+            Ok(0)
+        }
+        "--version" | "-V" => {
+            println!("branchline {}", env!("CARGO_PKG_VERSION"));
+            Ok(0)
+        }
+        "discover" => {
+            let seed = args.next().ok_or("expected seed plan")?;
+            if args.next().as_deref() != Some("--out") {
+                return Err("discover needs --out DIR".into());
+            }
+            let dir = args.next().ok_or("expected output directory")?;
+            let shadow = match args.next().as_deref() {
+                None => false,
+                Some("--shadow") => true,
+                _ => return Err("expected --shadow".into()),
+            };
+            if args.next().is_some() {
+                return Err("unexpected discover argument".into());
+            }
+            crate::discover::run(Path::new(&seed), Path::new(&dir), shadow)
+        }
+        "explain" => {
+            let rest = args.collect::<Vec<_>>();
+            if rest.len() < 4 {
+                return Err("expected REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]".into());
+            }
+            report::explain(
+                Path::new(&rest[0]),
+                &rest[1],
+                &rest[2],
+                &rest[3],
+                &rest[4..],
+            )?;
+            Ok(0)
+        }
+        "plan" | "check" => {
+            let plan = args.next().ok_or("expected path to a family plan")?;
+            let mut f = Family::load(Path::new(&plan))?;
+            if command == "plan" {
+                if args.next().is_some() {
+                    return Err("unexpected plan argument".into());
+                }
+                println!("{}", serde_json::to_string_pretty(&report::plan(&f))?);
+                return Ok(0);
+            }
+            let mut out = None;
+            let mut s = Settings::default();
+            while let Some(arg) = args.next() {
+                let mut next = || args.next().ok_or_else(|| format!("{arg} needs a value"));
+                match arg.as_str() {
+                    "--out" => out = Some(PathBuf::from(next()?)),
+                    "--direct" => s.direct = true,
+                    "--audit" => s.audit = true,
+                    "--profile-queries" => s.query_profile = true,
+                    "--incremental" => s.incremental = true,
+                    "--attribute" => s.attribute = true,
+                    "--online" => s.online = true,
+                    "--max-checks" => s.max_checks = next()?.parse()?,
+                    "--max-contexts" => s.max_contexts = next()?.parse()?,
+                    "--max-direct" => s.max_direct = next()?.parse()?,
+                    "--max-witnesses" => s.max_witnesses = next()?.parse()?,
+                    "--max-reductions" => s.max_reductions = next()?.parse()?,
+                    "--timeout" => s.timeout = next()?.parse()?,
+                    _ => return Err(format!("unknown option {arg}").into()),
+                }
+            }
+            if s.direct && (s.audit || s.query_profile) {
+                return Err("--direct excludes --audit and --profile-queries".into());
+            }
+            if s.timeout == 0 {
+                return Err("timeout must be positive".into());
+            }
+            let default = PathBuf::from(".branchline").join(format!(
+                "run-{}",
+                SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
+            ));
+            let mut runner = Runner::new(&out.unwrap_or(default), s)?;
+            let mut study = engine::analyze(&mut f, &mut runner)?;
+            if runner.settings.audit {
+                engine::audit(&mut f, &mut runner, &mut study)?;
+            }
+            let rows = evidence::compare(&mut f, &mut runner, &study)?;
+            report::save(&f, &runner, &study, &rows)
+        }
+        _ => Err(format!("unknown command {command:?}. Try branchline --help").into()),
+    }
+}
+
+pub fn entry() -> i32 {
+    match run() {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("branchline: {error}");
+            2
+        }
+    }
+}
