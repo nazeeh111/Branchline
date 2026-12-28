@@ -48,7 +48,14 @@ impl Closure {
     /// Equality on the requestable names suffices: each set of requests is
     /// contained in the closure of the other, so both closures are equal.
     pub fn class(&self, bdd: &mut Bdd, names: &[String], mask: u64) -> Option<Id> {
-        if names.is_empty() || names.iter().any(|name| !self.edges.contains_key(name)) {
+        // An absent name belongs to a sibling library. Its only reachable
+        // feature is itself, so this class necessarily keeps it off.
+        if names.is_empty()
+            || names
+                .iter()
+                .enumerate()
+                .any(|(i, name)| mask & (1 << i) != 0 && !self.edges.contains_key(name))
+        {
             return None;
         }
         let defaults = if self.defaults && self.edges.contains_key("default") {
@@ -114,6 +121,12 @@ mod tests {
                 assert_eq!(bdd.holds(region, m), expected(m) == expected(mask));
             }
         }
+        let extra = vec!["std".to_owned(), "exclusive_to_another_client".to_owned()];
+        let mut b = Bdd::new(&extra);
+        let class = cert.class(&mut b, &extra, 0).unwrap();
+        assert!(b.holds(class, 1));
+        assert!(!b.holds(class, 2));
+        assert!(cert.class(&mut b, &extra, 2).is_none());
         let no_evidence = Closure::new(&package, &json!({"features":[]}), true).unwrap();
         assert!(no_evidence.class(&mut bdd, &names, 2).is_none());
     }

@@ -39,6 +39,7 @@ pub fn manifest(
     f: &Family,
     package: &Path,
     project: &Project,
+    requested: &[String],
     base: Option<&Path>,
 ) -> Result<String> {
     let display = |p: &Path| -> Result<String> {
@@ -50,7 +51,10 @@ pub fn manifest(
     let mut toml=format!(
         "[workspace]\n\n[package]\nname = \"branchline_subject\"\nversion = \"0.0.0\"\nedition = \"2021\"\npublish = false\n\n[dependencies]\nclient = {{ path = {}, package = {}, default-features = {} }}\n\n[patch.crates-io]\n{} = {{ path = {} }}\n\n[features]\n",
         display(&project.path)?,quoted(&project.package),project.default_features,quoted(&f.plan.package),display(package)?);
-    for name in &f.plan.features {
+    // Cargo validates feature references even when their flags are off.
+    // A sibling project may not declare any of this client's flags.
+    // Give each saved harness exactly the requests in the witnessed build.
+    for name in requested {
         toml.push_str(&format!(
             "{} = [{}]\n",
             quoted(name),

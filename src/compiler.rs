@@ -817,7 +817,7 @@ impl Runner {
             }
         };
         let toml = if let Some(project) = b.project {
-            crate::project::manifest(f, dep, project, None)?
+            crate::project::manifest(f, dep, project, &local, None)?
         } else {
             alias(manifest(f, dep, src, &requested, defaults)?)
         };
@@ -974,7 +974,7 @@ impl Runner {
         if let Some(save) = b.save {
             fs::create_dir_all(save.join("src"))?;
             let saved = if let Some(project) = b.project {
-                crate::project::manifest(f, dep, project, Some(&save))?
+                crate::project::manifest(f, dep, project, &run.local, Some(&save))?
             } else {
                 let dep = crate::project::relative(&save, dep);
                 let source = crate::project::relative(&save, src);
