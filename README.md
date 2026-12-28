@@ -14,6 +14,18 @@ Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-
 
 A [post-release test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with the source CLI.
 
+## Start from your own crates
+
+With the current source CLI, [generate a plan from Cargo manifests](docs/plans.md#start-from-cargo-manifests). Repeat `--candidate` for more revisions or `--downstream` for additional clients.
+
+```sh
+branchline init --baseline path/to/old --candidate path/to/new \
+  --downstream path/to/workspace --features serde,derive --out work/inputs
+branchline check work/inputs/plan.json --share-features --attribute --repair --out work/report
+```
+
+Start without `--features` for default builds. Inspect `inventory.json` for skipped packages and `plan.json` for the proposed support policy before running the second command.
+
 ## Reading the configuration map
 
 In a generated consumer of `arrayvec`, `ArrayString::<16>::new().as_ref().len()` builds on 0.7.4. On 0.7.6 an extra `AsRef<Path>` implementation makes the receiver ambiguous when `std` is enabled. The [known upstream report](https://github.com/bluss/arrayvec/issues/276) describes the same inference problem.
@@ -63,6 +75,8 @@ The [release study](https://github.com/nazeeh111/Branchline/actions/runs/5218143
 | Including the itoa major migration | 1,920 | 23.98× | 10.45× |
 
 **The 10× target against both controls was met on the combined Linux workload.** The itoa migration accounts for 1,024 builds. On bytes alone the gain over batched Cargo was 3.61×. The [Apple Silicon cross-check](evaluation/results/APPLE.md) measured 21.87× and 8.99× on the combined group with an earlier engine and separately timed controls. Whole-project checks have different costs. See [each workload](evaluation/results/release/RESULTS.md) and [per-trial CPU times](evaluation/results/release/summary.json).
+
+A separate [48-flag stress test](evaluation/results/wide/README.md) checked the symbolic projection using a second set representation. Linux and Apple Silicon each ran the same 512 individual Cargo checks with zero disagreements. The extrapolated family is excluded from all throughput numbers.
 
 ## What sharing looks like inside rustc
 

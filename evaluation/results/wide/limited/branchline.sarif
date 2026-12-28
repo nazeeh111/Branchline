@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "warning",
+          "message": {
+            "text": "v0.7.6 / consumer / host: 140737488355328 assignments unresolved under std"
+          },
+          "ruleId": "branchline.unresolved"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Branchline",
+          "rules": [
+            {
+              "id": "branchline.break",
+              "shortDescription": {
+                "text": "Downstream build regression"
+              }
+            },
+            {
+              "id": "branchline.unresolved",
+              "shortDescription": {
+                "text": "Incomplete comparison"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

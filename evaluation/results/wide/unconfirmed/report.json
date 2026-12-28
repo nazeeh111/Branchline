@@ -1,0 +1,3684 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.7.6",
+      "client": "consumer",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 211106232532992,
+        "minimum": [],
+        "root": 192,
+        "when": "(!std || !text)"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 281474976710656,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 70368744177664,
+        "minimum": [
+          "std",
+          "text"
+        ],
+        "root": 145,
+        "when": "(std && text)"
+      },
+      "unresolved": {
+        "count": 70368744177664,
+        "minimum": [
+          "std",
+          "text"
+        ],
+        "root": 145,
+        "when": "(std && text)"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 0,
+    "builds": 562949953421312,
+    "cargo_checks": 4,
+    "classified": 562949953421312,
+    "direct": 0,
+    "projected": 562949953421312,
+    "regressions": 0,
+    "rustc_refinements": 2,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 70368744177664
+  },
+  "evidence_version": 2,
+  "exit": 3,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1,
+          "1": 3,
+          "10": 12,
+          "11": 13,
+          "12": 14,
+          "13": 15,
+          "14": 16,
+          "15": 17,
+          "16": 18,
+          "17": 19,
+          "18": 20,
+          "19": 21,
+          "2": 4,
+          "20": 22,
+          "21": 23,
+          "22": 24,
+          "23": 25,
+          "24": 26,
+          "25": 27,
+          "26": 28,
+          "27": 29,
+          "28": 30,
+          "29": 31,
+          "3": 5,
+          "30": 32,
+          "31": 33,
+          "32": 34,
+          "33": 35,
+          "34": 36,
+          "35": 37,
+          "36": 38,
+          "37": 39,
+          "38": 40,
+          "39": 41,
+          "4": 6,
+          "40": 42,
+          "41": 43,
+          "42": 44,
+          "43": 45,
+          "44": 46,
+          "45": 47,
+          "46": 48,
+          "47": 49,
+          "5": 7,
+          "6": 8,
+          "7": 9,
+          "8": 10,
+          "9": 11
+        },
+        "id": "consumer",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 281474976710656,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 3
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 4
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 5
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 6
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 7
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 8
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 9
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 10
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 11
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 12
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 13
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 14
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 15
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 16
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 17
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 18
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 19
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 20
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 21
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 22
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 23
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 24
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 25
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 26
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 27
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 28
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 29
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 30
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 31
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 32
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 33
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 34
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 35
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 36
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 37
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 38
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 39
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 40
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 41
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 42
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 43
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 44
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 45
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 46
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 47
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 3,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 4,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 5,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 3
+      },
+      {
+        "off": 6,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 4
+      },
+      {
+        "off": 7,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 5
+      },
+      {
+        "off": 8,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 6
+      },
+      {
+        "off": 9,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 7
+      },
+      {
+        "off": 10,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 8
+      },
+      {
+        "off": 11,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 9
+      },
+      {
+        "off": 12,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 10
+      },
+      {
+        "off": 13,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 11
+      },
+      {
+        "off": 14,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 12
+      },
+      {
+        "off": 15,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 13
+      },
+      {
+        "off": 16,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 14
+      },
+      {
+        "off": 17,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 15
+      },
+      {
+        "off": 18,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 16
+      },
+      {
+        "off": 19,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 17
+      },
+      {
+        "off": 20,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 18
+      },
+      {
+        "off": 21,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 19
+      },
+      {
+        "off": 22,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 20
+      },
+      {
+        "off": 23,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 21
+      },
+      {
+        "off": 24,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 22
+      },
+      {
+        "off": 25,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 23
+      },
+      {
+        "off": 26,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 24
+      },
+      {
+        "off": 27,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 25
+      },
+      {
+        "off": 28,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 26
+      },
+      {
+        "off": 29,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 27
+      },
+      {
+        "off": 30,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 28
+      },
+      {
+        "off": 31,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 29
+      },
+      {
+        "off": 32,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 30
+      },
+      {
+        "off": 33,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 31
+      },
+      {
+        "off": 34,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 32
+      },
+      {
+        "off": 35,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 33
+      },
+      {
+        "off": 36,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 34
+      },
+      {
+        "off": 37,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 35
+      },
+      {
+        "off": 38,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 36
+      },
+      {
+        "off": 39,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 37
+      },
+      {
+        "off": 40,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 38
+      },
+      {
+        "off": 41,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 39
+      },
+      {
+        "off": 42,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 40
+      },
+      {
+        "off": 43,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 41
+      },
+      {
+        "off": 44,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 42
+      },
+      {
+        "off": 45,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 43
+      },
+      {
+        "off": 46,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 44
+      },
+      {
+        "off": 47,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 45
+      },
+      {
+        "off": 48,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 46
+      },
+      {
+        "off": 49,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 47
+      },
+      {
+        "off": 0,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 5,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 6,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 7,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 8,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 9,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 10,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 11,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 12,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 13,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 14,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 15,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 16,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 17,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 18,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 19,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 20,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 21,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 22,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 23,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 24,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 25,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 26,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 27,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 28,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 29,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 30,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 31,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 32,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 33,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 34,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 35,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 36,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 37,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 38,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 39,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 40,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 41,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 42,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 43,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 44,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 45,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 46,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 47,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 48,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 49,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 52,
+        "var": 0
+      }
+    ],
+    "forward": {
+      "std": 2
+    },
+    "plan": {
+      "consumers": [
+        {
+          "id": "consumer",
+          "probes": [
+            "header",
+            "text",
+            "vector-size",
+            "vector-empty",
+            "vector-full",
+            "vector-free",
+            "vector-push",
+            "vector-checked-push",
+            "vector-truncate",
+            "vector-clear",
+            "vector-insert",
+            "vector-checked-insert",
+            "vector-pop",
+            "vector-swap-remove",
+            "vector-swap-pop",
+            "vector-remove",
+            "vector-pop-at",
+            "vector-filter",
+            "vector-extend",
+            "vector-drain",
+            "vector-array",
+            "vector-take",
+            "vector-slice",
+            "vector-mut",
+            "vector-pointer",
+            "vector-mut-pointer",
+            "vector-iter",
+            "vector-copy",
+            "vector-compare",
+            "vector-consume",
+            "vector-capacity",
+            "text-length",
+            "text-empty",
+            "text-limit",
+            "text-full",
+            "text-free",
+            "text-append",
+            "text-checked-char",
+            "text-append-str",
+            "text-checked-str",
+            "text-pop",
+            "text-truncate",
+            "text-remove",
+            "text-clear",
+            "text-view",
+            "text-edit",
+            "text-display",
+            "text-bytes"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": false,
+      "features": [
+        "std",
+        "text",
+        "vector-size",
+        "vector-empty",
+        "vector-full",
+        "vector-free",
+        "vector-push",
+        "vector-checked-push",
+        "vector-truncate",
+        "vector-clear",
+        "vector-insert",
+        "vector-checked-insert",
+        "vector-pop",
+        "vector-swap-remove",
+        "vector-swap-pop",
+        "vector-remove",
+        "vector-pop-at",
+        "vector-filter",
+        "vector-extend",
+        "vector-drain",
+        "vector-array",
+        "vector-take",
+        "vector-slice",
+        "vector-mut",
+        "vector-pointer",
+        "vector-mut-pointer",
+        "vector-iter",
+        "vector-copy",
+        "vector-compare",
+        "vector-consume",
+        "vector-capacity",
+        "text-length",
+        "text-empty",
+        "text-limit",
+        "text-full",
+        "text-free",
+        "text-append",
+        "text-checked-char",
+        "text-append-str",
+        "text-checked-str",
+        "text-pop",
+        "text-truncate",
+        "text-remove",
+        "text-clear",
+        "text-view",
+        "text-edit",
+        "text-display",
+        "text-bytes"
+      ],
+      "forward": {
+        "std": "std"
+      },
+      "package": "arrayvec",
+      "probes": [
+        {
+          "body": "let _ = api::ArrayString::<4>::from_byte_string(b\"note\");",
+          "id": "header",
+          "when": "true"
+        },
+        {
+          "body": "let _ = api::ArrayString::<16>::new().as_ref().len();",
+          "id": "text",
+          "when": "text"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.len();",
+          "id": "vector-size",
+          "when": "vector-size"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_empty();",
+          "id": "vector-empty",
+          "when": "vector-empty"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_full();",
+          "id": "vector-full",
+          "when": "vector-full"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remaining_capacity();",
+          "id": "vector-free",
+          "when": "vector-free"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.push(9);",
+          "id": "vector-push",
+          "when": "vector-push"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_push(8);",
+          "id": "vector-checked-push",
+          "when": "vector-checked-push"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.truncate(2);",
+          "id": "vector-truncate",
+          "when": "vector-truncate"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.clear();",
+          "id": "vector-clear",
+          "when": "vector-clear"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.insert(0, 9);",
+          "id": "vector-insert",
+          "when": "vector-insert"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_insert(1, 4);",
+          "id": "vector-checked-insert",
+          "when": "vector-checked-insert"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop();",
+          "id": "vector-pop",
+          "when": "vector-pop"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_remove(1);",
+          "id": "vector-swap-remove",
+          "when": "vector-swap-remove"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_pop(0);",
+          "id": "vector-swap-pop",
+          "when": "vector-swap-pop"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remove(0);",
+          "id": "vector-remove",
+          "when": "vector-remove"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop_at(1);",
+          "id": "vector-pop-at",
+          "when": "vector-pop-at"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.retain(|n| *n > 1);",
+          "id": "vector-filter",
+          "when": "vector-filter"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_extend_from_slice(&[8, 9]);",
+          "id": "vector-extend",
+          "when": "vector-extend"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.drain(1..);",
+          "id": "vector-drain",
+          "when": "vector-drain"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.into_inner();",
+          "id": "vector-array",
+          "when": "vector-array"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.take();",
+          "id": "vector-take",
+          "when": "vector-take"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &[u8] = v.as_slice();",
+          "id": "vector-slice",
+          "when": "vector-slice"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &mut [u8] = v.as_mut_slice();",
+          "id": "vector-mut",
+          "when": "vector-mut"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *const u8 = v.as_ptr();",
+          "id": "vector-pointer",
+          "when": "vector-pointer"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *mut u8 = v.as_mut_ptr();",
+          "id": "vector-mut-pointer",
+          "when": "vector-mut-pointer"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: u16 = v.iter().copied().map(u16::from).sum();",
+          "id": "vector-iter",
+          "when": "vector-iter"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: api::ArrayVec<u8, 8> = v.clone();",
+          "id": "vector-copy",
+          "when": "vector-copy"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v == v.clone();",
+          "id": "vector-compare",
+          "when": "vector-compare"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: Vec<_> = v.into_iter().collect();",
+          "id": "vector-consume",
+          "when": "vector-consume"
+        },
+        {
+          "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.capacity();",
+          "id": "vector-capacity",
+          "when": "vector-capacity"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.len();",
+          "id": "text-length",
+          "when": "text-length"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_empty();",
+          "id": "text-empty",
+          "when": "text-empty"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.capacity();",
+          "id": "text-limit",
+          "when": "text-limit"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_full();",
+          "id": "text-full",
+          "when": "text-full"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remaining_capacity();",
+          "id": "text-free",
+          "when": "text-free"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push('x');",
+          "id": "text-append",
+          "when": "text-append"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push('!');",
+          "id": "text-checked-char",
+          "when": "text-checked-char"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push_str(\"ok\");",
+          "id": "text-append-str",
+          "when": "text-append-str"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push_str(\"ok\");",
+          "id": "text-checked-str",
+          "when": "text-checked-str"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.pop();",
+          "id": "text-pop",
+          "when": "text-pop"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.truncate(2);",
+          "id": "text-truncate",
+          "when": "text-truncate"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remove(1);",
+          "id": "text-remove",
+          "when": "text-remove"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.clear();",
+          "id": "text-clear",
+          "when": "text-clear"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _: &str = s.as_str();",
+          "id": "text-view",
+          "when": "text-view"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.as_mut_str().make_ascii_uppercase();",
+          "id": "text-edit",
+          "when": "text-edit"
+        },
+        {
+          "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); use std::fmt::Write; let _ = s.write_str(\"log\");",
+          "id": "text-display",
+          "when": "text-display"
+        },
+        {
+          "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.as_bytes();",
+          "id": "text-bytes",
+          "when": "text-bytes"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.7.4",
+          "path": "../corpus/arrayvec-0.7.4"
+        },
+        {
+          "id": "v0.7.6",
+          "path": "../corpus/arrayvec-0.7.6"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "header"
+        ],
+        "barrier": null,
+        "body": "let _ = api::ArrayString::<4>::from_byte_string(b\"note\");",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "text"
+        ],
+        "barrier": null,
+        "body": "let _ = api::ArrayString::<16>::new().as_ref().len();",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "vector-size"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.len();",
+        "id": 2
+      },
+      {
+        "aliases": [
+          "vector-empty"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_empty();",
+        "id": 3
+      },
+      {
+        "aliases": [
+          "vector-full"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_full();",
+        "id": 4
+      },
+      {
+        "aliases": [
+          "vector-free"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remaining_capacity();",
+        "id": 5
+      },
+      {
+        "aliases": [
+          "vector-push"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.push(9);",
+        "id": 6
+      },
+      {
+        "aliases": [
+          "vector-checked-push"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_push(8);",
+        "id": 7
+      },
+      {
+        "aliases": [
+          "vector-truncate"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.truncate(2);",
+        "id": 8
+      },
+      {
+        "aliases": [
+          "vector-clear"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.clear();",
+        "id": 9
+      },
+      {
+        "aliases": [
+          "vector-insert"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.insert(0, 9);",
+        "id": 10
+      },
+      {
+        "aliases": [
+          "vector-checked-insert"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_insert(1, 4);",
+        "id": 11
+      },
+      {
+        "aliases": [
+          "vector-pop"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop();",
+        "id": 12
+      },
+      {
+        "aliases": [
+          "vector-swap-remove"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_remove(1);",
+        "id": 13
+      },
+      {
+        "aliases": [
+          "vector-swap-pop"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_pop(0);",
+        "id": 14
+      },
+      {
+        "aliases": [
+          "vector-remove"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remove(0);",
+        "id": 15
+      },
+      {
+        "aliases": [
+          "vector-pop-at"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop_at(1);",
+        "id": 16
+      },
+      {
+        "aliases": [
+          "vector-filter"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.retain(|n| *n > 1);",
+        "id": 17
+      },
+      {
+        "aliases": [
+          "vector-extend"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_extend_from_slice(&[8, 9]);",
+        "id": 18
+      },
+      {
+        "aliases": [
+          "vector-drain"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.drain(1..);",
+        "id": 19
+      },
+      {
+        "aliases": [
+          "vector-array"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.into_inner();",
+        "id": 20
+      },
+      {
+        "aliases": [
+          "vector-take"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.take();",
+        "id": 21
+      },
+      {
+        "aliases": [
+          "vector-slice"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &[u8] = v.as_slice();",
+        "id": 22
+      },
+      {
+        "aliases": [
+          "vector-mut"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &mut [u8] = v.as_mut_slice();",
+        "id": 23
+      },
+      {
+        "aliases": [
+          "vector-pointer"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *const u8 = v.as_ptr();",
+        "id": 24
+      },
+      {
+        "aliases": [
+          "vector-mut-pointer"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *mut u8 = v.as_mut_ptr();",
+        "id": 25
+      },
+      {
+        "aliases": [
+          "vector-iter"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: u16 = v.iter().copied().map(u16::from).sum();",
+        "id": 26
+      },
+      {
+        "aliases": [
+          "vector-copy"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: api::ArrayVec<u8, 8> = v.clone();",
+        "id": 27
+      },
+      {
+        "aliases": [
+          "vector-compare"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v == v.clone();",
+        "id": 28
+      },
+      {
+        "aliases": [
+          "vector-consume"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: Vec<_> = v.into_iter().collect();",
+        "id": 29
+      },
+      {
+        "aliases": [
+          "vector-capacity"
+        ],
+        "barrier": null,
+        "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.capacity();",
+        "id": 30
+      },
+      {
+        "aliases": [
+          "text-length"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.len();",
+        "id": 31
+      },
+      {
+        "aliases": [
+          "text-empty"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_empty();",
+        "id": 32
+      },
+      {
+        "aliases": [
+          "text-limit"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.capacity();",
+        "id": 33
+      },
+      {
+        "aliases": [
+          "text-full"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_full();",
+        "id": 34
+      },
+      {
+        "aliases": [
+          "text-free"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remaining_capacity();",
+        "id": 35
+      },
+      {
+        "aliases": [
+          "text-append"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push('x');",
+        "id": 36
+      },
+      {
+        "aliases": [
+          "text-checked-char"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push('!');",
+        "id": 37
+      },
+      {
+        "aliases": [
+          "text-append-str"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push_str(\"ok\");",
+        "id": 38
+      },
+      {
+        "aliases": [
+          "text-checked-str"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push_str(\"ok\");",
+        "id": 39
+      },
+      {
+        "aliases": [
+          "text-pop"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.pop();",
+        "id": 40
+      },
+      {
+        "aliases": [
+          "text-truncate"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.truncate(2);",
+        "id": 41
+      },
+      {
+        "aliases": [
+          "text-remove"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remove(1);",
+        "id": 42
+      },
+      {
+        "aliases": [
+          "text-clear"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.clear();",
+        "id": 43
+      },
+      {
+        "aliases": [
+          "text-view"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _: &str = s.as_str();",
+        "id": 44
+      },
+      {
+        "aliases": [
+          "text-edit"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.as_mut_str().make_ascii_uppercase();",
+        "id": 45
+      },
+      {
+        "aliases": [
+          "text-display"
+        ],
+        "barrier": null,
+        "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); use std::fmt::Write; let _ = s.write_str(\"log\");",
+        "id": 46
+      },
+      {
+        "aliases": [
+          "text-bytes"
+        ],
+        "barrier": null,
+        "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.as_bytes();",
+        "id": 47
+      }
+    ],
+    "supported": {
+      "count": 281474976710656,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../corpus/arrayvec-0.7.4",
+      "../../../corpus/arrayvec-0.7.6"
+    ]
+  },
+  "mode": {
+    "attribute": false,
+    "audit": false,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 0,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 10966,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 9892,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 9342,
+      "id": 2,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 7390,
+      "id": 3,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 3,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0282",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 1414,
+      "id": 4,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 3,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 2119,
+      "id": 5,
+      "items": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [
+        "std"
+      ],
+      "resolved": [
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [],
+    "contexts": [
+      50,
+      2
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 50,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 51,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 53,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 55,
+            "kind": "item",
+            "query": 3,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 57,
+            "kind": "item",
+            "query": 4,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 59,
+            "kind": "item",
+            "query": 5,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 61,
+            "kind": "item",
+            "query": 6,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 63,
+            "kind": "item",
+            "query": 7,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 65,
+            "kind": "item",
+            "query": 8,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 67,
+            "kind": "item",
+            "query": 9,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 69,
+            "kind": "item",
+            "query": 10,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 71,
+            "kind": "item",
+            "query": 11,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 73,
+            "kind": "item",
+            "query": 12,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 75,
+            "kind": "item",
+            "query": 13,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 77,
+            "kind": "item",
+            "query": 14,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 79,
+            "kind": "item",
+            "query": 15,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 81,
+            "kind": "item",
+            "query": 16,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 83,
+            "kind": "item",
+            "query": 17,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 85,
+            "kind": "item",
+            "query": 18,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 87,
+            "kind": "item",
+            "query": 19,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 89,
+            "kind": "item",
+            "query": 20,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 91,
+            "kind": "item",
+            "query": 21,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 93,
+            "kind": "item",
+            "query": 22,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 95,
+            "kind": "item",
+            "query": 23,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 97,
+            "kind": "item",
+            "query": 24,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 99,
+            "kind": "item",
+            "query": 25,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 101,
+            "kind": "item",
+            "query": 26,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 103,
+            "kind": "item",
+            "query": 27,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 105,
+            "kind": "item",
+            "query": 28,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 107,
+            "kind": "item",
+            "query": 29,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 109,
+            "kind": "item",
+            "query": 30,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 111,
+            "kind": "item",
+            "query": 31,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 113,
+            "kind": "item",
+            "query": 32,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 115,
+            "kind": "item",
+            "query": 33,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 117,
+            "kind": "item",
+            "query": 34,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 119,
+            "kind": "item",
+            "query": 35,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 121,
+            "kind": "item",
+            "query": 36,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 123,
+            "kind": "item",
+            "query": 37,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 125,
+            "kind": "item",
+            "query": 38,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 127,
+            "kind": "item",
+            "query": 39,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 129,
+            "kind": "item",
+            "query": 40,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 131,
+            "kind": "item",
+            "query": 41,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 133,
+            "kind": "item",
+            "query": 42,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 135,
+            "kind": "item",
+            "query": 43,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 137,
+            "kind": "item",
+            "query": 44,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 139,
+            "kind": "item",
+            "query": 45,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 141,
+            "kind": "item",
+            "query": 46,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 143,
+            "kind": "item",
+            "query": 47,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 145,
+            "kind": "item",
+            "query": 1,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 146,
+            "kind": "item",
+            "query": 2,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 147,
+            "kind": "item",
+            "query": 3,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 148,
+            "kind": "item",
+            "query": 4,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 149,
+            "kind": "item",
+            "query": 5,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 150,
+            "kind": "item",
+            "query": 6,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 151,
+            "kind": "item",
+            "query": 7,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 152,
+            "kind": "item",
+            "query": 8,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 153,
+            "kind": "item",
+            "query": 9,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 154,
+            "kind": "item",
+            "query": 10,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 155,
+            "kind": "item",
+            "query": 11,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 156,
+            "kind": "item",
+            "query": 12,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 157,
+            "kind": "item",
+            "query": 13,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 158,
+            "kind": "item",
+            "query": 14,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 159,
+            "kind": "item",
+            "query": 15,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 160,
+            "kind": "item",
+            "query": 16,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 161,
+            "kind": "item",
+            "query": 17,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 162,
+            "kind": "item",
+            "query": 18,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 163,
+            "kind": "item",
+            "query": 19,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 164,
+            "kind": "item",
+            "query": 20,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 165,
+            "kind": "item",
+            "query": 21,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 166,
+            "kind": "item",
+            "query": 22,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 167,
+            "kind": "item",
+            "query": 23,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 168,
+            "kind": "item",
+            "query": 24,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 169,
+            "kind": "item",
+            "query": 25,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 170,
+            "kind": "item",
+            "query": 26,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 171,
+            "kind": "item",
+            "query": 27,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 172,
+            "kind": "item",
+            "query": 28,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 173,
+            "kind": "item",
+            "query": 29,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 174,
+            "kind": "item",
+            "query": 30,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 175,
+            "kind": "item",
+            "query": 31,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 176,
+            "kind": "item",
+            "query": 32,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 177,
+            "kind": "item",
+            "query": 33,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 178,
+            "kind": "item",
+            "query": 34,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 179,
+            "kind": "item",
+            "query": 35,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 180,
+            "kind": "item",
+            "query": 36,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 181,
+            "kind": "item",
+            "query": 37,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 182,
+            "kind": "item",
+            "query": 38,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 183,
+            "kind": "item",
+            "query": 39,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 184,
+            "kind": "item",
+            "query": 40,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 185,
+            "kind": "item",
+            "query": 41,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 186,
+            "kind": "item",
+            "query": 42,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 187,
+            "kind": "item",
+            "query": 43,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 188,
+            "kind": "item",
+            "query": 44,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 189,
+            "kind": "item",
+            "query": 45,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 190,
+            "kind": "item",
+            "query": 46,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 191,
+            "kind": "item",
+            "query": 47,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 50,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 51,
+            "kind": "item",
+            "query": 1,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 53,
+            "kind": "item",
+            "query": 2,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 55,
+            "kind": "item",
+            "query": 3,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 57,
+            "kind": "item",
+            "query": 4,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 59,
+            "kind": "item",
+            "query": 5,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 61,
+            "kind": "item",
+            "query": 6,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 63,
+            "kind": "item",
+            "query": 7,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 65,
+            "kind": "item",
+            "query": 8,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 67,
+            "kind": "item",
+            "query": 9,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 69,
+            "kind": "item",
+            "query": 10,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 71,
+            "kind": "item",
+            "query": 11,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 73,
+            "kind": "item",
+            "query": 12,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 75,
+            "kind": "item",
+            "query": 13,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 77,
+            "kind": "item",
+            "query": 14,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 79,
+            "kind": "item",
+            "query": 15,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 81,
+            "kind": "item",
+            "query": 16,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 83,
+            "kind": "item",
+            "query": 17,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 85,
+            "kind": "item",
+            "query": 18,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 87,
+            "kind": "item",
+            "query": 19,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 89,
+            "kind": "item",
+            "query": 20,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 91,
+            "kind": "item",
+            "query": 21,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 93,
+            "kind": "item",
+            "query": 22,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 95,
+            "kind": "item",
+            "query": 23,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 97,
+            "kind": "item",
+            "query": 24,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 99,
+            "kind": "item",
+            "query": 25,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 101,
+            "kind": "item",
+            "query": 26,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 103,
+            "kind": "item",
+            "query": 27,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 105,
+            "kind": "item",
+            "query": 28,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 107,
+            "kind": "item",
+            "query": 29,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 109,
+            "kind": "item",
+            "query": 30,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 111,
+            "kind": "item",
+            "query": 31,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 113,
+            "kind": "item",
+            "query": 32,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 115,
+            "kind": "item",
+            "query": 33,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 117,
+            "kind": "item",
+            "query": 34,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 119,
+            "kind": "item",
+            "query": 35,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 121,
+            "kind": "item",
+            "query": 36,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 123,
+            "kind": "item",
+            "query": 37,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 125,
+            "kind": "item",
+            "query": 38,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 127,
+            "kind": "item",
+            "query": 39,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 129,
+            "kind": "item",
+            "query": 40,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 131,
+            "kind": "item",
+            "query": 41,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 133,
+            "kind": "item",
+            "query": 42,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 135,
+            "kind": "item",
+            "query": 43,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 137,
+            "kind": "item",
+            "query": 44,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 139,
+            "kind": "item",
+            "query": 45,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 141,
+            "kind": "item",
+            "query": 46,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 143,
+            "kind": "item",
+            "query": 47,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 0,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 145,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "fail"
+          },
+          {
+            "guard": 146,
+            "kind": "item",
+            "query": 2,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 147,
+            "kind": "item",
+            "query": 3,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 148,
+            "kind": "item",
+            "query": 4,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 149,
+            "kind": "item",
+            "query": 5,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 150,
+            "kind": "item",
+            "query": 6,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 151,
+            "kind": "item",
+            "query": 7,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 152,
+            "kind": "item",
+            "query": 8,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 153,
+            "kind": "item",
+            "query": 9,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 154,
+            "kind": "item",
+            "query": 10,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 155,
+            "kind": "item",
+            "query": 11,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 156,
+            "kind": "item",
+            "query": 12,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 157,
+            "kind": "item",
+            "query": 13,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 158,
+            "kind": "item",
+            "query": 14,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 159,
+            "kind": "item",
+            "query": 15,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 160,
+            "kind": "item",
+            "query": 16,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 161,
+            "kind": "item",
+            "query": 17,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 162,
+            "kind": "item",
+            "query": 18,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 163,
+            "kind": "item",
+            "query": 19,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 164,
+            "kind": "item",
+            "query": 20,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 165,
+            "kind": "item",
+            "query": 21,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 166,
+            "kind": "item",
+            "query": 22,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 167,
+            "kind": "item",
+            "query": 23,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 168,
+            "kind": "item",
+            "query": 24,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 169,
+            "kind": "item",
+            "query": 25,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 170,
+            "kind": "item",
+            "query": 26,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 171,
+            "kind": "item",
+            "query": 27,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 172,
+            "kind": "item",
+            "query": 28,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 173,
+            "kind": "item",
+            "query": 29,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 174,
+            "kind": "item",
+            "query": 30,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 175,
+            "kind": "item",
+            "query": 31,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 176,
+            "kind": "item",
+            "query": 32,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 177,
+            "kind": "item",
+            "query": 33,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 178,
+            "kind": "item",
+            "query": 34,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 179,
+            "kind": "item",
+            "query": 35,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 180,
+            "kind": "item",
+            "query": 36,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 181,
+            "kind": "item",
+            "query": 37,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 182,
+            "kind": "item",
+            "query": 38,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 183,
+            "kind": "item",
+            "query": 39,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 184,
+            "kind": "item",
+            "query": 40,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 185,
+            "kind": "item",
+            "query": 41,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 186,
+            "kind": "item",
+            "query": 42,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 187,
+            "kind": "item",
+            "query": 43,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 188,
+            "kind": "item",
+            "query": 44,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 189,
+            "kind": "item",
+            "query": 45,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 190,
+            "kind": "item",
+            "query": 46,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 191,
+            "kind": "item",
+            "query": 47,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 145,
+        "passed": 192,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.100.0-nightly (3acc79c0c 2026-11-05) (1.100.0.0)\nrelease: 1.100.0-nightly\ncommit-hash: 3acc79c0c841844675bc53a605922dbfc441e750\ncommit-date: 2026-11-05\nhost: aarch64-apple-darwin\nlibgit2: 1.9.6 (sys:0.21.0 vendored)\nlibcurl: 8.14.1 (sys:0.4.90+curl-8.21.0 system ssl:LibreSSL/3.3.6 (SecureTransport))\nssl: OpenSSL 3.6.3 9 Jun 2026\nos: Mac OS 27.3.0 [64-bit]",
+    "rustc": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)\nbinary: rustc\ncommit-hash: 860c29730837cf4d09ed05567438603730388d2a\ncommit-date: 2026-11-16\nhost: aarch64-apple-darwin\nrelease: 1.100.0-nightly\nLLVM version: 23.1.2"
+  },
+  "version": "0.1.0"
+}

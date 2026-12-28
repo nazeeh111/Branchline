@@ -1,0 +1,101 @@
+{
+  "complete": {
+    "status": "verified",
+    "flags": 48,
+    "clients": 1,
+    "revisions": 2,
+    "checks": 8,
+    "witnesses": 1,
+    "counts": {
+      "builds": 562949953421312,
+      "unknown_builds": 0,
+      "regressions": 70368744177664,
+      "unresolved_comparisons": 0,
+      "classified": 562949953421312,
+      "projected": 562949953421312,
+      "audit_checks": 0,
+      "direct": 0,
+      "cargo_checks": 6,
+      "rustc_refinements": 2
+    },
+    "decision_nodes": 191,
+    "reverse_nodes": 160,
+    "report_sha256": "9805d0814d8f23dbb755879234fb34c91690d8979ddedbc1f17214f5763f685c"
+  },
+  "limited": {
+    "status": "verified",
+    "flags": 48,
+    "clients": 1,
+    "revisions": 2,
+    "checks": 2,
+    "witnesses": 0,
+    "counts": {
+      "builds": 562949953421312,
+      "unknown_builds": 281474976710656,
+      "regressions": 0,
+      "unresolved_comparisons": 140737488355328,
+      "classified": 281474976710656,
+      "projected": 281474976710656,
+      "audit_checks": 0,
+      "direct": 0,
+      "cargo_checks": 2,
+      "rustc_refinements": 0
+    },
+    "decision_nodes": 143,
+    "reverse_nodes": 120,
+    "report_sha256": "8480e4f105fb744aa6cf616c380135f6d5a4822620966d1139d5bab802ac8714"
+  },
+  "unconfirmed": {
+    "status": "verified",
+    "flags": 48,
+    "clients": 1,
+    "revisions": 2,
+    "checks": 6,
+    "witnesses": 0,
+    "counts": {
+      "builds": 562949953421312,
+      "unknown_builds": 0,
+      "regressions": 0,
+      "unresolved_comparisons": 70368744177664,
+      "classified": 562949953421312,
+      "projected": 562949953421312,
+      "audit_checks": 0,
+      "direct": 0,
+      "cargo_checks": 4,
+      "rustc_refinements": 2
+    },
+    "decision_nodes": 191,
+    "reverse_nodes": 160,
+    "report_sha256": "97b4c0adfad24654e5fbc33012cd669f369996b1cc2fb9bf118ea6ca42a3985b"
+  },
+  "exhausted": {
+    "status": "verified",
+    "flags": 48,
+    "clients": 1,
+    "revisions": 2,
+    "checks": 0,
+    "witnesses": 0,
+    "counts": {
+      "builds": 562949953421312,
+      "unknown_builds": 562949953421312,
+      "regressions": 0,
+      "unresolved_comparisons": 281474976710656,
+      "classified": 0,
+      "projected": 0,
+      "audit_checks": 0,
+      "direct": 0,
+      "cargo_checks": 0,
+      "rustc_refinements": 0
+    },
+    "decision_nodes": 190,
+    "reverse_nodes": 160,
+    "report_sha256": "1400a9117519caeabd6a5a3963de4b2692a7855382f4918c7ac25472e713418c"
+  },
+  "control": {
+    "assignments": 256,
+    "cargo_checks": 512,
+    "failed": 87,
+    "disagreements": 0
+  },
+  "plan_sha256": "63db003f6e9f42ec1dc99d0596879c0f803ed4354c6debcf8c6392b9bbf2caa2"
+}

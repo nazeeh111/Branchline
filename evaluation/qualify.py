@@ -132,6 +132,83 @@ def tables():
     print("16 revisions matched the independent mutation model")
 
 
+def studies():
+    # The Windows-only lock differences are reported separately. Compare the
+    # actual status and edge sequences, including the two dependency exclusions.
+    arrow = HERE / "arrow"
+    base = read(arrow / "released.json")
+    new = read(arrow / "investigation.json")
+    require(
+        [r["arrow_arith"] for r in base["results"]] == ["54.2.0", "54.2.1", "54.3.0"]
+        and [[s["status"] for s in r["sides"]] for r in base["results"]]
+        == [["pass", "fail"], ["pass", "unknown"], ["unknown", "pass"]]
+        and [r["exit"] for r in base["results"]] == [1, 3, 3],
+        "release holdout receipt drift",
+    )
+    (record,) = new["results"]
+    require(
+        record["sides"] == base["results"][0]["sides"]
+        and record["active_registry_sha256"] == base["results"][0]["active_registry_sha256"]
+        and record["active_registry_count"] == 33
+        and record["diagnostic"]["line"] == 92
+        and record["project"]["repair"]["replacement"] == "ChronoDateExt::quarter(&d)"
+        and record["project"]["edit"]["verified"]
+        and new["discovery"]["explanation"]["edit"]["verified"],
+        "investigation receipt drift",
+    )
+    inventory = read(RESULTS / "history/inventory.json")
+    require(
+        inventory["independent"]["comparisons"] == dict(regressed=9, retained=9)
+        and inventory["independent"]["builds"] == dict(passed=18, failed=9),
+        "inventory drift",
+    )
+    observations = read(RESULTS / "observations/summary.json")
+    for case, n in [("pulse", 36), ("once_cell", 8)]:
+        for variant in ("fresh", "incremental", "no-probes"):
+            current = observations[f"{case}-{variant}"]
+            require(
+                current["evidence"]["builds"] == {"passed": n}
+                and current["evidence"]["audits"] == n,
+                "observed clients changed",
+            )
+            if variant == "incremental":
+                require(
+                    current["rows"] == observations[case + "-fresh"]["rows"], "observation drift"
+                )
+            if case == "once_cell":
+                require(
+                    current["rows"][0]["resolutions"] == [["std::clone::Clone::clone"]] * 2,
+                    "missing Clone observation",
+                )
+            changed = [d for row in current["rows"] for d in row["observation"]["differences"]]
+            require(
+                len(changed) == (1 if case == "once_cell" else 2)
+                and all(
+                    d["condition"]["count"] == 2
+                    and (
+                        d["example"] is None
+                        if variant == "no-probes"
+                        else d["example"]["diagnostic"]["code"] == "E0308"
+                    )
+                    for d in changed
+                ),
+                "changed method observations",
+            )
+    print("Checked the Arrow, workspace inventory and inference receipts")
+    wide = RESULTS / "wide"
+    tool("wide", wide)
+    a, b = [read(wide / path) for path in ("summary.json", "linux.json")]
+    for mode in ("complete", "limited", "unconfirmed", "exhausted"):
+        for run in (a, b):
+            require(len(run[mode].pop("report_sha256")) == 64, "missing host digest")
+    require(
+        a == b
+        and a["control"] == dict(assignments=256, cargo_checks=512, failed=87, disagreements=0),
+        "host result summaries differ",
+    )
+    print("Recomputed the four wide certificates and checked the fixed Cargo sample")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -139,6 +216,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     tables()
+    studies()
     if args.archives:
         archived(args.archives)
     print("All selected evidence checks passed.")

@@ -1,5 +1,23 @@
 # Write a Branchline plan
 
+## Start from Cargo manifests
+
+`branchline init` reads the baseline, candidates and downstream manifests using `cargo metadata --no-deps --frozen`. It writes `inventory.json` with each package’s declared normal edges and reasons for exclusions, then `plan.json` for review. The command needs no downloaded dependencies and does not run build scripts. Use a fresh output directory.
+
+```sh
+branchline init --baseline examples/dial/original --candidate examples/dial/candidate \
+  --downstream examples/dial/display --powerset --out work/inputs
+branchline check work/inputs/plan.json --attribute --repair --out work/results
+```
+
+The first command discovers the `panel` feature. The second returns 1 and emits a [tested downstream patch](#test-a-downstream-repair). Substitute your own package directories or Cargo.toml files. Repeat `--candidate`, `--downstream` and `--target` as needed. Choose `--package NAME` for a multi-library upstream workspace. A downstream workspace root scans its members. A member manifest selects that member.
+
+By default each consumer requests its defaults and no extra flags. `--defaults off` disables defaults. `--defaults both` creates two policies for crates with a default feature. Use `--features serde,derive` to vary particular flags, or `--powerset` to vary every declared non-default flag. An unavailable flag is forced off for that client. Requests can still activate equivalent feature sets through Cargo implications. Use `--share-features` to reuse proven equivalents.
+
+Review the support policy before relying on the result. A declared powerset may contain combinations maintainers do not support. Optional dependencies or target constraints can make an edge inactive. Path and Git edges generally cannot be patched through crates.io. The later build step checks the actual edge. A missing selection stays unresolved. No matching library produces an inventory and exits 3.
+
+## Write JSON directly
+
 Paths are relative to the JSON file. The first revision is the baseline. Every later revision is compared with that same baseline. Put each package's Cargo.toml in the directory named by `path`.
 
 ```json

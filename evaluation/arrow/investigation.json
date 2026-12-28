@@ -1,5 +1,5 @@
 {
-  "binary_sha256": "a12bff37ed0ca1011f46a21ce4e2c76dc8f42b57f4d56dcc4cd2c81455c286cd",
+  "binary_sha256": "ae78bb94ee5a2cef241ed4f63d1607c45b6231a6e80543e6531ea24500d33bd6",
   "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8\n",
   "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
   "results": [
@@ -177,7 +177,7 @@
         "checks": 17,
         "controls": []
       },
-      "report_sha256": "a09d91de4188c826380a13e67f95edcb8af49aea89063940396903bbf8320143"
+      "report_sha256": "8f98512177c34a565898cb6852aa4cb7bac8af13907b05b3a4bab9fe99b2f3ba"
     }
   ],
   "discovery": {

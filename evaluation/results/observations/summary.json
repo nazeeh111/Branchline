@@ -1,6 +1,6 @@
 {
   "pulse-fresh": {
-    "report_sha256": "f5fbc89e1c42623a817ee23aba93c15061ccde027f5296ea2884b033bfedf6a8",
+    "report_sha256": "8f73bb5d9ff7d154542265d4df92c8bda159731b853b0a2879e70eaceefd046c",
     "evidence": {
       "builds": {
         "passed": 36
@@ -221,7 +221,7 @@
     ]
   },
   "pulse-incremental": {
-    "report_sha256": "c152236797618ed80721ae2912b818c34d561425f163d03881c2ffd249ae0091",
+    "report_sha256": "cdb0e903d69ebb37c9d4134548e3ffd95519c5ecea3e50220a4719f176866d98",
     "evidence": {
       "builds": {
         "passed": 36
@@ -442,7 +442,7 @@
     ]
   },
   "pulse-no-probes": {
-    "report_sha256": "0882d79214b085fddb08dec935eeb25773be839d49568d20e003551f2e9f8e4c",
+    "report_sha256": "6c7a622f1677f2fe71b19cca222bd5cc68c061601718bb19183574b353b334c0",
     "evidence": {
       "builds": {
         "passed": 36
@@ -625,7 +625,7 @@
     ]
   },
   "once_cell-fresh": {
-    "report_sha256": "5bdfc354b8348ce74e7b87b843567f7bd85b3093b445112de2ef995ad435b6c0",
+    "report_sha256": "429109411617384c61999a826547ca1efe778fd1e1837d998725c83df21ac8de",
     "evidence": {
       "builds": {
         "passed": 8
@@ -708,12 +708,20 @@
             "root": 6,
             "when": "(!alias && !inspect)"
           }
-        }
+        },
+        "resolutions": [
+          [
+            "std::clone::Clone::clone"
+          ],
+          [
+            "std::clone::Clone::clone"
+          ]
+        ]
       }
     ]
   },
   "once_cell-incremental": {
-    "report_sha256": "7c21312173f9ff4cd10ac2e79638fafbca93ce758c3ebf8400e37355130ab401",
+    "report_sha256": "3939382ea7ff68e2e6ecb7a49238e0b59680e7d88e795bbe705dd7ff364185a4",
     "evidence": {
       "builds": {
         "passed": 8
@@ -796,12 +804,20 @@
             "root": 6,
             "when": "(!alias && !inspect)"
           }
-        }
+        },
+        "resolutions": [
+          [
+            "std::clone::Clone::clone"
+          ],
+          [
+            "std::clone::Clone::clone"
+          ]
+        ]
       }
     ]
   },
   "once_cell-no-probes": {
-    "report_sha256": "23e2cc08c27fb06534682622adab33971b907a57469fcb871f627c858675da72",
+    "report_sha256": "36fb4779844e0162026b7636c333b6f979f815126c240070253fed126fe3708b",
     "evidence": {
       "builds": {
         "passed": 8
@@ -866,7 +882,15 @@
             "root": 6,
             "when": "(!alias && !inspect)"
           }
-        }
+        },
+        "resolutions": [
+          [
+            "std::clone::Clone::clone"
+          ],
+          [
+            "std::clone::Clone::clone"
+          ]
+        ]
       }
     ]
   }

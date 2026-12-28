@@ -11,6 +11,7 @@
 /evaluation/corpus/
 /evaluation/results/ci/
 /evaluation/results/history-ci/
+/evaluation/results/wide/*/report.html
 /evaluation/findings/migration-check/
 /evaluation/findings/**/report.html
 /evaluation/results/*-branchline-*/report.html

@@ -19,6 +19,10 @@ From a checkout, `python3 evaluation/qualify.py` recomputes the two Linux result
 
 For a separate archive check, download the evidence ZIPs named in [archives.json](archives.json) from [the release](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) into one directory. Run `python3 evaluation/qualify.py --archives DIRECTORY`. This verifies pinned SHA-256 digests and source commits, compares the raw evidence with the repository, checks the full 16-proposal reports, and requires the mismatched preliminary historical result to be rejected. The archives exclude raw compiler profiles. Recreate those with the pinned driver workflows.
 
+## Check a wide family
+
+The [48-feature study](results/wide/README.md) uses a second Boolean set representation to verify the isolated-item derivation. Run `python3 evaluation/wide.py evaluation/results/wide` to check the local records and fixed Cargo sample. To validate a new trusted projection-only report, run `python3 evaluation/certificate.py RESULT --plan INPUT.json --replay`. This deliberately narrow certificate checker rejects direct clients and instrumentation. The ordinary finite verifier is still used for audits, performance comparisons and full projects.
+
 ## Inspect the published trial
 
 [Run 52181430379](https://github.com/nazeeh111/Branchline/actions/runs/52181430379) measured [6331aba](https://github.com/nazeeh111/Branchline/tree/6331aba5a28cbd537830318ee427133e99019818) with Rust 1.94.0 on Ubuntu. All 15 plan trials and their controls, per-mask verdicts, timings and Cargo reproductions are under [results/release](results/release). The [original workflow ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-benchmark.zip) has SHA-256 `2767b16d00fb2d8480cc26491508cd26ab45337a0c259241b45bc52e87f1cbb5`. It also contains the generated HTML pages.

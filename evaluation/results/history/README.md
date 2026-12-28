@@ -20,6 +20,12 @@ python3 evaluation/history.py evaluation/results/history --replay
 
 The archived manifests use relative paths. Keep this directory in place. See [the study](../../FINDINGS.md) for scope and [the procedure](../../README.md#check-a-known-patch-regression-with-published-downstreams) for a fresh experiment.
 
+## Plan generation from Cargo manifests
+
+The [combined run](https://github.com/nazeeh111/Branchline/actions/runs/52268531845) used `branchline init` with all three releases and both original clients. The [inventory receipt](inventory.json) includes the generated plan as it appeared in the run. Its paths refer to the generated directory in that checkout. The program enumerated eight flag assignments for prost-reflect and one for protoc-gen-prost. It reproduced nine build failures on 0.11.7 and nine retained builds on 0.11.8, across 27 direct checks. The 63 total checks include witnesses and reductions. This repeats the original study with one automatically constructed plan.
+
+After [fetching the packages](../../README.md#check-a-known-patch-regression-with-published-downstreams), run `python3 evaluation/inventory.py work/inventory --binary target/debug/branchline`. This also replays each witness and checks that no input files changed.
+
 ## Why a preliminary archive was rejected
 
 An earlier reduction of `protoc-gen-prost` enabled default features and `std` even though the original project requested neither. The failure happened on both feature sets. The older intervention tested a smaller program, so its success could not establish a repair of the full project. The revised study requires the same resolved upstream features in the reduction, tests each edit on the complete original downstream, and independently repeats that edit from saved byte ranges. The [earlier ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-rejected-history.zip) is preserved as an explicitly rejected control. It contributes no findings or timings to the release.

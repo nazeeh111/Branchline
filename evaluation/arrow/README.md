@@ -6,7 +6,7 @@ We chose this **known incident after publishing Branchline v0.1.0**. It is a che
 
 ## The published executable
 
-[The pinned run](https://github.com/nazeeh111/Branchline/actions/runs/52247585245) downloaded the [Linux x86-64 release](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0), verified the archive against [SHA256SUMS](../../releases/v0.1.0/SHA256SUMS) and ran it unchanged. The [receipt](released.json) records the executable digest, compiler, selected dependency edges, failure site, per-side status and independent verification.
+[The pinned run](https://github.com/nazeeh111/Branchline/actions/runs/52270821497) downloaded the [Linux x86-64 release](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0), verified the archive against [SHA256SUMS](../../releases/v0.1.0/SHA256SUMS) and ran it unchanged. The [receipt](released.json) records the executable digest, compiler, selected dependency edges, failure site, per-side status and independent verification.
 
 | Unmodified arrow-arith | Published Chrono requirement | 0.4.39 | 0.4.40 | Comparison |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ The first row produced an ordinary Cargo witness. A separate Python verifier rep
 
 ## Automatic discovery and intervention
 
-We then extended the analyzer on this case. [The follow-up run](https://github.com/nazeeh111/Branchline/actions/runs/52254202185) used [source revision b943ec3](https://github.com/nazeeh111/Branchline/tree/b943ec30479d520184b97f5de020bc0c40f9be1e). Its [receipt](investigation.json) distinguishes the unmodified client from the generated program. The new reducer is outside the v0.1.0 measurement above.
+We then extended the analyzer on this case. [The follow-up run](https://github.com/nazeeh111/Branchline/actions/runs/52270821497) used [source revision 38bcce2](https://github.com/nazeeh111/Branchline/tree/38bcce21110d497170a721a0a133ee6af7064ba0). Its [receipt](investigation.json) distinguishes the unmodified client from the generated program. The workflow runs two independent binaries. The reducer is exercised only in the second step. The replayer checks the primary filename, line and column of the original client. A reduced program must preserve the diagnostic and named candidate traits but can move the site.
 
 Given just [two Chrono trees and the clock feature](seed.json), `discover --shadow` generated six probes. Five broke, including repeated paths through re-exports. These are five test programs. The count cannot establish five distinct defects. One generated program exposed the `Datelike::quarter` conflict without reading Arrow.
 

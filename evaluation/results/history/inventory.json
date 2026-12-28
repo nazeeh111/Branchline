@@ -1,0 +1,94 @@
+{
+  "plan": {
+    "schema": 1,
+    "package": "prost-types",
+    "revisions": [
+      {
+        "id": "v0.11.6",
+        "path": "../../../../corpus/prost-types-0.11.6"
+      },
+      {
+        "id": "v0.11.7",
+        "path": "../../../../corpus/prost-types-0.11.7"
+      },
+      {
+        "id": "v0.11.8",
+        "path": "../../../../corpus/prost-types-0.11.8"
+      }
+    ],
+    "features": [
+      "derive",
+      "serde",
+      "text-format"
+    ],
+    "support": "true",
+    "targets": [
+      "host"
+    ],
+    "default_features": true,
+    "forward": {},
+    "probes": [],
+    "consumers": [
+      {
+        "id": "prost-reflect-0.10.2",
+        "support": "true",
+        "probes": [],
+        "project": {
+          "package": "prost-reflect",
+          "path": "../../../../corpus/prost-reflect-0.10.2",
+          "default_features": true
+        }
+      },
+      {
+        "id": "protoc-gen-prost-0.2.1",
+        "support": "!derive && !serde && !text-format",
+        "probes": [],
+        "project": {
+          "package": "protoc-gen-prost",
+          "path": "../../../../corpus/protoc-gen-prost-0.2.1",
+          "default_features": true
+        }
+      }
+    ]
+  },
+  "rows": [
+    {
+      "client": "prost-reflect-0.10.2",
+      "candidate": "v0.11.7",
+      "outcome": "regressed",
+      "count": 8
+    },
+    {
+      "client": "protoc-gen-prost-0.2.1",
+      "candidate": "v0.11.7",
+      "outcome": "regressed",
+      "count": 1
+    },
+    {
+      "client": "prost-reflect-0.10.2",
+      "candidate": "v0.11.8",
+      "outcome": "retained",
+      "count": 8
+    },
+    {
+      "client": "protoc-gen-prost-0.2.1",
+      "candidate": "v0.11.8",
+      "outcome": "retained",
+      "count": 1
+    }
+  ],
+  "independent": {
+    "builds": {
+      "passed": 18,
+      "failed": 9
+    },
+    "comparisons": {
+      "regressed": 9,
+      "retained": 9
+    },
+    "witnesses": 9,
+    "audits": 0,
+    "checks": 63,
+    "controls": []
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "witnesses/0000/after/src/lib.rs"
+                },
+                "region": {
+                  "startColumn": 39,
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "v0.7.4 → v0.7.6 on host breaks consumer when (std && text). E0282: type annotations needed"
+          },
+          "properties": {
+            "code": "E0282",
+            "column": 39,
+            "condition": 145,
+            "diagnosticFile": "lib.rs",
+            "line": 2,
+            "query": 1
+          },
+          "ruleId": "branchline.break"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Branchline",
+          "rules": [
+            {
+              "id": "branchline.break",
+              "shortDescription": {
+                "text": "Downstream build regression"
+              }
+            },
+            {
+              "id": "branchline.unresolved",
+              "shortDescription": {
+                "text": "Incomplete comparison"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,10 +1,10 @@
 # Seeing an inference change before a client breaks
 
-[The run](https://github.com/nazeeh111/Branchline/actions/runs/52259948300) tested [revision f3b1d8b](https://github.com/nazeeh111/Branchline/tree/f3b1d8b4d70cd241bbebffde44f82fa5a90d4eb6) with the optional pinned driver. All original clients compiled. The [six receipts](summary.json) record two plans under fresh, incremental and zero-witness settings. Each mode separately audited all 44 original builds. The original verdicts and coverage counts exclude every extra type experiment.
+[The run](https://github.com/nazeeh111/Branchline/actions/runs/52270821397) tested [revision 38bcce2](https://github.com/nazeeh111/Branchline/tree/38bcce21110d497170a721a0a133ee6af7064ba0) with the optional pinned driver. All original clients compiled. The [six receipts](summary.json) record two plans under fresh, incremental and zero-witness settings. Each mode separately audited all 44 original builds. The original verdicts and coverage counts exclude every extra type experiment.
 
 ## An unchanged call to Clone
 
-The [once_cell client](../../plans/once_cell-observed.json) leaves the result of `value.clone()` unconstrained. In 1.20.2 rustc selects `Clone::clone` on a reference and produces a reference. In 1.21.0 a new implementation on `OnceBox` lets it clone the value instead. The method resolution label stays `Clone::clone`. The result changes from a reference to an algebraic data type, recorded as `ref` and `adt`.
+The [once_cell client](../../plans/once_cell-observed.json) leaves the result of `value.clone()` unconstrained. In 1.20.2 rustc selects `Clone::clone` on a reference and produces a reference. In 1.21.0 a new implementation on `OnceBox` lets it clone the value instead. Both resolution lists in the receipt contain only `std::clone::Clone::clone`. The runner checks these labels against the two original type-check tables. The result changes from a reference to an algebraic data type, recorded as `ref` and `adt`.
 
 With `alias` enabled, both settings of `inspect` show this change. With `inspect` alone, the tracked calls have unchanged categories. With both flags off, the client has no comparable calls. Both versions pass all four configurations. A generated probe places the old requirement around the original call.
 
