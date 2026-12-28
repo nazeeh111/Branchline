@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "thin-vec",
+  "revisions": [
+    {
+      "id": "v0.2.0",
+      "path": "../../../../corpus/thin-vec-0.2.0"
+    },
+    {
+      "id": "v0.2.14",
+      "path": "../../../../corpus/thin-vec-0.2.14"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::IntoIter<u32>| { let _: &api::IntoIter<u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::IntoIter",
+        "before": "src/lib.rs:1173-1176",
+        "after": "src/lib.rs:2329-2339"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "api": {
+    "exit": 100,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.4.3 -> v0.4.11 (assume minor change)",
+      "Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip",
+      "Summary semver requires new major version: 1 major and 0 minor checks failed"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "slab",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [
+        {
+          "edit": "remove impl Clone for Iter < '_ , T >",
+          "file": "src/lib.rs",
+          "first": 240,
+          "last": 247
+        }
+      ],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/lib.rs:240-247",
+        "before": "src/lib.rs:185-188",
+        "rule": "reference-clone",
+        "symbol": "api::Iter"
+      },
+      "path": "witnesses/0000"
+    }
+  ],
+  "lock": "152371d7e6f9b847550fdf6828c2ed889800684f91f99f02be562cc60b589269",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "a585dd5832d14062ff55190e2e5f241bcf73cf5a19c6372e8ead8d70d69fcb50",
+  "skipped": 0,
+  "versions": [
+    "0.4.3",
+    "0.4.11"
+  ]
+}

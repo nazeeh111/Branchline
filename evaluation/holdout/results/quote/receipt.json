@@ -1,0 +1,12 @@
+{
+  "crate": "quote",
+  "findings": [],
+  "lock": "a8fd5c4d88d33200bf56bc29040f7f0607cd5dd981335d77e6e0d9ac77cf77e6",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.3",
+    "1.0.42"
+  ]
+}

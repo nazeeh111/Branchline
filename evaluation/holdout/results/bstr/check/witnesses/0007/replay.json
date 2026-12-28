@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0007",
+  "query": 8,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 103,
+    "query": 8
+  },
+  "before": 71,
+  "after": 72,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/impls.rs",
+      "first": 847,
+      "last": 853,
+      "edit": "remove impl Clone for Box < BStr >",
+      "candidate_range": {
+        "start": 21827,
+        "end": 22010
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 73,
+      "intervention": 74,
+      "restored": 75,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

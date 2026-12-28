@@ -1,0 +1,12 @@
+{
+  "crate": "raw-window-handle",
+  "findings": [],
+  "lock": "47309aee9fbd966b8a12457e5fdc8e8313d705edd25e1b35e9d3352c2a3ec462",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.6.0",
+    "0.6.2"
+  ]
+}

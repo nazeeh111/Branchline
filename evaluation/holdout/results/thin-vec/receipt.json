@@ -1,0 +1,50 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.2.0 -> v0.2.14 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "thin-vec",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [
+        {
+          "edit": "remove impl Clone for IntoIter < T >",
+          "file": "src/lib.rs",
+          "first": 2329,
+          "last": 2339
+        }
+      ],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/lib.rs:2329-2339",
+        "before": "src/lib.rs:1173-1176",
+        "rule": "reference-clone",
+        "symbol": "api::IntoIter"
+      },
+      "path": "witnesses/0000"
+    }
+  ],
+  "lock": "7c82492b3c87cfa362693e76d88fee9949651e80e8355d5d47a938b1b3a558d5",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "8febba4e944d5f0fdc20a187d858c9daf4ef8a514a3263368b23c4d05ad2951b",
+  "skipped": 0,
+  "versions": [
+    "0.2.0",
+    "0.2.14"
+  ]
+}

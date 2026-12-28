@@ -1,0 +1,19 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "still_failing": 1
+  },
+  "crate": "camino",
+  "disagreements": 0,
+  "findings": [],
+  "lock": "e69f0477ada7229e1d43defec7cdf530a01a1b41304156ce6719f9fcd4629143",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "d00ee5c8380188f2042ad72db3f3af8e2f5740b1f5a7cb09c5accb7195168477",
+  "skipped": 0,
+  "versions": [
+    "1.0.0",
+    "1.2.2"
+  ]
+}

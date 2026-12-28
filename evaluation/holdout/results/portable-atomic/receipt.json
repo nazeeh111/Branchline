@@ -1,0 +1,12 @@
+{
+  "crate": "portable-atomic",
+  "findings": [],
+  "lock": "2582e90be26fd820d536ce56f88295899b59b8f6dcc7f164f6770a7cfc85c380",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.13.0"
+  ]
+}

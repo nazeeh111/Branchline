@@ -1,0 +1,12 @@
+{
+  "crate": "scopeguard",
+  "findings": [],
+  "lock": "1f81f00567922fae0b1d867b8d08f29eeb50d3e1ee6189e3ee36fc1ee8c7a169",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.1.0",
+    "1.2.0"
+  ]
+}

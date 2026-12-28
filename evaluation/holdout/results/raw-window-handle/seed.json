@@ -1,0 +1,14 @@
+{
+  "package": "raw-window-handle",
+  "revisions": [
+    {
+      "id": "v0.6.0",
+      "path": "../../../corpus/raw-window-handle-0.6.0"
+    },
+    {
+      "id": "v0.6.2",
+      "path": "../../../corpus/raw-window-handle-0.6.2"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,12 @@
+{
+  "crate": "crossbeam-utils",
+  "findings": [],
+  "lock": "62049d70cfcbdebb33332cebd5e52b85702ceed0d4ca505bb048a67c87110bfd",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.8.7",
+    "0.8.21"
+  ]
+}

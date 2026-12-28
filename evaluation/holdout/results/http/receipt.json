@@ -1,0 +1,12 @@
+{
+  "crate": "http",
+  "findings": [],
+  "lock": "c9789b9830f861be5d867624a848e440dd8a23bdd29b3ae448fbd330d0d8cee5",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.4.0"
+  ]
+}

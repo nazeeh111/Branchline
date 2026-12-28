@@ -1,0 +1,14 @@
+{
+  "package": "tinyvec",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/tinyvec-1.0.0"
+    },
+    {
+      "id": "v1.10.0",
+      "path": "../../../corpus/tinyvec-1.10.0"
+    }
+  ],
+  "schema": 1
+}

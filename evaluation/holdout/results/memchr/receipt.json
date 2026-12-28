@@ -1,0 +1,69 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v2.3.0 -> v2.7.6 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 6,
+  "comparisons": {
+    "regressed": 3
+  },
+  "crate": "memchr",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/memchr.rs:287-287",
+        "before": "src/iter.rs:34-40",
+        "rule": "reference-clone",
+        "symbol": "api::Memchr"
+      },
+      "path": "witnesses/0000"
+    },
+    {
+      "causes": [],
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/memchr.rs:363-363",
+        "before": "src/iter.rs:72-79",
+        "rule": "reference-clone",
+        "symbol": "api::Memchr2"
+      },
+      "path": "witnesses/0001"
+    },
+    {
+      "causes": [],
+      "client": "d002-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/memchr.rs:431-431",
+        "before": "src/iter.rs:119-127",
+        "rule": "reference-clone",
+        "symbol": "api::Memchr3"
+      },
+      "path": "witnesses/0002"
+    }
+  ],
+  "lock": "6d3740e9bba4dd6daf07ee03befac08291b71d4412755dad946896039df53405",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 3,
+  "report": "dab12c400387147f033b0a2fbbc3b384600a8e066163f3ec187885c3bef7bdb5",
+  "skipped": 0,
+  "versions": [
+    "2.3.0",
+    "2.7.6"
+  ]
+}

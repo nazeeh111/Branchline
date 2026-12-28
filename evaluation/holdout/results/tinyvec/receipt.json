@@ -1,0 +1,12 @@
+{
+  "crate": "tinyvec",
+  "findings": [],
+  "lock": "7fa82d1d8066f17bfedab4fd1d9b62984648dea56fdfe162664af6e0d3c70c54",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.10.0"
+  ]
+}

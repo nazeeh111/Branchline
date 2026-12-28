@@ -1,0 +1,14 @@
+{
+  "package": "encoding_rs",
+  "revisions": [
+    {
+      "id": "v0.8.23",
+      "path": "../../../corpus/encoding_rs-0.8.23"
+    },
+    {
+      "id": "v0.8.35",
+      "path": "../../../corpus/encoding_rs-0.8.35"
+    }
+  ],
+  "schema": 1
+}

@@ -12,6 +12,8 @@ Branchline is an experimental Rust compiler extension and local CLI. Stable Rust
 
 Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-source-compatibility-hazards-from-additive-changes) in bytes and once_cell. In each case, adding a trait implementation changed what an existing Rust program meant.
 
+[On 59 additional release pairs](evaluation/holdout/FINDINGS.md), the public v0.2.0 binary generated 17 failing programs across seven libraries. Every failure involved cloning a reference. Forty-eight pairs generated no program and one failed during discovery. [Inspect the full ledger](evaluation/holdout/RESULTS.md).
+
 A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with v0.2.0.
 
 ## Start from your own crates

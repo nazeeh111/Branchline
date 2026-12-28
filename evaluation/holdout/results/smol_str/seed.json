@@ -1,0 +1,14 @@
+{
+  "package": "smol_str",
+  "revisions": [
+    {
+      "id": "v0.3.2",
+      "path": "../../../corpus/smol_str-0.3.2"
+    },
+    {
+      "id": "v0.3.4",
+      "path": "../../../corpus/smol_str-0.3.4"
+    }
+  ],
+  "schema": 1
+}

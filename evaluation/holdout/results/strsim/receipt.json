@@ -1,0 +1,12 @@
+{
+  "crate": "strsim",
+  "findings": [],
+  "lock": "2d26cc4597b09f78e596e6313341ba7dba61730dd7cd75a892af671bf447de24",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.11.0",
+    "0.11.1"
+  ]
+}

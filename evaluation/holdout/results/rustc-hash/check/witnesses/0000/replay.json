@@ -1,0 +1,29 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&FxSeededState`, found `FxSeededState`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 69,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

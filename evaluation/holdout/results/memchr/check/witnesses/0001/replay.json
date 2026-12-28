@@ -1,0 +1,29 @@
+{
+  "path": "witnesses/0001",
+  "query": 1,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&Memchr2<'_>`, found `Memchr2<'_>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 75,
+    "query": 1
+  },
+  "before": 14,
+  "after": 15,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

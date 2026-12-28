@@ -1,0 +1,14 @@
+{
+  "package": "toml_datetime",
+  "revisions": [
+    {
+      "id": "v0.7.0",
+      "path": "../../../corpus/toml_datetime-0.7.0"
+    },
+    {
+      "id": "v0.7.3",
+      "path": "../../../corpus/toml_datetime-0.7.3"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,14 @@
+{
+  "package": "pin-project-lite",
+  "revisions": [
+    {
+      "id": "v0.2.5",
+      "path": "../../../corpus/pin-project-lite-0.2.5"
+    },
+    {
+      "id": "v0.2.6",
+      "path": "../../../corpus/pin-project-lite-0.2.6"
+    }
+  ],
+  "schema": 1
+}

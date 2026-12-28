@@ -1,0 +1,14 @@
+{
+  "package": "unicode-ident",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/unicode-ident-1.0.0"
+    },
+    {
+      "id": "v1.0.22",
+      "path": "../../../corpus/unicode-ident-1.0.22"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,19 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "retained": 1
+  },
+  "crate": "bitflags",
+  "disagreements": 0,
+  "findings": [],
+  "lock": "5e2223252e90129d9e54080651be609f528d8f7f6082c0657b50302045f416c7",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "0286b1a15f43daf3584369bfb2a0bd055c357112f68d245b9a04f5a9e9b38dcd",
+  "skipped": 0,
+  "versions": [
+    "2.0.0",
+    "2.10.0"
+  ]
+}

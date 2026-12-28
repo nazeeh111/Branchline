@@ -1,0 +1,12 @@
+{
+  "crate": "typenum",
+  "findings": [],
+  "lock": "9a4b3391f286f43c4082d60ebc506ea85425e5f0f675291505ae8dedd4a6312e",
+  "outcome": "unresolved",
+  "partial": true,
+  "probes": 0,
+  "versions": [
+    "1.12.0",
+    "1.19.0"
+  ]
+}

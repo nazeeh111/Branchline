@@ -1,0 +1,14 @@
+{
+  "package": "simd-adler32",
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../corpus/simd-adler32-0.3.0"
+    },
+    {
+      "id": "v0.3.8",
+      "path": "../../../corpus/simd-adler32-0.3.8"
+    }
+  ],
+  "schema": 1
+}

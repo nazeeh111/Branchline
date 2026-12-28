@@ -1,0 +1,14 @@
+{
+  "package": "fastrand",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/fastrand-2.0.0"
+    },
+    {
+      "id": "v2.3.0",
+      "path": "../../../corpus/fastrand-2.3.0"
+    }
+  ],
+  "schema": 1
+}

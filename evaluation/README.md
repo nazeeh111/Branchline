@@ -2,7 +2,7 @@
 
 Start with the [v0.2.0 measurements](results/scaling/README.md) for the three-way comparison with cargo-hack, batched Cargo and direct rustc. The [protocol](SCALING.md) gives a short smoke test and a full run. The [release guide](../releases/v0.2.0/README.md) describes the seven evidence archives and the offline verifier.
 
-Read the [historical cases](FINDINGS.md) for evidence on published libraries and generated client failures. Use Python 3.12+, Rust 1.82+, Cargo and cargo-hack. The control runs used cargo-hack 0.6.39. Work from a fresh checkout. The first command fetches the upstream tag and crates.io archives listed in [the corpus lock](corpus.lock.json), checks SHA-256 and package identities, and refuses to overwrite changed files. It accepts an archive cache with `--cache DIR`.
+Read the [held-out discovery study](holdout/FINDINGS.md) for the 59 new library pairs and the [historical cases](FINDINGS.md) for evidence on published libraries and generated client failures. Use Python 3.12+, Rust 1.82+, Cargo and cargo-hack. The control runs used cargo-hack 0.6.39. Work from a fresh checkout. The first command fetches the upstream tag and crates.io archives listed in [the corpus lock](corpus.lock.json), checks SHA-256 and package identities, and refuses to overwrite changed files. It accepts an archive cache with `--cache DIR`.
 
 ```sh
 python3 evaluation/fetch.py arrayvec

@@ -1,0 +1,56 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v2.0.0 -> v2.12.1 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 4,
+  "comparisons": {
+    "regressed": 2
+  },
+  "crate": "indexmap",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/map/iter.rs:223-223",
+        "before": "src/map/iter.rs:169-171",
+        "rule": "reference-clone",
+        "symbol": "api::map::IntoIter"
+      },
+      "path": "witnesses/0000"
+    },
+    {
+      "causes": [],
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/set/iter.rs:93-93",
+        "before": "src/set/iter.rs:96-98",
+        "rule": "reference-clone",
+        "symbol": "api::set::IntoIter"
+      },
+      "path": "witnesses/0001"
+    }
+  ],
+  "lock": "b2d7b45a70a61673e1526a8afb21945b96568a17983d9813934ea4cf184bb566",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 2,
+  "report": "08fa4d14600a65df45a4c7341b84223e00085b5b2b2a7cda0f804e0fb2347dac",
+  "skipped": 0,
+  "versions": [
+    "2.0.0",
+    "2.12.1"
+  ]
+}

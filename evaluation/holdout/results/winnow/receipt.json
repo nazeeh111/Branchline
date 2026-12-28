@@ -1,0 +1,43 @@
+{
+  "api": {
+    "exit": 100,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.7.0 -> v0.7.14 (assume minor change)",
+      "Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip",
+      "Summary semver requires new major version: 1 major and 0 minor checks failed"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "winnow",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/stream/range.rs:29-29",
+        "before": "src/stream/range.rs:30-33",
+        "rule": "reference-clone",
+        "symbol": "api::stream::Range"
+      },
+      "path": "witnesses/0000"
+    }
+  ],
+  "lock": "67725858c5f16dae6cf1b4bb13a626c4af85de136f1884a0b266737a9f225060",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "77746659873b7f83bf414f73bd902844ce574bcc64b6ad596bd06bb692ab8fc8",
+  "skipped": 0,
+  "versions": [
+    "0.7.0",
+    "0.7.14"
+  ]
+}

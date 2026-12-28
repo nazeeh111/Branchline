@@ -1,0 +1,14 @@
+{
+  "package": "libm",
+  "revisions": [
+    {
+      "id": "v0.2.2",
+      "path": "../../../corpus/libm-0.2.2"
+    },
+    {
+      "id": "v0.2.15",
+      "path": "../../../corpus/libm-0.2.15"
+    }
+  ],
+  "schema": 1
+}

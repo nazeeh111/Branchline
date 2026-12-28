@@ -1,0 +1,14 @@
+{
+  "package": "portable-atomic",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/portable-atomic-1.0.0"
+    },
+    {
+      "id": "v1.13.0",
+      "path": "../../../corpus/portable-atomic-1.13.0"
+    }
+  ],
+  "schema": 1
+}

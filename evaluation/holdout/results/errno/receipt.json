@@ -1,0 +1,12 @@
+{
+  "crate": "errno",
+  "findings": [],
+  "lock": "453b2fdb1bf20c5042a74ca3d25dbaf8402089d75b8074f34c39b7316f926a15",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.3.0",
+    "0.3.14"
+  ]
+}

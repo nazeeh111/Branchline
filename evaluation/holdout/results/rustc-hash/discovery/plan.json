@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "rustc-hash",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/rustc-hash-2.0.0"
+    },
+    {
+      "id": "v2.1.1",
+      "path": "../../../../corpus/rustc-hash-2.1.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::FxSeededState| { let _: &api::FxSeededState = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::FxSeededState",
+        "before": "src/seeded_state.rs:21-23",
+        "after": "src/seeded_state.rs:21-21"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "crate": "percent-encoding",
+  "findings": [],
+  "lock": "ee722cf40cbab677be10c725ab68f6e782d4998b7b96ad77c44f6e3b98d2ecef",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "2.2.0",
+    "2.3.2"
+  ]
+}

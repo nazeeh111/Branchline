@@ -1,0 +1,12 @@
+{
+  "crate": "proc-macro2",
+  "findings": [],
+  "lock": "616f78ef9d8330af660e3e57adc35862a3bd7b8624e62ee054a7a3c170632ab9",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.7",
+    "1.0.104"
+  ]
+}

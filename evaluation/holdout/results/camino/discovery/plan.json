@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "camino",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/camino-1.0.0"
+    },
+    {
+      "id": "v1.2.2",
+      "path": "../../../../corpus/camino-1.2.2"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-as-ref-inference",
+      "when": "true",
+      "body": "let _ = |value: api::Iter<'static>| { let _ = value.as_ref(); };",
+      "origin": {
+        "rule": "as-ref-inference",
+        "symbol": "api::Iter",
+        "before": "src/lib.rs:1357-1361",
+        "after": "src/lib.rs:1948-1953"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-as-ref-inference",
+      "support": "true",
+      "probes": [
+        "d000-as-ref-inference"
+      ]
+    }
+  ]
+}

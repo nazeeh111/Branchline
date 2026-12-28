@@ -1,0 +1,12 @@
+{
+  "crate": "smol_str",
+  "findings": [],
+  "lock": "9ed58324fa18c3c2d6c4eb2327aa2b03393829773abcc2e3b045e8eeeeea6b64",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.3.2",
+    "0.3.4"
+  ]
+}

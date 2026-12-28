@@ -1,0 +1,14 @@
+{
+  "package": "typenum",
+  "revisions": [
+    {
+      "id": "v1.12.0",
+      "path": "../../../corpus/typenum-1.12.0"
+    },
+    {
+      "id": "v1.19.0",
+      "path": "../../../corpus/typenum-1.19.0"
+    }
+  ],
+  "schema": 1
+}

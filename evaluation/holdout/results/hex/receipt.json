@@ -1,0 +1,12 @@
+{
+  "crate": "hex",
+  "findings": [],
+  "lock": "9e588170890f4b7ab862a204ede833a460cc867130017d37d3c8f23fed15c394",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.4.2",
+    "0.4.3"
+  ]
+}

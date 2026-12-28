@@ -1,0 +1,14 @@
+{
+  "package": "unicode-width",
+  "revisions": [
+    {
+      "id": "v0.2.0",
+      "path": "../../../corpus/unicode-width-0.2.0"
+    },
+    {
+      "id": "v0.2.2",
+      "path": "../../../corpus/unicode-width-0.2.2"
+    }
+  ],
+  "schema": 1
+}

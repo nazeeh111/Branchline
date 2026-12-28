@@ -1,0 +1,12 @@
+{
+  "crate": "num-integer",
+  "findings": [],
+  "lock": "c5d7f507fc9d2dd47b2fd2909602be6e277df386d7ad36679b2c55c01eed4e63",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.1.42",
+    "0.1.46"
+  ]
+}

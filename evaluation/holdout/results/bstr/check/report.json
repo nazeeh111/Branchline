@@ -1,0 +1,4688 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.12.1",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d001-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 37,
+          "attribution_error": null,
+          "before": 36,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 38,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 39,
+              "last": 853,
+              "restored": 40,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 73,
+            "file": "lib.rs",
+            "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 1
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 1,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d002-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 42,
+          "attribution_error": null,
+          "before": 41,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 43,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 44,
+              "last": 853,
+              "restored": 45,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 91,
+            "file": "lib.rs",
+            "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 2
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 2,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d003-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 47,
+          "attribution_error": null,
+          "before": 46,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 48,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 49,
+              "last": 853,
+              "restored": 50,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 87,
+            "file": "lib.rs",
+            "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 3
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0002",
+          "query": 3,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d004-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 52,
+          "attribution_error": null,
+          "before": 51,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 53,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 54,
+              "last": 853,
+              "restored": 55,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 101,
+            "file": "lib.rs",
+            "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 4
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0003",
+          "query": 4,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d005-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 57,
+          "attribution_error": null,
+          "before": 56,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 58,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 59,
+              "last": 853,
+              "restored": 60,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 89,
+            "file": "lib.rs",
+            "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 5
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0004",
+          "query": 5,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d006-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 62,
+          "attribution_error": null,
+          "before": 61,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 63,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 64,
+              "last": 853,
+              "restored": 65,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 91,
+            "file": "lib.rs",
+            "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 6
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0005",
+          "query": 6,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d007-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 67,
+          "attribution_error": null,
+          "before": 66,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 68,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 69,
+              "last": 853,
+              "restored": 70,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 105,
+            "file": "lib.rs",
+            "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 7
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0006",
+          "query": 7,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d008-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 72,
+          "attribution_error": null,
+          "before": 71,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 22010,
+                "start": 21827
+              },
+              "control": 73,
+              "edit": "remove impl Clone for Box < BStr >",
+              "file": "src/impls.rs",
+              "first": 847,
+              "intervention": 74,
+              "last": 853,
+              "restored": 75,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 103,
+            "file": "lib.rs",
+            "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 8
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0007",
+          "query": 8,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 18,
+    "builds": 18,
+    "cargo_checks": 60,
+    "classified": 18,
+    "direct": 0,
+    "projected": 18,
+    "regressions": 8,
+    "rustc_refinements": 16,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d001-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "2": 1
+        },
+        "id": "d002-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "3": 1
+        },
+        "id": "d003-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "4": 1
+        },
+        "id": "d004-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "5": 1
+        },
+        "id": "d005-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "6": 1
+        },
+        "id": "d006-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "7": 1
+        },
+        "id": "d007-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "8": 1
+        },
+        "id": "d008-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-reference-clone",
+          "probes": [
+            "d000-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d001-reference-clone",
+          "probes": [
+            "d001-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d002-reference-clone",
+          "probes": [
+            "d002-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d003-reference-clone",
+          "probes": [
+            "d003-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d004-reference-clone",
+          "probes": [
+            "d004-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d005-reference-clone",
+          "probes": [
+            "d005-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d006-reference-clone",
+          "probes": [
+            "d006-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d007-reference-clone",
+          "probes": [
+            "d007-reference-clone"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d008-reference-clone",
+          "probes": [
+            "d008-reference-clone"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "bstr",
+      "probes": [
+        {
+          "body": "let _ = |value: &api::BStr| { let _: &api::BStr = value.clone(); };",
+          "id": "d000-reference-clone",
+          "origin": {
+            "after": "src/impls.rs:848-853",
+            "before": "src/bstr.rs:34-36",
+            "rule": "reference-clone",
+            "symbol": "api::BStr"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::Fields<'static>| { let _: &api::Fields<'static> = value.clone(); };",
+          "id": "d001-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3369-3369",
+            "before": "src/ext_slice.rs:3311-3313",
+            "rule": "reference-clone",
+            "symbol": "api::Fields"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::FieldsWith<'static, u32>| { let _: &api::FieldsWith<'static, u32> = value.clone(); };",
+          "id": "d002-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3400-3400",
+            "before": "src/ext_slice.rs:3342-3346",
+            "rule": "reference-clone",
+            "symbol": "api::FieldsWith"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::Find<'static, 'static>| { let _: &api::Find<'static, 'static> = value.clone(); };",
+          "id": "d003-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3249-3249",
+            "before": "src/ext_slice.rs:3191-3195",
+            "rule": "reference-clone",
+            "symbol": "api::Find"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::FindReverse<'static, 'static>| { let _: &api::FindReverse<'static, 'static> = value.clone(); };",
+          "id": "d004-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3277-3277",
+            "before": "src/ext_slice.rs:3219-3223",
+            "rule": "reference-clone",
+            "symbol": "api::FindReverse"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::Split<'static, 'static>| { let _: &api::Split<'static, 'static> = value.clone(); };",
+          "id": "d005-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3445-3445",
+            "before": "src/ext_slice.rs:3387-3397",
+            "rule": "reference-clone",
+            "symbol": "api::Split"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::SplitN<'static, 'static>| { let _: &api::SplitN<'static, 'static> = value.clone(); };",
+          "id": "d006-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3558-3558",
+            "before": "src/ext_slice.rs:3500-3504",
+            "rule": "reference-clone",
+            "symbol": "api::SplitN"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::SplitNReverse<'static, 'static>| { let _: &api::SplitNReverse<'static, 'static> = value.clone(); };",
+          "id": "d007-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3597-3597",
+            "before": "src/ext_slice.rs:3539-3543",
+            "rule": "reference-clone",
+            "symbol": "api::SplitNReverse"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &api::SplitReverse<'static, 'static>| { let _: &api::SplitReverse<'static, 'static> = value.clone(); };",
+          "id": "d008-reference-clone",
+          "origin": {
+            "after": "src/ext_slice.rs:3501-3501",
+            "before": "src/ext_slice.rs:3443-3453",
+            "rule": "reference-clone",
+            "symbol": "api::SplitReverse"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.0.0",
+          "path": "../../../../corpus/bstr-1.0.0"
+        },
+        {
+          "id": "v1.12.1",
+          "path": "../../../../corpus/bstr-1.12.1"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::BStr| { let _: &api::BStr = value.clone(); };",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::Fields<'static>| { let _: &api::Fields<'static> = value.clone(); };",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "d002-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::FieldsWith<'static, u32>| { let _: &api::FieldsWith<'static, u32> = value.clone(); };",
+        "id": 2
+      },
+      {
+        "aliases": [
+          "d003-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::Find<'static, 'static>| { let _: &api::Find<'static, 'static> = value.clone(); };",
+        "id": 3
+      },
+      {
+        "aliases": [
+          "d004-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::FindReverse<'static, 'static>| { let _: &api::FindReverse<'static, 'static> = value.clone(); };",
+        "id": 4
+      },
+      {
+        "aliases": [
+          "d005-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::Split<'static, 'static>| { let _: &api::Split<'static, 'static> = value.clone(); };",
+        "id": 5
+      },
+      {
+        "aliases": [
+          "d006-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::SplitN<'static, 'static>| { let _: &api::SplitN<'static, 'static> = value.clone(); };",
+        "id": 6
+      },
+      {
+        "aliases": [
+          "d007-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::SplitNReverse<'static, 'static>| { let _: &api::SplitNReverse<'static, 'static> = value.clone(); };",
+        "id": 7
+      },
+      {
+        "aliases": [
+          "d008-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::SplitReverse<'static, 'static>| { let _: &api::SplitReverse<'static, 'static> = value.clone(); };",
+        "id": 8
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/bstr-1.0.0",
+      "../../../../corpus/bstr-1.12.1"
+    ]
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 620,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 1
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 11,
+          "message": "mismatched types",
+          "query": 2
+        },
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 15,
+          "message": "mismatched types",
+          "query": 3
+        },
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 19,
+          "message": "mismatched types",
+          "query": 4
+        },
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 23,
+          "message": "mismatched types",
+          "query": 5
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 27,
+          "message": "mismatched types",
+          "query": 6
+        },
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 31,
+          "message": "mismatched types",
+          "query": 7
+        },
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 35,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 1
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 2
+        },
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 11,
+          "message": "mismatched types",
+          "query": 3
+        },
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 15,
+          "message": "mismatched types",
+          "query": 4
+        },
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 19,
+          "message": "mismatched types",
+          "query": 5
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 23,
+          "message": "mismatched types",
+          "query": 6
+        },
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 27,
+          "message": "mismatched types",
+          "query": 7
+        },
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 31,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 2,
+      "items": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 1
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 2
+        },
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 11,
+          "message": "mismatched types",
+          "query": 3
+        },
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 15,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 3,
+      "items": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 1
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 4,
+      "items": [
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 5,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 6,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 3
+        },
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 7,
+      "items": [
+        3,
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 8,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 9,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 5
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 6
+        },
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 11,
+          "message": "mismatched types",
+          "query": 7
+        },
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 15,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 10,
+      "items": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 5
+        },
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 11,
+      "items": [
+        5,
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 12,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 13,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 7
+        },
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 7,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 14,
+      "items": [
+        7,
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 15,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 16,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 45,
+      "id": 17,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 18,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 19,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 20,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 21,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 22,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 23,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 24,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 25,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 26,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 27,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 28,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 120,
+      "id": 29,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 30,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 120,
+      "id": 31,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 120,
+      "id": 32,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 33,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 34,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 35,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 36,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 37,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 845,
+      "id": 38,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 39,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 73,
+          "file": "lib.rs",
+          "label": "expected `&Fields<'_>`, found `Fields<'_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 40,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 41,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 42,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 802,
+      "id": 43,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 44,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&FieldsWith<'_, u32>`, found `FieldsWith<'_, u32>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 45,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 46,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 47,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 48,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 49,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 3,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 87,
+          "file": "lib.rs",
+          "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 3
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 50,
+      "items": [
+        3
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 108,
+      "id": 51,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 52,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 53,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 54,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 4,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 101,
+          "file": "lib.rs",
+          "label": "expected `&FindReverse<'_, '_>`, found `FindReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 4
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 55,
+      "items": [
+        4
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 56,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 57,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 58,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 59,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 5,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 89,
+          "file": "lib.rs",
+          "label": "expected `&Split<'_, '_>`, found `Split<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 5
+        }
+      ],
+      "elapsed_ms": 860,
+      "id": 60,
+      "items": [
+        5
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 678,
+      "id": 61,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 62,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 63,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 64,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 6,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 91,
+          "file": "lib.rs",
+          "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 6
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 65,
+      "items": [
+        6
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 66,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 67,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 68,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 69,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 7,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 105,
+          "file": "lib.rs",
+          "label": "expected `&SplitNReverse<'_, '_>`, found `SplitNReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 7
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 70,
+      "items": [
+        7
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 71,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 72,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 73,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 74,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 8,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 103,
+          "file": "lib.rs",
+          "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 8
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 75,
+      "items": [
+        8
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 18,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 19,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 20,
+        "target": 0
+      },
+      {
+        "client": 3,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 21,
+        "target": 0
+      },
+      {
+        "client": 4,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 22,
+        "target": 0
+      },
+      {
+        "client": 5,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 23,
+        "target": 0
+      },
+      {
+        "client": 6,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 24,
+        "target": 0
+      },
+      {
+        "client": 7,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 25,
+        "target": 0
+      },
+      {
+        "client": 8,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 26,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 27,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 28,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 29,
+        "target": 0
+      },
+      {
+        "client": 3,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 30,
+        "target": 0
+      },
+      {
+        "client": 4,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 31,
+        "target": 0
+      },
+      {
+        "client": 5,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 32,
+        "target": 0
+      },
+      {
+        "client": 6,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 33,
+        "target": 0
+      },
+      {
+        "client": 7,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 34,
+        "target": 0
+      },
+      {
+        "client": 8,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 35,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 3,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 3,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 4,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 4,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 5,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 5,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 6,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 6,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 7,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 7,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 8,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 8,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 17,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 5,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 6,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 3,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 3,
+            "run": 8,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 4,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 4,
+            "run": 9,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 5,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 5,
+            "run": 12,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 6,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 6,
+            "run": 13,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 7,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 7,
+            "run": 15,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 8,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 8,
+            "run": 16,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

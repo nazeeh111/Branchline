@@ -1,0 +1,14 @@
+{
+  "package": "crc32fast",
+  "revisions": [
+    {
+      "id": "v1.2.1",
+      "path": "../../../corpus/crc32fast-1.2.1"
+    },
+    {
+      "id": "v1.5.0",
+      "path": "../../../corpus/crc32fast-1.5.0"
+    }
+  ],
+  "schema": 1
+}

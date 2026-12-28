@@ -1,0 +1,12 @@
+{
+  "crate": "uuid",
+  "findings": [],
+  "lock": "817f6dd5df8e30c00f6bf9b3f1d19732b531f96d18bfeae1f5c95a456539db36",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.19.0"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "num-traits",
+  "revisions": [
+    {
+      "id": "v0.2.11",
+      "path": "../../../corpus/num-traits-0.2.11"
+    },
+    {
+      "id": "v0.2.19",
+      "path": "../../../corpus/num-traits-0.2.19"
+    }
+  ],
+  "schema": 1
+}

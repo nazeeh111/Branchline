@@ -1,0 +1,14 @@
+{
+  "package": "indexmap",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/indexmap-2.0.0"
+    },
+    {
+      "id": "v2.12.1",
+      "path": "../../../corpus/indexmap-2.12.1"
+    }
+  ],
+  "schema": 1
+}

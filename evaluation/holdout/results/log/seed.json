@@ -1,0 +1,14 @@
+{
+  "package": "log",
+  "revisions": [
+    {
+      "id": "v0.4.11",
+      "path": "../../../corpus/log-0.4.11"
+    },
+    {
+      "id": "v0.4.29",
+      "path": "../../../corpus/log-0.4.29"
+    }
+  ],
+  "schema": 1
+}

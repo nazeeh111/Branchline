@@ -1,0 +1,43 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v2.0.0 -> v2.1.1 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "rustc-hash",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [],
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/seeded_state.rs:21-21",
+        "before": "src/seeded_state.rs:21-23",
+        "rule": "reference-clone",
+        "symbol": "api::FxSeededState"
+      },
+      "path": "witnesses/0000"
+    }
+  ],
+  "lock": "9b30d5bdf5578879e0625111b48c98a766a547ee1b7f96e867316b68087a553d",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "e43b84f089ae811f5108172537bc7acb1a3d6428b7cb77d71c8f70f9eefe8d7f",
+  "skipped": 0,
+  "versions": [
+    "2.0.0",
+    "2.1.1"
+  ]
+}

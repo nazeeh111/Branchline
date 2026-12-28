@@ -1,0 +1,14 @@
+{
+  "package": "uuid",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/uuid-1.0.0"
+    },
+    {
+      "id": "v1.19.0",
+      "path": "../../../corpus/uuid-1.19.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,14 @@
+{
+  "contexts": [
+    {
+      "features": [],
+      "guard": "true",
+      "unresolved": "recursion limit exceeded at line 1 column 139096"
+    }
+  ],
+  "partial": true,
+  "probes": 0,
+  "schema": "branchline-discovery/1",
+  "speculative_shadow_probes": false,
+  "unvisited_assignments": 0
+}

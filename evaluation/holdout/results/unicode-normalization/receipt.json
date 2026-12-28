@@ -1,0 +1,12 @@
+{
+  "crate": "unicode-normalization",
+  "findings": [],
+  "lock": "89a8a00d49a676d1132431147baaa75c128cf9f8d265c0edc4b055e00efcff66",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.1.12",
+    "0.1.25"
+  ]
+}

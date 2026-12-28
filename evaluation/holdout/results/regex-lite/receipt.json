@@ -1,0 +1,12 @@
+{
+  "crate": "regex-lite",
+  "findings": [],
+  "lock": "6ecc3f9574f26d67ad3b6724e2881c8cb3bb8681b97ca2c2e5d70841f43210a7",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.1.0",
+    "0.1.8"
+  ]
+}

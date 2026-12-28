@@ -1,0 +1,14 @@
+{
+  "package": "unicode-normalization",
+  "revisions": [
+    {
+      "id": "v0.1.12",
+      "path": "../../../corpus/unicode-normalization-0.1.12"
+    },
+    {
+      "id": "v0.1.25",
+      "path": "../../../corpus/unicode-normalization-0.1.25"
+    }
+  ],
+  "schema": 1
+}

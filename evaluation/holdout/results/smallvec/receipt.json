@@ -1,0 +1,19 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "retained": 1
+  },
+  "crate": "smallvec",
+  "disagreements": 0,
+  "findings": [],
+  "lock": "0d7be8736516af5ea53245c8e248c8d20a67d465dd5a0926380d6ac5a13bc974",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 1,
+  "report": "6cd56e3a1443df4919fa5f8cf10147b5774f954077419f6c52abe3a96f34f00f",
+  "skipped": 0,
+  "versions": [
+    "1.2.0",
+    "1.15.1"
+  ]
+}

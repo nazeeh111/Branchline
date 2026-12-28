@@ -1,0 +1,12 @@
+{
+  "crate": "pin-project-lite",
+  "findings": [],
+  "lock": "eb49c49c0bada8c9526a487660426b16726459714cdb73a0a4aa92f142b0f179",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.2.5",
+    "0.2.6"
+  ]
+}

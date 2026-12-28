@@ -1,0 +1,12 @@
+{
+  "crate": "rand_core",
+  "findings": [],
+  "lock": "81d42436fae2b93ee96cee8e8bcb6583644093bda1636fcb7813b49ca9ac6194",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.9.0",
+    "0.9.3"
+  ]
+}

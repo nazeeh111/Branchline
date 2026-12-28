@@ -1,0 +1,135 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v1.0.0 -> v1.12.1 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 18,
+  "comparisons": {
+    "regressed": 8,
+    "retained": 1
+  },
+  "crate": "bstr",
+  "disagreements": 0,
+  "findings": [
+    {
+      "causes": [],
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3369-3369",
+        "before": "src/ext_slice.rs:3311-3313",
+        "rule": "reference-clone",
+        "symbol": "api::Fields"
+      },
+      "path": "witnesses/0000"
+    },
+    {
+      "causes": [],
+      "client": "d002-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3400-3400",
+        "before": "src/ext_slice.rs:3342-3346",
+        "rule": "reference-clone",
+        "symbol": "api::FieldsWith"
+      },
+      "path": "witnesses/0001"
+    },
+    {
+      "causes": [],
+      "client": "d003-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3249-3249",
+        "before": "src/ext_slice.rs:3191-3195",
+        "rule": "reference-clone",
+        "symbol": "api::Find"
+      },
+      "path": "witnesses/0002"
+    },
+    {
+      "causes": [],
+      "client": "d004-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3277-3277",
+        "before": "src/ext_slice.rs:3219-3223",
+        "rule": "reference-clone",
+        "symbol": "api::FindReverse"
+      },
+      "path": "witnesses/0003"
+    },
+    {
+      "causes": [],
+      "client": "d005-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3445-3445",
+        "before": "src/ext_slice.rs:3387-3397",
+        "rule": "reference-clone",
+        "symbol": "api::Split"
+      },
+      "path": "witnesses/0004"
+    },
+    {
+      "causes": [],
+      "client": "d006-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3558-3558",
+        "before": "src/ext_slice.rs:3500-3504",
+        "rule": "reference-clone",
+        "symbol": "api::SplitN"
+      },
+      "path": "witnesses/0005"
+    },
+    {
+      "causes": [],
+      "client": "d007-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3597-3597",
+        "before": "src/ext_slice.rs:3539-3543",
+        "rule": "reference-clone",
+        "symbol": "api::SplitNReverse"
+      },
+      "path": "witnesses/0006"
+    },
+    {
+      "causes": [],
+      "client": "d008-reference-clone",
+      "code": "E0308",
+      "minimal": true,
+      "origin": {
+        "after": "src/ext_slice.rs:3501-3501",
+        "before": "src/ext_slice.rs:3443-3453",
+        "rule": "reference-clone",
+        "symbol": "api::SplitReverse"
+      },
+      "path": "witnesses/0007"
+    }
+  ],
+  "lock": "a4af691fadb5997696f043e709eb17fea0dfd5366eccb847f1958687777049fd",
+  "outcome": "checked",
+  "partial": false,
+  "probes": 9,
+  "report": "206c9341e6b777e722bd2f961b71e8b8fd1299be004f8df6b3638901de5b8ccd",
+  "skipped": 0,
+  "versions": [
+    "1.0.0",
+    "1.12.1"
+  ]
+}

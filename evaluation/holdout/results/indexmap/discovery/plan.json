@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "package": "indexmap",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/indexmap-2.0.0"
+    },
+    {
+      "id": "v2.12.1",
+      "path": "../../../../corpus/indexmap-2.12.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::map::IntoIter<u32, u32>| { let _: &api::map::IntoIter<u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::map::IntoIter",
+        "before": "src/map/iter.rs:169-171",
+        "after": "src/map/iter.rs:223-223"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::set::IntoIter<u32>| { let _: &api::set::IntoIter<u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::set::IntoIter",
+        "before": "src/set/iter.rs:96-98",
+        "after": "src/set/iter.rs:93-93"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    }
+  ]
+}

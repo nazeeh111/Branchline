@@ -1,0 +1,10 @@
+{
+  "exit": 100,
+  "release_type": "minor",
+  "summary": [
+    "Checking <unknown> v0.7.0 -> v0.7.14 (assume minor change)",
+    "Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip",
+    "Summary semver requires new major version: 1 major and 0 minor checks failed"
+  ],
+  "tool": "cargo-semver-checks 0.52.0"
+}

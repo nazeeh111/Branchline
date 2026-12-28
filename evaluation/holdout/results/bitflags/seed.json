@@ -1,0 +1,14 @@
+{
+  "package": "bitflags",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/bitflags-2.0.0"
+    },
+    {
+      "id": "v2.10.0",
+      "path": "../../../corpus/bitflags-2.10.0"
+    }
+  ],
+  "schema": 1
+}

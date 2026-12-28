@@ -1,0 +1,12 @@
+{
+  "crate": "arrayref",
+  "findings": [],
+  "lock": "2c0033ade89ef9838ddfc241a48c4f8c2d537120d3979feb07e8d6be9415acf0",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.3.6",
+    "0.3.9"
+  ]
+}

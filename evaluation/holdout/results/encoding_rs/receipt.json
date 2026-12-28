@@ -1,0 +1,12 @@
+{
+  "crate": "encoding_rs",
+  "findings": [],
+  "lock": "109857d574eed52e8e1349e46bee0179184e50aca9cc204fcb8f93361d5e0b20",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.8.23",
+    "0.8.35"
+  ]
+}

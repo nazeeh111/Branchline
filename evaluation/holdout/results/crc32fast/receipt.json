@@ -1,0 +1,12 @@
+{
+  "crate": "crc32fast",
+  "findings": [],
+  "lock": "46ef43dd2613dc2dc9b25c2ef6084a52c5b597c950f592471a506b5dd1a330da",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.2.1",
+    "1.5.0"
+  ]
+}

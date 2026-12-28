@@ -69,7 +69,9 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/report.cjs run run/screens
       - name: Verify archived observations and benchmark denominators
         if: matrix.rust == 'stable' && runner.os == 'Linux'
-        run: python3 evaluation/qualify.py
+        run: |
+          python3 evaluation/qualify.py
+          python3 evaluation/holdout/summary.py
       - name: Preserve the demo evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

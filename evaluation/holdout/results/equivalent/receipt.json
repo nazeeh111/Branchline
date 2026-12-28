@@ -1,0 +1,12 @@
+{
+  "crate": "equivalent",
+  "findings": [],
+  "lock": "a1d58da34d7d01b6d4de4811b19b53205682065fa6409d057a33d2daa2a0046d",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.0.2"
+  ]
+}

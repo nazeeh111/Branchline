@@ -1,0 +1,12 @@
+{
+  "crate": "lock_api",
+  "findings": [],
+  "lock": "f994a620c835911ef31fa5ce59e2d1ad1b3cae64b9360dc65d7611fe3b406564",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.4.0",
+    "0.4.14"
+  ]
+}

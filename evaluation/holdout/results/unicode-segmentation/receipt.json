@@ -1,0 +1,12 @@
+{
+  "crate": "unicode-segmentation",
+  "findings": [],
+  "lock": "68839a7b0f8e2db888736f091d0a4d52ef7fed168fd85f31ea17aa7d5cd3fafb",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.7.0",
+    "1.12.0"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&IntoIter<u32, u32>`, found `IntoIter<u32, u32>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 89,
+    "query": 0
+  },
+  "before": 8,
+  "after": 9,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

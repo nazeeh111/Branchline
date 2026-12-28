@@ -1,0 +1,12 @@
+{
+  "crate": "toml_datetime",
+  "findings": [],
+  "lock": "e570453184b3bc03ad4be883ecd4a808657c67c775f54f63f1bda11ed5302070",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.7.0",
+    "0.7.3"
+  ]
+}

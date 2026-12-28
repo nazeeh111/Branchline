@@ -1,0 +1,14 @@
+{
+  "package": "crossbeam-utils",
+  "revisions": [
+    {
+      "id": "v0.8.7",
+      "path": "../../../corpus/crossbeam-utils-0.8.7"
+    },
+    {
+      "id": "v0.8.21",
+      "path": "../../../corpus/crossbeam-utils-0.8.21"
+    }
+  ],
+  "schema": 1
+}

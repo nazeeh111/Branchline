@@ -1,0 +1,14 @@
+{
+  "package": "hashbrown",
+  "revisions": [
+    {
+      "id": "v0.16.0",
+      "path": "../../../corpus/hashbrown-0.16.0"
+    },
+    {
+      "id": "v0.16.1",
+      "path": "../../../corpus/hashbrown-0.16.1"
+    }
+  ],
+  "schema": 1
+}

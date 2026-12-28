@@ -1,0 +1,78 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&Range`, found `Range`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 69,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/combinator/expression.rs",
+      "first": 432,
+      "last": 437,
+      "edit": "remove impl Clone for Prefix < I , O , E >",
+      "candidate_range": {
+        "start": 14970,
+        "end": 15102
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 6,
+      "intervention": 7,
+      "restored": 8,
+      "verified": false
+    },
+    {
+      "file": "src/combinator/expression.rs",
+      "first": 457,
+      "last": 462,
+      "edit": "remove impl Clone for Postfix < I , O , E >",
+      "candidate_range": {
+        "start": 15639,
+        "end": 15773
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 9,
+      "intervention": 10,
+      "restored": 11,
+      "verified": false
+    },
+    {
+      "file": "src/combinator/expression.rs",
+      "first": 512,
+      "last": 521,
+      "edit": "remove impl Clone for Infix < I , O , E >",
+      "candidate_range": {
+        "start": 17203,
+        "end": 17504
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 12,
+      "intervention": 13,
+      "restored": 14,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

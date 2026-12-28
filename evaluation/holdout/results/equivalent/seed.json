@@ -1,0 +1,14 @@
+{
+  "package": "equivalent",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/equivalent-1.0.0"
+    },
+    {
+      "id": "v1.0.2",
+      "path": "../../../corpus/equivalent-1.0.2"
+    }
+  ],
+  "schema": 1
+}

@@ -1,5 +1,7 @@
 # Held-out discovery protocol
 
+[Read the findings](FINDINGS.md) · [Inspect all 62 selections](RESULTS.md) · [Check the run and record hashes](runs.json)
+
 **Question.** Can the already published [v0.2.0 program](https://github.com/nazeeh111/Branchline/releases/tag/v0.2.0) synthesize a passing client that becomes a compiler error on a new library pair? The names, versions, compiler, decision rule and limits were fixed before inspecting the discovery outputs. This is a targeted convenience sample of libraries. It cannot estimate how often Rust projects break.
 
 ## Selection
@@ -17,3 +19,18 @@
 - Keep the new measurements separate from timing results, development examples and evidence on unmodified third-party clients. The program synthesizes small Rust clients. A failing synthesized client does not demonstrate disruption to users of that library.
 
 Only run these checks on infrastructure suitable for third-party Rust builds. Cargo build scripts and procedural macros can run arbitrary code. The hosted jobs use read-only repository permissions with no persisted checkout credentials.
+
+## Verify or rerun
+
+From the repository root, `python3 evaluation/holdout/summary.py` checks the complete saved ledger and its hashes. No Rust installation or network connection is needed. The [frozen graph run](https://github.com/nazeeh111/Branchline/actions/runs/52302809472) produced [59 pair locks](locks). The [study run](https://github.com/nazeeh111/Branchline/actions/runs/52306776088) retained the plain-text reports and Cargo witnesses. The committed record hashes cover these text files. Rendered HTML, SARIF and Markdown are omitted from the portable records.
+
+For a fresh run use Linux x86-64, Python 3.12+, rustup, the verified v0.2.0 Linux binary, Rust 1.94.0, nightly-2026-09-01 and cargo-semver-checks 0.52.0. The [workflow](../../.github/workflows/holdout.yml) shows the exact installation and checksum steps. Choose a new output directory.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.94.0
+python3 evaluation/holdout/dependencies.py
+python3 evaluation/holdout/study.py work/new-panel --binary /path/to/branchline
+python3 evaluation/holdout/study.py work/new-panel
+```
+
+Append `--case memchr` to both study commands to limit the run to one pair. The first study command downloads the pinned sources, builds a private directory of allowed dependencies, runs offline discovery and compilation, and replays confirmed witnesses and interventions with the independent checker. The second verifies the resulting records without executing them. Use the same directory when relocating plans and reports relative to the corpus. Hashes include relative paths. Read the evidence before running any restored third-party project.

@@ -1,0 +1,12 @@
+{
+  "crate": "unicode-ident",
+  "findings": [],
+  "lock": "62157f69d362803173767fb0facc26a06fc94eeb9ab0b362d77a0cdd0f0ac5f8",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.0.22"
+  ]
+}

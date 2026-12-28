@@ -1,0 +1,14 @@
+{
+  "package": "camino",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/camino-1.0.0"
+    },
+    {
+      "id": "v1.2.2",
+      "path": "../../../corpus/camino-1.2.2"
+    }
+  ],
+  "schema": 1
+}

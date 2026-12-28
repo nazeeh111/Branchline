@@ -1,0 +1,12 @@
+{
+  "crate": "simd-adler32",
+  "findings": [],
+  "lock": "b996d24d963ce2a4ca1cec23cdf7674657fc26a8280fa9c92a5304eed6b48aa0",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "0.3.0",
+    "0.3.8"
+  ]
+}

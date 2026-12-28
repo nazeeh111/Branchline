@@ -1,0 +1,14 @@
+{
+  "package": "lazy_static",
+  "revisions": [
+    {
+      "id": "v1.1.1",
+      "path": "../../../corpus/lazy_static-1.1.1"
+    },
+    {
+      "id": "v1.5.0",
+      "path": "../../../corpus/lazy_static-1.5.0"
+    }
+  ],
+  "schema": 1
+}

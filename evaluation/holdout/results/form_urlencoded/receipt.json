@@ -1,0 +1,12 @@
+{
+  "crate": "form_urlencoded",
+  "findings": [],
+  "lock": "ca71d52dd7e84e81728fbaf3e6060326431070ba69986a4a014d715035e9ff96",
+  "outcome": "untested",
+  "partial": false,
+  "probes": 0,
+  "versions": [
+    "1.0.0",
+    "1.2.2"
+  ]
+}

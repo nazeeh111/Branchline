@@ -1,0 +1,14 @@
+{
+  "package": "proc-macro2",
+  "revisions": [
+    {
+      "id": "v1.0.7",
+      "path": "../../../corpus/proc-macro2-1.0.7"
+    },
+    {
+      "id": "v1.0.104",
+      "path": "../../../corpus/proc-macro2-1.0.104"
+    }
+  ],
+  "schema": 1
+}
