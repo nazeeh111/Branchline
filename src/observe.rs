@@ -224,7 +224,8 @@ pub fn analyze(
         .iter()
         .map(|w| ((w.client, w.target, w.revision), w))
         .collect();
-    let mut serial = rows.iter().map(|r| r.witnesses.len()).sum::<usize>();
+    // An unconfirmed ordinary replay also consumed a witness attempt.
+    let mut serial = runner.runs.iter().filter(|r| r.role == "replay").count() / 2;
     for (row, new) in rows
         .iter_mut()
         .zip(study.worlds.iter().filter(|w| w.revision != 0))
@@ -236,8 +237,9 @@ pub fn analyze(
                 change.note = Some("No remaining witness or check budget".into());
                 continue;
             }
+            let count = runner.runs.len();
             probe(f, runner, new, change, serial)?;
-            serial += 1;
+            serial += usize::from(runner.runs.len() != count);
         }
         row.observation = Some(data);
     }

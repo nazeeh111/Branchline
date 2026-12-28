@@ -118,6 +118,14 @@ def verify_sample(out, sample):
 def adversarial(out):
     path = out / "complete"
     report = json.loads((path / "report.json").read_text())
+    # A replay that did not confirm the projected error can legitimately
+    # consume a slot while leaving the original comparison unresolved.
+    attempt = json.loads((out / "unconfirmed/report.json").read_text())
+    attempt["mode"]["max_witnesses"] = 1
+    attempt["runs"] = deepcopy(report["runs"])
+    attempt["counts"]["cargo_checks"] = report["counts"]["cargo_checks"]
+    attempt["runs"][-1].update(status="unknown", diagnostics=[], detail="missing compiler output")
+    Proof(path, PLAN, attempt).verify(False)
     for change in (
         "plan",
         "demand",
@@ -132,6 +140,8 @@ def adversarial(out):
         "witness-budget",
         "refinement-mode",
         "unearned-reduction",
+        "unclaimed-replay",
+        "duplicate-pair",
     ):
         d = deepcopy(report)
         row = d["comparisons"][0]
@@ -159,6 +169,14 @@ def adversarial(out):
             d["mode"]["refine"] = False
         elif change == "unearned-reduction":
             row["witnesses"][0]["reductions"] = 1
+        elif change == "unclaimed-replay":
+            d = json.loads((out / "unconfirmed/report.json").read_text())
+            d["runs"] = deepcopy(report["runs"])
+            d["counts"]["cargo_checks"] = report["counts"]["cargo_checks"]
+        elif change == "duplicate-pair":
+            clone = deepcopy(row["witnesses"][0])
+            clone["path"] = "witnesses/0001"
+            row["witnesses"].append(clone)
         elif change == "quarantine":
             d["study"]["worlds"][1]["quarantined"] = 1
         try:

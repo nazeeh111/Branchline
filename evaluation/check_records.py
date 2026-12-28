@@ -91,6 +91,40 @@ def check_records(root, d, execute, *, strict=False):
             and not any(mode.get(k) for k in ("native_driver", "incremental", "profile_queries")),
             "refinement mode mismatch",
         )
+    # Charge every attempted pair, even one that did not reproduce and
+    # consequently has no witness. Require one owner per confirmed pair.
+    baseline = d["family"]["plan"]["revisions"][0]["id"]
+    attempts = {}
+    i = 0
+    while i < len(runs):
+        a = runs[i]
+        if a["role"] not in ("replay", "type-probe"):
+            i += 1
+            continue
+        require(i + 1 < len(runs), "truncated replay attempt")
+        b = runs[i + 1]
+        require(
+            b["role"] == a["role"]
+            and (a["role"] == "replay" or mode.get("observe_types"))
+            and a["revision"] == baseline
+            and b["revision"] != baseline
+            and all(a[k] == b[k] for k in ("client", "items", "local", "target", "requested")),
+            "inconsistent replay attempt",
+        )
+        attempts[i, i + 1] = (a["role"], len(attempts))
+        i += 2
+    require(len(attempts) <= mode["max_witnesses"], "exceeded witness budget including attempts")
+
+    def claim(w, role):
+        pair = (w["before"], w["after"])
+        require(pair in attempts, "unpaired or reused witness runs")
+        actual, number = attempts.pop(pair)
+        prefix = "observed-" if role == "type-probe" else ""
+        require(
+            actual == role and w["path"] == f"witnesses/{prefix}{number:04}",
+            "witness path does not identify its replay attempts",
+        )
+
     paths = set()
     for row in d["comparisons"]:
         for w in row["witnesses"]:
@@ -102,6 +136,7 @@ def check_records(root, d, execute, *, strict=False):
                 "invalid witness number or exceeded witness budget",
             )
             paths.add(path)
+            claim(w, "replay")
             require(not w.get("causes") or mode["attribute"], "intervention mode mismatch")
             witness_source(root, d, row, w, execute, strict)
         for delta in (row.get("observation") or {}).get("differences", []):
@@ -114,4 +149,5 @@ def check_records(root, d, execute, *, strict=False):
                     "exceeded generated witness budget",
                 )
                 paths.add(path)
+                claim(example, "type-probe")
     require(len(paths) <= mode["max_witnesses"], "exceeded total witness budget")
