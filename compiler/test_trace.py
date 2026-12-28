@@ -14,7 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
-from query_graph import check_all, crosscheck, read  # noqa: E402
+from query_graph import check_all, classify, crosscheck, read  # noqa: E402
 from verify import require, validate  # noqa: E402
 
 
@@ -47,6 +47,76 @@ def coverage(report, run, graph, node):
     return {client: len(masks) for client, masks in counts.items()}
 
 
+def check_pairs(folder, data, rows):
+    """Independently pair successful adjacent owners and inspect predecessor identities."""
+    lanes, totals, records = classify(folder, data)
+    if (folder / "loads.json").exists():
+        require(records == read(folder / "loads.json"), "changed per-load evidence")
+    rows_by_run = {row["run"]: row for row in rows}
+    matches = []
+    last = {}
+    for run in data["runs"]:
+        if run["role"] != "batch":
+            continue
+        old = last.get(run["lane"])
+        last[run["lane"]] = run
+        if run["status"] != "pass":
+            continue
+        row = rows_by_run[run["id"]]
+        require(
+            row["resolved"] == run["resolved"] and row["requested"] == run["requested"],
+            "wrong current features",
+        )
+        pair = row["previous"]
+        if old is None or old["status"] != "pass":
+            require(pair is None, "invented predecessor after a gap")
+            continue
+        current = read(location(folder, run["id"]))
+        previous = read(location(folder, old["id"]))
+        owners = []
+        for left in previous["roots"]:
+            for right in current["roots"]:
+                t = current["nodes"][right["typeck"]]
+                if (left["query"], previous["nodes"][left["typeck"]]["key"]) == (
+                    right["query"],
+                    t["key"],
+                ):
+                    owners.append(
+                        dict(
+                            item=left["query"],
+                            key=t["key"],
+                            previous_typeck=left["typeck"],
+                            typeck=right["typeck"],
+                            loaded=t["loaded"],
+                        )
+                    )
+                    if t["loaded"] and run["requested"] != old["requested"]:
+                        matches.append((old["id"], run["id"], right["query"], t["key"]))
+        require(
+            pair
+            == dict(
+                run=old["id"],
+                revision=old["revision"],
+                requested=old["requested"],
+                resolved=old["resolved"],
+                changed_request=old["requested"] != run["requested"],
+                changed_resolution=old["resolved"] != run["resolved"],
+                changed_revision=old["revision"] != run["revision"],
+                typeck_loads=sum(int(o["loaded"]) for o in owners),
+                matches=owners,
+            ),
+            "CLI changed an owner match",
+        )
+    require(
+        matches == [(r["previous"], r["current"], r["item"], r["key"]) for r in records]
+        and len(matches) == totals.get("features_load", 0) + totals.get("both_load", 0),
+        "wrong cross-feature load inventory",
+    )
+    if data["mode"].get("family_cache"):
+        require(lanes == 1 and matches and totals["unpaired_load"], "missing family examples")
+    print("TRACE_PAIRS", lanes, "lanes", len(records), "loads across requests", flush=True)
+
+
 def check_cli(binary, folder):
     data = read(folder / "report.json")
     proof = validate(folder, [], False)
@@ -63,6 +133,7 @@ def check_cli(binary, folder):
         [row["run"] for row in rows] == [r["id"] for r in data["runs"] if r.get("query_graph")],
         "CLI missed a compiler session",
     )
+    check_pairs(folder, data, rows)
     shared = loaded = 0
     sample = None
     for row in rows:
@@ -78,7 +149,9 @@ def check_cli(binary, folder):
         ids = sorted(set(representatives.values()) | {q["typeck"] for q in graph["roots"]})
         for j in ids:
             n = nodes[j]
-            answer = invoke(binary, folder, i, j)["batches"][0]["node"]
+            detail = invoke(binary, folder, i, j)["batches"][0]
+            require(detail["previous"] == row["previous"], "selecting an owner changed adjacency")
+            answer = detail["node"]
             expected = coverage(data, run, graph, n)
             require(
                 {r["client"]: r["count"] for r in answer["demand"]} == expected
@@ -114,6 +187,9 @@ def rejects(binary, folder):
             "identity",
             "duplicate",
             "load",
+            "lane",
+            "ordinary",
+            "mode",
         ):
             graph = read(location(folder, 0))
             report = read(folder / "report.json")
@@ -135,6 +211,12 @@ def rejects(binary, folder):
                 graph["roots"][1]["query"] = graph["roots"][0]["query"]
             elif kind == "load":
                 graph["nodes"][graph["roots"][0]["typeck"]]["loaded"] = True
+            elif kind == "lane":
+                report["runs"][0]["lane"] = 1
+            elif kind == "ordinary":
+                next(r for r in report["runs"] if r["role"] == "audit")["lane"] = 0
+            elif kind == "mode":
+                report["mode"]["family_cache"] = not report["mode"].get("family_cache", False)
             location(root, 0).write_text(json.dumps(graph))
             (root / "report.json").write_text(json.dumps(report))
             proc = subprocess.run([binary, "trace", root, "0", "--json"], capture_output=True)
@@ -144,7 +226,7 @@ def rejects(binary, folder):
             except (ValueError, KeyError, TypeError):
                 continue
             raise ValueError(f"verifier accepted {kind}")
-    print("Rejected nine altered graphs and bindings in both readers")
+    print("Rejected twelve altered graphs, lanes and bindings in both readers")
 
 
 def verify_export(folder):

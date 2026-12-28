@@ -5,10 +5,12 @@ import argparse
 import hashlib
 import json
 import subprocess
-from collections import Counter
+import sys
 from pathlib import Path
 
-from trace_study import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation"))
+from query_graph import classify  # noqa: E402
+from trace_study import (  # noqa: E402
     ROOT,
     check_all,
     check_sets,
@@ -21,7 +23,7 @@ from trace_study import (
     require,
     validate,
 )
-from verify import expression
+from verify import expression  # noqa: E402
 
 SCHEDULES = {
     "pulse": (120, 3),
@@ -59,80 +61,6 @@ def partition(report):
                 for ti in range(len(plan["targets"])):
                     require(((ci, ti, ri, m) in audit) == active, "lost assignment")
     return audit
-
-
-def classify(out, report):
-    prior = {}
-    keys = {}
-    effects = Counter()
-    evidence = []
-    family = report["mode"]["family_cache"]
-    for run in report["runs"]:
-        if run["role"] != "batch":
-            require(run["lane"] is None, "ordinary control entered a shared compiler directory")
-            continue
-        lane = run["lane"]
-        lane_input = (
-            (run["target"],)
-            if family
-            else (run["target"], tuple(run["requested"]), tuple(run["items"]))
-        )
-        require(lane == keys.setdefault(lane_input, len(keys)), "wrong cache partition")
-        previous = prior.pop(lane, None)
-        # A failed or unavailable session breaks the chain. Do not credit any
-        # later load to a particular input across that boundary.
-        if run["status"] != "pass":
-            continue
-        graph = read(out / "query-graphs" / (str(run["id"]) + ".json"))
-        roots = {}
-        for owner in graph["roots"]:
-            item = owner["query"]
-            node = graph["nodes"][owner["typeck"]]
-            roots[item] = node["key"]
-            if previous is None:
-                effects["unpaired_load" if node["loaded"] else "unpaired_compute"] += 1
-                continue
-            old, identities = previous
-            if identities.get(item) != node["key"]:
-                require(
-                    not node["loaded"],
-                    "cache loaded an owner absent from the previous successful batch",
-                )
-                effects["new_item"] += 1
-                continue
-            feature = run["requested"] != old["requested"]
-            revision = run["revision"] != old["revision"]
-            kind = (
-                "both"
-                if feature and revision
-                else "features"
-                if feature
-                else "revisions"
-                if revision
-                else "same"
-            )
-            loaded = node["loaded"]
-            effects[kind + ("_load" if loaded else "_compute")] += 1
-            if feature:
-                require(family, "changed request in a fixed lane")
-                if loaded:
-                    evidence.append(
-                        dict(
-                            previous=old["id"],
-                            current=run["id"],
-                            item=item,
-                            key=node["key"],
-                            before=old["requested"],
-                            after=run["requested"],
-                            revisions=[old["revision"], run["revision"]],
-                            typeck=owner["typeck"],
-                            guards=[
-                                a["guard"] for a in run["compiler_reads"] if a["query"] == item
-                            ],
-                        )
-                    )
-        prior[lane] = (run, roots)
-    return len(keys), dict(effects), evidence
 
 
 def test(name, mode, plan, out, binary, driver):
@@ -221,6 +149,7 @@ def test(name, mode, plan, out, binary, driver):
         audits=result["audits"],
         regressions=result["comparisons"]["regressed"],
         categories=categories,
+        different_resolutions=sum(t["resolved_before"] != t["resolved_after"] for t in transfers),
         report=digest(out / "report.json"),
         graph_loads=digest(out / "loads.json"),
         providers=digest(out / "providers.json"),

@@ -152,6 +152,57 @@ fn exact_partitions_replay_and_revision_lanes() {
 }
 
 #[test]
+fn family_cache_invalidates_trait_selection_after_a_feature_or_revision_change() {
+    let f = Fixture::new();
+    let initial = r#"
+        pub struct Label;
+        impl AsRef<str> for Label { fn as_ref(&self) -> &str { "label" } }
+    "#;
+    let added = r#"
+        #[cfg(feature = "extra")]
+        impl AsRef<[u8]> for Label { fn as_ref(&self) -> &[u8] { b"label" } }
+    "#;
+    fs::write(f.path("old/src/lib.rs"), initial).unwrap();
+    fs::write(f.path("new/src/lib.rs"), format!("{initial}{added}")).unwrap();
+    let plan = f.plan(json!({
+        "revisions":[{"id":"published","path":"old"},{"id":"added","path":"new"},{"id":"reverted","path":"old"}],
+        "features":["rich"],
+        "forward":{"extra":"rich"},
+        "probes":[
+            {"id":"infer","body":"let _ = api::Label.as_ref();"},
+            {"id":"annotate","body":"let _: &str = api::Label.as_ref();"}
+        ],
+        "consumers":[
+            {"id":"implicit","probes":["infer"]},
+            {"id":"explicit","probes":["annotate"]}
+        ]
+    }));
+    let result = f.run(&plan, "shared", 1, &["--family-cache", "--audit"]);
+    assert_eq!(result["mode"]["incremental"], true);
+    assert_eq!(result["mode"]["family_cache"], true);
+    assert_eq!(result["counts"]["audit_checks"], 12);
+    assert_eq!(result["counts"]["regressions"], 1);
+    assert_eq!(result["counts"]["unresolved_comparisons"], 0);
+    assert_eq!(result["study"]["disagreements"], 0);
+    let mut failures = 0;
+    for run in result["runs"].as_array().unwrap() {
+        if run["role"] == "batch" {
+            assert_eq!(run["lane"], 0);
+        } else {
+            assert!(run["lane"].is_null());
+        }
+        if run["role"] == "audit" && run["status"] == "fail" {
+            failures += 1;
+            assert_eq!(run["revision"], "added");
+            assert_eq!(run["requested"], json!(["extra"]));
+            assert_eq!(run["client"], 0);
+            assert_eq!(run["diagnostics"][0]["code"], "E0283");
+        }
+    }
+    assert_eq!(failures, 1);
+}
+
+#[test]
 fn unobservable_errors_missing_sdk_and_budget_are_never_green() {
     let f = Fixture::new();
     let plan = f.plan(

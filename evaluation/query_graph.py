@@ -97,7 +97,109 @@ def check_node_map(graph, run):
     return totals
 
 
+def check_lanes(report):
+    """Rebuild the private cache partition, including unsuccessful batches."""
+    mode = report["mode"]
+    family = mode.get("family_cache", False)
+    incremental = mode["incremental"]
+    require(
+        type(family) is bool
+        and type(incremental) is bool
+        and (not family or incremental)
+        and not (incremental and mode["direct"]),
+        "invalid compiler cache mode",
+    )
+    lanes = {}
+    for run in report["runs"]:
+        if not incremental or run["role"] != "batch":
+            require(run.get("lane") is None, "unexpected private compiler directory")
+            continue
+        key = (run["target"],)
+        if not family:
+            key += (tuple(run["requested"]), tuple(run["items"]))
+        require(
+            run.get("compiler_parent") is None
+            and type(run.get("lane")) is int
+            and run["lane"] == lanes.setdefault(key, len(lanes)),
+            "wrong compiler cache partition",
+        )
+    return len(lanes)
+
+
+def classify(out, report):
+    """Pair equal typeck keys only across consecutive successful batches in a lane."""
+    require(report["mode"].get("trace_queries"), "no query trace to pair")
+    prior = {}
+    lanes = check_lanes(report)
+    effects = Counter()
+    evidence = []
+    family = report["mode"].get("family_cache", False)
+    for run in report["runs"]:
+        if run["role"] != "batch":
+            continue
+        lane = run["lane"]
+        previous = prior.pop(lane, None)
+        # A failed or unavailable session breaks the chain. Do not credit any
+        # later load to a particular input across that boundary.
+        if run["status"] != "pass":
+            continue
+        graph = read(out / "query-graphs" / (str(run["id"]) + ".json"))
+        roots = {}
+        for owner in graph["roots"]:
+            item = owner["query"]
+            node = graph["nodes"][owner["typeck"]]
+            roots[item] = (node["key"], owner["typeck"])
+            if previous is None:
+                effects["unpaired_load" if node["loaded"] else "unpaired_compute"] += 1
+                continue
+            old, identities = previous
+            if item not in identities or identities[item][0] != node["key"]:
+                require(
+                    not node["loaded"],
+                    "cache loaded an owner absent from the previous successful batch",
+                )
+                effects["new_item"] += 1
+                continue
+            feature = run["requested"] != old["requested"]
+            revision = run["revision"] != old["revision"]
+            kind = (
+                "both"
+                if feature and revision
+                else "features"
+                if feature
+                else "revisions"
+                if revision
+                else "same"
+            )
+            loaded = node["loaded"]
+            effects[kind + ("_load" if loaded else "_compute")] += 1
+            if feature:
+                require(family, "changed request in a fixed lane")
+                if loaded:
+                    evidence.append(
+                        dict(
+                            previous=old["id"],
+                            current=run["id"],
+                            item=item,
+                            key=node["key"],
+                            before=old["requested"],
+                            after=run["requested"],
+                            resolved_before=old["resolved"],
+                            resolved_after=run["resolved"],
+                            previous_typeck=identities[item][1],
+                            revisions=[old["revision"], run["revision"]],
+                            typeck=owner["typeck"],
+                            guards=[
+                                a["guard"] for a in run["compiler_reads"] if a["query"] == item
+                            ],
+                        )
+                    )
+        prior[lane] = (run, roots)
+    return lanes, dict(effects), evidence
+
+
 def check_all(root, report):
+    check_lanes(report)
     enabled = report["mode"].get("trace_queries", False)
     if enabled:
         require(

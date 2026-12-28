@@ -97,6 +97,78 @@ fn usage(family: &Value, reads: &[Demand], group: &[usize], bdd: &mut Bdd) -> Ve
         .collect()
 }
 
+// Rebuild the coordinator's lane assignment. An unsuccessful invocation may
+// have changed rustc's cache, so it interrupts adjacency even without a graph.
+fn predecessors(report: &Value, runs: &[Value]) -> Result<Vec<Option<usize>>> {
+    let family = match report["mode"].get("family_cache") {
+        None => false,
+        Some(flag) => flag.as_bool().ok_or("invalid family cache mode")?,
+    };
+    if report["mode"]["direct"] != false {
+        return Err("a direct build cannot trace compiler batches".into());
+    }
+    let plan = &report["family"]["plan"];
+    let targets: BTreeSet<String> = serde_json::from_value(plan["targets"].clone())?;
+    let revisions = plan["revisions"].as_array().ok_or("missing revisions")?;
+    let mut keys = BTreeMap::new();
+    let mut latest = BTreeMap::new();
+    let mut previous = vec![None; runs.len()];
+    for (i, r) in runs.iter().enumerate() {
+        if r["id"] != i
+            || !revisions.iter().any(|v| v["id"] == r["revision"])
+            || !r["target"].as_str().is_some_and(|t| targets.contains(t))
+            || !matches!(r["status"].as_str(), Some("pass" | "fail" | "unknown"))
+        {
+            return Err("invalid run identity".into());
+        }
+        let batch = r["role"] == "batch";
+        let eligible = batch && r["status"] == "pass";
+        if eligible != r.get("query_graph").is_some() {
+            return Err("missing or unexpected graph evidence".into());
+        }
+        if !batch {
+            if !r["lane"].is_null() {
+                return Err("non-batch build used a private compiler cache".into());
+            }
+            continue;
+        }
+        let requested: Vec<String> = serde_json::from_value(r["requested"].clone())?;
+        let items: Vec<usize> = serde_json::from_value(r["items"].clone())?;
+        let key = (
+            r["target"].as_str().unwrap(),
+            (!family).then_some((requested, items)),
+        );
+        let next = keys.len();
+        let lane = *keys.entry(key).or_insert(next);
+        if r["lane"] != lane
+            || !r["compiler_parent"].is_null()
+            || (eligible && r["wrapper"] != true)
+        {
+            return Err("inconsistent cache lane or missing compiler invocation".into());
+        }
+        let prior = latest.remove(&lane);
+        if eligible {
+            previous[i] = prior;
+            latest.insert(lane, i);
+        }
+    }
+    Ok(previous)
+}
+
+fn read_graph(base: &Path, i: usize, run: &Value, reads: &[Demand]) -> Result<Graph> {
+    let path = base.join("query-graphs").join(format!("{i}.json"));
+    if path.is_symlink() {
+        return Err("unexpected graph symlink".into());
+    }
+    let src = File::open(path)?;
+    let mut graph: Graph = serde_json::from_reader(BufReader::new(src))?;
+    let summary: Summary = serde_json::from_value(run["query_graph"].clone())?;
+    if graph.run != i || graph.propagate(reads, true)? != summary {
+        return Err("graph summary disagrees with the dependency file".into());
+    }
+    Ok(graph)
+}
+
 fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result<Value> {
     let (v, _, mut bdd) = report::load(path)?;
     let limit = bdd.nodes.len() + 2;
@@ -112,32 +184,57 @@ fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result
     } else {
         path.parent().ok_or("no report directory")?
     };
+    let runs = v["runs"].as_array().ok_or("missing runs")?;
+    let previous = predecessors(&v, runs)?;
+    let needed = which.and_then(|i| previous.get(i).copied().flatten());
     let mut batches = vec![];
-    for (i, r) in v["runs"]
-        .as_array()
-        .ok_or("missing runs")?
-        .iter()
-        .enumerate()
-    {
-        if r["id"] != i {
-            return Err("incorrect run order".into());
-        }
-        let eligible = r["role"] == "batch" && r["status"] == "pass";
-        if eligible != r.get("query_graph").is_some() {
-            return Err("missing or unexpected graph evidence".into());
-        }
-        if !eligible || which.is_some_and(|n| i != n) {
+    // Only the owner identities are needed after each graph has been verified.
+    let mut identities = BTreeMap::new();
+    for (i, r) in runs.iter().enumerate() {
+        if r.get("query_graph").is_none() || (which.is_some_and(|n| i != n) && needed != Some(i)) {
             continue;
         }
         let reads = demands(family, r, &mut bdd, limit)?;
-        let src = File::open(base.join("query-graphs").join(format!("{i}.json")))?;
-        let mut graph: Graph = serde_json::from_reader(BufReader::new(src))?;
-        let summary: Summary = serde_json::from_value(r["query_graph"].clone())?;
-        if graph.run != i || graph.propagate(&reads, true)? != summary {
-            return Err("graph summary disagrees with the dependency file".into());
+        let graph = read_graph(base, i, r, &reads)?;
+        let roots: BTreeMap<_, _> = graph
+            .roots
+            .iter()
+            .map(|o| (o.query, (graph.nodes[o.typeck].key.clone(), o.typeck)))
+            .collect();
+        identities.insert(i, roots);
+        if needed == Some(i) {
+            continue;
+        }
+        let mut pairs = vec![];
+        let mut adjacent = Value::Null;
+        if let Some(p) = previous[i] {
+            let old = &runs[p];
+            let changed = r["requested"] != old["requested"];
+            let mut loads = 0;
+            for owner in &graph.roots {
+                let n = &graph.nodes[owner.typeck];
+                if let Some((_, prev)) = identities[&p]
+                    .get(&owner.query)
+                    .filter(|(key, _)| *key == n.key)
+                {
+                    loads += usize::from(n.loaded);
+                    pairs.push(
+                        json!({"item":owner.query,"key":n.key,"previous_typeck":prev,
+                        "typeck":owner.typeck,"loaded":n.loaded}),
+                    );
+                } else if n.loaded {
+                    return Err("loaded typeck key absent from adjacent successful batch".into());
+                }
+            }
+            adjacent = json!({"run":p, "revision":old["revision"],
+                "requested":old["requested"],"resolved":old["resolved"],
+                "changed_request":changed,"changed_revision":r["revision"]!=old["revision"],
+                "changed_resolution":r["resolved"]!=old["resolved"],"typeck_loads":loads,"matches":pairs});
+            identities.remove(&p);
         }
         let mut row = json!({"run":i,"revision":r["revision"],"target":r["target"],"lane":r["lane"],
-            "requested":r["requested"],"summary":summary,"roots":graph.roots});
+            "requested":r["requested"],"resolved":r["resolved"],"previous":adjacent,
+            "summary":r["query_graph"],"roots":graph.roots});
         if let Some(id) = selected {
             let node = graph
                 .nodes
@@ -203,6 +300,32 @@ pub fn run(path: &Path, rest: &[String]) -> Result<()> {
             s["typeck_computed"],
             s["typeck_loaded"]
         );
+        let prior = &b["previous"];
+        if !prior.is_null() && (prior["changed_request"] == true || id.is_some()) {
+            println!(
+                "  Previous run {} · {} · requests {} → {} · typeck loads on matching owners {}",
+                prior["run"],
+                prior["revision"].as_str().unwrap_or("?"),
+                prior["requested"],
+                b["requested"],
+                prior["typeck_loads"]
+            );
+            if let Some(node) = selected {
+                if let Some(pair) = prior["matches"]
+                    .as_array()
+                    .and_then(|rows| rows.iter().find(|m| m["typeck"] == node))
+                {
+                    println!(
+                        "  Same item {} and key in run {} at node {} · resolved features {} → {}",
+                        pair["item"],
+                        prior["run"],
+                        pair["previous_typeck"],
+                        prior["resolved"],
+                        b["resolved"]
+                    );
+                }
+            }
+        }
         if let Some(n) = b.get("node") {
             println!(
                 "  Node {} · {} · {} · disk load {} · provider calls {}",
