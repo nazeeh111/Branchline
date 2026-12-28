@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/intervals.yml'
       - 'evaluation/intervals/recheck.py'
+      - 'evaluation/intervals/feature_edges.py'
 permissions:
   contents: read
 jobs:

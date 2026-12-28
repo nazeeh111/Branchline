@@ -4,6 +4,7 @@
 import argparse
 import base64
 import hashlib
+import itertools
 import json
 import os
 import subprocess
@@ -16,6 +17,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 EVAL = HERE.parent
 sys.path.insert(0, str(EVAL / "holdout"))
+import feature_edges  # noqa: E402
 from dependencies import NIGHTLY, STABLE, check_lock, identity, vendor  # noqa: E402
 from replay import require  # noqa: E402
 from study import read, save, sha  # noqa: E402
@@ -103,17 +105,15 @@ def validate_history(folder, plan):
     verification = validate(folder / "check", [], False)
     d = read(folder / "check/report.json")
     history = read(folder / "history.json")
-    if d["counts"]["unknown_builds"] or d["study"]["skipped_audits"]:
-        print("INCOMPLETE", d["counts"], flush=True)
-        print(
-            "UNKNOWN",
-            [
-                (r["revision"], r["role"], r["detail"])
-                for r in d["runs"]
-                if r["status"] == "unknown"
-            ][:16],
-            flush=True,
-        )
+    # 0.11.18 fails inside serde_bytes before either expression is checked.
+    # Keep this gap in both columns and require exactly its original evidence.
+    blocked = ["v0.11.18"] if plan["package"] == "serde_bytes" else []
+    unknown = [r for r in d["runs"] if r["status"] == "unknown"]
+    require(
+        sorted(r["revision"] for r in unknown) == blocked * 3
+        and all("visit_byte_buf" in r["detail"] and "Visitor" in r["detail"] for r in unknown),
+        "unexpected blocked revision",
+    )
     order = [r["id"] for r in plan["revisions"]]
     total = 2 * len(plan["consumers"]) * len(order)
     require(
@@ -124,7 +124,7 @@ def validate_history(folder, plan):
         and "host: x86_64-unknown-linux-gnu" in d["toolchain"]["rustc"]
         and verification["audits"] == total == d["counts"]["builds"]
         and not d["study"]["disagreements"]
-        and not d["counts"]["unknown_builds"]
+        and d["counts"]["unknown_builds"] == 2 * len(blocked)
         and not d["study"]["skipped_audits"],
         "incomplete observations",
     )
@@ -144,39 +144,75 @@ def validate_history(folder, plan):
     )
     clients = []
     for ci, (c, t) in enumerate(zip(plan["consumers"], history["timelines"], strict=True)):
-        states = [observed[ci, i, 0] for i in range(len(order))]
+        matrix = [[observed[ci, i, mask] for i in range(len(order))] for mask in range(2)]
+        states = matrix[0]
         require(
             states[0] == "pass"
             and states[-1] == "fail"
             and t["client"] == c["id"]
             and t["baseline_passed"]["count"] == 2
             and len(t["steps"]) == len(order) - 1
-            and all(observed[ci, i, 1] == "pass" for i in range(len(order))),
+            and all(
+                matrix[1][i] == ("unknown" if v in blocked else "pass")
+                and (states[i] == "unknown") == (v in blocked)
+                for i, v in enumerate(order)
+            ),
             "failed control or changed endpoint",
         )
+        # Enumerate both possible completions at a blocked version. Definite
+        # events must hold in every completion, possible first failures in any.
+        completions = [
+            list(itertools.product(*[("pass", "fail") if s == "unknown" else (s,) for s in line]))
+            for line in matrix
+        ]
         changes = []
         for i, step in enumerate(t["steps"], 1):
             require([step["from"], step["to"]] == order[i - 1 : i + 1], "wrong adjacency")
-            loss = states[i - 1 : i + 1] == ["pass", "fail"]
-            gain = states[i - 1 : i + 1] == ["fail", "pass"]
-            first = i == states.index("fail")
-            expected = dict(
-                regressed=loss,
-                repaired=gain,
-                unresolved=False,
-                first_possible=first,
-                first_definite=first,
-            )
-            for k, present in expected.items():
+            expected = {
+                k: set()
+                for k in ("regressed", "repaired", "unresolved", "first_possible", "first_definite")
+            }
+            for mask, choices in enumerate(completions):
+                transitions = {line[i - 1 : i + 1] for line in choices}
+                first = {line[i] == "fail" and "fail" not in line[:i] for line in choices}
+                if transitions == {("pass", "fail")}:
+                    expected["regressed"].add(mask)
+                if transitions == {("fail", "pass")}:
+                    expected["repaired"].add(mask)
+                if len(transitions) > 1:
+                    expected["unresolved"].add(mask)
+                if True in first:
+                    expected["first_possible"].add(mask)
+                if first == {True}:
+                    expected["first_definite"].add(mask)
+            for k, masks in expected.items():
                 region = step[k]
+                minimum = None if not masks else ([] if 0 in masks else ["explicit_types"])
+                formula = ["false", "!explicit_types", "explicit_types", "true"][
+                    sum(1 << m for m in masks)
+                ]
+                actual = set()
+                for mask in range(2):
+                    node = region["root"]
+                    if node >= 2:
+                        entry = history["decision_nodes"][node - 2]
+                        require(entry["var"] == 0, "unexpected variable")
+                        node = entry["on" if mask else "off"]
+                    require(node in (0, 1), "unexpected depth")
+                    if node:
+                        actual.add(mask)
                 require(
-                    region["count"] == int(present)
-                    and region["minimum"] == ([] if present else None)
-                    and region["when"] == ("!explicit_types" if present else "false"),
+                    actual == masks
+                    and region["count"] == len(masks)
+                    and region["minimum"] == minimum
+                    and region["when"] == formula,
                     "wrong guarded boundary",
                 )
-            if loss or gain:
-                changes.append([order[i - 1], order[i], "regressed" if loss else "repaired"])
+            if expected["regressed"] or expected["repaired"]:
+                changes.append(
+                    [order[i - 1], order[i], "regressed" if expected["regressed"] else "repaired"]
+                )
+        require(changes and changes[0][2] == "regressed", "no known first crossing")
         x = plan["probes"][ci * 2]
         clients.append(
             dict(
@@ -185,6 +221,7 @@ def validate_history(folder, plan):
                 symbol=x["origin"]["symbol"],
                 changes=changes,
                 failed=states.count("fail"),
+                blocked=blocked,
             )
         )
     return clients
@@ -208,6 +245,8 @@ def inspect(name, folder):
     check_lock(name, lock.read_text(), VERSIONS)
     require(read(folder / "plan.json") == plan, "policy drift")
     clients = validate_history(folder, plan)
+    if name == "serde_bytes":
+        feature_edges.verify(read(folder / "feature-edges.json"))
     for c in clients:
         dest = folder / "first" / c["id"]
         receipt = validate(dest, [], False)
@@ -235,6 +274,7 @@ def inspect(name, folder):
         versions=len(VERSIONS[name]),
         audits=2 * len(clients) * len(VERSIONS[name]),
         failures=sum(c["failed"] for c in clients),
+        unresolved=2 * sum(len(c["blocked"]) for c in clients),
         lock=sha(lock),
         report=sha(folder / "check/report.json"),
     )
@@ -283,6 +323,10 @@ def run(binary, name, folder, cache):
             env=nightly,
             check=True,
         )
+        if name == "serde_bytes":
+            edges = feature_edges.run(base, VERSIONS[name], stable)
+            save(folder / "feature-edges.json", edges)
+            feature_edges.verify(edges)
         plan = comparison(name, folder)
         save(folder / "plan.json", plan)
         check(binary, folder / "plan.json", folder / "check", stable)
