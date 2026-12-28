@@ -46,7 +46,7 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
         )?;
     }
     for row in rows {
-        if row.witnesses.is_empty() && row.unresolved.count == 0 {
+        if row.witnesses.is_empty() && row.unresolved.count == 0 && row.observation.is_none() {
             continue;
         }
         writeln!(
@@ -54,6 +54,22 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
             "\n## {} / {} / {}\n",
             row.candidate, row.client, row.target
         )?;
+        if let Some(data) = &row.observation {
+            writeln!(&mut out, "Among retained assignments, {} had comparable method results and {} had none. {} showed a change in result category. Both original builds passed.\n",
+                data.paired.count, data.without_pair.count, data.changed.count)?;
+            for delta in &data.differences {
+                writeln!(
+                    &mut out,
+                    "- `{}` changed from `{}` to `{}` under `{}`.",
+                    delta.site.name, delta.site.shape, delta.now, delta.condition.when
+                )?;
+                if let Some(case) = &delta.example {
+                    writeln!(&mut out,"  - [Generated client]({}/README.md) requires the earlier category. Its candidate failed with `E0308`.",case.path)?;
+                } else if let Some(note) = &delta.note {
+                    writeln!(&mut out, "  - {note}.")?;
+                }
+            }
+        }
         for w in &row.witnesses {
             writeln!(
                 &mut out,
@@ -342,6 +358,21 @@ pub fn explain(
                 rule.or_else(|| row[key]["when"].as_str())
                     .ok_or("missing rule")?
             );
+        }
+    }
+    if let Some(changes) = row["observation"]["differences"].as_array() {
+        for change in changes {
+            if holds(&change["condition"]["root"])? {
+                println!(
+                    "Both passed. {} result changed from {} to {}.",
+                    change["site"]["name"], change["site"]["shape"], change["now"]
+                );
+                if let Some(path) = change["example"]["path"].as_str() {
+                    println!(
+                        "Extra client requiring the earlier result failed with E0308 in {path}"
+                    );
+                }
+            }
         }
     }
     if !holds(&row["retained"]["root"])? {

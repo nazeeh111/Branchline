@@ -8,6 +8,7 @@ on:
       - 'evaluation/verify.py'
       - 'evaluation/plans/once_cell-observed.json'
       - 'evaluation/observations.py'
+      - 'evaluation/observed_cases.py'
       - 'evaluation/profile.py'
       - '.github/workflows/native.yml'
   pull_request:
@@ -51,18 +52,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 evaluation/fetch.py once_cell
-          for name in pulse once_cell; do
-            plan=examples/pulse/observed.json
-            if [ "$name" = once_cell ]; then plan=evaluation/plans/once_cell-observed.json; fi
-            out="proof/$name"
-            code=0
-            target/debug/branchline check "$plan" --out "$out" --driver target/branchline-driver \
-              --observe-types --audit || code=$?
-            cat "$out/summary.md"
-            jq -c '.runs[]|select(.role=="batch")|{id,role,revision,status,detail,compiler_reads}' "$out/report.json"
-            test "$code" = 0
-            python3 evaluation/verify.py "$out" --replay
-          done
+          python3 evaluation/observed_cases.py proof/observations --binary target/debug/branchline --driver target/branchline-driver
+          target/debug/branchline explain proof/observations/once_cell-fresh v1.21.0 user host alias
+          cat proof/observations/once_cell-fresh/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save receipts without private compiler data
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -70,6 +62,7 @@ jobs:
           name: native-receipts
           path: |
             proof/commit.txt
+            proof/observations/
             proof/*/report.json
             proof/*/summary.md
             proof/*/events.json

@@ -65,6 +65,8 @@ pub struct Comparison {
     pub unresolved: Region,
     pub witnesses: Vec<Witness>,
     pub unconfirmed: Region,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub observation: Option<crate::observe::Observation>,
 }
 
 struct Replay<'a> {
@@ -388,6 +390,7 @@ pub fn compare(f: &mut Family, runner: &mut Runner, study: &Study) -> Result<Vec
             still_failing: Region::new(b, still_failing),
             unresolved: Region::new(b, unresolved),
             unconfirmed: Region::new(b, unconfirmed),
+            observation: None,
             witnesses,
         });
     }

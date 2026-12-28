@@ -149,6 +149,22 @@
       for(const w of matches)details.append(showWitness(w));
       return;
     }
+    const changes=(row.observation?.differences||[]).filter(d=>holds(d.condition.root,mask));
+    if(state==='retained' && changes.length) {
+      set('detailTitle','Method result changed');
+      set('detailSub','Both original builds passed. Generated examples add a stricter type requirement.');
+      const describe={ref:'reference','mut-ref':'mutable reference',adt:'struct, enum or union'};
+      for(const change of changes) {
+        const item=el('article',undefined,'item');
+        item.append(el('h3',change.site.name+'() · '+(describe[change.site.shape]||change.site.shape)+' → '+(describe[change.now]||change.now)));
+        if(change.example) {
+          item.append(el('pre',change.example.body));
+          item.append(el('p','Generated example failed with E0308. Replay in '+change.example.path+'.'));
+        } else item.append(el('p',change.note));
+        details.append(item);
+      }
+      return;
+    }
     const descriptions={
       outside:'This combination is excluded by the support policy',
       retained:'Both revisions passed the selected obligations',
@@ -282,7 +298,7 @@
       unit.append(el('div',label[k],'line'),el('strong',numeric(row[k].count)));
       $('counts').append(unit);
     }
-    const initial=row.regressed.minimum || row.unresolved.minimum || row.support.minimum;
+    const initial=row.regressed.minimum || row.unresolved.minimum || row.observation?.changed.minimum || row.support.minimum;
     select(preservedMask ?? maskOf(initial));
   }
   function load() {

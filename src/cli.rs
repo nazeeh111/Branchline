@@ -195,7 +195,10 @@ fn run() -> Result<i32> {
             if runner.settings.audit {
                 engine::audit(&mut f, &mut runner, &mut study)?;
             }
-            let rows = evidence::compare(&mut f, &mut runner, &study)?;
+            let mut rows = evidence::compare(&mut f, &mut runner, &study)?;
+            if runner.settings.observe_types {
+                crate::observe::analyze(&mut f, &mut runner, &study, &mut rows)?;
+            }
             report::save(&f, &runner, &study, &rows)
         }
         _ => Err(format!("unknown command {command:?}. Try branchline --help").into()),

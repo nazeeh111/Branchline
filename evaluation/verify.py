@@ -13,6 +13,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from observations import verify_observations
 from replay import intervene, replay, signature, verify_repair
 
 
@@ -191,7 +192,15 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             answers = {}
             for record in r["compiler_reads"]:
                 q = record["query"]
-                answer = (record["typed_nodes"], tuple(record["resolutions"]))
+                require(
+                    ("methods" in record) == bool(d["mode"].get("observe_types")),
+                    "unexpected method side table",
+                )
+                answer = (
+                    record["typed_nodes"],
+                    tuple(record["resolutions"]),
+                    record.get("methods"),
+                )
                 require(
                     q in r["items"]
                     and record["shared"] == (q in answers)
@@ -778,6 +787,9 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             )
         for key, region in states.items():
             check_region(row[key], region)
+        verify_observations(
+            root, d, row, (ci, ri, ti), states["retained"], names, holds, check_region, execute
+        )
     require(not pairs, "missing comparison")
     counts = d["counts"]
     expected_exit = (
