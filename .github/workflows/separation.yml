@@ -1,0 +1,48 @@
+name: Select a distinguishing suite and verify it from scratch
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/trait-groups]
+    paths:
+      - 'src/suite.rs'
+      - 'evaluation/separation.py'
+      - '.github/workflows/separation.yml'
+permissions:
+  contents: read
+jobs:
+  separate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Classify every assignment of a 16-proposal family
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+          cargo test --lib --locked suite
+          export CARGO_NET_OFFLINE=true
+          python3 evaluation/revisions.py work/series --inputs-only
+          code=0
+          target/debug/branchline check work/series/plan.json --audit --family-cache \
+            --max-checks 5000 --max-witnesses 256 --out work/series/analysis || code=$?
+          test "$code" = 1
+      - name: Enumerate all smaller suites and check each selection in fresh Cargo projects
+        run: |
+          export CARGO_NET_OFFLINE=true
+          python3 evaluation/separation.py target/debug/branchline --study work/series \
+            --report work/series/analysis --save work/series/selection --recheck-plans
+          git rev-parse HEAD > work/series/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: distinguishing-suite
+          path: |
+            work/series
+            !work/series/**/report.html
+          retention-days: 30
+          if-no-files-found: warn

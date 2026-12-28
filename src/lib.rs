@@ -16,6 +16,7 @@ mod output;
 mod repair;
 pub mod report;
 pub mod source;
+mod suite;
 mod trace;
 pub use cli::entry;
 pub mod cause;

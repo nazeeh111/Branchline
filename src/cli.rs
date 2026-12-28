@@ -22,6 +22,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
   branchline render REPORT --out FILE.html
   branchline frontier REPORT [--json]
+  branchline suite REPORT [--max-search N] [--plans DIR] [--json]
   branchline history REPORT [--json]
   branchline trace REPORT [RUN [NODE]] [--json | --html FILE]
 
@@ -90,6 +91,11 @@ fn run() -> Result<i32> {
                 shadow,
                 inference,
             )
+        }
+        "suite" => {
+            let path = args.next().ok_or("expected a saved report")?;
+            crate::suite::run(Path::new(&path), &args.collect::<Vec<_>>())?;
+            Ok(0)
         }
         "trace" => {
             let path = args.next().ok_or("expected a saved report")?;
