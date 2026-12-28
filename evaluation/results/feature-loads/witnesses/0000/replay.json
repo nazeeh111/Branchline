@@ -1,0 +1,44 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 48,
+    "count": 3,
+    "when": "(compact && (metrics && ((archive && (live && !debug)) || (!archive && !debug))))",
+    "minimum": [
+      "compact",
+      "metrics"
+    ]
+  },
+  "mask": 3,
+  "features": [
+    "compact",
+    "metrics"
+  ],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `u16`, found `u8`",
+    "file": "lib.rs",
+    "line": 3,
+    "column": 14,
+    "query": 0
+  },
+  "before": 132,
+  "after": 133,
+  "statement_minimal": true,
+  "reductions": 1,
+  "removals": [
+    {
+      "range": {
+        "start": 0,
+        "end": 16
+      },
+      "after": 128,
+      "before": 129
+    }
+  ],
+  "causes": [],
+  "attribution_error": null,
+  "slice": null
+}

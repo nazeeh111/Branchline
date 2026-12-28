@@ -17,6 +17,8 @@ The 229 owners count selected downstream functions once per successful batch. Ea
 
 **43 loads and 27 fewer calls answer different questions.** The first describes consecutive sessions. The second compares the work across two complete schedules. Changing the cache can displace reuse between revisions, as the sixteen-version experiment illustrates. The once_cell plan has no forwarded switches and received no benefit. These results measure compiler work on successful owners only. They do not measure throughput, include every internal query or establish the origin of a particular cached byte.
 
+[Inspect a real feature transition offline](../feature-loads/README.md). The v0.3.0 replication matches every provider count above.
+
 ## What changed
 
 `--incremental` keeps one private compiler directory for each target, ordered set of selected items and dependency request. `--family-cache` uses one per target, keeps stable function names, and replaces its generated file atomically as the selection changes. Both delegate invalidation to rustc. [Read the protocol and limits](../../../docs/query-graph.md#comparing-adjacent-batches).

@@ -82,7 +82,7 @@ The [v0.3.0 Linux experiment](releases/v0.3.0/README.md#independent-measurements
 | 8 flags | 1,536 | 31.84× | 13.73× | 11.26× |
 | 10 flags | 6,144 | 133.06× | 60.87× | 44.66× |
 
-**At ten flags, the aggregate exceeded 10× against every control in both releases.** The eight-flag aggregate cleared 10× in this run and fell short against direct rustc in the [earlier trial](evaluation/results/scaling/README.md). On the original compatible workload, the newest result was 6.60× against direct rustc. These generated clients share many downstream functions. Results for whole projects can differ. See the [measured groups](releases/v0.3.0/throughput.json), [CPU accounting protocol](evaluation/SCALING.md) and [original two-control study](evaluation/README.md#inspect-the-original-v010-trial).
+**At ten flags, the aggregate exceeded 10× against every control in both releases.** The eight-flag aggregate cleared 10× in this run and fell short against direct rustc in the [earlier trial](evaluation/results/scaling/README.md). On the original compatible workload, the newest result was 6.60× against direct rustc. On bytes with four flags, Branchline was slower than batched Cargo (0.98×) and direct rustc (0.93×). These generated clients share many downstream functions. Results for whole projects can differ. See [all 17 workloads](evaluation/results/scaling-03/RESULTS.md), [each timing record](evaluation/results/scaling-03/summary.json), [CPU accounting protocol](evaluation/SCALING.md) and [original two-control study](evaluation/README.md#inspect-the-original-v010-trial).
 
 ## What sharing looks like inside rustc
 
@@ -90,7 +90,7 @@ In a [controlled study of 16 candidate revisions](evaluation/results/revisions/R
 
 The [offline query explorer](evaluation/results/dependencies/README.md) connects each recorded dependency to its consumer conditions. Run `branchline trace evaluation/results/dependencies 2 296 --html queries.html` and open the file locally. The saved graph works without nightly or a live checkout of the measured crate.
 
-In a [paired experiment with changing Cargo requests](evaluation/results/cache/README.md), `--family-cache` let rustc load 43 type checks across changes in resolved dependency features. Fourteen also crossed a revision change. Compiler calls fell from 152 to 125 across five workloads. All 1,560 ordinary Cargo checks per mode agreed. These are counts of type checks. The throughput study above uses the default settings.
+In a [paired experiment with changing Cargo requests](evaluation/results/cache/README.md), `--family-cache` let rustc load 43 type checks across changes in resolved dependency features. Fourteen also crossed a revision change. Compiler calls fell from 152 to 125 across five workloads. All 1,560 ordinary Cargo checks per mode agreed. [Follow the same item across feature changes](evaluation/results/feature-loads/README.md). These are counts of type checks. The throughput study above uses the default settings.
 
 Try `branchline trace evaluation/results/dependencies 0 296` after building from this checkout. That type check served two clients across sixteen supported builds. Inspect run 2 to see the cached result. The [compiler study](evaluation/results/dependencies/study.json) checks both revision orders against rustc’s own profiles.
 

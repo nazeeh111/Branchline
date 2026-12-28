@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "pulse-demo", path = "../../../../../../examples/pulse/before", default-features = true, features = ["compact"] }
+
+[features]
+"compact" = []
+"metrics" = []
+"archive" = []
+"live" = []
+"debug" = []

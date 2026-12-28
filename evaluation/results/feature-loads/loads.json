@@ -1,0 +1,320 @@
+[
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 1,
+    "guards": [
+      48
+    ],
+    "item": 0,
+    "key": "d06f79f97118771b-e8cd975a5e9e797b",
+    "previous": 0,
+    "previous_typeck": 218,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "published"
+    ],
+    "typeck": 218
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 1,
+    "guards": [
+      50
+    ],
+    "item": 1,
+    "key": "d06f79f97118771b-1920f3acafff037a",
+    "previous": 0,
+    "previous_typeck": 281,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "published"
+    ],
+    "typeck": 281
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 1,
+    "guards": [
+      52,
+      52
+    ],
+    "item": 2,
+    "key": "d06f79f97118771b-9fd9d0a374cd99a0",
+    "previous": 0,
+    "previous_typeck": 296,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "published"
+    ],
+    "typeck": 296
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 1,
+    "guards": [
+      54
+    ],
+    "item": 3,
+    "key": "d06f79f97118771b-e80d3005da9df94",
+    "previous": 0,
+    "previous_typeck": 304,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "published"
+    ],
+    "typeck": 304
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 1,
+    "guards": [
+      22,
+      52
+    ],
+    "item": 4,
+    "key": "d06f79f97118771b-ca2c9e5a86ac4e99",
+    "previous": 0,
+    "previous_typeck": 311,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "published"
+    ],
+    "typeck": 311
+  },
+  {
+    "after": [],
+    "before": [
+      "compact"
+    ],
+    "current": 2,
+    "guards": [
+      34,
+      34
+    ],
+    "item": 2,
+    "key": "d06f79f97118771b-9fd9d0a374cd99a0",
+    "previous": 1,
+    "previous_typeck": 296,
+    "resolved_after": [
+      "default"
+    ],
+    "resolved_before": [
+      "compact",
+      "default"
+    ],
+    "revisions": [
+      "published",
+      "narrow"
+    ],
+    "typeck": 296
+  },
+  {
+    "after": [],
+    "before": [
+      "compact"
+    ],
+    "current": 6,
+    "guards": [
+      34,
+      34
+    ],
+    "item": 2,
+    "key": "d06f79f97118771b-9fd9d0a374cd99a0",
+    "previous": 5,
+    "previous_typeck": 207,
+    "resolved_after": [
+      "default"
+    ],
+    "resolved_before": [
+      "compact",
+      "default"
+    ],
+    "revisions": [
+      "narrow",
+      "preserve"
+    ],
+    "typeck": 296
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 7,
+    "guards": [
+      48
+    ],
+    "item": 0,
+    "key": "d06f79f97118771b-e8cd975a5e9e797b",
+    "previous": 6,
+    "previous_typeck": 218,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "preserve",
+      "preserve"
+    ],
+    "typeck": 218
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 7,
+    "guards": [
+      50
+    ],
+    "item": 1,
+    "key": "d06f79f97118771b-1920f3acafff037a",
+    "previous": 6,
+    "previous_typeck": 281,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "preserve",
+      "preserve"
+    ],
+    "typeck": 281
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 7,
+    "guards": [
+      52,
+      52
+    ],
+    "item": 2,
+    "key": "d06f79f97118771b-9fd9d0a374cd99a0",
+    "previous": 6,
+    "previous_typeck": 296,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "preserve",
+      "preserve"
+    ],
+    "typeck": 296
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 7,
+    "guards": [
+      54
+    ],
+    "item": 3,
+    "key": "d06f79f97118771b-e80d3005da9df94",
+    "previous": 6,
+    "previous_typeck": 304,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "preserve",
+      "preserve"
+    ],
+    "typeck": 304
+  },
+  {
+    "after": [
+      "compact"
+    ],
+    "before": [],
+    "current": 7,
+    "guards": [
+      22,
+      52
+    ],
+    "item": 4,
+    "key": "d06f79f97118771b-ca2c9e5a86ac4e99",
+    "previous": 6,
+    "previous_typeck": 311,
+    "resolved_after": [
+      "compact",
+      "default"
+    ],
+    "resolved_before": [
+      "default"
+    ],
+    "revisions": [
+      "preserve",
+      "preserve"
+    ],
+    "typeck": 311
+  }
+]
