@@ -88,6 +88,8 @@ A separate [48-flag stress test](evaluation/results/wide/README.md) checked the 
 
 In a [controlled study of 16 candidate revisions](evaluation/results/revisions/README.md), two clients made 216 guarded requests to 130 compiler owners across successful batches. The driver checked that all 86 repeated reads returned the same type-check and borrow-check objects within their sessions. Across revisions, rustc loaded 74 type-check results from its incremental cache and computed 56. Both modes agreed with the expected regression sets. The incremental run matched 544 separate ordinary builds. [Read how the driver works](compiler/README.md).
 
+The [source CLI can now trace individual compiler dependencies](evaluation/results/dependencies/README.md). Try `branchline trace evaluation/results/dependencies 0 296` after building from this checkout. That type check served two clients across sixteen supported builds. Inspect run 2 to see the cached result. The [compiler study](evaluation/results/dependencies/study.json) checks both revision orders against rustc’s own profiles.
+
 ### Changes that still compile
 
 The [method result experiment](evaluation/results/observations/README.md) found that the same `value.clone()` call returned a reference on once_cell 1.20.2 and a value on 1.21.0. The original client passed on both. The optional `--observe-types` analysis generated a new client requiring a reference and confirmed its failure in ordinary Cargo. It keeps those generated probes separate from the release gate.

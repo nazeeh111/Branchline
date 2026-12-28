@@ -2,6 +2,10 @@
 
 The optional [driver](driver.rs) runs in the compiler process. It reads the [type-check and borrow-check queries](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/queries.rs#L1249-L1272) for the exact Rust functions selected by the wrapper. A guard is the Boolean condition under which a downstream consumer needs one of those functions. A single guard can cover many assignments.
 
+## Observe dependencies on the development driver
+
+Use `--trace-queries` with `--driver` and `--incremental` to collect per-owner provider executions, disk-load markers and the actual retained dependency subgraphs. Include `--profile-queries` for the independent self-profile check. [Inspect recorded data](../evaluation/results/dependencies/README.md) or [read the evidence boundary](../docs/query-graph.md). This optional mode adds instrumentation. The earlier experiment below did not use this provider hook.
+
 ## Run the compiler experiment
 
 Use Linux x86-64 and rustup for the tested setup. Run from the repository root. The unstable interfaces and the compiled driver are tied to a particular compiler and sysroot. Rebuild the driver after moving the toolchain.

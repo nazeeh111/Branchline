@@ -101,6 +101,10 @@ Discovery visits up to 32 upstream feature vectors and retains at most 256 hypot
 
 `branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. The [pinned nightly driver](../compiler/README.md) accepts `--driver PATH` and verifies individual compiler reads. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
 
+### Trace compiler dependencies
+
+With the pinned driver built from the same source checkout, pass `--driver target/branchline-driver --incremental --trace-queries` to `check`. Use `branchline trace REPORT` to list successful batches, `branchline trace REPORT RUN` to locate owner roots, and `branchline trace REPORT RUN NODE --json` for dependencies, callers and exact consumer guards. The numbers are local to this report and batch. Capture costs extra time and memory. [Try a saved graph](../evaluation/results/dependencies/README.md).
+
 ### Observe inference in passing builds
 
 With the [pinned driver](../compiler/README.md), run `branchline check examples/pulse/observed.json --driver target/branchline-driver --observe-types --audit --out work/observed`. The terminal, HTML and JSON reports separate changes in inferred method result categories from build failures. When an extra client requiring the old result fails, its project is saved under `witnesses/observed-*`. These extra checks use the remaining check and witness budgets after the original pairs. See [examples and limitations](../evaluation/results/observations/README.md).

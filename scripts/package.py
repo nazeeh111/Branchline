@@ -65,6 +65,7 @@ def main():
         "docs/design.md",
         "docs/frontier.md",
         "docs/upstream.md",
+        "docs/query-graph.md",
         "src/web/OFL.txt",
         "SECURITY.md",
         "compiler/build.sh",

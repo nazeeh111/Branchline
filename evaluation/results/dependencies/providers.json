@@ -1,0 +1,364 @@
+{
+  "0": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ],
+  "1": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ],
+  "2": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "IncrementalLoadResult",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ],
+  "3": [],
+  "4": [],
+  "5": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ],
+  "6": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "IncrementalLoadResult",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ],
+  "7": [
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 0,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 1,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 2,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "IncrementalLoadResult",
+      "item": 2,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 3,
+      "query": "typeck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "mir_borrowck"
+    },
+    {
+      "count": 1,
+      "event": "Query",
+      "item": 4,
+      "query": "typeck"
+    }
+  ]
+}

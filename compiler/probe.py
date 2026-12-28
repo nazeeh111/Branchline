@@ -67,7 +67,11 @@ def run(driver, root):
                 sum(len(n) - 6 for n in nodes),
                 flush=True,
             )
-            assert bc == "1" and (i > 0 or tc == "1")
+            expected_load = i > 0 and (q == "1" or i == 1)
+            assert bc == "1" and z[5] == "0"
+            assert tc == str(int(not expected_load)) and a[5] == str(int(expected_load))
+            if i > 0:
+                assert a[4] == "green", "unchanged type result must be revalidated"
 
 
 if __name__ == "__main__":

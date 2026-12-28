@@ -1,0 +1,47 @@
+{
+  "forward": {
+    "audits": 544,
+    "borrowck_computed": 130,
+    "edges": 39316,
+    "green_recomputed": 12,
+    "groups": 250,
+    "nodes": 14114,
+    "owners": 130,
+    "reads": 216,
+    "regressions": 246,
+    "shared_by_clients": 5352,
+    "shared_by_items": 1098,
+    "typeck_computed": 56,
+    "typeck_loaded": 74
+  },
+  "pulse": {
+    "audits": 120,
+    "borrowck_computed": 29,
+    "edges": 7980,
+    "green_recomputed": 12,
+    "groups": 80,
+    "nodes": 2563,
+    "owners": 29,
+    "reads": 41,
+    "regressions": 3,
+    "shared_by_clients": 1456,
+    "shared_by_items": 952,
+    "typeck_computed": 26,
+    "typeck_loaded": 3
+  },
+  "reverse": {
+    "audits": 544,
+    "borrowck_computed": 130,
+    "edges": 39316,
+    "green_recomputed": 12,
+    "groups": 250,
+    "nodes": 14114,
+    "owners": 130,
+    "reads": 216,
+    "regressions": 246,
+    "shared_by_clients": 5352,
+    "shared_by_items": 1098,
+    "typeck_computed": 56,
+    "typeck_loaded": 74
+  }
+}

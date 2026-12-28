@@ -147,6 +147,19 @@ def rejects(binary, folder):
     print("Rejected nine altered graphs and bindings in both readers")
 
 
+def verify_export(folder):
+    if not (folder / "receipt.json").exists():
+        return
+    paths = [folder / name for name in ("report.json", "providers.json", "study.json")]
+    paths.extend(sorted((folder / "query-graphs").glob("*.json")))
+    records = {str(f.relative_to(folder)): f.read_text() for f in paths}
+    data = json.dumps(records, separators=(",", ":"), sort_keys=True).encode()
+    require(
+        hashlib.sha256(data).hexdigest() == read(folder / "receipt.json")["pulse_export_sha256"],
+        "saved Pulse trace drift",
+    )
+
+
 def emit(folder):
     # Only the small public Pulse fixture is needed to try the inspector.
     paths = [
@@ -183,6 +196,7 @@ if __name__ == "__main__":
     p.add_argument("pulse", type=Path)
     p.add_argument("--emit", action="store_true")
     args = p.parse_args()
+    verify_export(args.pulse)
     print(check_cli(args.binary, args.pulse))
     rejects(args.binary, args.pulse)
     if args.emit:

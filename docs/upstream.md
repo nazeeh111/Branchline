@@ -1,6 +1,6 @@
 # From compiler experiments to upstream validation
 
-**Status** — Branchline 0.1.0 implements sharing of isolated downstream items and equivalence classes of complete builds. It includes a version-pinned compiler extension. The proposal below would move the guard boundary inside the compiler. There has been no upstream submission or approval.
+**Status.** The current source observes actual provider calls and [propagates guards through retained compiler dependency graphs](query-graph.md). The CLI also shares isolated downstream items and groups equivalent complete builds. General reuse of arbitrary compiler answers across contexts remains a proposal. There has been no upstream submission or approval.
 
 ## The operational problem
 
