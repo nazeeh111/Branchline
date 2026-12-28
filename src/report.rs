@@ -260,6 +260,9 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
             row.support.count,
             row.unresolved.count
         );
+        if let Some(data) = &row.observation {
+            println!("  Method results changed on {} retained assignments. {} had no comparable observation.", data.changed.count,data.without_pair.count);
+        }
         if row.regressed.count > 0 {
             println!("  Within support: {}", row.within_support);
         }

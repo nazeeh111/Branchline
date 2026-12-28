@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           python3 evaluation/fetch.py once_cell
           python3 evaluation/observed_cases.py proof/observations --binary target/debug/branchline --driver target/branchline-driver
-          target/debug/branchline explain proof/observations/once_cell-fresh v1.21.0 user host alias
+          target/debug/branchline explain proof/observations/once_cell-fresh v1.21.0 consumer host alias
           cat proof/observations/once_cell-fresh/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Save receipts without private compiler data
         if: always()
