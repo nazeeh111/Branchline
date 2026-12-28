@@ -1,0 +1,54 @@
+{
+  "commit": "9b50fb73ffaa618a9afd4bd111189dc72b62ccd6",
+  "studies": {
+    "arrow": {
+      "run": 52276810676,
+      "artifact": 18041394129,
+      "name": "chrono-release-holdout",
+      "bytes": 601624,
+      "sha256": "ffc4e8c37f203a84ab340cd01a8d6087ee9a0d14d5aca8aea7b5dd4427bac14f"
+    },
+    "discovery": {
+      "run": 52280371739,
+      "artifact": 18043687213,
+      "name": "discovery-evidence",
+      "bytes": 1033142,
+      "sha256": "165bf72f9c87cbe4c7a8cccc7775f0ab4c316a054697dfa233d2d303541d62f7"
+    },
+    "history": {
+      "run": 52276810900,
+      "artifact": 18043127245,
+      "name": "published-downstreams",
+      "bytes": 478774,
+      "sha256": "a0dd142c8821610dbcfd34aa71c30b7d7739837a4b6b3b651e9076de82378e6c"
+    },
+    "native": {
+      "run": 52276810839,
+      "artifact": 18043290310,
+      "name": "native-receipts",
+      "bytes": 642349,
+      "sha256": "a6557cc80deb37958ae73dbb7e1878f3f1ad24dba051cb70a5ecb673d46fc217"
+    },
+    "revisions": {
+      "run": 52280384480,
+      "artifact": 18045025445,
+      "name": "revision-family",
+      "bytes": 410094,
+      "sha256": "8d09c9c29e38e528370d072e1b3f016cfa5fcc43a22f08ec7c6e40a2d2a1b49d"
+    },
+    "sweep": {
+      "run": 52277101156,
+      "artifact": 18044467224,
+      "name": "exhaustive-scaling",
+      "bytes": 5770109,
+      "sha256": "ee2e5366bece8f43b8a1b47544746dd48a76e482d1446dee6e13a2d18d85ffff"
+    },
+    "wide": {
+      "run": 52276810811,
+      "artifact": 18042636439,
+      "name": "wide-certificates",
+      "bytes": 432059,
+      "sha256": "b434d763f38a2e5f7ba91c7dc66908fd8ae841f6d85c1fb55d58ab3314bd2e7c"
+    }
+  }
+}

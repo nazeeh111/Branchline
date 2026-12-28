@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
+import scale_summary
 from revisions import expectation, inputs
 from table import markdown, summarize
 from verify import require, validate
@@ -90,6 +91,7 @@ def archived(directory):
 
 
 def tables():
+    scale_summary.check()
     for name in ["linux", "release"]:
         tree = RESULTS / name
         computed = summarize(tree, 3, ["hack", "workspace"])

@@ -115,6 +115,14 @@ def verify_reports(root):
 
 def evidence(kind, path, commit=None):
     require(kind in KINDS, "unknown study")
+    manifest = read(ROOT / "releases" / ("v" + VERSION) / "studies.json")
+    expected = manifest["studies"][kind]
+    require(
+        (not commit or manifest["commit"] == commit)
+        and path.stat().st_size == expected["bytes"]
+        and digest(path) == expected["sha256"],
+        f"wrong {kind} study or archive",
+    )
     with tempfile.TemporaryDirectory(prefix="branchline-data-") as tmp:
         # Mirror the original nesting. Relative plan and report references
         # resolve under one disposable tree even on a machine without Rust.
@@ -122,17 +130,18 @@ def evidence(kind, path, commit=None):
         tree = base / "results" / "scale-ci"
         extract(path, tree)
         stamp = tree / ("arrow/commit.txt" if kind == "arrow" else "commit.txt")
-        sha = source_commit(stamp, commit)
+        sha = source_commit(stamp, manifest["commit"])
         if kind == "sweep":
             shutil.copytree(ROOT / "evaluation/plans", base / "plans")
             with patch.object(sweep, "HERE", base):
                 sweep.process(tree, None, False)
             info = read(tree / "summary.json")
             require(
-                len(info["rows"]) == 51
+                info == read(ROOT / "evaluation/results/scaling/summary.json")
+                and len(info["rows"]) == 51
                 and info["profile"] == "full"
                 and sum(r["builds"] for r in info["rows"]) == 30624,
-                "missing measurements",
+                "scaling archive differs from the published trial records",
             )
         elif kind == "wide":
             current = base / "plans" / "arrayvec-wide.json"
@@ -224,6 +233,17 @@ def binaries(path, host, commit):
         for binary in ["branchline", "cargo-branchline"]:
             item = archive.getmember(prefix + "bin/" + binary)
             require(item.size > 300000 and item.mode == 0o755, "missing executable")
+            header = archive.extractfile(item).read(20)
+            arm = host.startswith("aarch64-")
+            if host.endswith("-darwin"):
+                valid = header[:4] == bytes.fromhex("cffaedfe") and int.from_bytes(
+                    header[4:8], "little"
+                ) == (0x0100000C if arm else 0x01000007)
+            else:
+                valid = header[:6] == b"\x7fELF\x02\x01" and int.from_bytes(
+                    header[18:20], "little"
+                ) == (183 if arm else 62)
+            require(valid, f"unexpected machine type for {host}/{binary}")
         for f in [
             "compiler/driver.rs",
             "compiler/build.sh",

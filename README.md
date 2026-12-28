@@ -2,7 +2,7 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Download v0.1.0](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md)
+[Download v0.2.0](https://github.com/nazeeh111/Branchline/releases/tag/v0.2.0) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.2.0/branchline-0.2.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.2.0/README.md)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
@@ -12,11 +12,11 @@ Branchline is an experimental Rust compiler extension and local CLI. Stable Rust
 
 Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-source-compatibility-hazards-from-additive-changes) in bytes and once_cell. In each case, adding a trait implementation changed what an existing Rust program meant.
 
-A [post-release test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with the source CLI.
+A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with v0.2.0.
 
 ## Start from your own crates
 
-With the current source CLI, [generate a plan from Cargo manifests](docs/plans.md#start-from-cargo-manifests). Repeat `--candidate` for more revisions or `--downstream` for additional clients.
+With v0.2.0, [generate a plan from Cargo manifests](docs/plans.md#start-from-cargo-manifests). Repeat `--candidate` for more revisions or `--downstream` for additional clients.
 
 ```sh
 branchline init --baseline path/to/old --candidate path/to/new \
@@ -45,9 +45,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-demo.zip) and open `report/report.html`. No installation is needed to explore it.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.2.0/branchline-0.2.0-demo.zip) and open `report/report.html`. No installation is needed to explore it.
 
-To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) include both commands and the same offline example. See `START.md` in the archive.
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.2.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
@@ -67,14 +67,18 @@ The `frontier` command shows which proposals have a strictly smaller regression 
 
 ## Measured coverage
 
-The [release study](https://github.com/nazeeh111/Branchline/actions/runs/52181430379) measured [6331aba](https://github.com/nazeeh111/Branchline/tree/6331aba5a28cbd537830318ee427133e99019818) on Linux with Rust 1.94.0. Each of three trials checked every supported assignment against two exhaustive controls. The ratios compare verified configuration verdicts per CPU-hour. Timings include Branchline’s reduction, ordinary replays and report generation. Discovery and independent verification are separate.
+The [Linux experiment](evaluation/results/scaling/README.md) checked every assignment against three controls. Each entry is the median of three paired measurements of **verified configuration verdicts per CPU-hour**. One verdict checks one side of a release pair. Branchline’s time includes reduction, replay and reporting. Discovery and independent validation are separate.
 
-| Generated workload | Builds per trial | vs cargo-hack | vs batched Cargo |
-|---|---:|---:|---:|
-| Three compatible-version pairs | 896 | 14.63× | 6.06× |
-| Including the itoa major migration | 1,920 | 23.98× | 10.45× |
+| Generated workload | Verdicts per trial | vs cargo-hack | vs batched Cargo | vs direct rustc |
+|---|---:|---:|---:|---:|
+| Original compatible versions | 896 | 16.31× | 6.20× | 5.53× |
+| Including the itoa major migration | 1,920 | 27.87× | 10.84× | 9.77× |
+| 4 flags per compatible pair | 96 | 2.30× | 1.18× | 1.16× |
+| 6 flags | 384 | 7.52× | 3.09× | 2.87× |
+| 8 flags | 1,536 | 28.06× | 10.73× | 9.64× |
+| 10 flags | 6,144 | 114.37× | 45.70× | 37.29× |
 
-**The 10× target against both controls was met on the combined Linux workload.** The itoa migration accounts for 1,024 builds. On bytes alone the gain over batched Cargo was 3.61×. The [Apple Silicon cross-check](evaluation/results/APPLE.md) measured 21.87× and 8.99× on the combined group with an earlier engine and separately timed controls. Whole-project checks have different costs. See [each workload](evaluation/results/release/RESULTS.md) and [per-trial CPU times](evaluation/results/release/summary.json).
+**Only the ten-flag group cleared 10× against all three controls.** It uses arrayvec, bytes and once_cell with many shared downstream functions. At four flags, bytes alone was slower than both batched Cargo and direct rustc (0.93×). These generated clients measure how sharing scales. Whole downstream projects can behave differently. See [each workload](evaluation/results/scaling/RESULTS.md), [per-trial timings](evaluation/results/scaling/summary.json), [the protocol](evaluation/SCALING.md) and [the earlier two-control study](evaluation/README.md#inspect-the-original-v010-trial).
 
 A separate [48-flag stress test](evaluation/results/wide/README.md) checked the symbolic projection using a second set representation. Linux and Apple Silicon each ran the same 512 individual Cargo checks with zero disagreements. The extrapolated family is excluded from all throughput numbers.
 

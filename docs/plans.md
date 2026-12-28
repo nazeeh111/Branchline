@@ -152,7 +152,7 @@ steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
-  - uses: nazeeh111/Branchline@v0.1.0
+  - uses: nazeeh111/Branchline@v0.2.0
     with:
       plan: compatibility/plan.json
       output: branchline-results
