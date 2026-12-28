@@ -1,6 +1,6 @@
 # From compiler experiments to upstream validation
 
-**Status.** The current source observes actual provider calls and [propagates guards through retained compiler dependency graphs](query-graph.md). The CLI also shares isolated downstream items and groups equivalent complete builds. General reuse of arbitrary compiler answers across contexts remains a proposal. There has been no upstream submission or approval.
+**Status.** The current source observes actual provider calls and [propagates guards through retained compiler dependency graphs](query-graph.md). The [family cache experiment](../evaluation/results/cache/README.md) measures rustc revalidation across changing Cargo feature requests. The CLI also shares isolated downstream items and groups equivalent complete builds. General reuse of arbitrary compiler answers across contexts remains a proposal. There has been no upstream submission or approval.
 
 ## The operational problem
 

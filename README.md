@@ -90,7 +90,11 @@ A separate [48-flag stress test](evaluation/results/wide/README.md) checked the 
 
 In a [controlled study of 16 candidate revisions](evaluation/results/revisions/README.md), two clients made 216 guarded requests to 130 compiler owners across successful batches. The driver checked that all 86 repeated reads returned the same type-check and borrow-check objects within their sessions. Across revisions, rustc loaded 74 type-check results from its incremental cache and computed 56. Both modes agreed with the expected regression sets. The incremental run matched 544 separate ordinary builds. [Read how the driver works](compiler/README.md).
 
-The [source CLI can now trace individual compiler dependencies](evaluation/results/dependencies/README.md). Try `branchline trace evaluation/results/dependencies 0 296` after building from this checkout. That type check served two clients across sixteen supported builds. Inspect run 2 to see the cached result. The [compiler study](evaluation/results/dependencies/study.json) checks both revision orders against rustc’s own profiles.
+The [offline query explorer](evaluation/results/dependencies/README.md) connects each recorded dependency to its consumer conditions. Run `branchline trace evaluation/results/dependencies 2 296 --html queries.html` and open the file locally. The saved graph works without nightly or a live checkout of the measured crate.
+
+In a [paired experiment with changing Cargo requests](evaluation/results/cache/README.md), `--family-cache` let rustc load 43 type checks across changes in resolved dependency features. Fourteen also crossed a revision change. Compiler calls fell from 152 to 125 across five workloads. All 1,560 ordinary Cargo checks per mode agreed. These are counts of type checks. The throughput study above uses the default settings.
+
+The [source CLI can trace individual compiler dependencies](evaluation/results/dependencies/README.md). Try `branchline trace evaluation/results/dependencies 0 296` after building from this checkout. That type check served two clients across sixteen supported builds. Inspect run 2 to see the cached result. The [compiler study](evaluation/results/dependencies/study.json) checks both revision orders against rustc’s own profiles.
 
 ### Changes that still compile
 

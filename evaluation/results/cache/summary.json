@@ -1,0 +1,216 @@
+{
+  "arrayvec": {
+    "family": {
+      "audits": 512,
+      "categories": {
+        "both_compute": 8,
+        "features_compute": 4,
+        "features_load": 4,
+        "unpaired_compute": 15
+      },
+      "computed": 27,
+      "different_resolutions": 4,
+      "graph_loads": "fe2fc1d6d1218f7d1afa3a373433e5216f25558c56305cb83eb42fa4fc895c23",
+      "green_recomputed": 11,
+      "lanes": 1,
+      "loaded": 4,
+      "mode": "family",
+      "name": "arrayvec",
+      "owners": 31,
+      "providers": "6e88fbec8cf8167a84560bf2671aa7b72f35bc201fa26b8ad3954876eb8795a4",
+      "regressions": 64,
+      "report": "248734c24740aa6ffc6dcf48251dccde52d9011fa73628f5f05e9d89b659711e"
+    },
+    "fixed": {
+      "audits": 512,
+      "categories": {
+        "revisions_compute": 8,
+        "unpaired_compute": 23
+      },
+      "computed": 31,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 0,
+      "lanes": 4,
+      "loaded": 0,
+      "mode": "fixed",
+      "name": "arrayvec",
+      "owners": 31,
+      "providers": "a8cbfecda771628ef1895bad730aa120e1df4b81060a0457e51c0836072dd1d9",
+      "regressions": 64,
+      "report": "1b0647aeaa2619fff1a3ba050149bfbb272b978dd0f115b4affa88cfcf179f31"
+    }
+  },
+  "bytes": {
+    "family": {
+      "audits": 256,
+      "categories": {
+        "features_compute": 2,
+        "features_load": 5,
+        "unpaired_compute": 14,
+        "unpaired_load": 5
+      },
+      "computed": 16,
+      "different_resolutions": 5,
+      "graph_loads": "25b0bc29703286df9d2db1e3b30e6cae78e2fd22f9fa77e1aeaea0850fdd06f9",
+      "green_recomputed": 9,
+      "lanes": 1,
+      "loaded": 10,
+      "mode": "family",
+      "name": "bytes",
+      "owners": 26,
+      "providers": "92f146f232b7c248ce002e38e54b11f9ea79263ad88816bb32f8b1183f3b66d4",
+      "regressions": 64,
+      "report": "f166bb8277f299f6ba9ba1d5629b7b6fa7c567bdc3f59fccbbd785dc90407bfb"
+    },
+    "fixed": {
+      "audits": 256,
+      "categories": {
+        "unpaired_compute": 26
+      },
+      "computed": 26,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 0,
+      "lanes": 6,
+      "loaded": 0,
+      "mode": "fixed",
+      "name": "bytes",
+      "owners": 26,
+      "providers": "b77901e3564474c8addc529cfed44303c1d607344f18fd22b48cf78937ce7803",
+      "regressions": 64,
+      "report": "d75e6369d218516149257d5f546a565cb2aa81cb6fa5573db23978b62ba8400c"
+    }
+  },
+  "once_cell-clean": {
+    "family": {
+      "audits": 128,
+      "categories": {
+        "unpaired_compute": 13
+      },
+      "computed": 13,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 6,
+      "lanes": 1,
+      "loaded": 0,
+      "mode": "family",
+      "name": "once_cell-clean",
+      "owners": 13,
+      "providers": "b9cf72a90b073131c5c3e1b87c852fece3e7fd3641ccfaf185053ca00ad39a5e",
+      "regressions": 32,
+      "report": "6f7d1373de3942c6b98f3132a4481e1bf9634f12379ceef7ca2d704811767539"
+    },
+    "fixed": {
+      "audits": 128,
+      "categories": {
+        "unpaired_compute": 13
+      },
+      "computed": 13,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 0,
+      "lanes": 3,
+      "loaded": 0,
+      "mode": "fixed",
+      "name": "once_cell-clean",
+      "owners": 13,
+      "providers": "b9cf72a90b073131c5c3e1b87c852fece3e7fd3641ccfaf185053ca00ad39a5e",
+      "regressions": 32,
+      "report": "7654e3238308416d61c7c2ca7c20db1aa6d9c4f4f104407a94162fd9261c2612"
+    }
+  },
+  "pulse": {
+    "family": {
+      "audits": 120,
+      "categories": {
+        "both_compute": 7,
+        "both_load": 2,
+        "features_load": 10,
+        "new_item": 1,
+        "unpaired_compute": 6,
+        "unpaired_load": 3
+      },
+      "computed": 14,
+      "different_resolutions": 12,
+      "graph_loads": "7ad03a4b1a80251c4d7603dcd2a0179a6b5477edf0b8bfa8495e748df556cc9f",
+      "green_recomputed": 8,
+      "lanes": 1,
+      "loaded": 15,
+      "mode": "family",
+      "name": "pulse",
+      "owners": 29,
+      "providers": "4bf71d5b82b478e5a4ec1a58f68b9b6542fca9b708f6845deacf91c54855cd1f",
+      "regressions": 3,
+      "report": "6fd38a69400173d545dca39d26c9946d2d9266adf52648bd75fa255c28ef4675"
+    },
+    "fixed": {
+      "audits": 120,
+      "categories": {
+        "revisions_compute": 8,
+        "revisions_load": 2,
+        "unpaired_compute": 18,
+        "unpaired_load": 1
+      },
+      "computed": 26,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 12,
+      "lanes": 4,
+      "loaded": 3,
+      "mode": "fixed",
+      "name": "pulse",
+      "owners": 29,
+      "providers": "0d92fdc688fc23a26ee469128231ac8a7ed8ccd9ad4c406fda41df75b1e36f79",
+      "regressions": 3,
+      "report": "f104ff256aebbd8ddcc20203e1141ae27fa201e5fe92ec1bf33802faeda49aee"
+    }
+  },
+  "series": {
+    "family": {
+      "audits": 544,
+      "categories": {
+        "both_compute": 3,
+        "both_load": 12,
+        "features_compute": 4,
+        "features_load": 10,
+        "new_item": 6,
+        "unpaired_compute": 42,
+        "unpaired_load": 53
+      },
+      "computed": 55,
+      "different_resolutions": 22,
+      "graph_loads": "3ef636cc3a619c9824d7f8f2e47db8cf32bf5c008d2b394391d255cce6f15a9e",
+      "green_recomputed": 25,
+      "lanes": 1,
+      "loaded": 75,
+      "mode": "family",
+      "name": "series",
+      "owners": 130,
+      "providers": "681e5989e639c5222d29b96ff5ab2be558600622aced58ab38c2d11ded54bb19",
+      "regressions": 246,
+      "report": "ed51ddf74cabda067555b2f6dc62f2d9226a95164c5172757944c950878e68eb"
+    },
+    "fixed": {
+      "audits": 544,
+      "categories": {
+        "revisions_compute": 10,
+        "revisions_load": 66,
+        "unpaired_compute": 46,
+        "unpaired_load": 8
+      },
+      "computed": 56,
+      "different_resolutions": 0,
+      "graph_loads": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "green_recomputed": 12,
+      "lanes": 22,
+      "loaded": 74,
+      "mode": "fixed",
+      "name": "series",
+      "owners": 130,
+      "providers": "aaa56bcec589e4b9be3a13cf37ff879bd5c12d482aa75361ae2ce1f78c6fc1a1",
+      "regressions": 246,
+      "report": "c56f407efea21309132f04e073757602c218230b1104523997980b1e2076f1bc"
+    }
+  }
+}

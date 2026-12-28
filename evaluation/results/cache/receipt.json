@@ -1,0 +1,32 @@
+{
+  "artifacts": {
+    "arrayvec": {
+      "bytes": 323424,
+      "id": 18090116797,
+      "sha256": "eb7ad006cc73e16ee2f3e4b8208df47e63bd12280974cddcd4f0c653b12e21c1"
+    },
+    "bytes": {
+      "bytes": 294563,
+      "id": 18088189764,
+      "sha256": "bc5d665697e1db406b0ec7d1c8aff5ab5acaf02b17102528fc1cb49b4be93131"
+    },
+    "once_cell-clean": {
+      "bytes": 131673,
+      "id": 18090166265,
+      "sha256": "30c865d175e1f827ab8b7e93fa0bc2f118de5799a2a37b1c395da132ab7dd37c"
+    },
+    "pulse": {
+      "bytes": 115411,
+      "id": 18089118385,
+      "sha256": "3fd3b7aae0c0b369e8651e8a9b1e0196fb40740edef67cb430ed17ea7fd4edc0"
+    },
+    "series": {
+      "bytes": 866809,
+      "id": 18088793543,
+      "sha256": "bdb038259afa55ed6389df29582412fa8a7db61058de9edfc75a9a0ac96177f0"
+    }
+  },
+  "commit": "9015f5d295c442b650783bb5b1376ff72a0b4e83",
+  "run": 52390895200,
+  "summary_sha256": "c7e1fcd22e231d09d3cdf6175aa2a517aada09c93932a7233b3d7fdbbf3ea399"
+}

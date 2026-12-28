@@ -120,6 +120,25 @@ The JSON includes a decision table for the computed guards. For an assignment kn
 
 With the pinned driver built from the same source checkout, pass `--driver target/branchline-driver --incremental --trace-queries` to `check`. Use `branchline trace REPORT` to list successful batches, `branchline trace REPORT RUN` to locate owner roots, and `branchline trace REPORT RUN NODE --json` for dependencies, callers and exact consumer guards. The numbers are local to this report and batch. Capture costs extra time and memory. [Try a saved graph](../evaluation/results/dependencies/README.md).
 
+The trace can also be saved as a self-contained HTML file. Supply an optional run and node to choose what opens first. The file includes all successful batches, their reachable nodes, the original probes and the consumer conditions. Use a new output path. Inspect these contents before sharing a private analysis.
+
+```sh
+branchline trace evaluation/results/dependencies 2 296 --html queries.html
+```
+
+### Compare feature requests in one compiler cache
+
+For generated probe bodies, `--family-cache` implies `--incremental`. It lets rustc revalidate surviving items across different dependency requests and changes to the selected items. Only the target separates private cache directories. Whole downstream projects, witness replays and audit builds stay outside the cache.
+
+```sh
+status=0
+branchline check examples/pulse/plan.json --family-cache --audit --out work/shared || status=$?
+test "$status" = 1
+python3 evaluation/verify.py work/shared --replay
+```
+
+This opt-in path works on stable Rust. Add `--driver target/branchline-driver --trace-queries --profile-queries` using the matching nightly toolchain to see the compiler evidence. The [comparison](../evaluation/results/cache/README.md) shows an improvement for some workloads and no change on another. Results can depend on the order of revisions.
+
 ### Observe inference in passing builds
 
 With the [pinned driver](../compiler/README.md), run `branchline check examples/pulse/observed.json --driver target/branchline-driver --observe-types --audit --out work/observed`. The terminal, HTML and JSON reports separate changes in inferred method result categories from build failures. When an extra client requiring the old result fails, its project is saved under `witnesses/observed-*`. These extra checks use the remaining check and witness budgets after the original pairs. See [examples and limitations](../evaluation/results/observations/README.md).

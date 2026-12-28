@@ -8,7 +8,10 @@ target/debug/branchline trace evaluation/results/dependencies
 target/debug/branchline trace evaluation/results/dependencies 0
 target/debug/branchline trace evaluation/results/dependencies 0 296
 target/debug/branchline trace evaluation/results/dependencies 2 296 --json
+target/debug/branchline trace evaluation/results/dependencies 2 296 --html queries.html
 ```
+
+Open `queries.html` offline. Each column shows a successful batch. Each cell gives a type-check node number local to that batch. From the disk load in run 2, visit the previous run, switch to the borrow check or follow an edge. Search accepts an exact node number, a query kind or a complete key. The graph and consumer counts come from the same verified records as the CLI.
 
 In the [first batch](query-graphs/0.json), the type check of item 2 is **node 296**. Two consumers need it. Each has eight supported feature choices with `live` on and `compact` off. A single provider call served both requests. Node 147 (`type_of`) is one of its prerequisites. Other functions also reach that node. Inspect it with the same command and change the last number to 147.
 
@@ -37,7 +40,7 @@ The counts include repeated sessions. Both revision orders matched the independe
 
 ## Verify and reproduce
 
-- `python3 evaluation/query_graph.py evaluation/results/dependencies` re-derives all consumer groups by walking from each function independently. It checks the provider counts against [the selected profile events](providers.json). `python3 compiler/test_trace.py target/debug/branchline evaluation/results/dependencies` compares CLI counts with all local masks and rejects nine altered records in both readers.
+- `python3 evaluation/query_graph.py evaluation/results/dependencies` re-derives all consumer groups by walking from each function independently. It checks the provider counts against [the selected profile events](providers.json). `python3 compiler/test_trace.py target/debug/branchline evaluation/results/dependencies` compares CLI counts with all local masks and rejects twelve altered records in both readers.
 - [The report](report.json) and six graph files cover the successful Pulse batches. The example omits Cargo witness directories and raw profiles. [The study record](study.json) gives the aggregates for all three schedules. [The source run and hashes](receipt.json) identify the export.
 - For the full replay follow [the workflow](../../../.github/workflows/graph.yml). From a clean checkout with the tested nightly and driver, run `python3 compiler/trace_study.py work/trace --binary target/debug/branchline --driver target/branchline-driver` and then `python3 compiler/trace_study.py work/trace`. The first command uses rustc's raw profile streams. The second verifies the stored provider events and graphs without executing the compiler.
 

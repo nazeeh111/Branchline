@@ -72,6 +72,7 @@ jobs:
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |
           python3 evaluation/qualify.py
+          python3 evaluation/cache_summary.py
           python3 evaluation/holdout/summary.py
           python3 evaluation/holdout/test_followup.py
           python3 evaluation/timeline/summary.py

@@ -6,6 +6,10 @@ The optional [driver](driver.rs) runs in the compiler process. It reads the [typ
 
 Use `--trace-queries` with `--driver` and `--incremental` to collect per-owner provider executions, disk-load markers and the actual retained dependency subgraphs. Include `--profile-queries` for the independent self-profile check. [Inspect recorded data](../evaluation/results/dependencies/README.md) or [read the evidence boundary](../docs/query-graph.md). This optional mode adds instrumentation. The earlier experiment below did not use this provider hook.
 
+## Across dependency feature requests
+
+`--family-cache` changes the partition of generated compiler work to one cache per target. The compiler checks the current input in each session. Compare the [five paired workloads](../evaluation/results/cache/README.md) or use `branchline trace REPORT RUN NODE --html trace.html` to inspect both endpoints of a matching type check. Failed builds break the observed chain. [Definitions and caveats](../docs/query-graph.md#comparing-adjacent-batches).
+
 ## Run the compiler experiment
 
 Use Linux x86-64 and rustup for the tested setup. Run from the repository root. The unstable interfaces and the compiled driver are tied to a particular compiler and sysroot. Rebuild the driver after moving the toolchain.
