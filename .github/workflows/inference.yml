@@ -1,0 +1,53 @@
+name: Trait inference discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/trait-inference]
+    paths:
+      - '.github/workflows/inference.yml'
+      - 'evaluation/inference/trial.py'
+permissions:
+  contents: read
+jobs:
+  panel:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the frozen source and install the API control
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup toolchain install nightly-2026-09-01 --profile minimal
+          python3 evaluation/holdout/dependencies.py
+          python3 evaluation/holdout/dependencies.py --dataset inference
+          cargo test --locked --lib discover::inference
+          cargo build --locked --bin branchline
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/obi1kenobi/cargo-semver-checks/releases/download/v0.52.0/cargo-semver-checks-x86_64-unknown-linux-gnu.tar.gz -o api.tar.gz
+          echo '3240d156a489369b42e17dddced9cb4bb3e976dc4a84ab1d93e46e47115e0e4b  api.tar.gz' | sha256sum --check
+          tar xzf api.tar.gz -C "$HOME/.cargo/bin" cargo-semver-checks
+          cargo semver-checks --version
+      - name: Discover, check, audit and independently replay clients
+        run: |
+          set -euo pipefail
+          python3 -u evaluation/inference/trial.py evaluation/inference/fresh --shard "$SHARD" \
+              --binary target/debug/branchline --emit
+          python3 evaluation/inference/trial.py evaluation/inference/fresh --shard "$SHARD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: inference-${{ matrix.shard }}
+          path: evaluation/inference/fresh
+          retention-days: 30
+          if-no-files-found: warn

@@ -35,7 +35,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def seed(case, folder):
+def seed(case, folder, releases=PAIRS):
     return dict(
         schema=1,
         package=case,
@@ -44,17 +44,17 @@ def seed(case, folder):
                 id="v" + row["version"],
                 path=os.path.relpath(EVAL / "corpus" / identity(row), folder),
             )
-            for row in PAIRS[case]
+            for row in releases[case]
         ],
     )
 
 
-def api_control(case, env, root):
+def api_control(case, env, root, releases=PAIRS):
     version = subprocess.check_output(
         ["cargo", "semver-checks", "--version"], text=True, env=env
     ).strip()
     require(version == TOOL, "different API control")
-    plan = seed(case, root)
+    plan = seed(case, root, releases)
     for rev in plan["revisions"]:
         rev["path"] = str((root / rev["path"]).resolve())
     before, after = [document(plan, r, root, env) for r in plan["revisions"]]
