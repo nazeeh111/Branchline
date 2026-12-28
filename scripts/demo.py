@@ -50,6 +50,22 @@ def demo(cli, dest):
         ).returncode
         if code != 1:
             raise ValueError(f"expected the demo to catch a regression, received exit {code}")
+        subprocess.run(
+            [
+                cli,
+                "trace",
+                ROOT / "evaluation/results/dependencies",
+                "2",
+                "296",
+                "--html",
+                stage / "queries.html",
+            ],
+            check=True,
+            cwd=stage,
+        )
+        (stage / "history.json").write_bytes(
+            subprocess.check_output([cli, "history", "report", "--json"], cwd=stage)
+        )
         (stage / "frontier.json").write_bytes(
             subprocess.check_output([cli, "frontier", "report", "--json"], cwd=stage)
         )
@@ -65,7 +81,14 @@ Open [the report](report/report.html) in a browser. Everything it displays is in
 Select a square to change the requested build. Compare the same build across candidates.
 The recorder loses three supported configurations when the channel slot type narrows.
 
-The [second report](dial/report.html) has one broken feature combination. The optional
+Open [the compiler graph](queries.html) to inspect a saved, instrumented Pulse run.
+Select a type check and follow its incoming or outgoing edges. Run 2, node 296
+shows a disk load used by eight assignments for each of two clients. The ordinary
+report above and the instrumented example came from separate builds.
+[History](history.json) records adjacent changes in the given revision order.
+[Candidate comparison](frontier.json) compares both proposals to the same baseline.
+
+The [display report](dial/report.html) has one broken feature combination. The optional
 [patch](dial/witnesses/0000/repair.patch) explicitly calls the display trait.
 It passed a build with each release. Check its context here without editing any files.
 

@@ -9,7 +9,7 @@ on:
       kind:
         type: choice
         required: true
-        options: [native, sweep, history, discovery, revisions, arrow, wide]
+        options: [graph, sweep, cache-arrayvec, cache-bytes, cache-once_cell-clean, cache-pulse, cache-series]
 permissions: {}
 jobs:
   archive:
@@ -33,17 +33,15 @@ jobs:
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           case "$KIND" in
-            native) workflow=native; artifact=native-receipts ;;
-            arrow) workflow=arrow; artifact=chrono-release-holdout ;;
-            wide) workflow=wide; artifact=wide-certificates ;;
+            graph) workflow=graph; artifact=guarded-dependencies ;;
             sweep) workflow=sweep; artifact=exhaustive-scaling ;;
-            history) workflow=history; artifact=published-downstreams ;;
-            discovery) workflow=discovery; artifact=discovery-evidence ;;
-            revisions) workflow=revisions; artifact=revision-family ;;
+            cache-arrayvec|cache-bytes|cache-once_cell-clean|cache-pulse|cache-series)
+              workflow=family; artifact="$KIND" ;;
             *) exit 2 ;;
           esac
-          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
-          dest="branchline-0.2.0-$KIND.zip"
+          test "$(gh release view v0.3.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.3.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          dest="branchline-0.3.0-$KIND.zip"
           base="repos/$GH_REPO/actions/runs/$RUN_ID"
           gh api "$base" > run.json
           commit=$(jq -er --arg repo "$GH_REPO" --arg path ".github/workflows/$workflow.yml" '
@@ -57,11 +55,14 @@ jobs:
           digest=$(jq -r .digest artifact.json)
           id=$(jq -r .id artifact.json)
           [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          jq -e --arg name "$KIND" --argjson run "$RUN_ID" --argjson id "$id" --arg artifact "$artifact" --arg commit "$commit" '
+            .commit == $commit and .studies[$name].artifact == $id and .studies[$name].run == $run
+              and .studies[$name].name == $artifact' releases/v0.3.0/studies.json
           gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > downloaded.zip
           echo "${digest#sha256:}  downloaded.zip" | sha256sum --check
           python3 scripts/distribution.py evidence "$KIND" "$commit" downloaded.zip
           mv downloaded.zip "$dest"
           sha=$(sha256sum "$dest" | cut -d ' ' -f 1)
-          gh release upload v0.2.0 "$dest"
-          gh release view v0.2.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
+          gh release upload v0.3.0 "$dest"
+          gh release view v0.3.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
             '.assets[]|select(.name==$name and .digest==$digest)|{name,digest}'
