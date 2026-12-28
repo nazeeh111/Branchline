@@ -1,0 +1,14 @@
+{
+  "package": "tinystr",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../corpus/tinystr-0.8.0"
+    },
+    {
+      "id": "v0.8.2",
+      "path": "../../../corpus/tinystr-0.8.2"
+    }
+  ],
+  "schema": 1
+}

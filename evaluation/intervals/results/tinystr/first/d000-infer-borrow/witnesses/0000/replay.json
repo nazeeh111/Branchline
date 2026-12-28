@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 3,
+    "count": 1,
+    "when": "!explicit_types",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0283",
+    "message": "type annotations needed for `&_`",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 47,
+    "query": 0
+  },
+  "before": 8,
+  "after": 9,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/ascii.rs",
+      "first": 778,
+      "last": 783,
+      "edit": "remove impl Borrow < str > for TinyAsciiStr < N >",
+      "candidate_range": {
+        "start": 25146,
+        "end": 25275
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 10,
+      "intervention": 11,
+      "restored": 12,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

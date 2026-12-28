@@ -1,0 +1,3523 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.2.1",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.2",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.3",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.4",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.5",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.6",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.7",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.8",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.9",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.2.10",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!explicit_types"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "explicit_types"
+        ],
+        "root": 2,
+        "when": "explicit_types"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!explicit_types",
+      "witnesses": [
+        {
+          "after": 56,
+          "attribution_error": null,
+          "before": 55,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 28,
+            "file": "lib.rs",
+            "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.2.11",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!explicit_types"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "explicit_types"
+        ],
+        "root": 2,
+        "when": "explicit_types"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!explicit_types",
+      "witnesses": [
+        {
+          "after": 58,
+          "attribution_error": null,
+          "before": 57,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 28,
+            "file": "lib.rs",
+            "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.2.12",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!explicit_types"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "explicit_types"
+        ],
+        "root": 2,
+        "when": "explicit_types"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!explicit_types",
+      "witnesses": [
+        {
+          "after": 60,
+          "attribution_error": null,
+          "before": 59,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 28,
+            "file": "lib.rs",
+            "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0002",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.2.13",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!explicit_types"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "explicit_types"
+        ],
+        "root": 2,
+        "when": "explicit_types"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!explicit_types",
+      "witnesses": [
+        {
+          "after": 62,
+          "attribution_error": null,
+          "before": 61,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 28,
+            "file": "lib.rs",
+            "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0003",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.2.14",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!explicit_types"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "explicit_types"
+        ],
+        "root": 2,
+        "when": "explicit_types"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!explicit_types",
+      "witnesses": [
+        {
+          "after": 64,
+          "attribution_error": null,
+          "before": 63,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 28,
+            "file": "lib.rs",
+            "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0004",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 30,
+    "builds": 30,
+    "cargo_checks": 55,
+    "classified": 30,
+    "direct": 0,
+    "projected": 30,
+    "regressions": 5,
+    "rustc_refinements": 10,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 3,
+          "1": 2
+        },
+        "id": "d001-infer-from",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d001-infer-from",
+          "probes": [
+            "d001-infer-from",
+            "d001-infer-from-explicit"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "explicit_types"
+      ],
+      "forward": {},
+      "package": "thin-vec",
+      "probes": [
+        {
+          "body": "let _: api::ThinVec<u32> = From::from(Default::default());",
+          "id": "d001-infer-from",
+          "origin": {
+            "after": "src/lib.rs:2008-2021",
+            "before": "src/lib.rs:395-398",
+            "rule": "infer-from",
+            "symbol": "api::ThinVec"
+          },
+          "when": "!explicit_types"
+        },
+        {
+          "body": "let _: api::ThinVec<u32> = Default::default();",
+          "id": "d001-infer-from-explicit",
+          "when": "explicit_types"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.2.0",
+          "path": "../../../corpus/thin-vec-0.2.0"
+        },
+        {
+          "id": "v0.2.1",
+          "path": "../../../corpus/thin-vec-0.2.1"
+        },
+        {
+          "id": "v0.2.2",
+          "path": "../../../corpus/thin-vec-0.2.2"
+        },
+        {
+          "id": "v0.2.3",
+          "path": "../../../corpus/thin-vec-0.2.3"
+        },
+        {
+          "id": "v0.2.4",
+          "path": "../../../corpus/thin-vec-0.2.4"
+        },
+        {
+          "id": "v0.2.5",
+          "path": "../../../corpus/thin-vec-0.2.5"
+        },
+        {
+          "id": "v0.2.6",
+          "path": "../../../corpus/thin-vec-0.2.6"
+        },
+        {
+          "id": "v0.2.7",
+          "path": "../../../corpus/thin-vec-0.2.7"
+        },
+        {
+          "id": "v0.2.8",
+          "path": "../../../corpus/thin-vec-0.2.8"
+        },
+        {
+          "id": "v0.2.9",
+          "path": "../../../corpus/thin-vec-0.2.9"
+        },
+        {
+          "id": "v0.2.10",
+          "path": "../../../corpus/thin-vec-0.2.10"
+        },
+        {
+          "id": "v0.2.11",
+          "path": "../../../corpus/thin-vec-0.2.11"
+        },
+        {
+          "id": "v0.2.12",
+          "path": "../../../corpus/thin-vec-0.2.12"
+        },
+        {
+          "id": "v0.2.13",
+          "path": "../../../corpus/thin-vec-0.2.13"
+        },
+        {
+          "id": "v0.2.14",
+          "path": "../../../corpus/thin-vec-0.2.14"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d001-infer-from"
+        ],
+        "barrier": null,
+        "body": "let _: api::ThinVec<u32> = From::from(Default::default());",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-infer-from-explicit"
+        ],
+        "barrier": null,
+        "body": "let _: api::ThinVec<u32> = Default::default();",
+        "id": 1
+      }
+    ],
+    "supported": {
+      "count": 2,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/thin-vec-0.2.0",
+      "../../../../corpus/thin-vec-0.2.1",
+      "../../../../corpus/thin-vec-0.2.2",
+      "../../../../corpus/thin-vec-0.2.3",
+      "../../../../corpus/thin-vec-0.2.4",
+      "../../../../corpus/thin-vec-0.2.5",
+      "../../../../corpus/thin-vec-0.2.6",
+      "../../../../corpus/thin-vec-0.2.7",
+      "../../../../corpus/thin-vec-0.2.8",
+      "../../../../corpus/thin-vec-0.2.9",
+      "../../../../corpus/thin-vec-0.2.10",
+      "../../../../corpus/thin-vec-0.2.11",
+      "../../../../corpus/thin-vec-0.2.12",
+      "../../../../corpus/thin-vec-0.2.13",
+      "../../../../corpus/thin-vec-0.2.14"
+    ]
+  },
+  "mode": {
+    "attribute": false,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 8000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 512,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600,
+    "trace_queries": false
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 166,
+      "id": 0,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 166,
+      "id": 1,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.1",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 166,
+      "id": 2,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.2",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 166,
+      "id": 3,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.3",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 150,
+      "id": 4,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.4",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 5,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.5",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 6,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.6",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 7,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.7",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 8,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.8",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 9,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.9",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 181,
+      "id": 10,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 10,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 11,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 10,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 12,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 181,
+      "id": 13,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 13,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 14,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 13,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 15,
+      "id": 15,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 181,
+      "id": 16,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 16,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 17,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 16,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 18,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 181,
+      "id": 19,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 19,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 20,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 19,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 21,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 181,
+      "id": 22,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 22,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 23,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 22,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 24,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 25,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 26,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 27,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 28,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 29,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.2",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 30,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.2",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 31,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.3",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 32,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.3",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 33,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.4",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 34,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.4",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 35,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.5",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 36,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.5",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 37,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.6",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 38,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.6",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 39,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.7",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 40,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.7",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 41,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 42,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 43,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.9",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 44,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.9",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 45,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 46,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 47,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 48,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 49,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 60,
+      "id": 50,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 51,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 60,
+      "id": 52,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 53,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 60,
+      "id": 54,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "explicit_types"
+      ],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 60,
+      "id": 55,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 56,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.10",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 57,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 58,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.11",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 59,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 60,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.12",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 61,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 62,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.13",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 63,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "v0.2.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 28,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 64,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v0.2.14",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 25,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 26,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 27,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 28,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 29,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 30,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 3,
+        "run": 31,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 3,
+        "run": 32,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 4,
+        "run": 33,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 4,
+        "run": 34,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 5,
+        "run": 35,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 5,
+        "run": 36,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 6,
+        "run": 37,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 6,
+        "run": 38,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 7,
+        "run": 39,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 7,
+        "run": 40,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 8,
+        "run": 41,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 8,
+        "run": 42,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 9,
+        "run": 43,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 9,
+        "run": 44,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 10,
+        "run": 45,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 10,
+        "run": 46,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 11,
+        "run": 47,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 11,
+        "run": 48,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 12,
+        "run": 49,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 12,
+        "run": 50,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 13,
+        "run": 51,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 13,
+        "run": 52,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 14,
+        "run": 53,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 14,
+        "run": 54,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 2,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 3,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 4,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 5,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 6,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 6,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 6,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 7,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 7,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 8,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 8,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 8,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 9,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 9,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 9,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 11,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 12,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 10,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 14,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 15,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 11,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 17,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 18,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 12,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 20,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 21,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 13,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 23,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 24,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 14,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

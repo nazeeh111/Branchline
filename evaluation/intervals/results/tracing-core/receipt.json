@@ -1,0 +1,45 @@
+{
+  "audits": 112,
+  "clients": [
+    {
+      "blocked": [],
+      "boundary": "de8857bb5f659e7665096e9c8ce4cc15afc0d1f1dcbd393c1761c4875b9ffa9d",
+      "causes": [],
+      "changes": [
+        [
+          "v0.1.11",
+          "v0.1.12",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0284",
+      "failed": 25,
+      "id": "d001-infer-parse",
+      "rule": "infer-parse",
+      "symbol": "api::Level"
+    },
+    {
+      "blocked": [],
+      "boundary": "d1ce3c94f500802a2a46bdb65a7837a0a7253c51783ff8f9f1e2ca92245398c9",
+      "causes": [],
+      "changes": [
+        [
+          "v0.1.11",
+          "v0.1.12",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0284",
+      "failed": 25,
+      "id": "d004-infer-parse",
+      "rule": "infer-parse",
+      "symbol": "api::metadata::Level"
+    }
+  ],
+  "crate": "tracing-core",
+  "failures": 50,
+  "lock": "7e3c5dedbdc1059a537f1871d93ac88b36c621e16d2f4321b47e3bad82332cd2",
+  "report": "e0bb3a0477eb265b00cf1f4ab80fe79eb2296451c494721d4210e438ed6f1d5b",
+  "unresolved": 0,
+  "versions": 28
+}

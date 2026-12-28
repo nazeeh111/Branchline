@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "package": "tracing-core",
+  "revisions": [
+    {
+      "id": "v0.1.9",
+      "path": "../../../../corpus/tracing-core-0.1.9"
+    },
+    {
+      "id": "v0.1.36",
+      "path": "../../../../corpus/tracing-core-0.1.36"
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-equality",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::Level| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d000-infer-equality-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::Level| value == <api::Level>::default();"
+    },
+    {
+      "id": "d001-infer-parse",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "origin": {
+        "rule": "infer-parse",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d001-infer-parse-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::Level, text: &str| text.parse::<api::Level>().is_ok_and(|x| value == x);"
+    },
+    {
+      "id": "d002-infer-order",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::Level| value < Default::default();",
+      "origin": {
+        "rule": "infer-order",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:952-977"
+      }
+    },
+    {
+      "id": "d002-infer-order-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::Level| value < <api::Level>::default();"
+    },
+    {
+      "id": "d003-infer-equality",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::metadata::Level| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d003-infer-equality-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::metadata::Level| value == <api::metadata::Level>::default();"
+    },
+    {
+      "id": "d004-infer-parse",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "origin": {
+        "rule": "infer-parse",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d004-infer-parse-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse::<api::metadata::Level>().is_ok_and(|x| value == x);"
+    },
+    {
+      "id": "d005-infer-order",
+      "when": "!explicit_types",
+      "body": "let _ = |value: api::metadata::Level| value < Default::default();",
+      "origin": {
+        "rule": "infer-order",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:952-977"
+      }
+    },
+    {
+      "id": "d005-infer-order-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: api::metadata::Level| value < <api::metadata::Level>::default();"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-equality",
+      "support": "true",
+      "probes": [
+        "d000-infer-equality",
+        "d000-infer-equality-explicit"
+      ]
+    },
+    {
+      "id": "d001-infer-parse",
+      "support": "true",
+      "probes": [
+        "d001-infer-parse",
+        "d001-infer-parse-explicit"
+      ]
+    },
+    {
+      "id": "d002-infer-order",
+      "support": "true",
+      "probes": [
+        "d002-infer-order",
+        "d002-infer-order-explicit"
+      ]
+    },
+    {
+      "id": "d003-infer-equality",
+      "support": "true",
+      "probes": [
+        "d003-infer-equality",
+        "d003-infer-equality-explicit"
+      ]
+    },
+    {
+      "id": "d004-infer-parse",
+      "support": "true",
+      "probes": [
+        "d004-infer-parse",
+        "d004-infer-parse-explicit"
+      ]
+    },
+    {
+      "id": "d005-infer-order",
+      "support": "true",
+      "probes": [
+        "d005-infer-order",
+        "d005-infer-order-explicit"
+      ]
+    }
+  ]
+}

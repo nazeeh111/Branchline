@@ -1,0 +1,36 @@
+{
+  "audits": 32,
+  "clients": [
+    {
+      "blocked": [
+        "v0.11.18"
+      ],
+      "boundary": "abbffabfa11a951aba2b25bb8eb4af6f9c48e2ce3ff022aba672e9d16e8117b1",
+      "causes": [
+        {
+          "edit": "remove impl From < Vec < u8 > > for ByteBuf",
+          "file": "src/bytebuf.rs",
+          "line": 134
+        }
+      ],
+      "changes": [
+        [
+          "v0.11.14",
+          "v0.11.15",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 4,
+      "id": "d000-infer-from",
+      "rule": "infer-from",
+      "symbol": "api::ByteBuf"
+    }
+  ],
+  "crate": "serde_bytes",
+  "failures": 4,
+  "lock": "c507ecc34d7aaed9030e6509a772ca666a6f625c55b293bb2ce05557198626ac",
+  "report": "6b4667a93cfa136c175cdcd85323157f29a5b382dc8ee751410a42d3079d9acf",
+  "unresolved": 2,
+  "versions": 16
+}

@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 3,
+    "count": 1,
+    "when": "!explicit_types",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0283",
+    "message": "type annotations needed for `&mut _`",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 39,
+    "query": 0
+  },
+  "before": 8,
+  "after": 9,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/impls.rs",
+      "first": 690,
+      "last": 695,
+      "edit": "remove impl BorrowMut < [u8] > for BStr",
+      "candidate_range": {
+        "start": 17850,
+        "end": 17995
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 10,
+      "intervention": 11,
+      "restored": 12,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

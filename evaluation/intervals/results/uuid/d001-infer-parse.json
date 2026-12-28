@@ -1,0 +1,51 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-parse",
+      "probes": [
+        "d001-infer-parse",
+        "d001-infer-parse-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "uuid",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Uuid, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse",
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-parse",
+        "symbol": "api::Uuid"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::Uuid, text: &str| text.parse::<api::Uuid>().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v1.11.1",
+      "path": "../../../corpus/uuid-1.11.1"
+    },
+    {
+      "id": "v1.12.0",
+      "path": "../../../corpus/uuid-1.12.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

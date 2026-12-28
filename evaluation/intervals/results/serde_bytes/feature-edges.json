@@ -1,0 +1,336 @@
+{
+  "client": "pub use wire::Bytes;\n",
+  "library": "serde_bytes",
+  "rows": {
+    "0.11.17/alloc": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde": [
+          "alloc"
+        ],
+        "serde_bytes": [
+          "alloc"
+        ],
+        "serde_core": [
+          "alloc",
+          "result"
+        ]
+      },
+      "errors": [],
+      "lock": "d682612db176307f083b40b2369d2e8aba1e83b38772f7739122f676c522c637",
+      "manifest": "81bad6d888b4d03cfbd8f3f5993b0e991db1d3f66ef2c80f2f43e0e5f2b815ad",
+      "status": "pass"
+    },
+    "0.11.17/bare": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde": [],
+        "serde_bytes": [],
+        "serde_core": [
+          "result"
+        ]
+      },
+      "errors": [],
+      "lock": "d682612db176307f083b40b2369d2e8aba1e83b38772f7739122f676c522c637",
+      "manifest": "81bad6d888b4d03cfbd8f3f5993b0e991db1d3f66ef2c80f2f43e0e5f2b815ad",
+      "status": "pass"
+    },
+    "0.11.17/default": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde": [
+          "std"
+        ],
+        "serde_bytes": [
+          "default",
+          "std"
+        ],
+        "serde_core": [
+          "result",
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "d682612db176307f083b40b2369d2e8aba1e83b38772f7739122f676c522c637",
+      "manifest": "81bad6d888b4d03cfbd8f3f5993b0e991db1d3f66ef2c80f2f43e0e5f2b815ad",
+      "status": "pass"
+    },
+    "0.11.17/std": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde": [
+          "std"
+        ],
+        "serde_bytes": [
+          "std"
+        ],
+        "serde_core": [
+          "result",
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "d682612db176307f083b40b2369d2e8aba1e83b38772f7739122f676c522c637",
+      "manifest": "81bad6d888b4d03cfbd8f3f5993b0e991db1d3f66ef2c80f2f43e0e5f2b815ad",
+      "status": "pass"
+    },
+    "0.11.18/alloc": {
+      "artifacts": {
+        "serde_core": []
+      },
+      "errors": [
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        }
+      ],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "upstream_error"
+    },
+    "0.11.18/bare": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [],
+        "serde_core": []
+      },
+      "errors": [],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "pass"
+    },
+    "0.11.18/companion-alloc": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "alloc"
+        ],
+        "serde_core": [
+          "alloc"
+        ]
+      },
+      "errors": [],
+      "lock": "bee52845034bbc0fe547615ecb25b51f8a19622e5e06ca8ea5294badad6e4e4b",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "pass"
+    },
+    "0.11.18/companion-std": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "std"
+        ],
+        "serde_core": [
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "bee52845034bbc0fe547615ecb25b51f8a19622e5e06ca8ea5294badad6e4e4b",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "pass"
+    },
+    "0.11.18/default": {
+      "artifacts": {
+        "serde_core": []
+      },
+      "errors": [
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        }
+      ],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "upstream_error"
+    },
+    "0.11.18/forward-alloc": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "alloc"
+        ],
+        "serde_core": [
+          "alloc"
+        ]
+      },
+      "errors": [],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "8fe35828e45e299fb86b13dfe766eab7e7ebff76fd307f3d34b0ddd81e353236",
+      "status": "pass"
+    },
+    "0.11.18/forward-std": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "std"
+        ],
+        "serde_core": [
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "9ee1c0d826d56118c1a06116a438e974691255d120a8ed4717f089f78eb1a1f6",
+      "status": "pass"
+    },
+    "0.11.18/restore-alloc": {
+      "artifacts": {
+        "serde_core": []
+      },
+      "errors": [
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        }
+      ],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "upstream_error"
+    },
+    "0.11.18/restore-std": {
+      "artifacts": {
+        "serde_core": []
+      },
+      "errors": [
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        }
+      ],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "upstream_error"
+    },
+    "0.11.18/std": {
+      "artifacts": {
+        "serde_core": []
+      },
+      "errors": [
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_byte_buf` is not a member of trait `Visitor`"
+        },
+        {
+          "code": "E0407",
+          "message": "method `visit_string` is not a member of trait `Visitor`"
+        }
+      ],
+      "lock": "96d252c227464bbc3759de836947426ba8c910d23383e66088f09dff11c870e9",
+      "manifest": "7ec758ffc42fd352f7a37377e0221107302f5ee405989d93b5393c1519d14620",
+      "status": "upstream_error"
+    },
+    "0.11.19/alloc": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "alloc"
+        ],
+        "serde_core": [
+          "alloc"
+        ]
+      },
+      "errors": [],
+      "lock": "aaf38517638aae9e0065a28425600228ad19644839be0dc933de8b78a61fe98e",
+      "manifest": "062e70029afe435ed9d39205cd4f4a2b6bbd9157ccc03e8901e2886566fec20c",
+      "status": "pass"
+    },
+    "0.11.19/bare": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [],
+        "serde_core": []
+      },
+      "errors": [],
+      "lock": "aaf38517638aae9e0065a28425600228ad19644839be0dc933de8b78a61fe98e",
+      "manifest": "062e70029afe435ed9d39205cd4f4a2b6bbd9157ccc03e8901e2886566fec20c",
+      "status": "pass"
+    },
+    "0.11.19/default": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "default",
+          "std"
+        ],
+        "serde_core": [
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "aaf38517638aae9e0065a28425600228ad19644839be0dc933de8b78a61fe98e",
+      "manifest": "062e70029afe435ed9d39205cd4f4a2b6bbd9157ccc03e8901e2886566fec20c",
+      "status": "pass"
+    },
+    "0.11.19/std": {
+      "artifacts": {
+        "edge_probe": [],
+        "serde_bytes": [
+          "std"
+        ],
+        "serde_core": [
+          "std"
+        ]
+      },
+      "errors": [],
+      "lock": "aaf38517638aae9e0065a28425600228ad19644839be0dc933de8b78a61fe98e",
+      "manifest": "062e70029afe435ed9d39205cd4f4a2b6bbd9157ccc03e8901e2886566fec20c",
+      "status": "pass"
+    }
+  }
+}

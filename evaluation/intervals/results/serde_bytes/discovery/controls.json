@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "package": "serde_bytes",
+  "revisions": [
+    {
+      "id": "v0.11.4",
+      "path": "../../../../corpus/serde_bytes-0.11.4"
+    },
+    {
+      "id": "v0.11.19",
+      "path": "../../../../corpus/serde_bytes-0.11.19"
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-from",
+      "when": "!explicit_types",
+      "body": "let _: api::ByteBuf = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::ByteBuf",
+        "before": "src/bytebuf.rs:44-46",
+        "after": "src/bytebuf.rs:136-140"
+      }
+    },
+    {
+      "id": "d000-infer-from-explicit",
+      "when": "explicit_types",
+      "body": "let _: api::ByteBuf = Default::default();"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-from",
+      "support": "true",
+      "probes": [
+        "d000-infer-from",
+        "d000-infer-from-explicit"
+      ]
+    }
+  ]
+}

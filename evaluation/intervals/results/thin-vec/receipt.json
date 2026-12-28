@@ -1,0 +1,28 @@
+{
+  "audits": 30,
+  "clients": [
+    {
+      "blocked": [],
+      "boundary": "9223d16f3d5263226df8a29fdd4d5817dff5d52e62e57bbaec74ec77033309a3",
+      "causes": [],
+      "changes": [
+        [
+          "v0.2.9",
+          "v0.2.10",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 5,
+      "id": "d001-infer-from",
+      "rule": "infer-from",
+      "symbol": "api::ThinVec"
+    }
+  ],
+  "crate": "thin-vec",
+  "failures": 5,
+  "lock": "0c6b8a7031d813013e3d1b49dbdeb7ff0f615ecee67a9d8658c3c6ca90334a08",
+  "report": "b206fdd20334d80da31b8cccf5573505b4c47daf318436b2588f81dc7cdd32be",
+  "unresolved": 0,
+  "versions": 15
+}

@@ -1,0 +1,51 @@
+{
+  "consumers": [
+    {
+      "id": "d000-infer-equality",
+      "probes": [
+        "d000-infer-equality",
+        "d000-infer-equality-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "uuid",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Uuid| value == Default::default();",
+      "id": "d000-infer-equality",
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-equality",
+        "symbol": "api::Uuid"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::Uuid| value == <api::Uuid>::default();",
+      "id": "d000-infer-equality-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v1.11.1",
+      "path": "../../../corpus/uuid-1.11.1"
+    },
+    {
+      "id": "v1.12.0",
+      "path": "../../../corpus/uuid-1.12.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

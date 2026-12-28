@@ -1,0 +1,94 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 3,
+    "count": 1,
+    "when": "!explicit_types",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0283",
+    "message": "type annotations needed for `&_`",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 35,
+    "query": 0
+  },
+  "before": 8,
+  "after": 9,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/impls.rs",
+      "first": 676,
+      "last": 681,
+      "edit": "remove impl Borrow < [u8] > for BStr",
+      "candidate_range": {
+        "start": 17567,
+        "end": 17693
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 10,
+      "intervention": 11,
+      "restored": 12,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 137,
+      "last": 142,
+      "edit": "remove impl Borrow < [u8] > for BString",
+      "candidate_range": {
+        "start": 3415,
+        "end": 3544
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 13,
+      "intervention": 14,
+      "restored": 15,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 151,
+      "last": 156,
+      "edit": "remove impl Borrow < BStr > for Vec < u8 >",
+      "candidate_range": {
+        "start": 3684,
+        "end": 3823
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 16,
+      "intervention": 17,
+      "restored": 18,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 158,
+      "last": 163,
+      "edit": "remove impl Borrow < BStr > for String",
+      "candidate_range": {
+        "start": 3829,
+        "end": 3967
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 19,
+      "intervention": 20,
+      "restored": 21,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

@@ -1,0 +1,14 @@
+{
+  "package": "thin-vec",
+  "revisions": [
+    {
+      "id": "v0.2.0",
+      "path": "../../../corpus/thin-vec-0.2.0"
+    },
+    {
+      "id": "v0.2.14",
+      "path": "../../../corpus/thin-vec-0.2.14"
+    }
+  ],
+  "schema": 1
+}

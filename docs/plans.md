@@ -103,6 +103,19 @@ Discovery visits up to 32 upstream feature vectors and retains at most 256 hypot
 
 `branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. The [pinned nightly driver](../compiler/README.md) accepts `--driver PATH` and verifies individual compiler reads. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
 
+When a rule can suggest an explicit type, `--inference` writes a second plan, `controls.json`. The local feature in `discovery.json` under `control_feature` switches between the original expression and the suggested alternative. A fresh flag named `explicit_types` is used when available. If all 48 slots are occupied, discovery keeps only the original plan. Check both variants on both releases. Passing the alternative says nothing about runtime equivalence.
+
+### Follow an ordered history
+
+Use `branchline history REPORT` after `check` when the revisions form a series in the order given. It reports adjacent failures and repairs for each consumer and target. A transition is unresolved if either side lacks a verdict. The CLI never sorts revisions by version string or assumes a failure persists. For unrelated alternatives, use `frontier`.
+
+```sh
+branchline history evaluation/intervals/results/serde_bytes/check
+branchline history evaluation/intervals/results/tinystr/check --json
+```
+
+The JSON includes a decision table for the computed guards. For an assignment known to pass the baseline, `first_definite` requires every earlier release to have passed and the current release to fail. `first_possible` includes any step that could be the first failure for at least one completion of the missing observations. These upper bounds can overlap. The [historical check](../evaluation/intervals/README.md) reconstructs them by enumerating both possible outcomes at each missing observation. A transition locates a release interval. Establishing a source cause requires a separate intervention.
+
 ### Trace compiler dependencies
 
 With the pinned driver built from the same source checkout, pass `--driver target/branchline-driver --incremental --trace-queries` to `check`. Use `branchline trace REPORT` to list successful batches, `branchline trace REPORT RUN` to locate owner roots, and `branchline trace REPORT RUN NODE --json` for dependencies, callers and exact consumer guards. The numbers are local to this report and batch. Capture costs extra time and memory. [Try a saved graph](../evaluation/results/dependencies/README.md).

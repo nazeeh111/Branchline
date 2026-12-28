@@ -1,0 +1,179 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-parse",
+      "probes": [
+        "d001-infer-parse",
+        "d001-infer-parse-explicit"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d004-infer-parse",
+      "probes": [
+        "d004-infer-parse",
+        "d004-infer-parse-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "tracing-core",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::Level"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::Level, text: &str| text.parse::<api::Level>().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse-explicit",
+      "when": "explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d004-infer-parse",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::metadata::Level"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse::<api::metadata::Level>().is_ok_and(|x| value == x);",
+      "id": "d004-infer-parse-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v0.1.9",
+      "path": "../../../corpus/tracing-core-0.1.9"
+    },
+    {
+      "id": "v0.1.10",
+      "path": "../../../corpus/tracing-core-0.1.10"
+    },
+    {
+      "id": "v0.1.11",
+      "path": "../../../corpus/tracing-core-0.1.11"
+    },
+    {
+      "id": "v0.1.12",
+      "path": "../../../corpus/tracing-core-0.1.12"
+    },
+    {
+      "id": "v0.1.13",
+      "path": "../../../corpus/tracing-core-0.1.13"
+    },
+    {
+      "id": "v0.1.14",
+      "path": "../../../corpus/tracing-core-0.1.14"
+    },
+    {
+      "id": "v0.1.15",
+      "path": "../../../corpus/tracing-core-0.1.15"
+    },
+    {
+      "id": "v0.1.16",
+      "path": "../../../corpus/tracing-core-0.1.16"
+    },
+    {
+      "id": "v0.1.17",
+      "path": "../../../corpus/tracing-core-0.1.17"
+    },
+    {
+      "id": "v0.1.18",
+      "path": "../../../corpus/tracing-core-0.1.18"
+    },
+    {
+      "id": "v0.1.19",
+      "path": "../../../corpus/tracing-core-0.1.19"
+    },
+    {
+      "id": "v0.1.20",
+      "path": "../../../corpus/tracing-core-0.1.20"
+    },
+    {
+      "id": "v0.1.21",
+      "path": "../../../corpus/tracing-core-0.1.21"
+    },
+    {
+      "id": "v0.1.22",
+      "path": "../../../corpus/tracing-core-0.1.22"
+    },
+    {
+      "id": "v0.1.23",
+      "path": "../../../corpus/tracing-core-0.1.23"
+    },
+    {
+      "id": "v0.1.24",
+      "path": "../../../corpus/tracing-core-0.1.24"
+    },
+    {
+      "id": "v0.1.25",
+      "path": "../../../corpus/tracing-core-0.1.25"
+    },
+    {
+      "id": "v0.1.26",
+      "path": "../../../corpus/tracing-core-0.1.26"
+    },
+    {
+      "id": "v0.1.27",
+      "path": "../../../corpus/tracing-core-0.1.27"
+    },
+    {
+      "id": "v0.1.28",
+      "path": "../../../corpus/tracing-core-0.1.28"
+    },
+    {
+      "id": "v0.1.29",
+      "path": "../../../corpus/tracing-core-0.1.29"
+    },
+    {
+      "id": "v0.1.30",
+      "path": "../../../corpus/tracing-core-0.1.30"
+    },
+    {
+      "id": "v0.1.31",
+      "path": "../../../corpus/tracing-core-0.1.31"
+    },
+    {
+      "id": "v0.1.32",
+      "path": "../../../corpus/tracing-core-0.1.32"
+    },
+    {
+      "id": "v0.1.33",
+      "path": "../../../corpus/tracing-core-0.1.33"
+    },
+    {
+      "id": "v0.1.34",
+      "path": "../../../corpus/tracing-core-0.1.34"
+    },
+    {
+      "id": "v0.1.35",
+      "path": "../../../corpus/tracing-core-0.1.35"
+    },
+    {
+      "id": "v0.1.36",
+      "path": "../../../corpus/tracing-core-0.1.36"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

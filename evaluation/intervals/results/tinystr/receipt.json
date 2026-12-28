@@ -1,0 +1,57 @@
+{
+  "audits": 12,
+  "clients": [
+    {
+      "blocked": [],
+      "boundary": "056687c9db01db86f22db88f8933e109d10f3ae277f1158e37e5ed416a1433e8",
+      "causes": [
+        {
+          "edit": "remove impl Borrow < str > for TinyAsciiStr < N >",
+          "file": "src/ascii.rs",
+          "line": 778
+        }
+      ],
+      "changes": [
+        [
+          "v0.8.0",
+          "v0.8.1",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 2,
+      "id": "d000-infer-borrow",
+      "rule": "infer-borrow",
+      "symbol": "api::TinyAsciiStr"
+    },
+    {
+      "blocked": [],
+      "boundary": "81ca9c0035dce0683a92c1e1f9aea0e75dda8dc28834f9c2d3cef904d999f709",
+      "causes": [
+        {
+          "edit": "remove impl Borrow < str > for TinyAsciiStr < N >",
+          "file": "src/ascii.rs",
+          "line": 778
+        }
+      ],
+      "changes": [
+        [
+          "v0.8.0",
+          "v0.8.1",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0277",
+      "failed": 2,
+      "id": "d001-infer-lookup",
+      "rule": "infer-lookup",
+      "symbol": "api::TinyAsciiStr"
+    }
+  ],
+  "crate": "tinystr",
+  "failures": 4,
+  "lock": "482f53c32f8129b433a15124b1bf2f4bfa36403c31856bd1101e206ebed96936",
+  "report": "fd43374244dd1c7febe40c50598c732c6a4be572102f83d8fd2ec33e4f4e20bd",
+  "unresolved": 0,
+  "versions": 3
+}

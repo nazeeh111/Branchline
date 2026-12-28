@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "package": "thin-vec",
+  "revisions": [
+    {
+      "id": "v0.2.0",
+      "path": "../../../../corpus/thin-vec-0.2.0"
+    },
+    {
+      "id": "v0.2.14",
+      "path": "../../../../corpus/thin-vec-0.2.14"
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d001-infer-from",
+      "when": "!explicit_types",
+      "body": "let _: api::ThinVec<u32> = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::ThinVec",
+        "before": "src/lib.rs:395-398",
+        "after": "src/lib.rs:2008-2021"
+      }
+    },
+    {
+      "id": "d001-infer-from-explicit",
+      "when": "explicit_types",
+      "body": "let _: api::ThinVec<u32> = Default::default();"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d001-infer-from",
+      "support": "true",
+      "probes": [
+        "d001-infer-from",
+        "d001-infer-from-explicit"
+      ]
+    }
+  ]
+}

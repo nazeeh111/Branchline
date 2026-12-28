@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "package": "tracing-core",
+  "revisions": [
+    {
+      "id": "v0.1.9",
+      "path": "../../../../corpus/tracing-core-0.1.9"
+    },
+    {
+      "id": "v0.1.36",
+      "path": "../../../../corpus/tracing-core-0.1.36"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-equality",
+      "when": "true",
+      "body": "let _ = |value: api::Level| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d001-infer-parse",
+      "when": "true",
+      "body": "let _ = |value: api::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "origin": {
+        "rule": "infer-parse",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d002-infer-order",
+      "when": "true",
+      "body": "let _ = |value: api::Level| value < Default::default();",
+      "origin": {
+        "rule": "infer-order",
+        "symbol": "api::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:952-977"
+      }
+    },
+    {
+      "id": "d003-infer-equality",
+      "when": "true",
+      "body": "let _ = |value: api::metadata::Level| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d004-infer-parse",
+      "when": "true",
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "origin": {
+        "rule": "infer-parse",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:911-916"
+      }
+    },
+    {
+      "id": "d005-infer-order",
+      "when": "true",
+      "body": "let _ = |value: api::metadata::Level| value < Default::default();",
+      "origin": {
+        "rule": "infer-order",
+        "symbol": "api::metadata::Level",
+        "before": "src/metadata.rs:87-87",
+        "after": "src/metadata.rs:952-977"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-equality",
+      "support": "true",
+      "probes": [
+        "d000-infer-equality"
+      ]
+    },
+    {
+      "id": "d001-infer-parse",
+      "support": "true",
+      "probes": [
+        "d001-infer-parse"
+      ]
+    },
+    {
+      "id": "d002-infer-order",
+      "support": "true",
+      "probes": [
+        "d002-infer-order"
+      ]
+    },
+    {
+      "id": "d003-infer-equality",
+      "support": "true",
+      "probes": [
+        "d003-infer-equality"
+      ]
+    },
+    {
+      "id": "d004-infer-parse",
+      "support": "true",
+      "probes": [
+        "d004-infer-parse"
+      ]
+    },
+    {
+      "id": "d005-infer-order",
+      "support": "true",
+      "probes": [
+        "d005-infer-order"
+      ]
+    }
+  ]
+}

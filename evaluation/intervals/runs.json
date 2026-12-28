@@ -1,0 +1,13 @@
+{
+  "run": 52383080305,
+  "commit": "b6fc2edb2dc7701c8721470f0a64d7b28d5c4c8e",
+  "locks_run": 52366966829,
+  "case_sha256": {
+    "tracing-core": "e00c16a03d43e1de97c1ff25dfeac517401c80e49e1027f9d3a26ac0e7c2ded4",
+    "serde_bytes": "2d0a61bb6b5e9c047bd17627c238d16b2ab57c4b78ce1d785b1ea34cae59c96b",
+    "thin-vec": "1d5026f254b83572aa7d6a30b4907e5ea6713f1c1a6171f9e8d9cf2ad2f90d76",
+    "tinystr": "73342c263b356b6030ab782da788ce287e8610045d12403508fcf1804e0d49fc",
+    "bstr": "99230bfb14da1c67ddbde00ad7005ef7283a55bacb3ae2b9389f06e0b530b5cb",
+    "uuid": "f6a7d9e675e4add3fcbf4d9db4cb971d8b778ebbd334147c082efe6ff1fbd4e0"
+  }
+}

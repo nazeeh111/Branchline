@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "package": "tinystr",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../../corpus/tinystr-0.8.0"
+    },
+    {
+      "id": "v0.8.2",
+      "path": "../../../../corpus/tinystr-0.8.2"
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-borrow",
+      "when": "!explicit_types",
+      "body": "let _ = |value: &api::TinyAsciiStr<16>| { let _ = ::std::borrow::Borrow::borrow(value); };",
+      "origin": {
+        "rule": "infer-borrow",
+        "symbol": "api::TinyAsciiStr",
+        "before": "src/ascii.rs:14-16",
+        "after": "src/ascii.rs:833-838"
+      }
+    },
+    {
+      "id": "d000-infer-borrow-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |value: &api::TinyAsciiStr<16>| { let _ = ::std::borrow::Borrow::<api::TinyAsciiStr<16>>::borrow(value); };"
+    },
+    {
+      "id": "d001-infer-lookup",
+      "when": "!explicit_types",
+      "body": "let _ = |table: &::std::collections::HashMap<api::TinyAsciiStr<16>, u32>, text: &str| -> Option<u32> {\n    table.get(&text.parse().ok()?).copied()\n};",
+      "origin": {
+        "rule": "infer-lookup",
+        "symbol": "api::TinyAsciiStr",
+        "before": "src/ascii.rs:14-16",
+        "after": "src/ascii.rs:833-838"
+      }
+    },
+    {
+      "id": "d001-infer-lookup-explicit",
+      "when": "explicit_types",
+      "body": "let _ = |table: &::std::collections::HashMap<api::TinyAsciiStr<16>, u32>, text: &str| -> Option<u32> {\n    table.get(&text.parse::<api::TinyAsciiStr<16>>().ok()?).copied()\n};"
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-borrow",
+      "support": "true",
+      "probes": [
+        "d000-infer-borrow",
+        "d000-infer-borrow-explicit"
+      ]
+    },
+    {
+      "id": "d001-infer-lookup",
+      "support": "true",
+      "probes": [
+        "d001-infer-lookup",
+        "d001-infer-lookup-explicit"
+      ]
+    }
+  ]
+}

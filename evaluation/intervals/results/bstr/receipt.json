@@ -1,0 +1,68 @@
+{
+  "audits": 132,
+  "clients": [
+    {
+      "blocked": [],
+      "boundary": "a5691d4aec39b4306efe926ed0822e9da23f0f4a1e4002a074316d39ae885152",
+      "causes": [],
+      "changes": [
+        [
+          "v1.4.0",
+          "v1.5.0",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 16,
+      "id": "d000-infer-borrow",
+      "rule": "infer-borrow",
+      "symbol": "api::BStr"
+    },
+    {
+      "blocked": [],
+      "boundary": "8d5a51d269e948e85bcb6fccb13247f9bf0ad04486831ffecd9046a8df2ec99a",
+      "causes": [
+        {
+          "edit": "remove impl BorrowMut < [u8] > for BStr",
+          "file": "src/impls.rs",
+          "line": 690
+        }
+      ],
+      "changes": [
+        [
+          "v1.4.0",
+          "v1.5.0",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 16,
+      "id": "d001-infer-borrow-mut",
+      "rule": "infer-borrow-mut",
+      "symbol": "api::BStr"
+    },
+    {
+      "blocked": [],
+      "boundary": "e1edfe778b306ac30d8dd9abfe12a8e9dfb3dc30f2112a16048c0b4fc4ac095e",
+      "causes": [],
+      "changes": [
+        [
+          "v1.4.0",
+          "v1.5.0",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 16,
+      "id": "d003-infer-borrow-mut",
+      "rule": "infer-borrow-mut",
+      "symbol": "api::BString"
+    }
+  ],
+  "crate": "bstr",
+  "failures": 48,
+  "lock": "ec444f231499e9e3e1fbce9ddcbcb311fee45c846ff6fa3b4ef3603187e59c76",
+  "report": "c40e420e3a9fce3612220ba4a251351c44b904c5053045ce049ffcfc1abf7111",
+  "unresolved": 0,
+  "versions": 22
+}

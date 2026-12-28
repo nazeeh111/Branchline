@@ -1,0 +1,2570 @@
+{
+  "audit_disagreements": 0,
+  "decision_nodes": [
+    {
+      "off": 0,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 0,
+      "var": 0
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "order": [
+    "v1.0.0",
+    "v1.1.0",
+    "v1.1.1",
+    "v1.1.2",
+    "v1.2.0",
+    "v1.2.1",
+    "v1.2.2",
+    "v1.3.0",
+    "v1.3.1",
+    "v1.3.2",
+    "v1.3.3",
+    "v1.3.4",
+    "v1.4.0",
+    "v1.4.1",
+    "v1.5.0",
+    "v1.6.0",
+    "v1.6.1",
+    "v1.7.0",
+    "v1.8.0",
+    "v1.9.0",
+    "v1.9.1",
+    "v1.10.0",
+    "v1.11.0",
+    "v1.11.1",
+    "v1.12.0",
+    "v1.12.1",
+    "v1.13.0",
+    "v1.13.1",
+    "v1.13.2",
+    "v1.14.0",
+    "v1.15.0",
+    "v1.15.1",
+    "v1.16.0",
+    "v1.17.0",
+    "v1.18.0",
+    "v1.18.1",
+    "v1.19.0"
+  ],
+  "schema": "branchline-history/1",
+  "skipped_audits": 0,
+  "supported_per_revision": 4,
+  "timelines": [
+    {
+      "baseline_failed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "baseline_passed": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "baseline_unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "client": "d000-infer-equality",
+      "steps": [
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.0.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.3",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.3",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.4",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.4",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.4.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.4.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.4.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.4.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.5.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.5.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.6.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.6.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.6.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.6.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.7.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.7.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.8.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.8.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.9.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.9.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.9.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.9.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.10.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.10.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.11.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.11.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.11.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "first_possible": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "from": "v1.11.1",
+          "regressed": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.12.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.12.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.12.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.12.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.14.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.14.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.15.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.15.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.15.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.15.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.16.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.16.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.17.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.17.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.18.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.18.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.18.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.18.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.19.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      ],
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host"
+    },
+    {
+      "baseline_failed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "baseline_passed": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "baseline_unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "client": "d001-infer-parse",
+      "steps": [
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.0.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.1.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.1.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.2.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.2.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.3",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.3",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.3.4",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.3.4",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.4.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.4.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.4.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.4.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.5.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.5.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.6.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.6.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.6.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.6.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.7.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.7.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.8.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.8.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.9.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.9.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.9.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.9.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.10.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.10.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.11.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.11.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.11.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "first_possible": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "from": "v1.11.1",
+          "regressed": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.12.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.12.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.12.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.12.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.13.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.13.2",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.14.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.14.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.15.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.15.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.15.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.15.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.16.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.16.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.17.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.17.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.18.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.18.0",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.18.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v1.18.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v1.19.0",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      ],
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host"
+    }
+  ]
+}

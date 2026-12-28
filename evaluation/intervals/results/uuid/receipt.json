@@ -1,0 +1,57 @@
+{
+  "audits": 148,
+  "clients": [
+    {
+      "blocked": [],
+      "boundary": "ef3722d67ec9046137c7b68acddec6f4bd4b8d4282f7b8432a47c2251219981d",
+      "causes": [
+        {
+          "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+          "file": "src/non_nil.rs",
+          "line": 51
+        }
+      ],
+      "changes": [
+        [
+          "v1.11.1",
+          "v1.12.0",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0283",
+      "failed": 13,
+      "id": "d000-infer-equality",
+      "rule": "infer-equality",
+      "symbol": "api::Uuid"
+    },
+    {
+      "blocked": [],
+      "boundary": "5f37897c80d11c8fe6d3e860a7b9dbd3110b0996e722e3e6d01ba37bffba20b6",
+      "causes": [
+        {
+          "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+          "file": "src/non_nil.rs",
+          "line": 51
+        }
+      ],
+      "changes": [
+        [
+          "v1.11.1",
+          "v1.12.0",
+          "regressed"
+        ]
+      ],
+      "diagnostic": "E0284",
+      "failed": 13,
+      "id": "d001-infer-parse",
+      "rule": "infer-parse",
+      "symbol": "api::Uuid"
+    }
+  ],
+  "crate": "uuid",
+  "failures": 26,
+  "lock": "e3acfc33ac2e4c8a60f1f88781f770892530d72bb74bcdea0c94ac6585018053",
+  "report": "9dccf2c5310592a922f1e6fa947b4688ed68b21f895e821e2ee67f1aa8b11433",
+  "unresolved": 0,
+  "versions": 37
+}

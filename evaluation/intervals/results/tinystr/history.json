@@ -1,0 +1,224 @@
+{
+  "audit_disagreements": 0,
+  "decision_nodes": [
+    {
+      "off": 0,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 0,
+      "var": 0
+    }
+  ],
+  "features": [
+    "explicit_types"
+  ],
+  "order": [
+    "v0.8.0",
+    "v0.8.1",
+    "v0.8.2"
+  ],
+  "schema": "branchline-history/1",
+  "skipped_audits": 0,
+  "supported_per_revision": 4,
+  "timelines": [
+    {
+      "baseline_failed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "baseline_passed": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "baseline_unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "client": "d000-infer-borrow",
+      "steps": [
+        {
+          "first_definite": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "first_possible": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "from": "v0.8.0",
+          "regressed": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v0.8.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v0.8.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v0.8.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      ],
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host"
+    },
+    {
+      "baseline_failed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "baseline_passed": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "baseline_unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "client": "d001-infer-lookup",
+      "steps": [
+        {
+          "first_definite": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "first_possible": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "from": "v0.8.0",
+          "regressed": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!explicit_types"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v0.8.1",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        },
+        {
+          "first_definite": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "first_possible": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "from": "v0.8.1",
+          "regressed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "repaired": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "to": "v0.8.2",
+          "unresolved": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      ],
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host"
+    }
+  ]
+}

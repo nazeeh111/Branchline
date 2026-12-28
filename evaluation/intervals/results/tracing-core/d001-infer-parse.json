@@ -1,0 +1,51 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-parse",
+      "probes": [
+        "d001-infer-parse",
+        "d001-infer-parse-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "tracing-core",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::Level"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: api::Level, text: &str| text.parse::<api::Level>().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v0.1.11",
+      "path": "../../../corpus/tracing-core-0.1.11"
+    },
+    {
+      "id": "v0.1.12",
+      "path": "../../../corpus/tracing-core-0.1.12"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-lookup",
+      "probes": [
+        "d001-infer-lookup",
+        "d001-infer-lookup-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "tinystr",
+  "probes": [
+    {
+      "body": "let _ = |table: &::std::collections::HashMap<api::TinyAsciiStr<16>, u32>, text: &str| -> Option<u32> {\n    table.get(&text.parse().ok()?).copied()\n};",
+      "id": "d001-infer-lookup",
+      "origin": {
+        "after": "src/ascii.rs:833-838",
+        "before": "src/ascii.rs:14-16",
+        "rule": "infer-lookup",
+        "symbol": "api::TinyAsciiStr"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |table: &::std::collections::HashMap<api::TinyAsciiStr<16>, u32>, text: &str| -> Option<u32> {\n    table.get(&text.parse::<api::TinyAsciiStr<16>>().ok()?).copied()\n};",
+      "id": "d001-infer-lookup-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../corpus/tinystr-0.8.0"
+    },
+    {
+      "id": "v0.8.1",
+      "path": "../../../corpus/tinystr-0.8.1"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

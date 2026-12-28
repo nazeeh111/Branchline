@@ -1,0 +1,51 @@
+{
+  "consumers": [
+    {
+      "id": "d003-infer-borrow-mut",
+      "probes": [
+        "d003-infer-borrow-mut",
+        "d003-infer-borrow-mut-explicit"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "explicit_types"
+  ],
+  "forward": {},
+  "package": "bstr",
+  "probes": [
+    {
+      "body": "let _ = |value: &mut api::BString| { let _ = ::std::borrow::BorrowMut::borrow_mut(value); };",
+      "id": "d003-infer-borrow-mut",
+      "origin": {
+        "after": "src/impls.rs:212-217",
+        "before": "src/bstring.rs:42-44",
+        "rule": "infer-borrow-mut",
+        "symbol": "api::BString"
+      },
+      "when": "!explicit_types"
+    },
+    {
+      "body": "let _ = |value: &mut api::BString| { let _ = ::std::borrow::BorrowMut::<api::BString>::borrow_mut(value); };",
+      "id": "d003-infer-borrow-mut-explicit",
+      "when": "explicit_types"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v1.4.0",
+      "path": "../../../corpus/bstr-1.4.0"
+    },
+    {
+      "id": "v1.5.0",
+      "path": "../../../corpus/bstr-1.5.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

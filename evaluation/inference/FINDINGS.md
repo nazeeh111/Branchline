@@ -2,6 +2,8 @@
 
 [The new rules](../../src/discover/inference.rs) supplied both types and expressions from rustdoc, starting with just two checkouts per package. [The study](https://github.com/nazeeh111/Branchline/actions/runs/52359531140) ran the development build at [8152457](https://github.com/nazeeh111/Branchline/commit/8152457cb85da2b0165611214b843119118ce903) on Rust 1.94.0. All ten confirmed clients compiled without a downstream warning on the old release. Each failed on the new release with identical client bytes. The combination of two public paths to the same tracing type, and multiple expressions for the same API change, makes these **ten example programs, not ten distinct bugs**.
 
+The [follow-up history](../intervals/README.md) localized these changes, tested a map lookup and verified explicit type choices across 121 published versions.
+
 ## Evidence from the new packages
 
 | Newly selected package | Generated failure | API lints | Candidate edit verified |
