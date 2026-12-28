@@ -1,0 +1,37 @@
+[
+  {
+    "package": "chrono",
+    "version": "0.4.39",
+    "source": "crates.io",
+    "sha256": "7e36cc9d416881d2e24f9a963be5fb1cd90966419ac844274161d10488b3e825",
+    "yanked": false
+  },
+  {
+    "package": "chrono",
+    "version": "0.4.40",
+    "source": "crates.io",
+    "sha256": "1a7964611d71df112cb1730f2ee67324fcf4d0fc6606acbbe9bfe06df124637c",
+    "yanked": false
+  },
+  {
+    "package": "arrow-arith",
+    "version": "54.2.0",
+    "source": "crates.io",
+    "sha256": "64656a1e0b13ca766f8440752e9a93e11014eec7b67909986f83ed0ab1fe37b8",
+    "yanked": false
+  },
+  {
+    "package": "arrow-arith",
+    "version": "54.2.1",
+    "source": "crates.io",
+    "sha256": "e07e726e2b3f7816a85c6a45b6ec118eeeabf0b2a8c208122ad949437181f49a",
+    "yanked": false
+  },
+  {
+    "package": "arrow-arith",
+    "version": "54.3.0",
+    "source": "crates.io",
+    "sha256": "8f420c6aef51dad2e4a96ce29c0ec90ad84880bdb60b321c74c652a6be07b93f",
+    "yanked": false
+  }
+]
