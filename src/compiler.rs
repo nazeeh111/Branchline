@@ -1,5 +1,6 @@
 //! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
 //! Probes such as rustc -vV are passed through without instrumentation.
+pub mod graph;
 pub mod native;
 mod refine;
 use crate::{model::Family, Result};
@@ -224,6 +225,8 @@ pub struct Run {
     pub wrapper: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub compiler_reads: Option<Vec<native::Read>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub query_graph: Option<graph::Summary>,
     pub compiler_parent: Option<usize>,
     pub lane: Option<usize>,
     pub elapsed_ms: u128,
@@ -279,6 +282,7 @@ pub struct Settings {
     pub max_witnesses: usize,
     pub timeout: u64,
     pub query_profile: bool,
+    pub trace_queries: bool,
     pub observe_types: bool,
     pub driver: Option<PathBuf>,
     pub incremental: bool,
@@ -300,6 +304,7 @@ impl Default for Settings {
             max_witnesses: 64,
             timeout: 600,
             query_profile: false,
+            trace_queries: false,
             observe_types: false,
             driver: None,
             incremental: false,
@@ -878,6 +883,9 @@ impl Runner {
             };
             if self.settings.driver.is_some() {
                 native::write(&dir, &b.demands)?;
+                if self.settings.trace_queries {
+                    fs::write(dir.join("trace-queries"), b"1")?;
+                }
                 if self.settings.observe_types {
                     fs::write(dir.join("observe-types"), b"1")?;
                 }
@@ -954,6 +962,7 @@ impl Runner {
             detail: unavailable,
             wrapper,
             compiler_reads: None,
+            query_graph: None,
             compiler_parent: None,
             lane: lane_id,
             elapsed_ms: start.elapsed().as_millis(),
@@ -963,7 +972,14 @@ impl Runner {
             classify(&mut run, &dir, dep, client, exit, &lines)?;
         }
         if self.settings.driver.is_some() && b.role == "batch" && run.status == Status::Pass {
-            match native::read(&dir, &b.demands, f, self.settings.observe_types) {
+            let evidence =
+                native::read(&dir, &b.demands, f, self.settings.observe_types).and_then(|reads| {
+                    if self.settings.trace_queries {
+                        run.query_graph = Some(graph::capture(&dir, &self.out, id, &b.demands)?);
+                    }
+                    Ok(reads)
+                });
+            match evidence {
                 Ok(reads) => run.compiler_reads = Some(reads),
                 Err(e) => {
                     run.status = Status::Unknown;

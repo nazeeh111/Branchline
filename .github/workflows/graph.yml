@@ -27,3 +27,21 @@ jobs:
           bash compiler/build.sh
       - name: Compare cold, warm, changed and reverted source. Reject failed analysis.
         run: python3 compiler/probe.py target/branchline-driver
+      - name: Check retained dependencies against the compiler self-profile and ordinary Cargo
+        run: |
+          cargo test --locked --lib compiler::graph
+          cargo build --locked --bin branchline
+          python3 compiler/trace_study.py work/trace --binary target/debug/branchline --driver target/branchline-driver
+          python3 compiler/trace_study.py work/trace
+          git rev-parse HEAD > work/trace/commit.txt
+          cat work/trace/summary.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: guarded-dependencies
+          path: |
+            work/trace
+            !work/trace/**/profiles
+            !work/trace/**/report.html
+          retention-days: 30
+          if-no-files-found: warn

@@ -5,11 +5,11 @@ use crate::{
     model::{parse_body, Family},
     Result,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt::Write as _, fs, path::Path};
 use syn::{spanned::Spanned, visit::Visit};
 
-#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Demand {
     pub query: usize,
     pub client: usize,

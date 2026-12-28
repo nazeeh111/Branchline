@@ -30,6 +30,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --repair              Test explicit trait calls on copied downstream projects
   --incremental         Route corresponding revision batches through one rustc cache
   --driver PATH         Use the pinned nightly driver for guarded rustc queries
+  --trace-queries       Map guards onto rustc dependencies (--driver and --incremental)
   --profile-queries     Record rustc query events (requires nightly)
   --observe-types       Compare method result categories and test stronger clients (--driver)
   --online              Allow Cargo network access (offline by default)
@@ -141,6 +142,7 @@ fn run() -> Result<i32> {
                     "--audit" => s.audit = true,
                     "--share-features" => s.share_features = true,
                     "--profile-queries" => s.query_profile = true,
+                    "--trace-queries" => s.trace_queries = true,
                     "--observe-types" => s.observe_types = true,
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
@@ -168,6 +170,9 @@ fn run() -> Result<i32> {
                     "--direct excludes --share-features, --audit, --driver, --incremental and --profile-queries"
                         .into(),
                 );
+            }
+            if s.trace_queries && (s.driver.is_none() || !s.incremental) {
+                return Err("--trace-queries requires --driver and --incremental".into());
             }
             if s.observe_types && s.driver.is_none() {
                 return Err("--observe-types needs a matching --driver".into());

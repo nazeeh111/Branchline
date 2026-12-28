@@ -72,6 +72,7 @@ def main():
         "compiler/graph.rs",
         "compiler/README.md",
         "evaluation/verify.py",
+        "evaluation/query_graph.py",
         "evaluation/observations.py",
         "evaluation/check_records.py",
         "evaluation/replay.py",

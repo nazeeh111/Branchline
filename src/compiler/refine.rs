@@ -200,6 +200,7 @@ impl Runner {
                 .then(|| format!("rustc refinement incomplete (exit {exit:?})")),
             wrapper: false,
             compiler_reads: None,
+            query_graph: None,
             lane: None,
             compiler_parent: Some(parent.id),
             elapsed_ms: begin.elapsed().as_millis(),

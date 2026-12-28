@@ -15,6 +15,7 @@ from pathlib import Path
 
 from check_records import check_records
 from observations import verify_observations
+from query_graph import check_all
 from replay import intervene, replay, signature, verify_repair
 
 
@@ -257,6 +258,7 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             q["id"] == i and all(probes[p]["body"] == q["body"] for p in q["aliases"]),
             "query alias mismatch",
         )
+    check_all(root, d)
     read_set = set()
     native = d["mode"].get("native_driver", False)
     for i, r in enumerate(runs):
