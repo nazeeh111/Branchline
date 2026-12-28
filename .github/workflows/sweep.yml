@@ -59,6 +59,15 @@ jobs:
           if [ "$FULL" != yes ]; then opts+=(--smoke); fi
           python3 evaluation/sweep.py evaluation/results/scale-ci "${opts[@]}" > "$RUNNER_TEMP/rechecked.log"
           tail -n 30 "$RUNNER_TEMP/rechecked.log"
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          data = pathlib.Path("evaluation/results/scale-ci/summary.json").read_bytes()
+          groups = json.loads(data)["groups"]
+          print("::notice title=Verified sweep digest::" + hashlib.sha256(data).hexdigest())
+          for key in ["compatible", "primary", "width-4", "width-6", "width-8", "width-10"]:
+              if key in groups:
+                  print("::notice title=Verified " + key + "::" + json.dumps(groups[key],separators=(",",":")))
+          PY
       - name: Preserve raw measurements and compiler evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

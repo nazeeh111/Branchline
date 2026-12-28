@@ -35,8 +35,8 @@ jobs:
           python3 compiler/trace_study.py work/trace
           git rev-parse HEAD > work/trace/commit.txt
           cat work/trace/summary.json
-      - name: Validate each demand group against exhaustive enumeration and export the example
-        run: python3 compiler/test_trace.py target/debug/branchline work/trace/pulse --emit
+      - name: Validate the CLI and exported web view against every supported assignment
+        run: python3 compiler/test_trace.py target/debug/branchline work/trace/pulse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
