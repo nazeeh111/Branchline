@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "bitflags",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/bitflags-2.0.0"
+    },
+    {
+      "id": "v2.10.0",
+      "path": "../../../../corpus/bitflags-2.10.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-export-removed",
+      "when": "true",
+      "body": "use api::BitFlags as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::BitFlags",
+        "before": "src/traits.rs:6-73",
+        "after": null
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-export-removed",
+      "support": "true",
+      "probes": [
+        "d000-export-removed"
+      ]
+    }
+  ]
+}

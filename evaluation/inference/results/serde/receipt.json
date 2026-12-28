@@ -1,0 +1,16 @@
+{
+  "crate": "serde",
+  "discovery_probes": 58,
+  "findings": [],
+  "locks": {
+    "serde.lock": "8dad9d4c838281cf8a29a929da56957bd0695f1dc7370891e25e37b84bd8404d"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.105",
+    "1.0.228"
+  ]
+}

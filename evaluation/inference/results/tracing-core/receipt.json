@@ -1,0 +1,64 @@
+{
+  "api": {
+    "exit": 100,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.1.9 -> v0.1.36 (assume minor change)",
+      "Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip",
+      "Summary semver requires new major version: 1 major and 0 minor checks failed"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 12,
+  "comparisons": {
+    "regressed": 2,
+    "still_failing": 4
+  },
+  "crate": "tracing-core",
+  "discovery_probes": 6,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [],
+      "diagnostic": "E0284",
+      "minimal": true,
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::Level"
+      },
+      "probe": "d001-infer-parse",
+      "source": "122a0016e361327b71581c37d361ec0a1a6179fe914a1acb5058116842046572",
+      "witness": "witnesses/0000"
+    },
+    {
+      "baseline_warnings": [],
+      "causes": [],
+      "diagnostic": "E0284",
+      "minimal": true,
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::metadata::Level"
+      },
+      "probe": "d004-infer-parse",
+      "source": "03a736a3de1225f05fb17648aa0551d70a7766f7eafb8953e2dc8276c73ee067",
+      "witness": "witnesses/0001"
+    }
+  ],
+  "locks": {
+    "tracing-core.lock": "cbd09b46eedde66b75bc5ba43a98ff0c47c4816ec3dc09eb35a51fa6eaa63198"
+  },
+  "partial": false,
+  "probes": 6,
+  "report": "a9d5815711b30e2d16dcecf997d50645abf3796e4854d459582b78a774d56654",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "0.1.9",
+    "0.1.36"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "walkdir",
+  "revisions": [
+    {
+      "id": "v2.3.0",
+      "path": "../../../corpus/walkdir-2.3.0"
+    },
+    {
+      "id": "v2.5.0",
+      "path": "../../../corpus/walkdir-2.5.0"
+    }
+  ],
+  "schema": 1
+}

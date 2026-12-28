@@ -1,0 +1,16 @@
+{
+  "crate": "tinyvec",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "tinyvec.lock": "7fa82d1d8066f17bfedab4fd1d9b62984648dea56fdfe162664af6e0d3c70c54"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.10.0"
+  ]
+}

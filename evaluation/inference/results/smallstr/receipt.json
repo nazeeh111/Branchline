@@ -1,0 +1,16 @@
+{
+  "crate": "smallstr",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "smallstr.lock": "7aadfdeee527dacd9620cc1262e2a868e1e2d0b4984e4bdd11591f999694660a"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.3.0",
+    "0.3.1"
+  ]
+}

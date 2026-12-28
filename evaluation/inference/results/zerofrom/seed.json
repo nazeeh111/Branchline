@@ -1,0 +1,14 @@
+{
+  "package": "zerofrom",
+  "revisions": [
+    {
+      "id": "v0.1.0",
+      "path": "../../../corpus/zerofrom-0.1.0"
+    },
+    {
+      "id": "v0.1.6",
+      "path": "../../../corpus/zerofrom-0.1.6"
+    }
+  ],
+  "schema": 1
+}

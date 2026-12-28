@@ -1,0 +1,16 @@
+{
+  "crate": "futures-lite",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "futures-lite.lock": "c1ae0cd34ccce18a5a21e4f2d3df418a41c3363b1f02fb5e94bc4ca1842647a9"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.6.1"
+  ]
+}

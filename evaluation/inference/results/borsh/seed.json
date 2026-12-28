@@ -1,0 +1,14 @@
+{
+  "package": "borsh",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/borsh-1.0.0"
+    },
+    {
+      "id": "v1.6.0",
+      "path": "../../../corpus/borsh-1.6.0"
+    }
+  ],
+  "schema": 1
+}

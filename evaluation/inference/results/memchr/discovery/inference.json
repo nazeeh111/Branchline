@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "memchr",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v2.3.0",
+      "path": "../../../../corpus/memchr-2.3.0"
+    },
+    {
+      "id": "v2.7.6",
+      "path": "../../../../corpus/memchr-2.7.6"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "consumers": [
+    {
+      "id": "d000-infer-from",
+      "probes": [
+        "d000-infer-from"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "serde_bytes",
+  "probes": [
+    {
+      "body": "let _: api::ByteBuf = From::from(Default::default());",
+      "id": "d000-infer-from",
+      "origin": {
+        "after": "src/bytebuf.rs:136-140",
+        "before": "src/bytebuf.rs:44-46",
+        "rule": "infer-from",
+        "symbol": "api::ByteBuf"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v0.11.4",
+      "path": "../../../../corpus/serde_bytes-0.11.4"
+    },
+    {
+      "id": "v0.11.19",
+      "path": "../../../../corpus/serde_bytes-0.11.19"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

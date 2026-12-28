@@ -1,0 +1,14 @@
+{
+  "package": "url",
+  "revisions": [
+    {
+      "id": "v2.1.1",
+      "path": "../../../corpus/url-2.1.1"
+    },
+    {
+      "id": "v2.5.7",
+      "path": "../../../corpus/url-2.5.7"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "petgraph",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "petgraph.lock": "331211ad43f02f6e90e5dd216115cced70d6674eb785006340957ded799ef4b9"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.8.0",
+    "0.8.3"
+  ]
+}

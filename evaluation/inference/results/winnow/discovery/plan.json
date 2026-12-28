@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "winnow",
+  "revisions": [
+    {
+      "id": "v0.7.0",
+      "path": "../../../../corpus/winnow-0.7.0"
+    },
+    {
+      "id": "v0.7.14",
+      "path": "../../../../corpus/winnow-0.7.14"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::stream::Range| { let _: &api::stream::Range = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::stream::Range",
+        "before": "src/stream/range.rs:30-33",
+        "after": "src/stream/range.rs:29-29"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

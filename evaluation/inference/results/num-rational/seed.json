@@ -1,0 +1,14 @@
+{
+  "package": "num-rational",
+  "revisions": [
+    {
+      "id": "v0.4.0",
+      "path": "../../../corpus/num-rational-0.4.0"
+    },
+    {
+      "id": "v0.4.2",
+      "path": "../../../corpus/num-rational-0.4.2"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "num-rational",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "num-rational.lock": "8a3224fa7e881e94defcb92222b5cd28f6772a0298561f47548f6359c39d3737"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.4.0",
+    "0.4.2"
+  ]
+}

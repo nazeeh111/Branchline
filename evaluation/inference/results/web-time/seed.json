@@ -1,0 +1,14 @@
+{
+  "package": "web-time",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/web-time-1.0.0"
+    },
+    {
+      "id": "v1.1.0",
+      "path": "../../../corpus/web-time-1.1.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "time",
+  "discovery_probes": 5,
+  "findings": [],
+  "locks": {
+    "time.lock": "f58ba296907b25bcea634e531c3555774c9bac24d33a738812ec253ff07f91d5"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.3.0",
+    "0.3.44"
+  ]
+}

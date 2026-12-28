@@ -1,0 +1,16 @@
+{
+  "crate": "rayon",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "rayon.lock": "3fecb3c3616d96ad1257af841158f748851ec07b07eef86518194b17bd4ddf72"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.3.1",
+    "1.11.0"
+  ]
+}

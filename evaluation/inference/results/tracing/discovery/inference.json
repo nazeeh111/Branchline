@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "tracing",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v0.1.12",
+      "path": "../../../../corpus/tracing-0.1.12"
+    },
+    {
+      "id": "v0.1.44",
+      "path": "../../../../corpus/tracing-0.1.44"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

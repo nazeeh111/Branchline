@@ -1,0 +1,17 @@
+{
+  "crate": "zerocopy",
+  "discovery_probes": 4,
+  "findings": [],
+  "locks": {
+    "zerocopy-r0.lock": "92af2cc325cfd76c2a7a70ccd69168e4fc53ad83e53ed19d1a7e01e6da22f06c",
+    "zerocopy-r1.lock": "082a8ece1b922aa15161da2b206233a784409e81f19583b5cbc45d961caa44fc"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.8.0",
+    "0.8.31"
+  ]
+}

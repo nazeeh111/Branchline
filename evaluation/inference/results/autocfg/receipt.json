@@ -1,0 +1,16 @@
+{
+  "crate": "autocfg",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "autocfg.lock": "f72b41a371538448517577545c52660961f5bef187fca747ceca4b73b686469b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.5.0"
+  ]
+}

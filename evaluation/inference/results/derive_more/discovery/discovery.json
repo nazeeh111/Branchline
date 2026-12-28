@@ -1,0 +1,15 @@
+{
+  "contexts": [
+    {
+      "features": [],
+      "guard": "true",
+      "unresolved": "rustdoc for v2.0.0 failed. Nightly and all dependencies must be available offline.\n     Locking 6 packages to highest compatible versions\n      Adding derive_more-impl v2.0.0 (available: v2.1.1)\n   Compiling proc-macro2 v1.0.113\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling syn v2.0.119\n   Compiling derive_more-impl v2.0.0\n Documenting derive_more v2.0.0 (/home/runner/work/Branchline/Branchline/evaluation/corpus/derive_more-2.0.0)\nerror: at least one derive feature must be enabled (or the \"full\" feature enabling all the derives)\n   --> /home/runner/work/Branchline/Branchline/evaluation/corpus/derive_more-2.0.0/src/lib.rs:461:1\n    |\n461 | / compile_error!(\n462 | |     \"at least one derive feature must be enabled (or the \\\"full\\\" feature enabling all the derives)\"\n463 | | );\n    | |_^\n\nerror: could not document `derive_more`\n"
+    }
+  ],
+  "inference_probes": true,
+  "partial": true,
+  "probes": 0,
+  "schema": "branchline-discovery/1",
+  "speculative_shadow_probes": false,
+  "unvisited_assignments": 0
+}

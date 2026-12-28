@@ -1,0 +1,14 @@
+{
+  "package": "fixedbitset",
+  "revisions": [
+    {
+      "id": "v0.5.0",
+      "path": "../../../corpus/fixedbitset-0.5.0"
+    },
+    {
+      "id": "v0.5.7",
+      "path": "../../../corpus/fixedbitset-0.5.7"
+    }
+  ],
+  "schema": 1
+}

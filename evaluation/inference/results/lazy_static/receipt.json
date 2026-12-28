@@ -1,0 +1,16 @@
+{
+  "crate": "lazy_static",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "lazy_static.lock": "027c409109f5945196c8357b5b7949d0e22625f9c404969f44dd7e52a65fb1dd"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.1.1",
+    "1.5.0"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "atomic-waker",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "atomic-waker.lock": "d51c27426ff439dc7b92c29ab7d2ca94131accaa27812838a13148f6eac6cada"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.1.2"
+  ]
+}

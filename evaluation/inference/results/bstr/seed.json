@@ -1,0 +1,14 @@
+{
+  "package": "bstr",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/bstr-1.0.0"
+    },
+    {
+      "id": "v1.12.1",
+      "path": "../../../corpus/bstr-1.12.1"
+    }
+  ],
+  "schema": 1
+}

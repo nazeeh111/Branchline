@@ -1,0 +1,14 @@
+{
+  "package": "errno",
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../corpus/errno-0.3.0"
+    },
+    {
+      "id": "v0.3.14",
+      "path": "../../../corpus/errno-0.3.14"
+    }
+  ],
+  "schema": 1
+}

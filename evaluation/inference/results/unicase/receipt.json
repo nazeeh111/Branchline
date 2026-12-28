@@ -1,0 +1,16 @@
+{
+  "crate": "unicase",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "unicase.lock": "6fd1c287b15e60793d44f0540deaa3ffaccdeee5c28af7094145a4599da0b6f1"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.7.0",
+    "2.8.1"
+  ]
+}

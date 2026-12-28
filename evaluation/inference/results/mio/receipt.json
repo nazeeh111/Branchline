@@ -1,0 +1,16 @@
+{
+  "crate": "mio",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "mio.lock": "6e9aa506c43b74928eb90a8d23ef390bd461bcd0bc858f4245b92dea5fa2beb8"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.1.1"
+  ]
+}

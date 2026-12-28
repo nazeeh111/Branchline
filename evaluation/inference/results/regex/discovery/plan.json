@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "package": "regex",
+  "revisions": [
+    {
+      "id": "v1.3.2",
+      "path": "../../../../corpus/regex-1.3.2"
+    },
+    {
+      "id": "v1.12.2",
+      "path": "../../../../corpus/regex-1.12.2"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::CaptureNames<'static>| { let _: &api::CaptureNames<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::CaptureNames",
+        "before": "src/re_unicode.rs:749-749",
+        "after": "src/regex/string.rs:2347-2347"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::NoExpand<'static>| { let _: &api::NoExpand<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::NoExpand",
+        "before": "src/re_unicode.rs:1211-1211",
+        "after": "src/regex/string.rs:2598-2598"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::RegexBuilder| { let _: &api::RegexBuilder = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::RegexBuilder",
+        "before": "src/re_builder.rs:231-231",
+        "after": "src/builders.rs:211-211"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::RegexSetBuilder| { let _: &api::RegexSetBuilder = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::RegexSetBuilder",
+        "before": "src/re_builder.rs:419-419",
+        "after": "src/builders.rs:786-786"
+      }
+    },
+    {
+      "id": "d004-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::SubCaptureMatches<'static, 'static>| { let _: &api::SubCaptureMatches<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::SubCaptureMatches",
+        "before": "src/re_unicode.rs:1056-1059",
+        "after": "src/regex/string.rs:2389-2389"
+      }
+    },
+    {
+      "id": "d005-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::bytes::CaptureNames<'static>| { let _: &api::bytes::CaptureNames<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::bytes::CaptureNames",
+        "before": "src/re_bytes.rs:800-800",
+        "after": "src/regex/bytes.rs:2338-2338"
+      }
+    },
+    {
+      "id": "d006-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::bytes::NoExpand<'static>| { let _: &api::bytes::NoExpand<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::bytes::NoExpand",
+        "before": "src/re_bytes.rs:1169-1169",
+        "after": "src/regex/bytes.rs:2610-2610"
+      }
+    },
+    {
+      "id": "d007-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::bytes::RegexBuilder| { let _: &api::bytes::RegexBuilder = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::bytes::RegexBuilder",
+        "before": "src/re_builder.rs:230-230",
+        "after": "src/builders.rs:1371-1371"
+      }
+    },
+    {
+      "id": "d008-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::bytes::RegexSetBuilder| { let _: &api::bytes::RegexSetBuilder = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::bytes::RegexSetBuilder",
+        "before": "src/re_builder.rs:418-418",
+        "after": "src/builders.rs:1965-1965"
+      }
+    },
+    {
+      "id": "d009-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::bytes::SubCaptureMatches<'static, 'static>| { let _: &api::bytes::SubCaptureMatches<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::bytes::SubCaptureMatches",
+        "before": "src/re_bytes.rs:1054-1057",
+        "after": "src/regex/bytes.rs:2380-2380"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    },
+    {
+      "id": "d004-reference-clone",
+      "support": "true",
+      "probes": [
+        "d004-reference-clone"
+      ]
+    },
+    {
+      "id": "d005-reference-clone",
+      "support": "true",
+      "probes": [
+        "d005-reference-clone"
+      ]
+    },
+    {
+      "id": "d006-reference-clone",
+      "support": "true",
+      "probes": [
+        "d006-reference-clone"
+      ]
+    },
+    {
+      "id": "d007-reference-clone",
+      "support": "true",
+      "probes": [
+        "d007-reference-clone"
+      ]
+    },
+    {
+      "id": "d008-reference-clone",
+      "support": "true",
+      "probes": [
+        "d008-reference-clone"
+      ]
+    },
+    {
+      "id": "d009-reference-clone",
+      "support": "true",
+      "probes": [
+        "d009-reference-clone"
+      ]
+    }
+  ]
+}

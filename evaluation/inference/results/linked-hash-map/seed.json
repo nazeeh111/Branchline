@@ -1,0 +1,14 @@
+{
+  "package": "linked-hash-map",
+  "revisions": [
+    {
+      "id": "v0.5.3",
+      "path": "../../../corpus/linked-hash-map-0.5.3"
+    },
+    {
+      "id": "v0.5.6",
+      "path": "../../../corpus/linked-hash-map-0.5.6"
+    }
+  ],
+  "schema": 1
+}

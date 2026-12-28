@@ -1,0 +1,16 @@
+{
+  "crate": "hashbrown",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "hashbrown.lock": "8323e55d0aecf5e259bd66309b224c08e417862afdda1e20b49bb73f3668aee8"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.16.0",
+    "0.16.1"
+  ]
+}

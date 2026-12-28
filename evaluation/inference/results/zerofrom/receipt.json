@@ -1,0 +1,16 @@
+{
+  "crate": "zerofrom",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "zerofrom.lock": "b5d8e8be27395b8bdfa55eddb779edfb54e2ea5bc0107b999cc949b79baf67b0"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.1.0",
+    "0.1.6"
+  ]
+}

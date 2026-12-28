@@ -1,0 +1,16 @@
+{
+  "crate": "regex-syntax",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "regex-syntax.lock": "dd6bb210743d2acab932f24af8fe9164e8db2c293c59da5d895e535dd6d7556f"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.8.0",
+    "0.8.8"
+  ]
+}

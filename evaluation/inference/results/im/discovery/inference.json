@@ -1,0 +1,43 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-from",
+      "probes": [
+        "d001-infer-from"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "im",
+  "probes": [
+    {
+      "body": "let _: api::vector::Focus<'static, u32> = From::from(Default::default());",
+      "id": "d001-infer-from",
+      "origin": {
+        "after": "src/vector/focus.rs:748-755",
+        "before": "src/vector/focus.rs:86-91",
+        "rule": "infer-from",
+        "symbol": "api::vector::Focus"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v15.0.0",
+      "path": "../../../../corpus/im-15.0.0"
+    },
+    {
+      "id": "v15.1.0",
+      "path": "../../../../corpus/im-15.1.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

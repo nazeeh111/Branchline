@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "smallvec",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v1.2.0",
+      "path": "../../../../corpus/smallvec-1.2.0"
+    },
+    {
+      "id": "v1.15.1",
+      "path": "../../../../corpus/smallvec-1.15.1"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

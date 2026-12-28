@@ -1,0 +1,16 @@
+{
+  "crate": "camino",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "camino.lock": "e69f0477ada7229e1d43defec7cdf530a01a1b41304156ce6719f9fcd4629143"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.2.2"
+  ]
+}

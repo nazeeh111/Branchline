@@ -1,0 +1,16 @@
+{
+  "crate": "http-body",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "http-body.lock": "e73973568e079165aab0250eb1dda5a23bb371c91a14e7e9a4c4c5100c361ece"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.1"
+  ]
+}

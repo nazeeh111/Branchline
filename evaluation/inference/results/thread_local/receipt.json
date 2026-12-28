@@ -1,0 +1,16 @@
+{
+  "crate": "thread_local",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "thread_local.lock": "076d022f9c610034206fbc023401cce90c3cb7f1f33d08af1dd363c800a2dba9"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.1",
+    "1.1.9"
+  ]
+}

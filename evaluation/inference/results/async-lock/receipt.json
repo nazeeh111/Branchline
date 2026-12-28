@@ -1,0 +1,16 @@
+{
+  "crate": "async-lock",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "async-lock.lock": "45a518470b22fe174b849ec2fdb5b57202ea7b7ad36614345b88f4014fd8c339"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "3.0.0",
+    "3.4.2"
+  ]
+}

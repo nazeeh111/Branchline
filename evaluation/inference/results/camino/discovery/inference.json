@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "camino",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/camino-1.0.0"
+    },
+    {
+      "id": "v1.2.2",
+      "path": "../../../../corpus/camino-1.2.2"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

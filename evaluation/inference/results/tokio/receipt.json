@@ -1,0 +1,16 @@
+{
+  "crate": "tokio",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "tokio.lock": "5d664fe3a21ba9e3df1f35b142429ccf1f6090172aa4480a1b3c27534e4f8056"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.1",
+    "1.48.0"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "package": "zerocopy",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../../corpus/zerocopy-0.8.0"
+    },
+    {
+      "id": "v0.8.31",
+      "path": "../../../../corpus/zerocopy-0.8.31"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::error::AlignmentError<u32, u32>| { let _: &api::error::AlignmentError<u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::error::AlignmentError",
+        "before": "src/error.rs:232-240",
+        "after": "src/error.rs:342-347"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::error::ConvertError<u32, u32, u32>| { let _: &api::error::ConvertError<u32, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::error::ConvertError",
+        "before": "src/error.rs:140-147",
+        "after": "src/error.rs:152-152"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::error::SizeError<u32, u32>| { let _: &api::error::SizeError<u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::error::SizeError",
+        "before": "src/error.rs:397-402",
+        "after": "src/error.rs:527-532"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::error::ValidityError<u32, u32>| { let _: &api::error::ValidityError<u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::error::ValidityError",
+        "before": "src/error.rs:540-545",
+        "after": "src/error.rs:649-654"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    }
+  ]
+}

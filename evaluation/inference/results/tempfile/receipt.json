@@ -1,0 +1,16 @@
+{
+  "crate": "tempfile",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "tempfile.lock": "2ee38d348f34ff4f5b9f40b84b9cbb05e25f8c585a0604b60bd5bdc6d60cad68"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "3.2.0",
+    "3.24.0"
+  ]
+}

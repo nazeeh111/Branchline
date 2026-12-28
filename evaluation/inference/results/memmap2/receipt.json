@@ -1,0 +1,16 @@
+{
+  "crate": "memmap2",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "memmap2.lock": "6d7b8a6b9c9e200d5cabe8ac94c9c384aaac590b8ae1ce2cde4513aab8b2777e"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.9.0",
+    "0.9.9"
+  ]
+}

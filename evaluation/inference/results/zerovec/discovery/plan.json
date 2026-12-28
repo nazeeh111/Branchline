@@ -1,0 +1,1087 @@
+{
+  "schema": 1,
+  "package": "zerovec",
+  "revisions": [
+    {
+      "id": "v0.11.0",
+      "path": "../../../../corpus/zerovec-0.11.0"
+    },
+    {
+      "id": "v0.11.5",
+      "path": "../../../../corpus/zerovec-0.11.5"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroCow<'static, u32>>::from_encodeable;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroCow::from_encodeable",
+        "before": "src/cow.rs:138-141",
+        "after": "src/cow.rs:33-40"
+      }
+    },
+    {
+      "id": "d001-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroCow<'static, u32>>::new_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroCow::new_owned",
+        "before": "src/cow.rs:152-163",
+        "after": "src/cow.rs:33-40"
+      }
+    },
+    {
+      "id": "d002-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroCow<'static, u32>>::parse_owned_bytes;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroCow::parse_owned_bytes",
+        "before": "src/cow.rs:100-112",
+        "after": "src/cow.rs:33-40"
+      }
+    },
+    {
+      "id": "d003-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroSlice<u32, u32>>::to_vec;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroSlice::to_vec",
+        "before": "src/varzerovec/slice.rs:234-236",
+        "after": "src/varzerovec/slice.rs:100-104"
+      }
+    },
+    {
+      "id": "d004-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroVec<'static, u32, u32>>::into_bytes;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroVec::into_bytes",
+        "before": "src/varzerovec/vec.rs:341-346",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d005-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroVec<'static, u32, u32>>::into_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroVec::into_owned",
+        "before": "src/varzerovec/vec.rs:306-312",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d006-method-removed",
+      "when": "true",
+      "body": "let _ = <api::VarZeroVec<'static, u32, u32>>::make_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::VarZeroVec::make_mut",
+        "before": "src/varzerovec/vec.rs:280-290",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d007-export-removed",
+      "when": "true",
+      "body": "use api::ZeroMap as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ZeroMap",
+        "before": "src/map/map.rs:61-68",
+        "after": null
+      }
+    },
+    {
+      "id": "d008-export-removed",
+      "when": "true",
+      "body": "use api::ZeroMap2d as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ZeroMap2d",
+        "before": "src/map2d/map.rs:77-90",
+        "after": null
+      }
+    },
+    {
+      "id": "d009-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroSlice<u32>>::from_boxed_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroSlice::from_boxed_slice",
+        "before": "src/zerovec/slice.rs:91-95",
+        "after": "src/zerovec/slice.rs:36-36"
+      }
+    },
+    {
+      "id": "d010-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::alloc_from_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::alloc_from_slice",
+        "before": "src/zerovec/mod.rs:694-696",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d011-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::cast;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::cast",
+        "before": "src/zerovec/mod.rs:462-470",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d012-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::for_each_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::for_each_mut",
+        "before": "src/zerovec/mod.rs:794-800",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d013-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::from_slice_or_alloc;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::from_slice_or_alloc",
+        "before": "src/zerovec/mod.rs:764-766",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d014-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::into_bytes;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::into_bytes",
+        "before": "src/zerovec/mod.rs:418-429",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d015-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::into_cow;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::into_cow",
+        "before": "src/zerovec/mod.rs:1011-1026",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d016-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::into_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::into_owned",
+        "before": "src/zerovec/mod.rs:850-858",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d017-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::new_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::new_owned",
+        "before": "src/zerovec/mod.rs:305-321",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d018-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::take_first;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::take_first",
+        "before": "src/zerovec/mod.rs:947-965",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d019-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::take_last;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::take_last",
+        "before": "src/zerovec/mod.rs:991-1006",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d020-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::to_mut_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::to_mut_slice",
+        "before": "src/zerovec/mod.rs:909-917",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d021-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::to_vec;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::to_vec",
+        "before": "src/zerovec/mod.rs:711-713",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d022-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::try_for_each_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::try_for_each_mut",
+        "before": "src/zerovec/mod.rs:823-833",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d023-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::try_into_converted;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::try_into_converted",
+        "before": "src/zerovec/mod.rs:538-571",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d024-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::try_into_parsed;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::try_into_parsed",
+        "before": "src/zerovec/mod.rs:657-668",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d025-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::with_capacity;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::with_capacity",
+        "before": "src/zerovec/mod.rs:340-342",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d026-method-removed",
+      "when": "true",
+      "body": "let _ = <api::ZeroVec<'static, u32>>::with_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::ZeroVec::with_mut",
+        "before": "src/zerovec/mod.rs:878-889",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d027-export-removed",
+      "when": "true",
+      "body": "use api::maps::MutableZeroVecLike as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::MutableZeroVecLike",
+        "before": "src/map/vecs.rs:138-177",
+        "after": null
+      }
+    },
+    {
+      "id": "d028-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMap as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMap",
+        "before": "src/map/map.rs:61-68",
+        "after": null
+      }
+    },
+    {
+      "id": "d029-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMap2d as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMap2d",
+        "before": "src/map2d/map.rs:77-90",
+        "after": null
+      }
+    },
+    {
+      "id": "d030-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMap2dBorrowed as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMap2dBorrowed",
+        "before": "src/map2d/borrowed.rs:40-53",
+        "after": null
+      }
+    },
+    {
+      "id": "d031-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMap2dCursor as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMap2dCursor",
+        "before": "src/map2d/cursor.rs:17-33",
+        "after": null
+      }
+    },
+    {
+      "id": "d032-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMapBorrowed as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMapBorrowed",
+        "before": "src/map/borrowed.rs:39-48",
+        "after": null
+      }
+    },
+    {
+      "id": "d033-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroMapKV as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroMapKV",
+        "before": "src/map/kv.rs:18-41",
+        "after": null
+      }
+    },
+    {
+      "id": "d034-export-removed",
+      "when": "true",
+      "body": "use api::maps::ZeroVecLike as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::maps::ZeroVecLike",
+        "before": "src/map/vecs.rs:24-129",
+        "after": null
+      }
+    },
+    {
+      "id": "d035-export-removed",
+      "when": "true",
+      "body": "use api::ule::encode_varule_to_box as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ule::encode_varule_to_box",
+        "before": "src/ule/encode.rs:84-97",
+        "after": null
+      }
+    },
+    {
+      "id": "d036-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::VarZeroSlice<u32, u32>>::to_vec;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::VarZeroSlice::to_vec",
+        "before": "src/varzerovec/slice.rs:234-236",
+        "after": "src/varzerovec/slice.rs:100-104"
+      }
+    },
+    {
+      "id": "d037-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::VarZeroVec<'static, u32, u32>>::into_bytes;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::VarZeroVec::into_bytes",
+        "before": "src/varzerovec/vec.rs:341-346",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d038-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::VarZeroVec<'static, u32, u32>>::into_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::VarZeroVec::into_owned",
+        "before": "src/varzerovec/vec.rs:306-312",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d039-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::VarZeroVec<'static, u32, u32>>::make_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::VarZeroVec::make_mut",
+        "before": "src/varzerovec/vec.rs:280-290",
+        "after": "src/varzerovec/vec.rs:141-141"
+      }
+    },
+    {
+      "id": "d040-export-removed",
+      "when": "true",
+      "body": "use api::vecs::VarZeroVecOwned as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::vecs::VarZeroVecOwned",
+        "before": "src/varzerovec/owned.rs:30-34",
+        "after": null
+      }
+    },
+    {
+      "id": "d041-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroSlice<u32>>::from_boxed_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroSlice::from_boxed_slice",
+        "before": "src/zerovec/slice.rs:91-95",
+        "after": "src/zerovec/slice.rs:36-36"
+      }
+    },
+    {
+      "id": "d042-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::alloc_from_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::alloc_from_slice",
+        "before": "src/zerovec/mod.rs:694-696",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d043-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::cast;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::cast",
+        "before": "src/zerovec/mod.rs:462-470",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d044-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::for_each_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::for_each_mut",
+        "before": "src/zerovec/mod.rs:794-800",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d045-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::from_slice_or_alloc;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::from_slice_or_alloc",
+        "before": "src/zerovec/mod.rs:764-766",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d046-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::into_bytes;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::into_bytes",
+        "before": "src/zerovec/mod.rs:418-429",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d047-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::into_cow;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::into_cow",
+        "before": "src/zerovec/mod.rs:1011-1026",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d048-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::into_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::into_owned",
+        "before": "src/zerovec/mod.rs:850-858",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d049-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::new_owned;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::new_owned",
+        "before": "src/zerovec/mod.rs:305-321",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d050-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::take_first;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::take_first",
+        "before": "src/zerovec/mod.rs:947-965",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d051-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::take_last;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::take_last",
+        "before": "src/zerovec/mod.rs:991-1006",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d052-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::to_mut_slice;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::to_mut_slice",
+        "before": "src/zerovec/mod.rs:909-917",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d053-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::to_vec;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::to_vec",
+        "before": "src/zerovec/mod.rs:711-713",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d054-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::try_for_each_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::try_for_each_mut",
+        "before": "src/zerovec/mod.rs:823-833",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d055-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::try_into_converted;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::try_into_converted",
+        "before": "src/zerovec/mod.rs:538-571",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d056-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::try_into_parsed;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::try_into_parsed",
+        "before": "src/zerovec/mod.rs:657-668",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d057-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::with_capacity;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::with_capacity",
+        "before": "src/zerovec/mod.rs:340-342",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    },
+    {
+      "id": "d058-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vecs::ZeroVec<'static, u32>>::with_mut;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vecs::ZeroVec::with_mut",
+        "before": "src/zerovec/mod.rs:878-889",
+        "after": "src/zerovec/mod.rs:92-102"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-method-removed",
+      "support": "true",
+      "probes": [
+        "d000-method-removed"
+      ]
+    },
+    {
+      "id": "d001-method-removed",
+      "support": "true",
+      "probes": [
+        "d001-method-removed"
+      ]
+    },
+    {
+      "id": "d002-method-removed",
+      "support": "true",
+      "probes": [
+        "d002-method-removed"
+      ]
+    },
+    {
+      "id": "d003-method-removed",
+      "support": "true",
+      "probes": [
+        "d003-method-removed"
+      ]
+    },
+    {
+      "id": "d004-method-removed",
+      "support": "true",
+      "probes": [
+        "d004-method-removed"
+      ]
+    },
+    {
+      "id": "d005-method-removed",
+      "support": "true",
+      "probes": [
+        "d005-method-removed"
+      ]
+    },
+    {
+      "id": "d006-method-removed",
+      "support": "true",
+      "probes": [
+        "d006-method-removed"
+      ]
+    },
+    {
+      "id": "d007-export-removed",
+      "support": "true",
+      "probes": [
+        "d007-export-removed"
+      ]
+    },
+    {
+      "id": "d008-export-removed",
+      "support": "true",
+      "probes": [
+        "d008-export-removed"
+      ]
+    },
+    {
+      "id": "d009-method-removed",
+      "support": "true",
+      "probes": [
+        "d009-method-removed"
+      ]
+    },
+    {
+      "id": "d010-method-removed",
+      "support": "true",
+      "probes": [
+        "d010-method-removed"
+      ]
+    },
+    {
+      "id": "d011-method-removed",
+      "support": "true",
+      "probes": [
+        "d011-method-removed"
+      ]
+    },
+    {
+      "id": "d012-method-removed",
+      "support": "true",
+      "probes": [
+        "d012-method-removed"
+      ]
+    },
+    {
+      "id": "d013-method-removed",
+      "support": "true",
+      "probes": [
+        "d013-method-removed"
+      ]
+    },
+    {
+      "id": "d014-method-removed",
+      "support": "true",
+      "probes": [
+        "d014-method-removed"
+      ]
+    },
+    {
+      "id": "d015-method-removed",
+      "support": "true",
+      "probes": [
+        "d015-method-removed"
+      ]
+    },
+    {
+      "id": "d016-method-removed",
+      "support": "true",
+      "probes": [
+        "d016-method-removed"
+      ]
+    },
+    {
+      "id": "d017-method-removed",
+      "support": "true",
+      "probes": [
+        "d017-method-removed"
+      ]
+    },
+    {
+      "id": "d018-method-removed",
+      "support": "true",
+      "probes": [
+        "d018-method-removed"
+      ]
+    },
+    {
+      "id": "d019-method-removed",
+      "support": "true",
+      "probes": [
+        "d019-method-removed"
+      ]
+    },
+    {
+      "id": "d020-method-removed",
+      "support": "true",
+      "probes": [
+        "d020-method-removed"
+      ]
+    },
+    {
+      "id": "d021-method-removed",
+      "support": "true",
+      "probes": [
+        "d021-method-removed"
+      ]
+    },
+    {
+      "id": "d022-method-removed",
+      "support": "true",
+      "probes": [
+        "d022-method-removed"
+      ]
+    },
+    {
+      "id": "d023-method-removed",
+      "support": "true",
+      "probes": [
+        "d023-method-removed"
+      ]
+    },
+    {
+      "id": "d024-method-removed",
+      "support": "true",
+      "probes": [
+        "d024-method-removed"
+      ]
+    },
+    {
+      "id": "d025-method-removed",
+      "support": "true",
+      "probes": [
+        "d025-method-removed"
+      ]
+    },
+    {
+      "id": "d026-method-removed",
+      "support": "true",
+      "probes": [
+        "d026-method-removed"
+      ]
+    },
+    {
+      "id": "d027-export-removed",
+      "support": "true",
+      "probes": [
+        "d027-export-removed"
+      ]
+    },
+    {
+      "id": "d028-export-removed",
+      "support": "true",
+      "probes": [
+        "d028-export-removed"
+      ]
+    },
+    {
+      "id": "d029-export-removed",
+      "support": "true",
+      "probes": [
+        "d029-export-removed"
+      ]
+    },
+    {
+      "id": "d030-export-removed",
+      "support": "true",
+      "probes": [
+        "d030-export-removed"
+      ]
+    },
+    {
+      "id": "d031-export-removed",
+      "support": "true",
+      "probes": [
+        "d031-export-removed"
+      ]
+    },
+    {
+      "id": "d032-export-removed",
+      "support": "true",
+      "probes": [
+        "d032-export-removed"
+      ]
+    },
+    {
+      "id": "d033-export-removed",
+      "support": "true",
+      "probes": [
+        "d033-export-removed"
+      ]
+    },
+    {
+      "id": "d034-export-removed",
+      "support": "true",
+      "probes": [
+        "d034-export-removed"
+      ]
+    },
+    {
+      "id": "d035-export-removed",
+      "support": "true",
+      "probes": [
+        "d035-export-removed"
+      ]
+    },
+    {
+      "id": "d036-method-removed",
+      "support": "true",
+      "probes": [
+        "d036-method-removed"
+      ]
+    },
+    {
+      "id": "d037-method-removed",
+      "support": "true",
+      "probes": [
+        "d037-method-removed"
+      ]
+    },
+    {
+      "id": "d038-method-removed",
+      "support": "true",
+      "probes": [
+        "d038-method-removed"
+      ]
+    },
+    {
+      "id": "d039-method-removed",
+      "support": "true",
+      "probes": [
+        "d039-method-removed"
+      ]
+    },
+    {
+      "id": "d040-export-removed",
+      "support": "true",
+      "probes": [
+        "d040-export-removed"
+      ]
+    },
+    {
+      "id": "d041-method-removed",
+      "support": "true",
+      "probes": [
+        "d041-method-removed"
+      ]
+    },
+    {
+      "id": "d042-method-removed",
+      "support": "true",
+      "probes": [
+        "d042-method-removed"
+      ]
+    },
+    {
+      "id": "d043-method-removed",
+      "support": "true",
+      "probes": [
+        "d043-method-removed"
+      ]
+    },
+    {
+      "id": "d044-method-removed",
+      "support": "true",
+      "probes": [
+        "d044-method-removed"
+      ]
+    },
+    {
+      "id": "d045-method-removed",
+      "support": "true",
+      "probes": [
+        "d045-method-removed"
+      ]
+    },
+    {
+      "id": "d046-method-removed",
+      "support": "true",
+      "probes": [
+        "d046-method-removed"
+      ]
+    },
+    {
+      "id": "d047-method-removed",
+      "support": "true",
+      "probes": [
+        "d047-method-removed"
+      ]
+    },
+    {
+      "id": "d048-method-removed",
+      "support": "true",
+      "probes": [
+        "d048-method-removed"
+      ]
+    },
+    {
+      "id": "d049-method-removed",
+      "support": "true",
+      "probes": [
+        "d049-method-removed"
+      ]
+    },
+    {
+      "id": "d050-method-removed",
+      "support": "true",
+      "probes": [
+        "d050-method-removed"
+      ]
+    },
+    {
+      "id": "d051-method-removed",
+      "support": "true",
+      "probes": [
+        "d051-method-removed"
+      ]
+    },
+    {
+      "id": "d052-method-removed",
+      "support": "true",
+      "probes": [
+        "d052-method-removed"
+      ]
+    },
+    {
+      "id": "d053-method-removed",
+      "support": "true",
+      "probes": [
+        "d053-method-removed"
+      ]
+    },
+    {
+      "id": "d054-method-removed",
+      "support": "true",
+      "probes": [
+        "d054-method-removed"
+      ]
+    },
+    {
+      "id": "d055-method-removed",
+      "support": "true",
+      "probes": [
+        "d055-method-removed"
+      ]
+    },
+    {
+      "id": "d056-method-removed",
+      "support": "true",
+      "probes": [
+        "d056-method-removed"
+      ]
+    },
+    {
+      "id": "d057-method-removed",
+      "support": "true",
+      "probes": [
+        "d057-method-removed"
+      ]
+    },
+    {
+      "id": "d058-method-removed",
+      "support": "true",
+      "probes": [
+        "d058-method-removed"
+      ]
+    }
+  ]
+}

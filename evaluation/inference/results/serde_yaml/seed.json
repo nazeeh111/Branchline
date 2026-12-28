@@ -1,0 +1,14 @@
+{
+  "package": "serde_yaml",
+  "revisions": [
+    {
+      "id": "v0.9.0",
+      "path": "../../../corpus/serde_yaml-0.9.0"
+    },
+    {
+      "id": "v0.9.33",
+      "path": "../../../corpus/serde_yaml-0.9.33"
+    }
+  ],
+  "schema": 1
+}

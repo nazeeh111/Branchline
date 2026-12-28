@@ -1,0 +1,14 @@
+{
+  "package": "socket2",
+  "revisions": [
+    {
+      "id": "v0.6.0",
+      "path": "../../../corpus/socket2-0.6.0"
+    },
+    {
+      "id": "v0.6.1",
+      "path": "../../../corpus/socket2-0.6.1"
+    }
+  ],
+  "schema": 1
+}

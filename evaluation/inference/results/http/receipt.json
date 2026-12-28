@@ -1,0 +1,22 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "unresolved": 1
+  },
+  "crate": "http",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "http.lock": "c9789b9830f861be5d867624a848e440dd8a23bdd29b3ae448fbd330d0d8cee5"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "4c6f0c0dcd12c922e88c5e08284ec69714188d4c6130f87f87a8745cb55707a8",
+  "sample": "earlier",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "1.0.0",
+    "1.4.0"
+  ]
+}

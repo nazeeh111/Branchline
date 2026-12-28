@@ -1,0 +1,84 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v1.0.0 -> v1.12.1 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 6,
+  "comparisons": {
+    "regressed": 3
+  },
+  "crate": "bstr",
+  "discovery_probes": 12,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/impls.rs:735-740",
+        "before": "src/bstr.rs:34-36",
+        "rule": "infer-borrow",
+        "symbol": "api::BStr"
+      },
+      "probe": "d000-infer-borrow",
+      "source": "c011b885c5b543d1fc8f6b2e3931b586e2832fda0b559d109e3488cab4a1588f",
+      "witness": "witnesses/0000"
+    },
+    {
+      "baseline_warnings": [],
+      "causes": [
+        {
+          "edit": "remove impl BorrowMut < [u8] > for BStr",
+          "file": "src/impls.rs",
+          "line": 749
+        }
+      ],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/impls.rs:749-754",
+        "before": "src/bstr.rs:34-36",
+        "rule": "infer-borrow-mut",
+        "symbol": "api::BStr"
+      },
+      "probe": "d001-infer-borrow-mut",
+      "source": "4b8c69902234986281f00cde932d120153337f089da772b8f0e6b906c44aec64",
+      "witness": "witnesses/0001"
+    },
+    {
+      "baseline_warnings": [],
+      "causes": [],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/impls.rs:212-217",
+        "before": "src/bstring.rs:42-44",
+        "rule": "infer-borrow-mut",
+        "symbol": "api::BString"
+      },
+      "probe": "d003-infer-borrow-mut",
+      "source": "0f08215b73fbf544a6d6822deadbd98037835d8f87cea8e9ec2490a03f57a6e2",
+      "witness": "witnesses/0002"
+    }
+  ],
+  "locks": {
+    "bstr.lock": "a4af691fadb5997696f043e709eb17fea0dfd5366eccb847f1958687777049fd"
+  },
+  "partial": false,
+  "probes": 3,
+  "report": "1b63c66e77c8aea601c52b9855b59f075a4061a888b8d63c3fd473992bcdbbad",
+  "sample": "earlier",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "1.0.0",
+    "1.12.1"
+  ]
+}

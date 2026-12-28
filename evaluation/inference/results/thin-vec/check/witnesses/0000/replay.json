@@ -1,0 +1,94 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0283",
+    "message": "type annotations needed",
+    "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 28,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/lib.rs",
+      "first": 2008,
+      "last": 2021,
+      "edit": "remove impl From < & [T] > for ThinVec < T >",
+      "candidate_range": {
+        "start": 63905,
+        "end": 64277
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 6,
+      "intervention": 7,
+      "restored": 8,
+      "verified": false
+    },
+    {
+      "file": "src/lib.rs",
+      "first": 2023,
+      "last": 2037,
+      "edit": "remove impl From < & mut [T] > for ThinVec < T >",
+      "candidate_range": {
+        "start": 64279,
+        "end": 64699
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 9,
+      "intervention": 10,
+      "restored": 11,
+      "verified": false
+    },
+    {
+      "file": "src/lib.rs",
+      "first": 2039,
+      "last": 2052,
+      "edit": "remove impl From < [T ; N] > for ThinVec < T >",
+      "candidate_range": {
+        "start": 64701,
+        "end": 65096
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 12,
+      "intervention": 13,
+      "restored": 14,
+      "verified": false
+    },
+    {
+      "file": "src/lib.rs",
+      "first": 2054,
+      "last": 2072,
+      "edit": "remove impl From < Box < [T] > > for ThinVec < T >",
+      "candidate_range": {
+        "start": 65098,
+        "end": 65729
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 15,
+      "intervention": 16,
+      "restored": 17,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

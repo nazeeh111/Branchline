@@ -1,0 +1,22 @@
+{
+  "audits": 6,
+  "comparisons": {
+    "still_failing": 3
+  },
+  "crate": "indexmap",
+  "discovery_probes": 5,
+  "findings": [],
+  "locks": {
+    "indexmap.lock": "b2d7b45a70a61673e1526a8afb21945b96568a17983d9813934ea4cf184bb566"
+  },
+  "partial": false,
+  "probes": 3,
+  "report": "c8d4ccf9e493540290a4f59e9753f6cf8af57372c12c7cf3d911abdb51f9e0e6",
+  "sample": "earlier",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "2.0.0",
+    "2.12.1"
+  ]
+}

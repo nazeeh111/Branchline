@@ -1,0 +1,22 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "still_failing": 1
+  },
+  "crate": "rust_decimal",
+  "discovery_probes": 2,
+  "findings": [],
+  "locks": {
+    "rust_decimal.lock": "dd4d1c7780230a98c03b4fbe89f13855e8a1e23cfe8caeddb03aa21f6322d8b1"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "c6e779d218b78629d31b72f52002380ff509f9d778fe702f6468d3e99b27ab68",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "1.2.0",
+    "1.39.0"
+  ]
+}

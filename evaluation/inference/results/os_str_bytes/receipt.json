@@ -1,0 +1,16 @@
+{
+  "crate": "os_str_bytes",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "os_str_bytes.lock": "b9026892bfcd4177c0f5cd101a5e7aadc76550ef4211368fd7fc97c322677265"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "7.0.0",
+    "7.1.1"
+  ]
+}

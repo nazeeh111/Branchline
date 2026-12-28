@@ -1,0 +1,16 @@
+{
+  "crate": "slab",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "slab.lock": "152371d7e6f9b847550fdf6828c2ed889800684f91f99f02be562cc60b589269"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.4.3",
+    "0.4.11"
+  ]
+}

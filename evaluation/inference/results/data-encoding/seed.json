@@ -1,0 +1,14 @@
+{
+  "package": "data-encoding",
+  "revisions": [
+    {
+      "id": "v2.2.0",
+      "path": "../../../corpus/data-encoding-2.2.0"
+    },
+    {
+      "id": "v2.9.0",
+      "path": "../../../corpus/data-encoding-2.9.0"
+    }
+  ],
+  "schema": 1
+}

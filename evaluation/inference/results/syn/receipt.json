@@ -1,0 +1,16 @@
+{
+  "crate": "syn",
+  "discovery_probes": 8,
+  "findings": [],
+  "locks": {
+    "syn.lock": "28bb904615ab2641e16e48a3d74ab0c8ed4beaec6125e96e2b39ff20bfba312b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.0.112"
+  ]
+}

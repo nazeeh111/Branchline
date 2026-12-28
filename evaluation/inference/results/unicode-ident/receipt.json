@@ -1,0 +1,16 @@
+{
+  "crate": "unicode-ident",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "unicode-ident.lock": "62157f69d362803173767fb0facc26a06fc94eeb9ab0b362d77a0cdd0f0ac5f8"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.22"
+  ]
+}

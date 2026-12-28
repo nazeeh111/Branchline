@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "bitflags",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/bitflags-2.0.0"
+    },
+    {
+      "id": "v2.10.0",
+      "path": "../../../../corpus/bitflags-2.10.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

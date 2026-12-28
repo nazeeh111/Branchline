@@ -1,0 +1,1069 @@
+{
+  "schema": 1,
+  "package": "serde",
+  "revisions": [
+    {
+      "id": "v1.0.105",
+      "path": "../../../../corpus/serde-1.0.105"
+    },
+    {
+      "id": "v1.0.228",
+      "path": "../../../../corpus/serde-1.0.228"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-export-removed",
+      "when": "true",
+      "body": "use api::Deserialize as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::Deserialize",
+        "before": "src/de/mod.rs:531-570",
+        "after": null
+      }
+    },
+    {
+      "id": "d001-export-removed",
+      "when": "true",
+      "body": "use api::Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::Deserializer",
+        "before": "src/de/mod.rs:900-1217",
+        "after": null
+      }
+    },
+    {
+      "id": "d002-export-removed",
+      "when": "true",
+      "body": "use api::Serialize as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::Serialize",
+        "before": "src/ser/mod.rs:215-249",
+        "after": null
+      }
+    },
+    {
+      "id": "d003-export-removed",
+      "when": "true",
+      "body": "use api::Serializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::Serializer",
+        "before": "src/ser/mod.rs:330-1452",
+        "after": null
+      }
+    },
+    {
+      "id": "d004-export-removed",
+      "when": "true",
+      "body": "use api::de::Deserialize as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Deserialize",
+        "before": "src/de/mod.rs:531-570",
+        "after": null
+      }
+    },
+    {
+      "id": "d005-export-removed",
+      "when": "true",
+      "body": "use api::de::DeserializeOwned as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::DeserializeOwned",
+        "before": "src/de/mod.rs:603-603",
+        "after": null
+      }
+    },
+    {
+      "id": "d006-export-removed",
+      "when": "true",
+      "body": "use api::de::DeserializeSeed as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::DeserializeSeed",
+        "before": "src/de/mod.rs:764-773",
+        "after": null
+      }
+    },
+    {
+      "id": "d007-export-removed",
+      "when": "true",
+      "body": "use api::de::Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Deserializer",
+        "before": "src/de/mod.rs:900-1217",
+        "after": null
+      }
+    },
+    {
+      "id": "d008-export-removed",
+      "when": "true",
+      "body": "use api::de::EnumAccess as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::EnumAccess",
+        "before": "src/de/mod.rs:1958-1985",
+        "after": null
+      }
+    },
+    {
+      "id": "d009-export-removed",
+      "when": "true",
+      "body": "use api::de::Error as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Error",
+        "before": "src/de/mod.rs:298-298",
+        "after": null
+      }
+    },
+    {
+      "id": "d010-export-removed",
+      "when": "true",
+      "body": "use api::de::Expected as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Expected",
+        "before": "src/de/mod.rs:470-474",
+        "after": null
+      }
+    },
+    {
+      "id": "d011-export-removed",
+      "when": "true",
+      "body": "use api::de::IgnoredAny as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::IgnoredAny",
+        "before": "src/de/ignored_any.rs:112-112",
+        "after": null
+      }
+    },
+    {
+      "id": "d012-export-removed",
+      "when": "true",
+      "body": "use api::de::IntoDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::IntoDeserializer",
+        "before": "src/de/mod.rs:2237-2243",
+        "after": null
+      }
+    },
+    {
+      "id": "d013-export-removed",
+      "when": "true",
+      "body": "use api::de::MapAccess as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::MapAccess",
+        "before": "src/de/mod.rs:1766-1869",
+        "after": null
+      }
+    },
+    {
+      "id": "d014-export-removed",
+      "when": "true",
+      "body": "use api::de::SeqAccess as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::SeqAccess",
+        "before": "src/de/mod.rs:1684-1716",
+        "after": null
+      }
+    },
+    {
+      "id": "d015-export-removed",
+      "when": "true",
+      "body": "use api::de::Unexpected as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Unexpected",
+        "before": "src/de/mod.rs:332-393",
+        "after": null
+      }
+    },
+    {
+      "id": "d016-export-removed",
+      "when": "true",
+      "body": "use api::de::VariantAccess as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::VariantAccess",
+        "before": "src/de/mod.rs:2005-2201",
+        "after": null
+      }
+    },
+    {
+      "id": "d017-export-removed",
+      "when": "true",
+      "body": "use api::de::Visitor as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::Visitor",
+        "before": "src/de/mod.rs:1263-1661",
+        "after": null
+      }
+    },
+    {
+      "id": "d018-export-removed",
+      "when": "true",
+      "body": "use api::de::value::BoolDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::BoolDeserializer",
+        "before": "src/de/value.rs:255-255",
+        "after": null
+      }
+    },
+    {
+      "id": "d019-export-removed",
+      "when": "true",
+      "body": "use api::de::value::BorrowedBytesDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::BorrowedBytesDeserializer",
+        "before": "src/de/value.rs:671-674",
+        "after": null
+      }
+    },
+    {
+      "id": "d020-export-removed",
+      "when": "true",
+      "body": "use api::de::value::BorrowedStrDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::BorrowedStrDeserializer",
+        "before": "src/de/value.rs:425-428",
+        "after": null
+      }
+    },
+    {
+      "id": "d021-export-removed",
+      "when": "true",
+      "body": "use api::de::value::CharDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::CharDeserializer",
+        "before": "src/de/value.rs:267-267",
+        "after": null
+      }
+    },
+    {
+      "id": "d022-export-removed",
+      "when": "true",
+      "body": "use api::de::value::CowStrDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::CowStrDeserializer",
+        "before": "src/de/value.rs:582-585",
+        "after": null
+      }
+    },
+    {
+      "id": "d023-export-removed",
+      "when": "true",
+      "body": "use api::de::value::Error as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::Error",
+        "before": "src/de/value.rs:52-54",
+        "after": null
+      }
+    },
+    {
+      "id": "d024-export-removed",
+      "when": "true",
+      "body": "use api::de::value::F32Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::F32Deserializer",
+        "before": "src/de/value.rs:265-265",
+        "after": null
+      }
+    },
+    {
+      "id": "d025-export-removed",
+      "when": "true",
+      "body": "use api::de::value::F64Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::F64Deserializer",
+        "before": "src/de/value.rs:266-266",
+        "after": null
+      }
+    },
+    {
+      "id": "d026-export-removed",
+      "when": "true",
+      "body": "use api::de::value::I128Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::I128Deserializer",
+        "before": "src/de/value.rs:270-270",
+        "after": null
+      }
+    },
+    {
+      "id": "d027-export-removed",
+      "when": "true",
+      "body": "use api::de::value::I16Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::I16Deserializer",
+        "before": "src/de/value.rs:257-257",
+        "after": null
+      }
+    },
+    {
+      "id": "d028-export-removed",
+      "when": "true",
+      "body": "use api::de::value::I32Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::I32Deserializer",
+        "before": "src/de/value.rs:258-258",
+        "after": null
+      }
+    },
+    {
+      "id": "d029-export-removed",
+      "when": "true",
+      "body": "use api::de::value::I64Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::I64Deserializer",
+        "before": "src/de/value.rs:259-259",
+        "after": null
+      }
+    },
+    {
+      "id": "d030-export-removed",
+      "when": "true",
+      "body": "use api::de::value::I8Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::I8Deserializer",
+        "before": "src/de/value.rs:256-256",
+        "after": null
+      }
+    },
+    {
+      "id": "d031-export-removed",
+      "when": "true",
+      "body": "use api::de::value::IsizeDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::IsizeDeserializer",
+        "before": "src/de/value.rs:260-260",
+        "after": null
+      }
+    },
+    {
+      "id": "d032-export-removed",
+      "when": "true",
+      "body": "use api::de::value::MapAccessDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::MapAccessDeserializer",
+        "before": "src/de/value.rs:1266-1268",
+        "after": null
+      }
+    },
+    {
+      "id": "d033-export-removed",
+      "when": "true",
+      "body": "use api::de::value::MapDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::MapDeserializer",
+        "before": "src/de/value.rs:896-906",
+        "after": null
+      }
+    },
+    {
+      "id": "d034-export-removed",
+      "when": "true",
+      "body": "use api::de::value::SeqAccessDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::SeqAccessDeserializer",
+        "before": "src/de/value.rs:862-864",
+        "after": null
+      }
+    },
+    {
+      "id": "d035-export-removed",
+      "when": "true",
+      "body": "use api::de::value::SeqDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::SeqDeserializer",
+        "before": "src/de/value.rs:712-716",
+        "after": null
+      }
+    },
+    {
+      "id": "d036-export-removed",
+      "when": "true",
+      "body": "use api::de::value::StrDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::StrDeserializer",
+        "before": "src/de/value.rs:350-353",
+        "after": null
+      }
+    },
+    {
+      "id": "d037-export-removed",
+      "when": "true",
+      "body": "use api::de::value::StringDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::StringDeserializer",
+        "before": "src/de/value.rs:496-499",
+        "after": null
+      }
+    },
+    {
+      "id": "d038-export-removed",
+      "when": "true",
+      "body": "use api::de::value::U128Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::U128Deserializer",
+        "before": "src/de/value.rs:271-271",
+        "after": null
+      }
+    },
+    {
+      "id": "d039-export-removed",
+      "when": "true",
+      "body": "use api::de::value::U16Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::U16Deserializer",
+        "before": "src/de/value.rs:262-262",
+        "after": null
+      }
+    },
+    {
+      "id": "d040-export-removed",
+      "when": "true",
+      "body": "use api::de::value::U32Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::U32Deserializer",
+        "before": "src/de/value.rs:276-279",
+        "after": null
+      }
+    },
+    {
+      "id": "d041-export-removed",
+      "when": "true",
+      "body": "use api::de::value::U64Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::U64Deserializer",
+        "before": "src/de/value.rs:263-263",
+        "after": null
+      }
+    },
+    {
+      "id": "d042-export-removed",
+      "when": "true",
+      "body": "use api::de::value::U8Deserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::U8Deserializer",
+        "before": "src/de/value.rs:261-261",
+        "after": null
+      }
+    },
+    {
+      "id": "d043-export-removed",
+      "when": "true",
+      "body": "use api::de::value::UnitDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::UnitDeserializer",
+        "before": "src/de/value.rs:130-132",
+        "after": null
+      }
+    },
+    {
+      "id": "d044-export-removed",
+      "when": "true",
+      "body": "use api::de::value::UsizeDeserializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::de::value::UsizeDeserializer",
+        "before": "src/de/value.rs:264-264",
+        "after": null
+      }
+    },
+    {
+      "id": "d045-export-removed",
+      "when": "true",
+      "body": "use api::forward_to_deserialize_any as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::forward_to_deserialize_any",
+        "before": "src/macros.rs:112-120",
+        "after": null
+      }
+    },
+    {
+      "id": "d046-export-removed",
+      "when": "true",
+      "body": "use api::ser::Error as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::Error",
+        "before": "src/ser/mod.rs:182-182",
+        "after": null
+      }
+    },
+    {
+      "id": "d047-export-removed",
+      "when": "true",
+      "body": "use api::ser::Impossible as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::Impossible",
+        "before": "src/ser/impossible.rs:60-64",
+        "after": null
+      }
+    },
+    {
+      "id": "d048-export-removed",
+      "when": "true",
+      "body": "use api::ser::Serialize as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::Serialize",
+        "before": "src/ser/mod.rs:215-249",
+        "after": null
+      }
+    },
+    {
+      "id": "d049-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeMap as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeMap",
+        "before": "src/ser/mod.rs:1771-1830",
+        "after": null
+      }
+    },
+    {
+      "id": "d050-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeSeq as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeSeq",
+        "before": "src/ser/mod.rs:1502-1516",
+        "after": null
+      }
+    },
+    {
+      "id": "d051-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeStruct as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeStruct",
+        "before": "src/ser/mod.rs:1865-1890",
+        "after": null
+      }
+    },
+    {
+      "id": "d052-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeStructVariant as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeStructVariant",
+        "before": "src/ser/mod.rs:1931-1956",
+        "after": null
+      }
+    },
+    {
+      "id": "d053-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeTuple as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeTuple",
+        "before": "src/ser/mod.rs:1602-1616",
+        "after": null
+      }
+    },
+    {
+      "id": "d054-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeTupleStruct as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeTupleStruct",
+        "before": "src/ser/mod.rs:1647-1661",
+        "after": null
+      }
+    },
+    {
+      "id": "d055-export-removed",
+      "when": "true",
+      "body": "use api::ser::SerializeTupleVariant as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::SerializeTupleVariant",
+        "before": "src/ser/mod.rs:1705-1719",
+        "after": null
+      }
+    },
+    {
+      "id": "d056-export-removed",
+      "when": "true",
+      "body": "use api::ser::Serializer as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::ser::Serializer",
+        "before": "src/ser/mod.rs:330-1452",
+        "after": null
+      }
+    },
+    {
+      "id": "d057-export-removed",
+      "when": "true",
+      "body": "use api::serde_if_integer128 as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::serde_if_integer128",
+        "before": "src/integer128.rs:71-75",
+        "after": null
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-export-removed",
+      "support": "true",
+      "probes": [
+        "d000-export-removed"
+      ]
+    },
+    {
+      "id": "d001-export-removed",
+      "support": "true",
+      "probes": [
+        "d001-export-removed"
+      ]
+    },
+    {
+      "id": "d002-export-removed",
+      "support": "true",
+      "probes": [
+        "d002-export-removed"
+      ]
+    },
+    {
+      "id": "d003-export-removed",
+      "support": "true",
+      "probes": [
+        "d003-export-removed"
+      ]
+    },
+    {
+      "id": "d004-export-removed",
+      "support": "true",
+      "probes": [
+        "d004-export-removed"
+      ]
+    },
+    {
+      "id": "d005-export-removed",
+      "support": "true",
+      "probes": [
+        "d005-export-removed"
+      ]
+    },
+    {
+      "id": "d006-export-removed",
+      "support": "true",
+      "probes": [
+        "d006-export-removed"
+      ]
+    },
+    {
+      "id": "d007-export-removed",
+      "support": "true",
+      "probes": [
+        "d007-export-removed"
+      ]
+    },
+    {
+      "id": "d008-export-removed",
+      "support": "true",
+      "probes": [
+        "d008-export-removed"
+      ]
+    },
+    {
+      "id": "d009-export-removed",
+      "support": "true",
+      "probes": [
+        "d009-export-removed"
+      ]
+    },
+    {
+      "id": "d010-export-removed",
+      "support": "true",
+      "probes": [
+        "d010-export-removed"
+      ]
+    },
+    {
+      "id": "d011-export-removed",
+      "support": "true",
+      "probes": [
+        "d011-export-removed"
+      ]
+    },
+    {
+      "id": "d012-export-removed",
+      "support": "true",
+      "probes": [
+        "d012-export-removed"
+      ]
+    },
+    {
+      "id": "d013-export-removed",
+      "support": "true",
+      "probes": [
+        "d013-export-removed"
+      ]
+    },
+    {
+      "id": "d014-export-removed",
+      "support": "true",
+      "probes": [
+        "d014-export-removed"
+      ]
+    },
+    {
+      "id": "d015-export-removed",
+      "support": "true",
+      "probes": [
+        "d015-export-removed"
+      ]
+    },
+    {
+      "id": "d016-export-removed",
+      "support": "true",
+      "probes": [
+        "d016-export-removed"
+      ]
+    },
+    {
+      "id": "d017-export-removed",
+      "support": "true",
+      "probes": [
+        "d017-export-removed"
+      ]
+    },
+    {
+      "id": "d018-export-removed",
+      "support": "true",
+      "probes": [
+        "d018-export-removed"
+      ]
+    },
+    {
+      "id": "d019-export-removed",
+      "support": "true",
+      "probes": [
+        "d019-export-removed"
+      ]
+    },
+    {
+      "id": "d020-export-removed",
+      "support": "true",
+      "probes": [
+        "d020-export-removed"
+      ]
+    },
+    {
+      "id": "d021-export-removed",
+      "support": "true",
+      "probes": [
+        "d021-export-removed"
+      ]
+    },
+    {
+      "id": "d022-export-removed",
+      "support": "true",
+      "probes": [
+        "d022-export-removed"
+      ]
+    },
+    {
+      "id": "d023-export-removed",
+      "support": "true",
+      "probes": [
+        "d023-export-removed"
+      ]
+    },
+    {
+      "id": "d024-export-removed",
+      "support": "true",
+      "probes": [
+        "d024-export-removed"
+      ]
+    },
+    {
+      "id": "d025-export-removed",
+      "support": "true",
+      "probes": [
+        "d025-export-removed"
+      ]
+    },
+    {
+      "id": "d026-export-removed",
+      "support": "true",
+      "probes": [
+        "d026-export-removed"
+      ]
+    },
+    {
+      "id": "d027-export-removed",
+      "support": "true",
+      "probes": [
+        "d027-export-removed"
+      ]
+    },
+    {
+      "id": "d028-export-removed",
+      "support": "true",
+      "probes": [
+        "d028-export-removed"
+      ]
+    },
+    {
+      "id": "d029-export-removed",
+      "support": "true",
+      "probes": [
+        "d029-export-removed"
+      ]
+    },
+    {
+      "id": "d030-export-removed",
+      "support": "true",
+      "probes": [
+        "d030-export-removed"
+      ]
+    },
+    {
+      "id": "d031-export-removed",
+      "support": "true",
+      "probes": [
+        "d031-export-removed"
+      ]
+    },
+    {
+      "id": "d032-export-removed",
+      "support": "true",
+      "probes": [
+        "d032-export-removed"
+      ]
+    },
+    {
+      "id": "d033-export-removed",
+      "support": "true",
+      "probes": [
+        "d033-export-removed"
+      ]
+    },
+    {
+      "id": "d034-export-removed",
+      "support": "true",
+      "probes": [
+        "d034-export-removed"
+      ]
+    },
+    {
+      "id": "d035-export-removed",
+      "support": "true",
+      "probes": [
+        "d035-export-removed"
+      ]
+    },
+    {
+      "id": "d036-export-removed",
+      "support": "true",
+      "probes": [
+        "d036-export-removed"
+      ]
+    },
+    {
+      "id": "d037-export-removed",
+      "support": "true",
+      "probes": [
+        "d037-export-removed"
+      ]
+    },
+    {
+      "id": "d038-export-removed",
+      "support": "true",
+      "probes": [
+        "d038-export-removed"
+      ]
+    },
+    {
+      "id": "d039-export-removed",
+      "support": "true",
+      "probes": [
+        "d039-export-removed"
+      ]
+    },
+    {
+      "id": "d040-export-removed",
+      "support": "true",
+      "probes": [
+        "d040-export-removed"
+      ]
+    },
+    {
+      "id": "d041-export-removed",
+      "support": "true",
+      "probes": [
+        "d041-export-removed"
+      ]
+    },
+    {
+      "id": "d042-export-removed",
+      "support": "true",
+      "probes": [
+        "d042-export-removed"
+      ]
+    },
+    {
+      "id": "d043-export-removed",
+      "support": "true",
+      "probes": [
+        "d043-export-removed"
+      ]
+    },
+    {
+      "id": "d044-export-removed",
+      "support": "true",
+      "probes": [
+        "d044-export-removed"
+      ]
+    },
+    {
+      "id": "d045-export-removed",
+      "support": "true",
+      "probes": [
+        "d045-export-removed"
+      ]
+    },
+    {
+      "id": "d046-export-removed",
+      "support": "true",
+      "probes": [
+        "d046-export-removed"
+      ]
+    },
+    {
+      "id": "d047-export-removed",
+      "support": "true",
+      "probes": [
+        "d047-export-removed"
+      ]
+    },
+    {
+      "id": "d048-export-removed",
+      "support": "true",
+      "probes": [
+        "d048-export-removed"
+      ]
+    },
+    {
+      "id": "d049-export-removed",
+      "support": "true",
+      "probes": [
+        "d049-export-removed"
+      ]
+    },
+    {
+      "id": "d050-export-removed",
+      "support": "true",
+      "probes": [
+        "d050-export-removed"
+      ]
+    },
+    {
+      "id": "d051-export-removed",
+      "support": "true",
+      "probes": [
+        "d051-export-removed"
+      ]
+    },
+    {
+      "id": "d052-export-removed",
+      "support": "true",
+      "probes": [
+        "d052-export-removed"
+      ]
+    },
+    {
+      "id": "d053-export-removed",
+      "support": "true",
+      "probes": [
+        "d053-export-removed"
+      ]
+    },
+    {
+      "id": "d054-export-removed",
+      "support": "true",
+      "probes": [
+        "d054-export-removed"
+      ]
+    },
+    {
+      "id": "d055-export-removed",
+      "support": "true",
+      "probes": [
+        "d055-export-removed"
+      ]
+    },
+    {
+      "id": "d056-export-removed",
+      "support": "true",
+      "probes": [
+        "d056-export-removed"
+      ]
+    },
+    {
+      "id": "d057-export-removed",
+      "support": "true",
+      "probes": [
+        "d057-export-removed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v1.0.0 -> v1.19.0 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 4,
+  "comparisons": {
+    "regressed": 2
+  },
+  "crate": "uuid",
+  "discovery_probes": 2,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [
+        {
+          "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+          "file": "src/non_nil.rs",
+          "line": 56
+        }
+      ],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-equality",
+        "symbol": "api::Uuid"
+      },
+      "probe": "d000-infer-equality",
+      "source": "8f450273406d198f8d7e48737cd89885af66e57a9afddf62e75deb08f1c22f95",
+      "witness": "witnesses/0000"
+    },
+    {
+      "baseline_warnings": [],
+      "causes": [
+        {
+          "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+          "file": "src/non_nil.rs",
+          "line": 56
+        }
+      ],
+      "diagnostic": "E0284",
+      "minimal": true,
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-parse",
+        "symbol": "api::Uuid"
+      },
+      "probe": "d001-infer-parse",
+      "source": "6cb70f85ab26a386d8c85b8b7a812bbd0dedf3bdd8fcd67ea5d3720e00cfdef1",
+      "witness": "witnesses/0001"
+    }
+  ],
+  "locks": {
+    "uuid.lock": "817f6dd5df8e30c00f6bf9b3f1d19732b531f96d18bfeae1f5c95a456539db36"
+  },
+  "partial": false,
+  "probes": 2,
+  "report": "aba6bd14b1532de75917a79873bf86bfb83c3ee9c6ae0eaf3c9012dc7b9fe544",
+  "sample": "earlier",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "1.0.0",
+    "1.19.0"
+  ]
+}

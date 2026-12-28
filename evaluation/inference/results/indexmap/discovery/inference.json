@@ -1,0 +1,79 @@
+{
+  "consumers": [
+    {
+      "id": "d001-infer-from",
+      "probes": [
+        "d001-infer-from"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d002-infer-equality",
+      "probes": [
+        "d002-infer-equality"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d004-infer-equality",
+      "probes": [
+        "d004-infer-equality"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "indexmap",
+  "probes": [
+    {
+      "body": "let _: api::map::OccupiedEntry<'static, u32, u32> = From::from(Default::default());",
+      "id": "d001-infer-from",
+      "origin": {
+        "after": "src/map/core/entry.rs:358-368",
+        "before": "src/map/core/raw.rs:134-138",
+        "rule": "infer-from",
+        "symbol": "api::map::OccupiedEntry"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::map::Slice<u32, u32>| value == Default::default();",
+      "id": "d002-infer-equality",
+      "origin": {
+        "after": "src/map/slice.rs:415-425",
+        "before": "src/map/slice.rs:22-24",
+        "rule": "infer-equality",
+        "symbol": "api::map::Slice"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::set::Slice<u32>| value == Default::default();",
+      "id": "d004-infer-equality",
+      "origin": {
+        "after": "src/set/slice.rs:254-261",
+        "before": "src/set/slice.rs:19-21",
+        "rule": "infer-equality",
+        "symbol": "api::set::Slice"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/indexmap-2.0.0"
+    },
+    {
+      "id": "v2.12.1",
+      "path": "../../../../corpus/indexmap-2.12.1"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

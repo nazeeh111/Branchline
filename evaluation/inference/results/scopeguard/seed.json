@@ -1,0 +1,14 @@
+{
+  "package": "scopeguard",
+  "revisions": [
+    {
+      "id": "v1.1.0",
+      "path": "../../../corpus/scopeguard-1.1.0"
+    },
+    {
+      "id": "v1.2.0",
+      "path": "../../../corpus/scopeguard-1.2.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "package": "time",
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../../corpus/time-0.3.0"
+    },
+    {
+      "id": "v0.3.44",
+      "path": "../../../../corpus/time-0.3.44"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-method-removed",
+      "when": "true",
+      "body": "let _ = <api::Duration>::time_fn;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::Duration::time_fn",
+        "before": "src/duration.rs:702-708",
+        "after": "src/duration.rs:43-50"
+      }
+    },
+    {
+      "id": "d001-export-removed",
+      "when": "true",
+      "body": "use api::Instant as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::Instant",
+        "before": "src/instant.rs:29-29",
+        "after": null
+      }
+    },
+    {
+      "id": "d002-export-removed",
+      "when": "true",
+      "body": "use api::util::days_in_year as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::util::days_in_year",
+        "before": "src/util.rs:58-60",
+        "after": null
+      }
+    },
+    {
+      "id": "d003-export-removed",
+      "when": "true",
+      "body": "use api::util::is_leap_year as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::util::is_leap_year",
+        "before": "src/util.rs:42-44",
+        "after": null
+      }
+    },
+    {
+      "id": "d004-export-removed",
+      "when": "true",
+      "body": "use api::util::weeks_in_year as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::util::weeks_in_year",
+        "before": "src/util.rs:71-80",
+        "after": null
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-method-removed",
+      "support": "true",
+      "probes": [
+        "d000-method-removed"
+      ]
+    },
+    {
+      "id": "d001-export-removed",
+      "support": "true",
+      "probes": [
+        "d001-export-removed"
+      ]
+    },
+    {
+      "id": "d002-export-removed",
+      "support": "true",
+      "probes": [
+        "d002-export-removed"
+      ]
+    },
+    {
+      "id": "d003-export-removed",
+      "support": "true",
+      "probes": [
+        "d003-export-removed"
+      ]
+    },
+    {
+      "id": "d004-export-removed",
+      "support": "true",
+      "probes": [
+        "d004-export-removed"
+      ]
+    }
+  ]
+}

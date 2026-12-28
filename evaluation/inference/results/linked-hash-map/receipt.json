@@ -1,0 +1,16 @@
+{
+  "crate": "linked-hash-map",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "linked-hash-map.lock": "53921bd2e9c17afffe55fd3071dae59275041b8b3e8ba69a906699c8bb34baed"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.5.3",
+    "0.5.6"
+  ]
+}

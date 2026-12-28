@@ -1,0 +1,16 @@
+{
+  "crate": "toml",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "toml.lock": "c68415c92db1e9633c0a85810d70ea84aa6a89d69d4b77acd84be5d6d617f7c1"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.9.0",
+    "0.9.8"
+  ]
+}

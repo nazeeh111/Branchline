@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "syn",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/syn-2.0.0"
+    },
+    {
+      "id": "v2.0.112",
+      "path": "../../../../corpus/syn-2.0.112"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

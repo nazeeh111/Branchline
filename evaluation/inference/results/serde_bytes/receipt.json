@@ -1,0 +1,54 @@
+{
+  "api": {
+    "exit": 100,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.11.4 -> v0.11.19 (assume minor change)",
+      "Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip",
+      "Summary semver requires new major version: 1 major and 0 minor checks failed"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "serde_bytes",
+  "discovery_probes": 1,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [
+        {
+          "edit": "remove impl From < Vec < u8 > > for ByteBuf",
+          "file": "src/bytebuf.rs",
+          "line": 136
+        }
+      ],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/bytebuf.rs:136-140",
+        "before": "src/bytebuf.rs:44-46",
+        "rule": "infer-from",
+        "symbol": "api::ByteBuf"
+      },
+      "probe": "d000-infer-from",
+      "source": "f5008bf6d057ae00ea857c54220c6ef33aa0272dbc6c18309f65ccfefede3ba3",
+      "witness": "witnesses/0000"
+    }
+  ],
+  "locks": {
+    "serde_bytes.lock": "f9dd1e59aac5a7aa3eb46053099c059d8264d66f5e23d00506e4e14c61bebd09"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "eebd51e135112203348b8f1ad691b4dd9dd3688a0443caa4cf5cf29ab1decdcc",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "0.11.4",
+    "0.11.19"
+  ]
+}

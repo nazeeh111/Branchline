@@ -1,0 +1,14 @@
+{
+  "package": "http-body",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/http-body-1.0.0"
+    },
+    {
+      "id": "v1.0.1",
+      "path": "../../../corpus/http-body-1.0.1"
+    }
+  ],
+  "schema": 1
+}

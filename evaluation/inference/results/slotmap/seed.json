@@ -1,0 +1,14 @@
+{
+  "package": "slotmap",
+  "revisions": [
+    {
+      "id": "v1.0.6",
+      "path": "../../../corpus/slotmap-1.0.6"
+    },
+    {
+      "id": "v1.1.1",
+      "path": "../../../corpus/slotmap-1.1.1"
+    }
+  ],
+  "schema": 1
+}

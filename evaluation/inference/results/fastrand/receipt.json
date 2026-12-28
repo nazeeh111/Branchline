@@ -1,0 +1,16 @@
+{
+  "crate": "fastrand",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "fastrand.lock": "66332d8b0246eaa9dd2518de677c8d578c0abbe793f3a3c4ab8a4366fa03e477"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.3.0"
+  ]
+}

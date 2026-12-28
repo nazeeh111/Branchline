@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "unicode-bidi",
+  "revisions": [
+    {
+      "id": "v0.3.5",
+      "path": "../../../../corpus/unicode-bidi-0.3.5"
+    },
+    {
+      "id": "v0.3.18",
+      "path": "../../../../corpus/unicode-bidi-0.3.18"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ParagraphInfo| { let _: &api::ParagraphInfo = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ParagraphInfo",
+        "before": "src/lib.rs:83-93",
+        "after": "src/lib.rs:172-172"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

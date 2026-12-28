@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "slab",
+  "revisions": [
+    {
+      "id": "v0.4.3",
+      "path": "../../../../corpus/slab-0.4.3"
+    },
+    {
+      "id": "v0.4.11",
+      "path": "../../../../corpus/slab-0.4.11"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Iter<'static, u32>| { let _: &api::Iter<'static, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Iter",
+        "before": "src/lib.rs:185-188",
+        "after": "src/lib.rs:240-247"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    }
+  ]
+}

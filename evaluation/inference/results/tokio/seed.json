@@ -1,0 +1,14 @@
+{
+  "package": "tokio",
+  "revisions": [
+    {
+      "id": "v1.0.1",
+      "path": "../../../corpus/tokio-1.0.1"
+    },
+    {
+      "id": "v1.48.0",
+      "path": "../../../corpus/tokio-1.48.0"
+    }
+  ],
+  "schema": 1
+}

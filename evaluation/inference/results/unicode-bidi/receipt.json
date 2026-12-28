@@ -1,0 +1,16 @@
+{
+  "crate": "unicode-bidi",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "unicode-bidi.lock": "2900b115b2ee86757d4e4fe793d6a092ae7ca6f353905f5c382fbfad89cba817"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.3.5",
+    "0.3.18"
+  ]
+}

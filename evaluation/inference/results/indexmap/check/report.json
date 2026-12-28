@@ -1,0 +1,1328 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v2.12.1",
+      "client": "d001-infer-from",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v2.12.1",
+      "client": "d002-infer-equality",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v2.12.1",
+      "client": "d004-infer-equality",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 6,
+    "builds": 6,
+    "cargo_checks": 8,
+    "classified": 6,
+    "direct": 0,
+    "projected": 6,
+    "regressions": 0,
+    "rustc_refinements": 8,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 0,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d001-infer-from",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d002-infer-equality",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "2": 1
+        },
+        "id": "d004-infer-equality",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d001-infer-from",
+          "probes": [
+            "d001-infer-from"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d002-infer-equality",
+          "probes": [
+            "d002-infer-equality"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d004-infer-equality",
+          "probes": [
+            "d004-infer-equality"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "indexmap",
+      "probes": [
+        {
+          "body": "let _: api::map::OccupiedEntry<'static, u32, u32> = From::from(Default::default());",
+          "id": "d001-infer-from",
+          "origin": {
+            "after": "src/map/core/entry.rs:358-368",
+            "before": "src/map/core/raw.rs:134-138",
+            "rule": "infer-from",
+            "symbol": "api::map::OccupiedEntry"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: api::map::Slice<u32, u32>| value == Default::default();",
+          "id": "d002-infer-equality",
+          "origin": {
+            "after": "src/map/slice.rs:415-425",
+            "before": "src/map/slice.rs:22-24",
+            "rule": "infer-equality",
+            "symbol": "api::map::Slice"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: api::set::Slice<u32>| value == Default::default();",
+          "id": "d004-infer-equality",
+          "origin": {
+            "after": "src/set/slice.rs:254-261",
+            "before": "src/set/slice.rs:19-21",
+            "rule": "infer-equality",
+            "symbol": "api::set::Slice"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v2.0.0",
+          "path": "../../../../corpus/indexmap-2.0.0"
+        },
+        {
+          "id": "v2.12.1",
+          "path": "../../../../corpus/indexmap-2.12.1"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d001-infer-from"
+        ],
+        "barrier": null,
+        "body": "let _: api::map::OccupiedEntry<'static, u32, u32> = From::from(Default::default());",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d002-infer-equality"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::map::Slice<u32, u32>| value == Default::default();",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "d004-infer-equality"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::set::Slice<u32>| value == Default::default();",
+        "id": 2
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/indexmap-2.0.0",
+      "../../../../corpus/indexmap-2.12.1"
+    ]
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600,
+    "trace_queries": false
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::OccupiedEntry<'_, u32, u32>`",
+          "line": 3,
+          "message": "the trait bound `indexmap::map::OccupiedEntry<'_, u32, u32>: Default` is not satisfied",
+          "query": 0
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::Slice<u32, u32>`",
+          "line": 7,
+          "message": "the trait bound `indexmap::map::Slice<u32, u32>: Default` is not satisfied",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 11,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::set::Slice<u32>`",
+          "line": 11,
+          "message": "the trait bound `indexmap::set::Slice<u32>: Default` is not satisfied",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 11,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 678,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::OccupiedEntry<'_, u32, u32>`",
+          "line": 3,
+          "message": "the trait bound `indexmap::map::OccupiedEntry<'_, u32, u32>: Default` is not satisfied",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 1,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::Slice<u32, u32>`",
+          "line": 3,
+          "message": "the trait bound `indexmap::map::Slice<u32, u32>: Default` is not satisfied",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::set::Slice<u32>`",
+          "line": 7,
+          "message": "the trait bound `indexmap::set::Slice<u32>: Default` is not satisfied",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 31,
+      "id": 2,
+      "items": [
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::Slice<u32, u32>`",
+          "line": 3,
+          "message": "the trait bound `indexmap::map::Slice<u32, u32>: Default` is not satisfied",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 31,
+      "id": 3,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 0,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::set::Slice<u32>`",
+          "line": 3,
+          "message": "the trait bound `indexmap::set::Slice<u32>: Default` is not satisfied",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 31,
+      "id": 4,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 11,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 5,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 45,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 7,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 31,
+      "id": 7,
+      "items": [
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 8,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 3,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 9,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::OccupiedEntry<'_, u32, u32>`",
+          "line": 2,
+          "message": "the trait bound `indexmap::map::OccupiedEntry<'_, u32, u32>: Default` is not satisfied",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 10,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::map::Slice<u32, u32>`",
+          "line": 2,
+          "message": "the trait bound `indexmap::map::Slice<u32, u32>: Default` is not satisfied",
+          "query": 1
+        },
+        {
+          "code": "E0277",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 11,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "the trait `Default` is not implemented for `indexmap::set::Slice<u32>`",
+          "line": 2,
+          "message": "the trait bound `indexmap::set::Slice<u32>: Default` is not satisfied",
+          "query": 2
+        },
+        {
+          "code": "E0277",
+          "column": 48,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 12,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.0.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 53,
+          "file": "lib.rs",
+          "label": "cannot infer type of the type parameter `T` declared on the trait `From`",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 13,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, u32>]` cannot be known at compilation time",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 14,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0277",
+          "column": 17,
+          "file": "lib.rs",
+          "label": "doesn't have a size known at compile-time",
+          "line": 2,
+          "message": "the size for values of type `[indexmap::Bucket<u32, ()>]` cannot be known at compilation time",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 15,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v2.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 0,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 0,
+        "run": 11,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 0,
+        "run": 12,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 13,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 14,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 15,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 3,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 4,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 6,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 8,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 9,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

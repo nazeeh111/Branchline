@@ -1,0 +1,16 @@
+{
+  "crate": "slotmap",
+  "discovery_probes": 6,
+  "findings": [],
+  "locks": {
+    "slotmap.lock": "e4ef6f9070363bae3b0fec9cfd2f3819a31e5d25eb874a9e500889985a2c7f6b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.6",
+    "1.1.1"
+  ]
+}

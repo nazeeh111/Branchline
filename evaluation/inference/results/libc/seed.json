@@ -1,0 +1,14 @@
+{
+  "package": "libc",
+  "revisions": [
+    {
+      "id": "v0.2.67",
+      "path": "../../../corpus/libc-0.2.67"
+    },
+    {
+      "id": "v0.2.178",
+      "path": "../../../corpus/libc-0.2.178"
+    }
+  ],
+  "schema": 1
+}

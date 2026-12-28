@@ -1,0 +1,16 @@
+{
+  "crate": "urlencoding",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "urlencoding.lock": "9e205f5b6cf106579a6c9c93250200e05b20d3fd988a8f330211e73bb27da1e5"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.1.3"
+  ]
+}

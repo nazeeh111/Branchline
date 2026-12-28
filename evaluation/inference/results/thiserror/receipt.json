@@ -1,0 +1,17 @@
+{
+  "crate": "thiserror",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "thiserror-r0.lock": "0c88415e8845cbdd222521fba14e85d151bc7d19285cd070515409a45353c6ff",
+    "thiserror-r1.lock": "60c87eada9421e4237c348614e3cec931b63c75044733afa52b5a3d07c419035"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.0.17"
+  ]
+}

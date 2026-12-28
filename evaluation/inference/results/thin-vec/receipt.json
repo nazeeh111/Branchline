@@ -1,0 +1,48 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.2.0 -> v0.2.14 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "thin-vec",
+  "discovery_probes": 2,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/lib.rs:2008-2021",
+        "before": "src/lib.rs:395-398",
+        "rule": "infer-from",
+        "symbol": "api::ThinVec"
+      },
+      "probe": "d001-infer-from",
+      "source": "39e9f7749c0a6677d2deabb2c18acc3afe2e587726c2f1993bfcbb13e66b5f01",
+      "witness": "witnesses/0000"
+    }
+  ],
+  "locks": {
+    "thin-vec.lock": "7c82492b3c87cfa362693e76d88fee9949651e80e8355d5d47a938b1b3a558d5"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "d32de9a606f324888f9639a856118a3cbe72f2ed4a66477b2cd42693181c5468",
+  "sample": "earlier",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "0.2.0",
+    "0.2.14"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "futures-lite",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/futures-lite-2.0.0"
+    },
+    {
+      "id": "v2.6.1",
+      "path": "../../../corpus/futures-lite-2.6.1"
+    }
+  ],
+  "schema": 1
+}

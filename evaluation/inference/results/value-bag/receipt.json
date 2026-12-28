@@ -1,0 +1,16 @@
+{
+  "crate": "value-bag",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "value-bag.lock": "5224c4630ae4f71c9967fa6bcdd5657dcdf2c9b11d23c8ecfa9aa77586d69d60"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.1",
+    "1.12.0"
+  ]
+}

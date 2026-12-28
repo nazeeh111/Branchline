@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "time",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../../corpus/time-0.3.0"
+    },
+    {
+      "id": "v0.3.44",
+      "path": "../../../../corpus/time-0.3.44"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "package": "tracing",
+  "revisions": [
+    {
+      "id": "v0.1.12",
+      "path": "../../../../corpus/tracing-0.1.12"
+    },
+    {
+      "id": "v0.1.44",
+      "path": "../../../../corpus/tracing-0.1.44"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-method-removed",
+      "when": "true",
+      "body": "let _ = <api::Span>::record_all;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::Span::record_all",
+        "before": "src/span.rs:658-671",
+        "after": "src/span.rs:349-359"
+      }
+    },
+    {
+      "id": "d001-export-removed",
+      "when": "true",
+      "body": "use api::level_filters::LevelFilter as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::level_filters::LevelFilter",
+        "before": "src/level_filters.rs:53-53",
+        "after": null
+      }
+    },
+    {
+      "id": "d002-method-removed",
+      "when": "true",
+      "body": "let _ = <api::span::Span>::record_all;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::span::Span::record_all",
+        "before": "src/span.rs:658-671",
+        "after": "src/span.rs:349-359"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-method-removed",
+      "support": "true",
+      "probes": [
+        "d000-method-removed"
+      ]
+    },
+    {
+      "id": "d001-export-removed",
+      "support": "true",
+      "probes": [
+        "d001-export-removed"
+      ]
+    },
+    {
+      "id": "d002-method-removed",
+      "support": "true",
+      "probes": [
+        "d002-method-removed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "mime",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "mime.lock": "d9b68e24d5c242763ed690d0f016eea3d614c61819611ba0d85a93eb1a64b060"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.3.15",
+    "0.3.17"
+  ]
+}

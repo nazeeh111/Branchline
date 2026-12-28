@@ -1,0 +1,14 @@
+{
+  "package": "bumpalo",
+  "revisions": [
+    {
+      "id": "v3.2.1",
+      "path": "../../../corpus/bumpalo-3.2.1"
+    },
+    {
+      "id": "v3.19.1",
+      "path": "../../../corpus/bumpalo-3.19.1"
+    }
+  ],
+  "schema": 1
+}

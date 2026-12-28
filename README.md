@@ -14,6 +14,8 @@ Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-
 
 [On 59 additional release pairs](evaluation/holdout/FINDINGS.md), the public v0.2.0 binary generated 17 failing programs across seven libraries. Every failure involved cloning a reference. Forty-eight pairs generated no program and one failed during discovery. The [111-version follow-up](evaluation/timeline/RESULTS.md) found the first affected releases and confirmed that the original clients already triggered a compiler warning.
 
+[Additional inference checks](evaluation/inference/FINDINGS.md) found ten generated clients whose old versions compiled without warnings. In tinystr, adding an implementation of `Borrow<str>` left an existing call ambiguous. Removing the implementation fixed the generated program. The separate API lint comparison passed.
+
 A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with v0.2.0.
 
 ## Start from your own crates

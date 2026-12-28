@@ -1,0 +1,14 @@
+{
+  "package": "async-lock",
+  "revisions": [
+    {
+      "id": "v3.0.0",
+      "path": "../../../corpus/async-lock-3.0.0"
+    },
+    {
+      "id": "v3.4.2",
+      "path": "../../../corpus/async-lock-3.4.2"
+    }
+  ],
+  "schema": 1
+}

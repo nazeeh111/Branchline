@@ -1,0 +1,16 @@
+{
+  "crate": "equivalent",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "equivalent.lock": "a1d58da34d7d01b6d4de4811b19b53205682065fa6409d057a33d2daa2a0046d"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.2"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "glob",
+  "revisions": [
+    {
+      "id": "v0.3.1",
+      "path": "../../../corpus/glob-0.3.1"
+    },
+    {
+      "id": "v0.3.3",
+      "path": "../../../corpus/glob-0.3.3"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,14 @@
+{
+  "package": "ipnet",
+  "revisions": [
+    {
+      "id": "v2.2.0",
+      "path": "../../../corpus/ipnet-2.2.0"
+    },
+    {
+      "id": "v2.11.0",
+      "path": "../../../corpus/ipnet-2.11.0"
+    }
+  ],
+  "schema": 1
+}

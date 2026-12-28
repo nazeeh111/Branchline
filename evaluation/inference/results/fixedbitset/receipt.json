@@ -1,0 +1,16 @@
+{
+  "crate": "fixedbitset",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "fixedbitset.lock": "d4d66a40f2201a9ec6674ba0e61168c007c384fbd65a28e2be84c651d3e45f77"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.5.0",
+    "0.5.7"
+  ]
+}

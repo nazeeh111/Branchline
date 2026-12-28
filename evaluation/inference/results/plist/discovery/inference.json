@@ -1,0 +1,43 @@
+{
+  "consumers": [
+    {
+      "id": "d000-infer-from",
+      "probes": [
+        "d000-infer-from"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "plist",
+  "probes": [
+    {
+      "body": "let _: api::Error = From::from(Default::default());",
+      "id": "d000-infer-from",
+      "origin": {
+        "after": "src/stream/xml_writer.rs:298-309",
+        "before": "src/error.rs:7-9",
+        "rule": "infer-from",
+        "symbol": "api::Error"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/plist-1.0.0"
+    },
+    {
+      "id": "v1.8.0",
+      "path": "../../../../corpus/plist-1.8.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

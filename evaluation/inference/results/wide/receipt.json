@@ -1,0 +1,16 @@
+{
+  "crate": "wide",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "wide.lock": "9de8e1db40c0ea3de9d6f830c28788c4dd71922241ac51b1e1383498688b0407"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.1",
+    "1.1.1"
+  ]
+}

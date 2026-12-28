@@ -1,0 +1,14 @@
+{
+  "package": "tempfile",
+  "revisions": [
+    {
+      "id": "v3.2.0",
+      "path": "../../../corpus/tempfile-3.2.0"
+    },
+    {
+      "id": "v3.24.0",
+      "path": "../../../corpus/tempfile-3.24.0"
+    }
+  ],
+  "schema": 1
+}

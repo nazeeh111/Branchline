@@ -1,0 +1,14 @@
+{
+  "package": "getrandom",
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../corpus/getrandom-0.3.0"
+    },
+    {
+      "id": "v0.3.4",
+      "path": "../../../corpus/getrandom-0.3.4"
+    }
+  ],
+  "schema": 1
+}

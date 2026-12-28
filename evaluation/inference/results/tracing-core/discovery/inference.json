@@ -1,0 +1,133 @@
+{
+  "consumers": [
+    {
+      "id": "d000-infer-equality",
+      "probes": [
+        "d000-infer-equality"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d001-infer-parse",
+      "probes": [
+        "d001-infer-parse"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d002-infer-order",
+      "probes": [
+        "d002-infer-order"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d003-infer-equality",
+      "probes": [
+        "d003-infer-equality"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d004-infer-parse",
+      "probes": [
+        "d004-infer-parse"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d005-infer-order",
+      "probes": [
+        "d005-infer-order"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "tracing-core",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Level| value == Default::default();",
+      "id": "d000-infer-equality",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-equality",
+        "symbol": "api::Level"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::Level"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::Level| value < Default::default();",
+      "id": "d002-infer-order",
+      "origin": {
+        "after": "src/metadata.rs:952-977",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-order",
+        "symbol": "api::Level"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::metadata::Level| value == Default::default();",
+      "id": "d003-infer-equality",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-equality",
+        "symbol": "api::metadata::Level"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::metadata::Level, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d004-infer-parse",
+      "origin": {
+        "after": "src/metadata.rs:911-916",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-parse",
+        "symbol": "api::metadata::Level"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::metadata::Level| value < Default::default();",
+      "id": "d005-infer-order",
+      "origin": {
+        "after": "src/metadata.rs:952-977",
+        "before": "src/metadata.rs:87-87",
+        "rule": "infer-order",
+        "symbol": "api::metadata::Level"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v0.1.9",
+      "path": "../../../../corpus/tracing-core-0.1.9"
+    },
+    {
+      "id": "v0.1.36",
+      "path": "../../../../corpus/tracing-core-0.1.36"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

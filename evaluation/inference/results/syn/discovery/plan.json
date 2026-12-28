@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "package": "syn",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/syn-2.0.0"
+    },
+    {
+      "id": "v2.0.112",
+      "path": "../../../../corpus/syn-2.0.112"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprGroup| { let _: &api::ExprGroup = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprGroup",
+        "before": "src/expr.rs:403-415",
+        "after": "src/gen/clone.rs:487-495"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprMacro| { let _: &api::ExprMacro = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprMacro",
+        "before": "src/expr.rs:484-491",
+        "after": "src/gen/clone.rs:568-575"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprMethodCall| { let _: &api::ExprMethodCall = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprMethodCall",
+        "before": "src/expr.rs:505-517",
+        "after": "src/gen/clone.rs:591-603"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprReference| { let _: &api::ExprReference = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprReference",
+        "before": "src/expr.rs:553-562",
+        "after": "src/gen/clone.rs:653-662"
+      }
+    },
+    {
+      "id": "d004-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprStruct| { let _: &api::ExprStruct = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprStruct",
+        "before": "src/expr.rs:586-601",
+        "after": "src/gen/clone.rs:689-701"
+      }
+    },
+    {
+      "id": "d005-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::ExprTuple| { let _: &api::ExprTuple = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::ExprTuple",
+        "before": "src/expr.rs:623-631",
+        "after": "src/gen/clone.rs:726-734"
+      }
+    },
+    {
+      "id": "d006-export-removed",
+      "when": "true",
+      "body": "use api::StrStyle as _;",
+      "origin": {
+        "rule": "export-removed",
+        "symbol": "api::StrStyle",
+        "before": "src/lit.rs:773-784",
+        "after": null
+      }
+    },
+    {
+      "id": "d007-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::parse::Nothing| { let _: &api::parse::Nothing = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::parse::Nothing",
+        "before": "src/parse.rs:1308-1308",
+        "after": "src/parse.rs:1385-1389"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    },
+    {
+      "id": "d004-reference-clone",
+      "support": "true",
+      "probes": [
+        "d004-reference-clone"
+      ]
+    },
+    {
+      "id": "d005-reference-clone",
+      "support": "true",
+      "probes": [
+        "d005-reference-clone"
+      ]
+    },
+    {
+      "id": "d006-export-removed",
+      "support": "true",
+      "probes": [
+        "d006-export-removed"
+      ]
+    },
+    {
+      "id": "d007-reference-clone",
+      "support": "true",
+      "probes": [
+        "d007-reference-clone"
+      ]
+    }
+  ]
+}

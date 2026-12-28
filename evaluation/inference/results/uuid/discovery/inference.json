@@ -1,0 +1,61 @@
+{
+  "consumers": [
+    {
+      "id": "d000-infer-equality",
+      "probes": [
+        "d000-infer-equality"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d001-infer-parse",
+      "probes": [
+        "d001-infer-parse"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "uuid",
+  "probes": [
+    {
+      "body": "let _ = |value: api::Uuid| value == Default::default();",
+      "id": "d000-infer-equality",
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-equality",
+        "symbol": "api::Uuid"
+      },
+      "when": "true"
+    },
+    {
+      "body": "let _ = |value: api::Uuid, text: &str| text.parse().is_ok_and(|x| value == x);",
+      "id": "d001-infer-parse",
+      "origin": {
+        "after": "src/non_nil.rs:56-60",
+        "before": "src/lib.rs:403-403",
+        "rule": "infer-parse",
+        "symbol": "api::Uuid"
+      },
+      "when": "true"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/uuid-1.0.0"
+    },
+    {
+      "id": "v1.19.0",
+      "path": "../../../../corpus/uuid-1.19.0"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

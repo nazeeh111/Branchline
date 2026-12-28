@@ -1,0 +1,14 @@
+{
+  "package": "rust_decimal",
+  "revisions": [
+    {
+      "id": "v1.2.0",
+      "path": "../../../corpus/rust_decimal-1.2.0"
+    },
+    {
+      "id": "v1.39.0",
+      "path": "../../../corpus/rust_decimal-1.39.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,14 @@
+{
+  "package": "mime",
+  "revisions": [
+    {
+      "id": "v0.3.15",
+      "path": "../../../corpus/mime-0.3.15"
+    },
+    {
+      "id": "v0.3.17",
+      "path": "../../../corpus/mime-0.3.17"
+    }
+  ],
+  "schema": 1
+}

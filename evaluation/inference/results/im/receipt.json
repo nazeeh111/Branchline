@@ -1,0 +1,22 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "still_failing": 1
+  },
+  "crate": "im",
+  "discovery_probes": 3,
+  "findings": [],
+  "locks": {
+    "im.lock": "a5bfabcca8dd18504ce74264bf3998929b926d2f806af0cc38bdd5a8f6396695"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "1e1daecb8291dd3475427f6cf4346a3a3881d175988430eaf9e8e3cfe14022ee",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "15.0.0",
+    "15.1.0"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "serde",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v1.0.105",
+      "path": "../../../../corpus/serde-1.0.105"
+    },
+    {
+      "id": "v1.0.228",
+      "path": "../../../../corpus/serde-1.0.228"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

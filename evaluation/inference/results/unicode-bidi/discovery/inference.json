@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "unicode-bidi",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v0.3.5",
+      "path": "../../../../corpus/unicode-bidi-0.3.5"
+    },
+    {
+      "id": "v0.3.18",
+      "path": "../../../../corpus/unicode-bidi-0.3.18"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

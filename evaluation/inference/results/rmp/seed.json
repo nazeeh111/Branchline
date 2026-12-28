@@ -1,0 +1,14 @@
+{
+  "package": "rmp",
+  "revisions": [
+    {
+      "id": "v0.8.10",
+      "path": "../../../corpus/rmp-0.8.10"
+    },
+    {
+      "id": "v0.8.15",
+      "path": "../../../corpus/rmp-0.8.15"
+    }
+  ],
+  "schema": 1
+}

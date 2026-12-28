@@ -1,0 +1,2344 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.12.1",
+      "client": "d000-infer-borrow",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 13,
+          "attribution_error": null,
+          "before": 12,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 19378,
+                "start": 19252
+              },
+              "control": 14,
+              "edit": "remove impl Borrow < [u8] > for BStr",
+              "file": "src/impls.rs",
+              "first": 735,
+              "intervention": 15,
+              "last": 740,
+              "restored": 16,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 4937,
+                "start": 4808
+              },
+              "control": 17,
+              "edit": "remove impl Borrow < [u8] > for BString",
+              "file": "src/impls.rs",
+              "first": 184,
+              "intervention": 18,
+              "last": 189,
+              "restored": 19,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 5216,
+                "start": 5077
+              },
+              "control": 20,
+              "edit": "remove impl Borrow < BStr > for Vec < u8 >",
+              "file": "src/impls.rs",
+              "first": 198,
+              "intervention": 21,
+              "last": 203,
+              "restored": 22,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 5360,
+                "start": 5222
+              },
+              "control": 23,
+              "edit": "remove impl Borrow < BStr > for String",
+              "file": "src/impls.rs",
+              "first": 205,
+              "intervention": 24,
+              "last": 210,
+              "restored": 25,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 35,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "type annotations needed for `&_`",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d001-infer-borrow-mut",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 27,
+          "attribution_error": null,
+          "before": 26,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 19680,
+                "start": 19535
+              },
+              "control": 28,
+              "edit": "remove impl BorrowMut < [u8] > for BStr",
+              "file": "src/impls.rs",
+              "first": 749,
+              "intervention": 29,
+              "last": 754,
+              "restored": 30,
+              "scope": "witness",
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 39,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "type annotations needed for `&mut _`",
+            "query": 1
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 1,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.12.1",
+      "client": "d003-infer-borrow-mut",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 32,
+          "attribution_error": null,
+          "before": 31,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 5514,
+                "start": 5366
+              },
+              "control": 33,
+              "edit": "remove impl BorrowMut < [u8] > for BString",
+              "file": "src/impls.rs",
+              "first": 212,
+              "intervention": 34,
+              "last": 217,
+              "restored": 35,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 5667,
+                "start": 5520
+              },
+              "control": 36,
+              "edit": "remove impl BorrowMut < BStr > for BString",
+              "file": "src/impls.rs",
+              "first": 219,
+              "intervention": 37,
+              "last": 224,
+              "restored": 38,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 5836,
+                "start": 5673
+              },
+              "control": 39,
+              "edit": "remove impl BorrowMut < BStr > for Vec < u8 >",
+              "file": "src/impls.rs",
+              "first": 226,
+              "intervention": 40,
+              "last": 231,
+              "restored": 41,
+              "scope": "witness",
+              "verified": false
+            },
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 19529,
+                "start": 19384
+              },
+              "control": 42,
+              "edit": "remove impl BorrowMut < BStr > for [u8]",
+              "file": "src/impls.rs",
+              "first": 742,
+              "intervention": 43,
+              "last": 747,
+              "restored": 44,
+              "scope": "witness",
+              "verified": false
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 42,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "type annotations needed for `&mut _`",
+            "query": 2
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0002",
+          "query": 2,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 6,
+    "builds": 6,
+    "cargo_checks": 41,
+    "classified": 6,
+    "direct": 0,
+    "projected": 6,
+    "regressions": 3,
+    "rustc_refinements": 4,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-infer-borrow",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d001-infer-borrow-mut",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "2": 1
+        },
+        "id": "d003-infer-borrow-mut",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-infer-borrow",
+          "probes": [
+            "d000-infer-borrow"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d001-infer-borrow-mut",
+          "probes": [
+            "d001-infer-borrow-mut"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d003-infer-borrow-mut",
+          "probes": [
+            "d003-infer-borrow-mut"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "bstr",
+      "probes": [
+        {
+          "body": "let _ = |value: &api::BStr| { let _ = ::std::borrow::Borrow::borrow(value); };",
+          "id": "d000-infer-borrow",
+          "origin": {
+            "after": "src/impls.rs:735-740",
+            "before": "src/bstr.rs:34-36",
+            "rule": "infer-borrow",
+            "symbol": "api::BStr"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &mut api::BStr| { let _ = ::std::borrow::BorrowMut::borrow_mut(value); };",
+          "id": "d001-infer-borrow-mut",
+          "origin": {
+            "after": "src/impls.rs:749-754",
+            "before": "src/bstr.rs:34-36",
+            "rule": "infer-borrow-mut",
+            "symbol": "api::BStr"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: &mut api::BString| { let _ = ::std::borrow::BorrowMut::borrow_mut(value); };",
+          "id": "d003-infer-borrow-mut",
+          "origin": {
+            "after": "src/impls.rs:212-217",
+            "before": "src/bstring.rs:42-44",
+            "rule": "infer-borrow-mut",
+            "symbol": "api::BString"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.0.0",
+          "path": "../../../../corpus/bstr-1.0.0"
+        },
+        {
+          "id": "v1.12.1",
+          "path": "../../../../corpus/bstr-1.12.1"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-infer-borrow"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::BStr| { let _ = ::std::borrow::Borrow::borrow(value); };",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-infer-borrow-mut"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &mut api::BStr| { let _ = ::std::borrow::BorrowMut::borrow_mut(value); };",
+        "id": 1
+      },
+      {
+        "aliases": [
+          "d003-infer-borrow-mut"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &mut api::BString| { let _ = ::std::borrow::BorrowMut::borrow_mut(value); };",
+        "id": 2
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/bstr-1.0.0",
+      "../../../../corpus/bstr-1.12.1"
+    ]
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600,
+    "trace_queries": false
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 633,
+      "id": 0,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        },
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 11,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 1,
+      "items": [
+        0,
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 31,
+      "id": 3,
+      "items": [
+        1,
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 4,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 5,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 7,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 8,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 9,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 10,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 11,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 13,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 14,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": "the trait bound `BStr: Borrow<[u8]>` is not satisfied",
+      "diagnostics": [],
+      "elapsed_ms": 784,
+      "id": 15,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "unknown",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 16,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 17,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": "the trait bound `BString: Borrow<[u8]>` is not satisfied",
+      "diagnostics": [],
+      "elapsed_ms": 784,
+      "id": 18,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "unknown",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 800,
+      "id": 19,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 20,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": "the trait bound `Vec<u8>: Borrow<BStr>` is not satisfied",
+      "diagnostics": [],
+      "elapsed_ms": 769,
+      "id": 21,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "unknown",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 22,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 23,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 24,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 35,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&_`",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 25,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 26,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 27,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 28,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 799,
+      "id": 29,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 39,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 800,
+      "id": 30,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 31,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 32,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 800,
+      "id": 33,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 34,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 35,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 36,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 37,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 38,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 39,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 799,
+      "id": 40,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 41,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 42,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 43,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "intervention",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 2,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 42,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed for `&mut _`",
+          "query": 2
+        }
+      ],
+      "elapsed_ms": 815,
+      "id": 44,
+      "items": [
+        2
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std",
+        "unicode"
+      ],
+      "revision": "v1.12.1",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 6,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 7,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 8,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 9,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 2,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 11,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 2,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 2,
+            "run": 5,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

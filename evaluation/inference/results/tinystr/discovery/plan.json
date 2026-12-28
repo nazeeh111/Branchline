@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "tinystr",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../../corpus/tinystr-0.8.0"
+    },
+    {
+      "id": "v0.8.2",
+      "path": "../../../../corpus/tinystr-0.8.2"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-borrow",
+      "when": "true",
+      "body": "let _ = |value: &api::TinyAsciiStr<16>| { let _ = ::std::borrow::Borrow::borrow(value); };",
+      "origin": {
+        "rule": "infer-borrow",
+        "symbol": "api::TinyAsciiStr",
+        "before": "src/ascii.rs:14-16",
+        "after": "src/ascii.rs:833-838"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-borrow",
+      "support": "true",
+      "probes": [
+        "d000-infer-borrow"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "byteorder",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "byteorder.lock": "cf3f18ebbe29f1a3485e1f5c5a018db8bdca4851662cc366e51216ee8d1c4be8"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.3.3",
+    "1.5.0"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "anstyle",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "anstyle.lock": "21143473d215357392460cd800ef59051a033a76a32362d5e90a021d9229affb"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.13"
+  ]
+}

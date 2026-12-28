@@ -1,0 +1,14 @@
+{
+  "package": "wide",
+  "revisions": [
+    {
+      "id": "v1.0.1",
+      "path": "../../../corpus/wide-1.0.1"
+    },
+    {
+      "id": "v1.1.1",
+      "path": "../../../corpus/wide-1.1.1"
+    }
+  ],
+  "schema": 1
+}

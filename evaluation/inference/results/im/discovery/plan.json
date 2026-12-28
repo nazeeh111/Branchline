@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "package": "im",
+  "revisions": [
+    {
+      "id": "v15.0.0",
+      "path": "../../../../corpus/im-15.0.0"
+    },
+    {
+      "id": "v15.1.0",
+      "path": "../../../../corpus/im-15.1.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-method-removed",
+      "when": "true",
+      "body": "let _ = <api::Vector<u32>>::pool;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::Vector::pool",
+        "before": "src/vector/mod.rs:186-192",
+        "after": "src/vector/mod.rs:145-147"
+      }
+    },
+    {
+      "id": "d001-infer-from",
+      "when": "true",
+      "body": "let _: api::vector::Focus<'static, u32> = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::vector::Focus",
+        "before": "src/vector/focus.rs:86-91",
+        "after": "src/vector/focus.rs:748-755"
+      }
+    },
+    {
+      "id": "d002-method-removed",
+      "when": "true",
+      "body": "let _ = <api::vector::Vector<u32>>::pool;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::vector::Vector::pool",
+        "before": "src/vector/mod.rs:186-192",
+        "after": "src/vector/mod.rs:145-147"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-method-removed",
+      "support": "true",
+      "probes": [
+        "d000-method-removed"
+      ]
+    },
+    {
+      "id": "d001-infer-from",
+      "support": "true",
+      "probes": [
+        "d001-infer-from"
+      ]
+    },
+    {
+      "id": "d002-method-removed",
+      "support": "true",
+      "probes": [
+        "d002-method-removed"
+      ]
+    }
+  ]
+}

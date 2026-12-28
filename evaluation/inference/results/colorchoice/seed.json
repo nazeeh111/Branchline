@@ -1,0 +1,14 @@
+{
+  "package": "colorchoice",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/colorchoice-1.0.0"
+    },
+    {
+      "id": "v1.0.4",
+      "path": "../../../corpus/colorchoice-1.0.4"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,1123 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v1.19.0",
+      "client": "d000-infer-equality",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 9,
+          "attribution_error": null,
+          "before": 8,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 1654,
+                "start": 1533
+              },
+              "control": 10,
+              "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+              "file": "src/non_nil.rs",
+              "first": 56,
+              "intervention": 11,
+              "last": 60,
+              "restored": 12,
+              "scope": "witness",
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0283",
+            "column": 34,
+            "file": "lib.rs",
+            "label": "cannot infer type",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v1.19.0",
+      "client": "d001-infer-parse",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 1,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "true",
+      "witnesses": [
+        {
+          "after": 14,
+          "attribution_error": null,
+          "before": 13,
+          "causes": [
+            {
+              "baseline_range": null,
+              "candidate_range": {
+                "end": 1654,
+                "start": 1533
+              },
+              "control": 15,
+              "edit": "remove impl PartialEq < NonNilUuid > for Uuid",
+              "file": "src/non_nil.rs",
+              "first": 56,
+              "intervention": 16,
+              "last": 60,
+              "restored": 17,
+              "scope": "witness",
+              "verified": true
+            }
+          ],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 1,
+            "when": "true"
+          },
+          "diagnostic": {
+            "code": "E0284",
+            "column": 64,
+            "file": "lib.rs",
+            "label": "",
+            "line": 2,
+            "message": "type annotations needed",
+            "query": 1
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 1,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 4,
+    "builds": 4,
+    "cargo_checks": 16,
+    "classified": 4,
+    "direct": 0,
+    "projected": 4,
+    "regressions": 2,
+    "rustc_refinements": 2,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 1
+        },
+        "id": "d000-infer-equality",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "1": 1
+        },
+        "id": "d001-infer-parse",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 1,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-infer-equality",
+          "probes": [
+            "d000-infer-equality"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "d001-infer-parse",
+          "probes": [
+            "d001-infer-parse"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [],
+      "forward": {},
+      "package": "uuid",
+      "probes": [
+        {
+          "body": "let _ = |value: api::Uuid| value == Default::default();",
+          "id": "d000-infer-equality",
+          "origin": {
+            "after": "src/non_nil.rs:56-60",
+            "before": "src/lib.rs:403-403",
+            "rule": "infer-equality",
+            "symbol": "api::Uuid"
+          },
+          "when": "true"
+        },
+        {
+          "body": "let _ = |value: api::Uuid, text: &str| text.parse().is_ok_and(|x| value == x);",
+          "id": "d001-infer-parse",
+          "origin": {
+            "after": "src/non_nil.rs:56-60",
+            "before": "src/lib.rs:403-403",
+            "rule": "infer-parse",
+            "symbol": "api::Uuid"
+          },
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v1.0.0",
+          "path": "../../../../corpus/uuid-1.0.0"
+        },
+        {
+          "id": "v1.19.0",
+          "path": "../../../../corpus/uuid-1.19.0"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-infer-equality"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::Uuid| value == Default::default();",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d001-infer-parse"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: api::Uuid, text: &str| text.parse().is_ok_and(|x| value == x);",
+        "id": 1
+      }
+    ],
+    "supported": {
+      "count": 1,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/uuid-1.0.0",
+      "../../../../corpus/uuid-1.19.0"
+    ]
+  },
+  "mode": {
+    "attribute": true,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600,
+    "trace_queries": false
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 151,
+      "id": 0,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        },
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 7,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 196,
+      "id": 1,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 2,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 1,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 3,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 3,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 4,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 5,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 75,
+      "id": 7,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 8,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 9,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 196,
+      "id": 10,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 181,
+      "id": 11,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0283",
+          "column": 34,
+          "file": "lib.rs",
+          "label": "cannot infer type",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 196,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 13,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.0.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 14,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 196,
+      "id": 15,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "control",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 181,
+      "id": 16,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "intervention",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0284",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        },
+        {
+          "code": "E0283",
+          "column": 64,
+          "file": "lib.rs",
+          "label": "",
+          "line": 2,
+          "message": "type annotations needed",
+          "query": 1
+        }
+      ],
+      "elapsed_ms": 196,
+      "id": 17,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default",
+        "std"
+      ],
+      "revision": "v1.19.0",
+      "role": "restored",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 4,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 5,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 6,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 1,
+        "run": 7,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 1,
+            "kind": "item",
+            "query": 1,
+            "run": 3,
+            "status": "fail"
+          }
+        ],
+        "failed": 1,
+        "passed": 0,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "num-bigint",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "num-bigint.lock": "73d1fe3493a71e6ebe245875035ee4b0557e18ded8152390af4c1284a6df9cdc"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.4.0",
+    "0.4.6"
+  ]
+}

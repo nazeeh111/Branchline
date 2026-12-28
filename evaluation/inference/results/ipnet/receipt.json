@@ -1,0 +1,16 @@
+{
+  "crate": "ipnet",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "ipnet.lock": "2e15799f1d0a6b49dec230217584770e31703304302207dea8d784c3b7c2a41f"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.2.0",
+    "2.11.0"
+  ]
+}

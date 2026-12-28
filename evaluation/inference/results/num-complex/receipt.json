@@ -1,0 +1,16 @@
+{
+  "crate": "num-complex",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "num-complex.lock": "2e797eac05af325687af56e93fad9626f536ed38d145e01bdb85c39682e642d9"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.4.0",
+    "0.4.6"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "bitvec",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/bitvec-1.0.0"
+    },
+    {
+      "id": "v1.0.1",
+      "path": "../../../corpus/bitvec-1.0.1"
+    }
+  ],
+  "schema": 1
+}

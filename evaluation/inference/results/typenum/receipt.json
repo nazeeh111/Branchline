@@ -1,0 +1,16 @@
+{
+  "crate": "typenum",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "typenum.lock": "9a4b3391f286f43c4082d60ebc506ea85425e5f0f675291505ae8dedd4a6312e"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.12.0",
+    "1.19.0"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "percent-encoding",
+  "revisions": [
+    {
+      "id": "v2.2.0",
+      "path": "../../../corpus/percent-encoding-2.2.0"
+    },
+    {
+      "id": "v2.3.2",
+      "path": "../../../corpus/percent-encoding-2.3.2"
+    }
+  ],
+  "schema": 1
+}

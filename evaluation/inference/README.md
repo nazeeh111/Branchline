@@ -1,5 +1,7 @@
 # Trait inference experiment
 
+[What broke](FINDINGS.md) · [All cases](RESULTS.md) · [Run and receipt hashes](runs.json)
+
 **Question.** Can an additive implementation make a previously warning-free downstream expression ambiguous? The initial [held-out study](../holdout/FINDINGS.md) found only a reference-cloning pattern with a baseline warning. This experiment tests other kinds of inference. It keeps the earlier 59 pairs separate from a second disjoint list of [93 library names](spec.json) selected before examining their discovery output.
 
 ## Protocol fixed before the run
@@ -16,3 +18,18 @@ Recompute the new selection with `python3 evaluation/holdout/select_pairs.py --i
 ## Resolving exact-version conflicts
 
 [The first graph preparation](https://github.com/nazeeh111/Branchline/actions/runs/52356424954) stopped when the two derive_more releases required different exact versions of derive_more-impl. This happened before discovery. For any pair with this Cargo version conflict, resolve the two roots separately. Use the union of both checksummed vendor directories during each offline comparison. Keep all selected releases, identify split locks with `-r0` and `-r1`, and preserve the actual resolved dependency choices in the Cargo witnesses.
+
+## Reproduce
+
+[The resolution run](https://github.com/nazeeh111/Branchline/actions/runs/52357770014) produced 82 locks for the 79 additional eligible pairs. The split pairs are derive_more, thiserror and zerocopy. The remaining 59 use the [earlier locks](../holdout/locks). [Eight hosted jobs](https://github.com/nazeeh111/Branchline/actions/runs/52359531140) executed the trial. The committed text records retain plans, diagnostics, dependencies and projects. The derive_more discovery error includes the public CI workspace path.
+
+Run `python3 evaluation/inference/ledger.py` with Python 3.12+ to check every saved record offline. To generate fresh results use a checkout of [8152457](https://github.com/nazeeh111/Branchline/tree/8152457cb85da2b0165611214b843119118ce903) for the measured implementation. The [workflow](../../.github/workflows/inference.yml) pins both compilers and the API control on Linux. Use an isolated machine for third-party build scripts. From the root run
+
+```sh
+export RUSTUP_TOOLCHAIN=1.94.0
+cargo build --locked --bin branchline
+python3 evaluation/inference/trial.py work/inference --binary target/debug/branchline --case tinystr
+python3 evaluation/inference/trial.py work/inference --case tinystr
+```
+
+Omit both `--case tinystr` flags to execute all 138 comparisons. Use a new output path. The runner writes a registry cache limited to checksummed packages per release pair. The generated Cargo projects can be run without Branchline once their source archives and dependencies are available. For instance, after the tinystr run use `cargo check --locked --manifest-path work/inference/tinystr/check/witnesses/0000/before/Cargo.toml` and then replace `before` with `after`. Expect E0283 on the second side.

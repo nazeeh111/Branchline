@@ -1,0 +1,16 @@
+{
+  "crate": "memoffset",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "memoffset.lock": "1780cc745e58d2677dc0ac6479092ced4b8089c7a58582214172ed8195540885"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.9.0",
+    "0.9.1"
+  ]
+}

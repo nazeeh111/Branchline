@@ -1,0 +1,16 @@
+{
+  "crate": "event-listener",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "event-listener.lock": "78f90ff4055e6ac1f6d55f3d28fca05ef3ffba2ef2c95e8d41495a65720f6834"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "5.0.0",
+    "5.4.1"
+  ]
+}

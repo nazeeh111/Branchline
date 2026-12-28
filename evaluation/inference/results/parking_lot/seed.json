@@ -1,0 +1,14 @@
+{
+  "package": "parking_lot",
+  "revisions": [
+    {
+      "id": "v0.12.0",
+      "path": "../../../corpus/parking_lot-0.12.0"
+    },
+    {
+      "id": "v0.12.5",
+      "path": "../../../corpus/parking_lot-0.12.5"
+    }
+  ],
+  "schema": 1
+}

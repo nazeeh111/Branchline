@@ -1,0 +1,14 @@
+{
+  "package": "async-channel",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/async-channel-2.0.0"
+    },
+    {
+      "id": "v2.5.0",
+      "path": "../../../corpus/async-channel-2.5.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "glob",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "glob.lock": "d0f5389b16e40fcb7558ff7c217a544ddb7d2979dbec94b34b0a02c486f9725b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.3.1",
+    "0.3.3"
+  ]
+}

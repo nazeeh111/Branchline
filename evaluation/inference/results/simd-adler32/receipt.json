@@ -1,0 +1,16 @@
+{
+  "crate": "simd-adler32",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "simd-adler32.lock": "b996d24d963ce2a4ca1cec23cdf7674657fc26a8280fa9c92a5304eed6b48aa0"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.3.0",
+    "0.3.8"
+  ]
+}

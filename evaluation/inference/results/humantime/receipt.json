@@ -1,0 +1,16 @@
+{
+  "crate": "humantime",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "humantime.lock": "cd9628d05100efbfd5ea03d373f049ce7282d8bf2102969eefbf262f1e0e88c0"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.3.0"
+  ]
+}

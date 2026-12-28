@@ -1,0 +1,14 @@
+{
+  "package": "either",
+  "revisions": [
+    {
+      "id": "v1.6.0",
+      "path": "../../../corpus/either-1.6.0"
+    },
+    {
+      "id": "v1.15.0",
+      "path": "../../../corpus/either-1.15.0"
+    }
+  ],
+  "schema": 1
+}

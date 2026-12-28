@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": 1,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0284",
+    "message": "type annotations needed",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 65,
+    "query": 1
+  },
+  "before": 32,
+  "after": 33,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/metadata.rs",
+      "first": 911,
+      "last": 916,
+      "edit": "remove impl PartialEq < LevelFilter > for Level",
+      "candidate_range": {
+        "start": 33664,
+        "end": 33834
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 34,
+      "intervention": 35,
+      "restored": 36,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

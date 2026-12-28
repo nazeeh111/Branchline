@@ -1,0 +1,16 @@
+{
+  "crate": "serde_yaml",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "serde_yaml.lock": "1e231f61cd7815005727575043cee314084aede7001bc914ddd0a4e231fe813c"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.9.0",
+    "0.9.33"
+  ]
+}

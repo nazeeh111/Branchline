@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "winnow",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v0.7.0",
+      "path": "../../../../corpus/winnow-0.7.0"
+    },
+    {
+      "id": "v0.7.14",
+      "path": "../../../../corpus/winnow-0.7.14"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

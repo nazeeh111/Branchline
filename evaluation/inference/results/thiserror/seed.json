@@ -1,0 +1,14 @@
+{
+  "package": "thiserror",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/thiserror-2.0.0"
+    },
+    {
+      "id": "v2.0.17",
+      "path": "../../../corpus/thiserror-2.0.17"
+    }
+  ],
+  "schema": 1
+}

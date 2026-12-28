@@ -1,0 +1,16 @@
+{
+  "crate": "async-channel",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "async-channel.lock": "719b2a7aad23a552b72faba372656e497f97d86545df7a3a949dd58f201ba2cc"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.5.0"
+  ]
+}

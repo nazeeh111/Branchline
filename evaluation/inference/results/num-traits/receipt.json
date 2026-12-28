@@ -1,0 +1,16 @@
+{
+  "crate": "num-traits",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "num-traits.lock": "be9a80fb04d4070068f20845ee70f03b62b4ec942853518455f3c3cf9e5e58da"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.2.11",
+    "0.2.19"
+  ]
+}

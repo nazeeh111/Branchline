@@ -1,0 +1,14 @@
+{
+  "package": "json",
+  "revisions": [
+    {
+      "id": "v0.12.1",
+      "path": "../../../corpus/json-0.12.1"
+    },
+    {
+      "id": "v0.12.4",
+      "path": "../../../corpus/json-0.12.4"
+    }
+  ],
+  "schema": 1
+}

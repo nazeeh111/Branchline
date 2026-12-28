@@ -1,0 +1,14 @@
+{
+  "package": "quote",
+  "revisions": [
+    {
+      "id": "v1.0.3",
+      "path": "../../../corpus/quote-1.0.3"
+    },
+    {
+      "id": "v1.0.42",
+      "path": "../../../corpus/quote-1.0.42"
+    }
+  ],
+  "schema": 1
+}

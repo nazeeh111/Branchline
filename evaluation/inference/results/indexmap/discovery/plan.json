@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "package": "indexmap",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../../corpus/indexmap-2.0.0"
+    },
+    {
+      "id": "v2.12.1",
+      "path": "../../../../corpus/indexmap-2.12.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::map::IntoIter<u32, u32>| { let _: &api::map::IntoIter<u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::map::IntoIter",
+        "before": "src/map/iter.rs:169-171",
+        "after": "src/map/iter.rs:223-223"
+      }
+    },
+    {
+      "id": "d001-infer-from",
+      "when": "true",
+      "body": "let _: api::map::OccupiedEntry<'static, u32, u32> = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::map::OccupiedEntry",
+        "before": "src/map/core/raw.rs:134-138",
+        "after": "src/map/core/entry.rs:358-368"
+      }
+    },
+    {
+      "id": "d002-infer-equality",
+      "when": "true",
+      "body": "let _ = |value: api::map::Slice<u32, u32>| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::map::Slice",
+        "before": "src/map/slice.rs:22-24",
+        "after": "src/map/slice.rs:415-425"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::set::IntoIter<u32>| { let _: &api::set::IntoIter<u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::set::IntoIter",
+        "before": "src/set/iter.rs:96-98",
+        "after": "src/set/iter.rs:93-93"
+      }
+    },
+    {
+      "id": "d004-infer-equality",
+      "when": "true",
+      "body": "let _ = |value: api::set::Slice<u32>| value == Default::default();",
+      "origin": {
+        "rule": "infer-equality",
+        "symbol": "api::set::Slice",
+        "before": "src/set/slice.rs:19-21",
+        "after": "src/set/slice.rs:254-261"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-infer-from",
+      "support": "true",
+      "probes": [
+        "d001-infer-from"
+      ]
+    },
+    {
+      "id": "d002-infer-equality",
+      "support": "true",
+      "probes": [
+        "d002-infer-equality"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    },
+    {
+      "id": "d004-infer-equality",
+      "support": "true",
+      "probes": [
+        "d004-infer-equality"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "consumers": [],
+  "default_features": true,
+  "features": [],
+  "forward": {},
+  "package": "zerocopy",
+  "probes": [],
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../../corpus/zerocopy-0.8.0"
+    },
+    {
+      "id": "v0.8.31",
+      "path": "../../../../corpus/zerocopy-0.8.31"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "concurrent-queue",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "concurrent-queue.lock": "ca2df93d524d51f00182ddff6969f4c5161917b12dbf0526de0f87b90855211b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.5.0"
+  ]
+}

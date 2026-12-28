@@ -1,0 +1,14 @@
+{
+  "package": "serde_bytes",
+  "revisions": [
+    {
+      "id": "v0.11.4",
+      "path": "../../../corpus/serde_bytes-0.11.4"
+    },
+    {
+      "id": "v0.11.19",
+      "path": "../../../corpus/serde_bytes-0.11.19"
+    }
+  ],
+  "schema": 1
+}

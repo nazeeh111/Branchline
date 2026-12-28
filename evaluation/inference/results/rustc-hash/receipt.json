@@ -1,0 +1,16 @@
+{
+  "crate": "rustc-hash",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "rustc-hash.lock": "9b30d5bdf5578879e0625111b48c98a766a547ee1b7f96e867316b68087a553d"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.1.1"
+  ]
+}

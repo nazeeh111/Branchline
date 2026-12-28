@@ -1,0 +1,14 @@
+{
+  "package": "regex-syntax",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../corpus/regex-syntax-0.8.0"
+    },
+    {
+      "id": "v0.8.8",
+      "path": "../../../corpus/regex-syntax-0.8.8"
+    }
+  ],
+  "schema": 1
+}

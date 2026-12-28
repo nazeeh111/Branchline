@@ -1,0 +1,14 @@
+{
+  "package": "unicase",
+  "revisions": [
+    {
+      "id": "v2.7.0",
+      "path": "../../../corpus/unicase-2.7.0"
+    },
+    {
+      "id": "v2.8.1",
+      "path": "../../../corpus/unicase-2.8.1"
+    }
+  ],
+  "schema": 1
+}

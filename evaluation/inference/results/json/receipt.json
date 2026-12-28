@@ -1,0 +1,16 @@
+{
+  "crate": "json",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "json.lock": "401bdcae8d21f24331b047dd7a1d251ba2b4e5f2058cba7a87affcaa3e156e86"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.12.1",
+    "0.12.4"
+  ]
+}

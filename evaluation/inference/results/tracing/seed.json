@@ -1,0 +1,14 @@
+{
+  "package": "tracing",
+  "revisions": [
+    {
+      "id": "v0.1.12",
+      "path": "../../../corpus/tracing-0.1.12"
+    },
+    {
+      "id": "v0.1.44",
+      "path": "../../../corpus/tracing-0.1.44"
+    }
+  ],
+  "schema": 1
+}

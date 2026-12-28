@@ -1,0 +1,16 @@
+{
+  "crate": "borsh",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "borsh.lock": "c056e37156e7c1cee67cd86019dda214ca288a30aa1e397b360f87186a254290"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.6.0"
+  ]
+}

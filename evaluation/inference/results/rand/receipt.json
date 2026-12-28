@@ -1,0 +1,16 @@
+{
+  "crate": "rand",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "rand.lock": "c82b64cfd79cf87b3c6c8ca0e7f8a3468e5df077bf399f537671d4e33502d33c"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.9.0",
+    "0.9.2"
+  ]
+}

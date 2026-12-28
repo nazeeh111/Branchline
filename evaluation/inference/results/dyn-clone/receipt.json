@@ -1,0 +1,16 @@
+{
+  "crate": "dyn-clone",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "dyn-clone.lock": "28d195ff327fb0bb94af41525acf35e3240220ccb76804b2f70af36376a73e35"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.2",
+    "1.0.20"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "cfg-if",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "cfg-if.lock": "4f71d785d1e11a45f1a081472888bf38cda7ecfd8f622ec5d22789f11d64dbe0"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.4"
+  ]
+}

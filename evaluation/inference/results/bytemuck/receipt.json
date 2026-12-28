@@ -1,0 +1,16 @@
+{
+  "crate": "bytemuck",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "bytemuck.lock": "92b45527062649fc7e0dc26fa5a72588cb5f1c23e91b3ce01f975d7de38af331"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.2.0",
+    "1.24.0"
+  ]
+}

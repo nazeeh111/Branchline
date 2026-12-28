@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "package": "rust_decimal",
+  "revisions": [
+    {
+      "id": "v1.2.0",
+      "path": "../../../../corpus/rust_decimal-1.2.0"
+    },
+    {
+      "id": "v1.39.0",
+      "path": "../../../../corpus/rust_decimal-1.39.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-from",
+      "when": "true",
+      "body": "let _: api::Error = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::Error",
+        "before": "src/error.rs:5-7",
+        "after": "src/error.rs:26-34"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::RoundingStrategy| { let _: &api::RoundingStrategy = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::RoundingStrategy",
+        "before": "src/decimal.rs:120-124",
+        "after": "src/decimal.rs:134-134"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-from",
+      "support": "true",
+      "probes": [
+        "d000-infer-from"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    }
+  ]
+}

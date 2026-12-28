@@ -1,0 +1,14 @@
+{
+  "package": "bs58",
+  "revisions": [
+    {
+      "id": "v0.5.0",
+      "path": "../../../corpus/bs58-0.5.0"
+    },
+    {
+      "id": "v0.5.1",
+      "path": "../../../corpus/bs58-0.5.1"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "bitvec",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "bitvec.lock": "3a4e83e31519f9c9f41d3126571ba8d51d3b33ad3843cf02b4d9084c896edab0"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "bytesize",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "bytesize.lock": "2f3bee9da9e12be60b00c0c969c7f3e7b3f2abc096762187a6b896228432ab90"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.3.1"
+  ]
+}

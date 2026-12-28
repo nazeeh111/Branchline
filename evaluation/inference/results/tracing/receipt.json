@@ -1,0 +1,16 @@
+{
+  "crate": "tracing",
+  "discovery_probes": 3,
+  "findings": [],
+  "locks": {
+    "tracing.lock": "f19ae30274db9801248284ddb3f943f97e50173a87c038b88ebe5fe5e617b60d"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.1.12",
+    "0.1.44"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "data-encoding",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "data-encoding.lock": "9a060544afe3c514ab9b2d8e95718f8ec6756a7bf2fa43e7bffdab27fdbd3aa9"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.2.0",
+    "2.9.0"
+  ]
+}

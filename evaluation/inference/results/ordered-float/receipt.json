@@ -1,0 +1,16 @@
+{
+  "crate": "ordered-float",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "ordered-float.lock": "ade5ab865f54ffb84c0a62ea2715451731ca17feb6de3573907a83a5d574ef6b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "5.0.0",
+    "5.1.0"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "memoffset",
+  "revisions": [
+    {
+      "id": "v0.9.0",
+      "path": "../../../corpus/memoffset-0.9.0"
+    },
+    {
+      "id": "v0.9.1",
+      "path": "../../../corpus/memoffset-0.9.1"
+    }
+  ],
+  "schema": 1
+}

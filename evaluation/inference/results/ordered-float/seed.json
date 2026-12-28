@@ -1,0 +1,14 @@
+{
+  "package": "ordered-float",
+  "revisions": [
+    {
+      "id": "v5.0.0",
+      "path": "../../../corpus/ordered-float-5.0.0"
+    },
+    {
+      "id": "v5.1.0",
+      "path": "../../../corpus/ordered-float-5.1.0"
+    }
+  ],
+  "schema": 1
+}

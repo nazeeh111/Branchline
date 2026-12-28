@@ -1,0 +1,14 @@
+{
+  "package": "shlex",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/shlex-1.0.0"
+    },
+    {
+      "id": "v1.3.0",
+      "path": "../../../corpus/shlex-1.3.0"
+    }
+  ],
+  "schema": 1
+}

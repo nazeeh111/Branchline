@@ -1,0 +1,14 @@
+{
+  "package": "cfg-if",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/cfg-if-1.0.0"
+    },
+    {
+      "id": "v1.0.4",
+      "path": "../../../corpus/cfg-if-1.0.4"
+    }
+  ],
+  "schema": 1
+}

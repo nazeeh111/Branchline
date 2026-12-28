@@ -1,0 +1,14 @@
+{
+  "package": "strsim",
+  "revisions": [
+    {
+      "id": "v0.11.0",
+      "path": "../../../corpus/strsim-0.11.0"
+    },
+    {
+      "id": "v0.11.1",
+      "path": "../../../corpus/strsim-0.11.1"
+    }
+  ],
+  "schema": 1
+}

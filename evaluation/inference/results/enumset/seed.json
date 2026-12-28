@@ -1,0 +1,14 @@
+{
+  "package": "enumset",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/enumset-1.0.0"
+    },
+    {
+      "id": "v1.1.10",
+      "path": "../../../corpus/enumset-1.1.10"
+    }
+  ],
+  "schema": 1
+}

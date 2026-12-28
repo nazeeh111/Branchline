@@ -1,0 +1,16 @@
+{
+  "crate": "stable_deref_trait",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "stable_deref_trait.lock": "976a63a26fd4fedeb23a6ef9d3de8d71fb0e387c283f4d47b62065191fa4681c"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.2.0",
+    "1.2.1"
+  ]
+}

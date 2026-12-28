@@ -1,0 +1,14 @@
+{
+  "package": "form_urlencoded",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/form_urlencoded-1.0.0"
+    },
+    {
+      "id": "v1.2.2",
+      "path": "../../../corpus/form_urlencoded-1.2.2"
+    }
+  ],
+  "schema": 1
+}

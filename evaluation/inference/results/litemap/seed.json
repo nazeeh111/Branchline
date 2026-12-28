@@ -1,0 +1,14 @@
+{
+  "package": "litemap",
+  "revisions": [
+    {
+      "id": "v0.8.0",
+      "path": "../../../corpus/litemap-0.8.0"
+    },
+    {
+      "id": "v0.8.1",
+      "path": "../../../corpus/litemap-0.8.1"
+    }
+  ],
+  "schema": 1
+}

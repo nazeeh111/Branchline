@@ -1,0 +1,16 @@
+{
+  "crate": "bs58",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "bs58.lock": "ca34a964f73c64f3821ab76f09961b18b762d6bfd67748107c3ed3c225c11885"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.5.0",
+    "0.5.1"
+  ]
+}

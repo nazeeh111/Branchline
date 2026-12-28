@@ -1,0 +1,14 @@
+{
+  "package": "anyhow",
+  "revisions": [
+    {
+      "id": "v1.0.27",
+      "path": "../../../corpus/anyhow-1.0.27"
+    },
+    {
+      "id": "v1.0.100",
+      "path": "../../../corpus/anyhow-1.0.100"
+    }
+  ],
+  "schema": 1
+}

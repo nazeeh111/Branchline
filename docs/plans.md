@@ -89,6 +89,8 @@ Here 24 representative Cargo checks cover 72 builds. The audit separately checks
 
 ## Discovery and debugging
 
+Add `--inference` to `branchline discover SEED.json --out WORK` to search for type arguments formerly implied by a comparison, conversion, borrow, collection or indexing operation. A new trait implementation can make that type ambiguous. The generated probes are hypotheses until the paired Cargo check confirms them. This can be combined with `--shadow`. [See the two samples](../evaluation/inference/FINDINGS.md).
+
 Use a seed with two revisions, one target and no probes, for example [bytes](../evaluation/seeds/bytes.json). Run from the repository root with Python 3.12+ for the corpus scripts and a nightly compiler for rustdoc JSON.
 
 ```sh

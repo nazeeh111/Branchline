@@ -1,0 +1,16 @@
+{
+  "crate": "web-time",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "web-time.lock": "4a9e8c5c34ab62fadf50294f228551d54df2ec7890bb3514352b9b01a562023a"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.1.0"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "bytesize",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/bytesize-2.0.0"
+    },
+    {
+      "id": "v2.3.1",
+      "path": "../../../corpus/bytesize-2.3.1"
+    }
+  ],
+  "schema": 1
+}

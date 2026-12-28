@@ -1,0 +1,16 @@
+{
+  "crate": "rmp",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "rmp.lock": "a3aa9761821ffff19ff0e619321de702a9d1940b09196fbbf2d98f27c412d938"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.8.10",
+    "0.8.15"
+  ]
+}

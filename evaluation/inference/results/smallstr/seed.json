@@ -1,0 +1,14 @@
+{
+  "package": "smallstr",
+  "revisions": [
+    {
+      "id": "v0.3.0",
+      "path": "../../../corpus/smallstr-0.3.0"
+    },
+    {
+      "id": "v0.3.1",
+      "path": "../../../corpus/smallstr-0.3.1"
+    }
+  ],
+  "schema": 1
+}

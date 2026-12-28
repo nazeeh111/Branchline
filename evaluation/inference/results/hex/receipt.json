@@ -1,0 +1,16 @@
+{
+  "crate": "hex",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "hex.lock": "9e588170890f4b7ab862a204ede833a460cc867130017d37d3c8f23fed15c394"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.4.2",
+    "0.4.3"
+  ]
+}

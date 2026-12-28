@@ -1,0 +1,16 @@
+{
+  "crate": "litemap",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "litemap.lock": "cc313285dca24fa807d00b1e851b2bf63d406e261aa34473f1ebf17c91c804f6"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.8.0",
+    "0.8.1"
+  ]
+}

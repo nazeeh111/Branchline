@@ -1,0 +1,14 @@
+{
+  "package": "smallvec",
+  "revisions": [
+    {
+      "id": "v1.2.0",
+      "path": "../../../corpus/smallvec-1.2.0"
+    },
+    {
+      "id": "v1.15.1",
+      "path": "../../../corpus/smallvec-1.15.1"
+    }
+  ],
+  "schema": 1
+}

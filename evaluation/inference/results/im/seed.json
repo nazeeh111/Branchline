@@ -1,0 +1,14 @@
+{
+  "package": "im",
+  "revisions": [
+    {
+      "id": "v15.0.0",
+      "path": "../../../corpus/im-15.0.0"
+    },
+    {
+      "id": "v15.1.0",
+      "path": "../../../corpus/im-15.1.0"
+    }
+  ],
+  "schema": 1
+}

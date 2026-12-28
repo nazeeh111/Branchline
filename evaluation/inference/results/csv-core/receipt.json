@@ -1,0 +1,16 @@
+{
+  "crate": "csv-core",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "csv-core.lock": "0f49d4904ade4fc559b2bb332ff709be5ab1d70593430af6ee1c949b21a53dcd"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.1.7",
+    "0.1.13"
+  ]
+}

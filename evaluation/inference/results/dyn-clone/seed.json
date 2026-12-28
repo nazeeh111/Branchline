@@ -1,0 +1,14 @@
+{
+  "package": "dyn-clone",
+  "revisions": [
+    {
+      "id": "v1.0.2",
+      "path": "../../../corpus/dyn-clone-1.0.2"
+    },
+    {
+      "id": "v1.0.20",
+      "path": "../../../corpus/dyn-clone-1.0.20"
+    }
+  ],
+  "schema": 1
+}

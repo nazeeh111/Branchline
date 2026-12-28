@@ -1,0 +1,54 @@
+{
+  "api": {
+    "exit": 0,
+    "release_type": "minor",
+    "summary": [
+      "Checking <unknown> v0.8.0 -> v0.8.2 (assume minor change)",
+      "Checked 208 checks: 208 pass, 71 skip",
+      "Summary no semver update required"
+    ],
+    "tool": "cargo-semver-checks 0.52.0"
+  },
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "tinystr",
+  "discovery_probes": 1,
+  "findings": [
+    {
+      "baseline_warnings": [],
+      "causes": [
+        {
+          "edit": "remove impl Borrow < str > for TinyAsciiStr < N >",
+          "file": "src/ascii.rs",
+          "line": 833
+        }
+      ],
+      "diagnostic": "E0283",
+      "minimal": true,
+      "origin": {
+        "after": "src/ascii.rs:833-838",
+        "before": "src/ascii.rs:14-16",
+        "rule": "infer-borrow",
+        "symbol": "api::TinyAsciiStr"
+      },
+      "probe": "d000-infer-borrow",
+      "source": "af5167a3b17fa0063bd458c92c3810659f92b84b8fb5f0ace30b1cd9981f8a6d",
+      "witness": "witnesses/0000"
+    }
+  ],
+  "locks": {
+    "tinystr.lock": "13e63a10f7786229efa2ba46554ae69fed93c29ba9178c8cf137e59661abddb9"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "fe00964ae90763b3ac39821651a0daab87fdc947545ca3695c80aa2eb886d083",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "0.8.0",
+    "0.8.2"
+  ]
+}

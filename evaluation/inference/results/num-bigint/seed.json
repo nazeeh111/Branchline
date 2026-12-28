@@ -1,0 +1,14 @@
+{
+  "package": "num-bigint",
+  "revisions": [
+    {
+      "id": "v0.4.0",
+      "path": "../../../corpus/num-bigint-0.4.0"
+    },
+    {
+      "id": "v0.4.6",
+      "path": "../../../corpus/num-bigint-0.4.6"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "package": "http",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/http-1.0.0"
+    },
+    {
+      "id": "v1.4.0",
+      "path": "../../../../corpus/http-1.4.0"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-infer-from",
+      "when": "true",
+      "body": "let _: api::uri::Builder = From::from(Default::default());",
+      "origin": {
+        "rule": "infer-from",
+        "symbol": "api::uri::Builder",
+        "before": "src/uri/builder.rs:11-13",
+        "after": "src/uri/builder.rs:155-161"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-infer-from",
+      "support": "true",
+      "probes": [
+        "d000-infer-from"
+      ]
+    }
+  ]
+}

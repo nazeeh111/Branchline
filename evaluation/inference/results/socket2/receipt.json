@@ -1,0 +1,16 @@
+{
+  "crate": "socket2",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "socket2.lock": "77aa6bf0f4dfd45265ed55965868ca894fc9b3b12106141b8bb36fee6ed85b69"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.6.0",
+    "0.6.1"
+  ]
+}

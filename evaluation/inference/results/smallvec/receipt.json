@@ -1,0 +1,16 @@
+{
+  "crate": "smallvec",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "smallvec.lock": "0d7be8736516af5ea53245c8e248c8d20a67d465dd5a0926380d6ac5a13bc974"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "1.2.0",
+    "1.15.1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "parking_lot",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "parking_lot.lock": "3bfa13c02ea06ebc14ccbca2b4a47a7355d92bea23cbd40eda3e02084ebe0ca3"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.12.0",
+    "0.12.5"
+  ]
+}

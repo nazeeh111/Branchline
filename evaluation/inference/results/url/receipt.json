@@ -1,0 +1,16 @@
+{
+  "crate": "url",
+  "discovery_probes": 8,
+  "findings": [],
+  "locks": {
+    "url.lock": "7a25bd6cb736563b794acb73c064345721f27e620a80761163eebff568d5047e"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.1.1",
+    "2.5.7"
+  ]
+}

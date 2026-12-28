@@ -1,0 +1,16 @@
+{
+  "crate": "libc",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "libc.lock": "4ca593d98b75c73cb1c1faa64f3f7dcd2ecd836d367acb6269a51c6ac9c7c8ca"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.2.67",
+    "0.2.178"
+  ]
+}

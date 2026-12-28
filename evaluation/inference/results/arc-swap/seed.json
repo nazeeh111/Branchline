@@ -1,0 +1,14 @@
+{
+  "package": "arc-swap",
+  "revisions": [
+    {
+      "id": "v1.1.0",
+      "path": "../../../corpus/arc-swap-1.1.0"
+    },
+    {
+      "id": "v1.8.0",
+      "path": "../../../corpus/arc-swap-1.8.0"
+    }
+  ],
+  "schema": 1
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "quick-xml",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "quick-xml.lock": "968d433a849e2e08081f8f30f263ece92ebf0c726454178654d4ff109df1a566"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.38.0",
+    "0.38.4"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "contexts": [
+    {
+      "features": [],
+      "guard": "true",
+      "proposed": 8,
+      "rustdoc_formats": [
+        61,
+        61
+      ]
+    }
+  ],
+  "inference_probes": true,
+  "partial": false,
+  "probes": 8,
+  "schema": "branchline-discovery/1",
+  "speculative_shadow_probes": false,
+  "unvisited_assignments": 0
+}

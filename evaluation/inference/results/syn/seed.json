@@ -1,0 +1,14 @@
+{
+  "package": "syn",
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/syn-2.0.0"
+    },
+    {
+      "id": "v2.0.112",
+      "path": "../../../corpus/syn-2.0.112"
+    }
+  ],
+  "schema": 1
+}

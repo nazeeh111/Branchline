@@ -1,0 +1,14 @@
+{
+  "package": "toml_edit",
+  "revisions": [
+    {
+      "id": "v0.23.0",
+      "path": "../../../corpus/toml_edit-0.23.0"
+    },
+    {
+      "id": "v0.23.9",
+      "path": "../../../corpus/toml_edit-0.23.9"
+    }
+  ],
+  "schema": 1
+}

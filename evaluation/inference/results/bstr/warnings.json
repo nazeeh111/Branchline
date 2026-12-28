@@ -1,0 +1,5 @@
+{
+  "d000-infer-borrow": [],
+  "d001-infer-borrow-mut": [],
+  "d003-infer-borrow-mut": []
+}

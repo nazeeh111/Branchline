@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "package": "iri-string",
+  "revisions": [
+    {
+      "id": "v0.7.0",
+      "path": "../../../../corpus/iri-string-0.7.0"
+    },
+    {
+      "id": "v0.7.10",
+      "path": "../../../../corpus/iri-string-0.7.10"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-copy-removed",
+      "when": "true",
+      "body": "let _ = |value: api::template::VarName<'static>| { let _first = value; let _second = value; };",
+      "origin": {
+        "rule": "copy-removed",
+        "symbol": "api::template::VarName",
+        "before": "src/template/components.rs:62-62",
+        "after": "src/template.rs:143-143"
+      }
+    },
+    {
+      "id": "d001-method-removed",
+      "when": "true",
+      "body": "let _ = <api::template::VarName<'static>>::as_str;",
+      "origin": {
+        "rule": "method-removed",
+        "symbol": "api::template::VarName::as_str",
+        "before": "src/template/components.rs:79-81",
+        "after": "src/template.rs:143-143"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-copy-removed",
+      "support": "true",
+      "probes": [
+        "d000-copy-removed"
+      ]
+    },
+    {
+      "id": "d001-method-removed",
+      "support": "true",
+      "probes": [
+        "d001-method-removed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "futures-core",
+  "revisions": [
+    {
+      "id": "v0.3.2",
+      "path": "../../../corpus/futures-core-0.3.2"
+    },
+    {
+      "id": "v0.3.31",
+      "path": "../../../corpus/futures-core-0.3.31"
+    }
+  ],
+  "schema": 1
+}

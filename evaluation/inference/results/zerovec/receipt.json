@@ -1,0 +1,16 @@
+{
+  "crate": "zerovec",
+  "discovery_probes": 59,
+  "findings": [],
+  "locks": {
+    "zerovec.lock": "a92155c5131b4978a9856d168243d455794919eff4b279d6d2b16aa910ffdeb3"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "0.11.0",
+    "0.11.5"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "crate": "arc-swap",
+  "discovery_probes": 3,
+  "findings": [],
+  "locks": {
+    "arc-swap.lock": "b98a3ca977abfb29aefb3a0c9743d99614ab0daf47718702dedfc31a5e46f410"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.1.0",
+    "1.8.0"
+  ]
+}

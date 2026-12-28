@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "package": "slotmap",
+  "revisions": [
+    {
+      "id": "v1.0.6",
+      "path": "../../../../corpus/slotmap-1.0.6"
+    },
+    {
+      "id": "v1.1.1",
+      "path": "../../../../corpus/slotmap-1.1.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::secondary::Iter<'static, u32, u32>| { let _: &api::secondary::Iter<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::secondary::Iter",
+        "before": "src/secondary.rs:1315-1319",
+        "after": "src/secondary.rs:1312-1320"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::secondary::Keys<'static, u32, u32>| { let _: &api::secondary::Keys<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::secondary::Keys",
+        "before": "src/secondary.rs:1335-1337",
+        "after": "src/secondary.rs:1340-1346"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::secondary::Values<'static, u32, u32>| { let _: &api::secondary::Values<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::secondary::Values",
+        "before": "src/secondary.rs:1343-1345",
+        "after": "src/secondary.rs:1356-1362"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::sparse_secondary::Iter<'static, u32, u32>| { let _: &api::sparse_secondary::Iter<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::sparse_secondary::Iter",
+        "before": "src/sparse_secondary.rs:1310-1313",
+        "after": "src/sparse_secondary.rs:1305-1312"
+      }
+    },
+    {
+      "id": "d004-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::sparse_secondary::Keys<'static, u32, u32>| { let _: &api::sparse_secondary::Keys<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::sparse_secondary::Keys",
+        "before": "src/sparse_secondary.rs:1328-1330",
+        "after": "src/sparse_secondary.rs:1331-1337"
+      }
+    },
+    {
+      "id": "d005-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::sparse_secondary::Values<'static, u32, u32>| { let _: &api::sparse_secondary::Values<'static, u32, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::sparse_secondary::Values",
+        "before": "src/sparse_secondary.rs:1336-1338",
+        "after": "src/sparse_secondary.rs:1347-1353"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    },
+    {
+      "id": "d004-reference-clone",
+      "support": "true",
+      "probes": [
+        "d004-reference-clone"
+      ]
+    },
+    {
+      "id": "d005-reference-clone",
+      "support": "true",
+      "probes": [
+        "d005-reference-clone"
+      ]
+    }
+  ]
+}

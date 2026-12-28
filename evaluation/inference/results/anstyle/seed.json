@@ -1,0 +1,14 @@
+{
+  "package": "anstyle",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/anstyle-1.0.0"
+    },
+    {
+      "id": "v1.0.13",
+      "path": "../../../corpus/anstyle-1.0.13"
+    }
+  ],
+  "schema": 1
+}

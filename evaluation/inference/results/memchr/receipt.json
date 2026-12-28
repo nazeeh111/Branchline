@@ -1,0 +1,16 @@
+{
+  "crate": "memchr",
+  "discovery_probes": 3,
+  "findings": [],
+  "locks": {
+    "memchr.lock": "6d3740e9bba4dd6daf07ee03befac08291b71d4412755dad946896039df53405"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "2.3.0",
+    "2.7.6"
+  ]
+}

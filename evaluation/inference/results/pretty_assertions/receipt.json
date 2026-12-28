@@ -1,0 +1,16 @@
+{
+  "crate": "pretty_assertions",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "pretty_assertions.lock": "d7dec389a8d72ae8b8cdd834c9890c97e55bac53540d0c60c9f6149886ad5b6b"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.4.1"
+  ]
+}

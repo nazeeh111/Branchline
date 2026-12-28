@@ -1,0 +1,16 @@
+{
+  "crate": "postcard",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "postcard.lock": "24c9221f286df8c4d2e563492d90692a16e67e8d717753ee83c5b84b406739af"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.1",
+    "1.1.3"
+  ]
+}

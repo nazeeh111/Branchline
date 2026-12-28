@@ -1,0 +1,14 @@
+{
+  "package": "event-listener",
+  "revisions": [
+    {
+      "id": "v5.0.0",
+      "path": "../../../corpus/event-listener-5.0.0"
+    },
+    {
+      "id": "v5.4.1",
+      "path": "../../../corpus/event-listener-5.4.1"
+    }
+  ],
+  "schema": 1
+}

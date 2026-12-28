@@ -1,0 +1,16 @@
+{
+  "crate": "colorchoice",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "colorchoice.lock": "60ffeba346b449c06ac758789e7d7dfa77fd64562b03d333c41344284279f628"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.0.4"
+  ]
+}

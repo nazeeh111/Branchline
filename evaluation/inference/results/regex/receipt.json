@@ -1,0 +1,16 @@
+{
+  "crate": "regex",
+  "discovery_probes": 10,
+  "findings": [],
+  "locks": {
+    "regex.lock": "38cd232047ee6bed0dbb8daf39a9a489bc28a01848bcce6d85c64d8f8fe11db2"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.3.2",
+    "1.12.2"
+  ]
+}

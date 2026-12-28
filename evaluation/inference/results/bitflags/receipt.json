@@ -1,0 +1,16 @@
+{
+  "crate": "bitflags",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "bitflags.lock": "5e2223252e90129d9e54080651be609f528d8f7f6082c0657b50302045f416c7"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "2.0.0",
+    "2.10.0"
+  ]
+}

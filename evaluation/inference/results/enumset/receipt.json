@@ -1,0 +1,16 @@
+{
+  "crate": "enumset",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "enumset.lock": "2ec25926b51b3f0eaaf1d934482be838e5817d85f1e4c43919cc4ea6da84e381"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "1.0.0",
+    "1.1.10"
+  ]
+}

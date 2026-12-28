@@ -1,0 +1,22 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "still_failing": 1
+  },
+  "crate": "plist",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "plist.lock": "2450dcb8e945b4c1505509a00a0e01b8f7f284147d2d1092e28660692ec04dc2"
+  },
+  "partial": false,
+  "probes": 1,
+  "report": "55eafd1cf3ab9aa12d620c92506b9dcccbe5f32ad5628a0b202980e90bc4bace",
+  "sample": "additional",
+  "skipped": 0,
+  "status": "checked",
+  "versions": [
+    "1.0.0",
+    "1.8.0"
+  ]
+}

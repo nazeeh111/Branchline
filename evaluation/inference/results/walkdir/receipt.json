@@ -1,0 +1,16 @@
+{
+  "crate": "walkdir",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "walkdir.lock": "ccb4a0b115c52d32f2bdc700627bafb6100103cff796c680e82fc287f3b7a184"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "additional",
+  "status": "untested",
+  "versions": [
+    "2.3.0",
+    "2.5.0"
+  ]
+}

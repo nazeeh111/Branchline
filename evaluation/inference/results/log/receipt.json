@@ -1,0 +1,16 @@
+{
+  "crate": "log",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "log.lock": "6e1ad0b0d88bcd202384f6f9ffa892c7ba76982854af131d9b7306cb4183849c"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.4.11",
+    "0.4.29"
+  ]
+}

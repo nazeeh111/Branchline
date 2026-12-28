@@ -1,0 +1,16 @@
+{
+  "crate": "lock_api",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "lock_api.lock": "f994a620c835911ef31fa5ce59e2d1ad1b3cae64b9360dc65d7611fe3b406564"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.4.0",
+    "0.4.14"
+  ]
+}

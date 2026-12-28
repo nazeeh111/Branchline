@@ -1,0 +1,94 @@
+{
+  "path": "witnesses/0002",
+  "query": 2,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0283",
+    "message": "type annotations needed for `&mut _`",
+    "label": "",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 42,
+    "query": 2
+  },
+  "before": 31,
+  "after": 32,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/impls.rs",
+      "first": 212,
+      "last": 217,
+      "edit": "remove impl BorrowMut < [u8] > for BString",
+      "candidate_range": {
+        "start": 5366,
+        "end": 5514
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 33,
+      "intervention": 34,
+      "restored": 35,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 219,
+      "last": 224,
+      "edit": "remove impl BorrowMut < BStr > for BString",
+      "candidate_range": {
+        "start": 5520,
+        "end": 5667
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 36,
+      "intervention": 37,
+      "restored": 38,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 226,
+      "last": 231,
+      "edit": "remove impl BorrowMut < BStr > for Vec < u8 >",
+      "candidate_range": {
+        "start": 5673,
+        "end": 5836
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 39,
+      "intervention": 40,
+      "restored": 41,
+      "verified": false
+    },
+    {
+      "file": "src/impls.rs",
+      "first": 742,
+      "last": 747,
+      "edit": "remove impl BorrowMut < BStr > for [u8]",
+      "candidate_range": {
+        "start": 19384,
+        "end": 19529
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 42,
+      "intervention": 43,
+      "restored": 44,
+      "verified": false
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

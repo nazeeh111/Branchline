@@ -1,0 +1,16 @@
+{
+  "crate": "winnow",
+  "discovery_probes": 1,
+  "findings": [],
+  "locks": {
+    "winnow.lock": "67725858c5f16dae6cf1b4bb13a626c4af85de136f1884a0b266737a9f225060"
+  },
+  "partial": false,
+  "probes": 0,
+  "sample": "earlier",
+  "status": "untested",
+  "versions": [
+    "0.7.0",
+    "0.7.14"
+  ]
+}

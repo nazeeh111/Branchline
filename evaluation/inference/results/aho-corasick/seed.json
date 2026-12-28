@@ -1,0 +1,14 @@
+{
+  "package": "aho-corasick",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/aho-corasick-1.0.0"
+    },
+    {
+      "id": "v1.1.4",
+      "path": "../../../corpus/aho-corasick-1.1.4"
+    }
+  ],
+  "schema": 1
+}

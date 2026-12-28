@@ -1,0 +1,14 @@
+{
+  "package": "thread_local",
+  "revisions": [
+    {
+      "id": "v1.0.1",
+      "path": "../../../corpus/thread_local-1.0.1"
+    },
+    {
+      "id": "v1.1.9",
+      "path": "../../../corpus/thread_local-1.1.9"
+    }
+  ],
+  "schema": 1
+}

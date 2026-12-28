@@ -1,0 +1,14 @@
+{
+  "package": "pretty_assertions",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../corpus/pretty_assertions-1.0.0"
+    },
+    {
+      "id": "v1.4.1",
+      "path": "../../../corpus/pretty_assertions-1.4.1"
+    }
+  ],
+  "schema": 1
+}

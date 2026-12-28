@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "serde_bytes", path = "../../../../../../../corpus/serde_bytes-0.11.4", default-features = true, features = [] }
+
+[features]

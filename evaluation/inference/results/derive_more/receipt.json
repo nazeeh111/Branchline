@@ -1,0 +1,17 @@
+{
+  "crate": "derive_more",
+  "discovery_probes": 0,
+  "findings": [],
+  "locks": {
+    "derive_more-r0.lock": "1d1ebb92a63425338d135a77d3f0d76902cb140804eada58eed2c8ed8882583e",
+    "derive_more-r1.lock": "46dd36228314460d876d14ae0f7175227b56f2d6e8c41ce89c4830536ebd8975"
+  },
+  "partial": true,
+  "probes": 0,
+  "sample": "additional",
+  "status": "unresolved",
+  "versions": [
+    "2.0.0",
+    "2.1.1"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "package": "os_str_bytes",
+  "revisions": [
+    {
+      "id": "v7.0.0",
+      "path": "../../../corpus/os_str_bytes-7.0.0"
+    },
+    {
+      "id": "v7.1.1",
+      "path": "../../../corpus/os_str_bytes-7.1.1"
+    }
+  ],
+  "schema": 1
+}
