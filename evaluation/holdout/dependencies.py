@@ -65,49 +65,83 @@ def check_lock(case, lock, releases=PAIRS):
     return len(seen) - len(local)
 
 
+def lockfiles(case, releases, locks):
+    """A pair that pins incompatible exact dependencies has two component locks."""
+    common = locks / (case + ".lock")
+    if common.exists() or len(releases[case]) != 2:
+        return [(common, releases)]
+    return [(locks / f"{case}-r{i}.lock", {case: [r]}) for i, r in enumerate(releases[case])]
+
+
 def resolve(dest, cache, releases=PAIRS):
     dest.mkdir(parents=True, exist_ok=False)
-    summary = {}
-    for case in [k for k, v in releases.items() if len(v) >= 2]:
-        for row in releases[case]:
-            materialize(row, cache)
+
+    def lock(name, case, selection, split=False):
         with tempfile.TemporaryDirectory(prefix="bl-graph-") as tmp:
-            root = Path(tmp).resolve() / "pair"
-            manifest(case, root, releases)
-            subprocess.run(
-                ["cargo", "generate-lockfile", "--quiet"], cwd=root, check=True, timeout=240
+            root = Path(tmp).resolve() / "graph"
+            manifest(case, root, selection)
+            proc = subprocess.run(
+                ["cargo", "generate-lockfile", "--quiet"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=240,
             )
+            if proc.returncode:
+                if (
+                    split
+                    and "failed to select a version" in proc.stderr
+                    and "conflict" in proc.stderr
+                ):
+                    print("Separate endpoint locks", case, proc.stderr[:600], flush=True)
+                    for i, row in enumerate(selection[case]):
+                        lock(f"{case}-r{i}", case, {case: [row]})
+                    return
+                raise ValueError(f"cannot freeze {name}: {proc.stderr[-1400:]}")
             data = (root / "Cargo.lock").read_bytes()
-            count = check_lock(case, data.decode(), releases)
-            (dest / (case + ".lock")).write_bytes(data)
-            summary[case] = hashlib.sha256(data).hexdigest()
+            count = check_lock(case, data.decode(), selection)
+            (dest / (name + ".lock")).write_bytes(data)
             encoded = base64.b64encode(zlib.compress(data, 9)).decode()
             for n in range(0, len(encoded), 1800):
-                print("PAIR_LOCK", case, n // 1800, encoded[n : n + 1800], flush=True)
-            print("PAIR_HASH", case, count, summary[case], flush=True)
-    print("Locked", len(summary), "release comparisons", flush=True)
+                print("PAIR_LOCK", name, n // 1800, encoded[n : n + 1800], flush=True)
+            print("PAIR_HASH", name, count, hashlib.sha256(data).hexdigest(), flush=True)
+
+    cases = [case for case, rows in releases.items() if len(rows) >= 2]
+    for case in cases:
+        for row in releases[case]:
+            materialize(row, cache)
+        lock(case, case, releases, len(releases[case]) == 2)
+    print("Locked", len(cases), "release comparisons", flush=True)
 
 
 def vendor(case, root, cache, releases=PAIRS, locks=HERE / "locks"):
-    """Use the frozen allowed registry packages for all revisions of the selected library."""
+    """Use only packages from the pinned graph or the union of the two endpoint locks."""
     for row in releases[case]:
         materialize(row, cache)
-    path = root / "pair"
-    manifest(case, path, releases)
-    lock = (locks / (case + ".lock")).read_text()
-    count = check_lock(case, lock, releases)
-    (path / "Cargo.lock").write_text(lock)
     output = root / "vendor"
-    if count:
-        subprocess.run(
-            ["cargo", "vendor", "--quiet", "--locked", "--versioned-dirs", str(output)],
-            cwd=path,
-            check=True,
-            timeout=300,
-        )
-    else:
-        output.mkdir()
-    require((path / "Cargo.lock").read_text() == lock, "changed lock")
+    output.mkdir()
+    for i, (filename, selection) in enumerate(lockfiles(case, releases, locks)):
+        path = root / f"pair-{i}"
+        manifest(case, path, selection)
+        lock = filename.read_text()
+        count = check_lock(case, lock, selection)
+        (path / "Cargo.lock").write_text(lock)
+        if count:
+            subprocess.run(
+                [
+                    "cargo",
+                    "vendor",
+                    "--quiet",
+                    "--locked",
+                    "--versioned-dirs",
+                    "--no-delete",
+                    str(output),
+                ],
+                cwd=path,
+                check=True,
+                timeout=300,
+            )
+        require((path / "Cargo.lock").read_text() == lock, "changed lock")
     home = root / "cargo"
     home.mkdir()
     (home / "config.toml").write_text(
@@ -150,14 +184,21 @@ if __name__ == "__main__":
     else:
         locks = folder / "locks"
         chosen = [k for k, v in releases.items() if len(v) >= 2]
-        require(
-            {p.name for p in locks.iterdir()} == {c + ".lock" for c in chosen}, "lock inventory"
-        )
-        counts = [check_lock(c, (locks / (c + ".lock")).read_text(), releases) for c in chosen]
+        expected = set()
+        counts = []
+        for case in chosen:
+            total = 0
+            for filename, selection in lockfiles(case, releases, locks):
+                expected.add(filename.name)
+                total += check_lock(case, filename.read_text(), selection)
+            counts.append(total)
+        require({p.name for p in locks.iterdir()} == expected, "lock inventory")
         print(
             "Verified",
             len(counts),
-            "dependency graphs,",
+            "comparisons using",
+            len(expected),
+            "locks,",
             counts.count(0),
             "without registry dependencies",
         )

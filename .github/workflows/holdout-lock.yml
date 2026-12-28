@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/holdout-lock.yml'
       - 'evaluation/holdout/pairs.lock.json'
+      - 'evaluation/holdout/dependencies.py'
       - 'evaluation/timeline/versions.json'
       - 'evaluation/inference/pairs.lock.json'
 permissions:

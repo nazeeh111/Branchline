@@ -12,3 +12,7 @@
 - Do not pool this post-study work into the original held-out discovery or throughput claims. Distinguish the earlier cases used for exploration, previously untested targets, expressions, release pairs and source changes.
 
 Recompute the new selection with `python3 evaluation/holdout/select_pairs.py --inference`. The checked-in lock preserves the selected crate hashes if the registry snapshot is no longer reachable.
+
+## Resolving exact-version conflicts
+
+[The first graph preparation](https://github.com/nazeeh111/Branchline/actions/runs/52356424954) stopped when the two derive_more releases required different exact versions of derive_more-impl. This happened before discovery. For any pair with this Cargo version conflict, resolve the two roots separately. Use the union of both checksummed vendor directories during each offline comparison. Keep all selected releases, identify split locks with `-r0` and `-r1`, and preserve the actual resolved dependency choices in the Cargo witnesses.
