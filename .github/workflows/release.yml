@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       attach:
-        description: Attach verified archives to the existing v0.1.0 draft
+        description: Attach verified archives to the existing v0.2.0 draft
         default: false
         required: true
         type: boolean
@@ -17,7 +17,7 @@ jobs:
           - {os: ubuntu-24.04, host: x86_64-unknown-linux-gnu}
           - {os: ubuntu-24.04-arm, host: aarch64-unknown-linux-gnu}
           - {os: macos-26, host: aarch64-apple-darwin}
-          - {os: macos-15-intel, host: x86_64-apple-darwin}
+          - {os: macos-26-intel, host: x86_64-apple-darwin}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     permissions:
@@ -38,7 +38,7 @@ jobs:
           cargo build --release --locked --bins
           python3 scripts/package.py
           python3 scripts/package.py --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.1.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.2.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
         run: |
@@ -50,12 +50,19 @@ jobs:
           test "$(head -1 BUILD.txt)" = "$GITHUB_SHA"
           export PATH="$PWD/bin:$PATH"
           export CARGO_NET_OFFLINE=true
-          test "$(cargo branchline --version)" = "branchline 0.1.0"
+          test "$(cargo branchline --version)" = "branchline 0.2.0"
           code=0
           branchline check examples/pulse/plan.json --audit --attribute --out demo || code=$?
           test "$code" = 1
           branchline explain demo narrow recorder host compact metrics | grep E0308
-          python3 "$GITHUB_WORKSPACE/evaluation/verify.py" demo --replay-edits
+          python3 evaluation/verify.py demo --replay-edits
+          branchline init --baseline examples/dial/original --candidate examples/dial/candidate \
+            --downstream examples/dial/display --powerset --out inventory
+          code=0
+          cargo branchline check inventory/plan.json --attribute --repair --out dial || code=$?
+          test "$code" = 1
+          git apply --check --no-index --directory=examples/dial/display dial/witnesses/0000/repair.patch
+          python3 evaluation/verify.py dial --replay-edits
           branchline frontier demo --json | grep '"avoided": 3'
       - name: Validate an offline demonstration after relocation
         if: matrix.host == 'x86_64-unknown-linux-gnu'
@@ -75,32 +82,55 @@ jobs:
     permissions:
       actions: read
       contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: build-*
           path: packages
           merge-multiple: true
-      - name: Attach only archives from the tested commit to an unpublished draft
+      - name: Confirm the draft, source revision and archive inventory
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view v0.2.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
           test "$(find . -type f | wc -l)" -eq 5
-          test "$(unzip -p branchline-0.1.0-demo.zip branchline-0.1.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.2.0-demo.zip branchline-0.2.0-demo/commit.txt)" = "$GITHUB_SHA"
           for host in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
-            base="branchline-0.1.0-$host"
+            base="branchline-0.2.0-$host"
             test -f "$base.tar.gz"
             tar xOzf "$base.tar.gz" "$base/BUILD.txt" > "$RUNNER_TEMP/verified-build"
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
           done
           sha256sum *.tar.gz *.zip
-          gh release upload v0.1.0 ./*.tar.gz ./*.zip
-          gh release view v0.1.0 --json assets > "$RUNNER_TEMP/digests.json"
+      - name: Attest the four binary packages and the demo
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: packages/*
+      - name: Verify the provenance bundle before uploading the five tested packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROVENANCE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cd packages
+          for file in *.tar.gz *.zip; do
+            gh attestation verify "$file" --repo "$GH_REPO" --bundle "$PROVENANCE" \
+              --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/release.yml" \
+              --deny-self-hosted-runners
+          done
+          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.2.0 ./*.tar.gz ./*.zip
+          gh release view v0.2.0 --json assets > "$RUNNER_TEMP/digests.json"
           for asset in *.tar.gz *.zip; do
             digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f 1)"
             jq -e --arg name "$asset" --arg digest "$digest" \

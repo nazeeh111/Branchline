@@ -10,6 +10,7 @@
 
 /evaluation/corpus/
 /evaluation/results/ci/
+/evaluation/results/scale-ci/
 /evaluation/results/history-ci/
 /evaluation/results/wide/*/report.html
 /evaluation/findings/migration-check/

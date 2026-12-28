@@ -9,7 +9,7 @@ on:
       kind:
         type: choice
         required: true
-        options: [native, screenshots, benchmark, history, discovery, revisions]
+        options: [native, sweep, history, discovery, revisions, arrow, wide]
 permissions: {}
 jobs:
   archive:
@@ -25,21 +25,25 @@ jobs:
       KIND: ${{ inputs.kind }}
       RUN_ID: ${{ inputs.run_id }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Check provenance and attach verified data to the draft
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           case "$KIND" in
             native) workflow=native; artifact=native-receipts ;;
-            screenshots) workflow=ci; artifact=results-ubuntu-24.04-stable ;;
-            benchmark) workflow=evaluate; artifact=paired-evidence ;;
+            arrow) workflow=arrow; artifact=chrono-release-holdout ;;
+            wide) workflow=wide; artifact=wide-certificates ;;
+            sweep) workflow=sweep; artifact=exhaustive-scaling ;;
             history) workflow=history; artifact=published-downstreams ;;
             discovery) workflow=discovery; artifact=discovery-evidence ;;
             revisions) workflow=revisions; artifact=revision-family ;;
             *) exit 2 ;;
           esac
-          test "$(gh release view v0.1.0 --json isDraft --jq .isDraft)" = true
-          dest="branchline-0.1.0-$KIND.zip"
+          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          dest="branchline-0.2.0-$KIND.zip"
           base="repos/$GH_REPO/actions/runs/$RUN_ID"
           gh api "$base" > run.json
           commit=$(jq -er --arg repo "$GH_REPO" --arg path ".github/workflows/$workflow.yml" '
@@ -55,67 +59,9 @@ jobs:
           [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > downloaded.zip
           echo "${digest#sha256:}  downloaded.zip" | sha256sum --check
-          python3 - "$KIND" "$commit" "$dest" <<'PY'
-          import json, pathlib, sys, zipfile
-          kind, commit, dest = sys.argv[1:]
-          with zipfile.ZipFile('downloaded.zip') as archive:
-              assert sum(f.file_size for f in archive.infolist()) < 100_000_000
-              assert len(set(archive.namelist())) == len(archive.namelist())
-              assert archive.testzip() is None
-              if kind == 'screenshots':
-                  with zipfile.ZipFile(dest, 'x') as out:
-                      for width in [1440, 768, 390]:
-                          name = f'screens/arrayvec-{width}.png'
-                          data = archive.read(name)
-                          assert data.startswith(b'\x89PNG\r\n\x1a\n')
-                          assert int.from_bytes(data[16:20], 'big') == width
-                          out.writestr(name, data)
-                      out.writestr('commit.txt', commit + '\n')
-              else:
-                  assert archive.read('commit.txt').decode().strip() == commit
-                  for name in archive.namelist():
-                      path = pathlib.PurePosixPath(name)
-                      assert not path.is_absolute() and '..' not in path.parts and '\\' not in name
-                      data = archive.read(name)
-                      for marker in (b'github_pat_', b'ghp_', b'BEGIN PRIVATE KEY', b'/home/runner/', b'/Users/'):
-                          assert marker not in data, name
-                  if kind == 'benchmark':
-                      summary = json.loads(archive.read('summary.json'))
-                      assert summary['repetitions'] == 3 and summary['summary']['primary']['builds'] == 1920
-                      print(archive.read('RESULTS.md').decode())
-                  elif kind == 'revisions':
-                      assert not any('profiles/' in n for n in archive.namelist())
-                      result = json.loads(archive.read('summary.json'))
-                      assert len(result['regressions']) == 16
-                      assert result['incremental']['checks']['audits'] == 544
-                      print(result)
-                  elif kind == 'discovery':
-                      for name in ('arrayvec','bytes','once_cell','itoa','semver','base64'):
-                          report = json.loads(archive.read(name+'/check/report.json'))
-                          assert report['evidence_version'] == 2 and not report['study']['disagreements']
-                          print(name,report['counts'])
-                      assert json.loads(archive.read('ryu/discovery.json'))['probes']==0
-                      assert json.loads(archive.read('base64/legacy/report.json'))['counts']['regressions']==1
-                      assert json.loads(archive.read('api-lints.json'))['tool']=='cargo-semver-checks 0.52.0'
-                  elif kind == 'history':
-                      for name, n in [('prost-reflect',8), ('protoc-gen-prost',1)]:
-                          report = json.loads(archive.read(name+'/report.json'))
-                          assert report['evidence_version']==2
-                          assert report['counts']['direct'] == 3 * n
-                          for w in report['comparisons'][0]['witnesses']:
-                              assert any(c['scope']=='project' and c['verified'] for c in w['causes'])
-                          assert report['counts']['regressions'] == n
-                          assert report['counts']['unresolved_comparisons'] == 0
-                          print(name, report['counts'])
-                  else:
-                      for mode in ('plain', 'incremental'):
-                          report = json.loads(archive.read(mode+'/report.json'))
-                          assert report['counts']['audit_checks'] == 120 and report['study']['disagreements'] == 0
-                          assert report['counts']['regressions'] == 3
-                          print(mode, json.loads(archive.read(mode+'/events.json'))['totals'])
-                  pathlib.Path('downloaded.zip').rename(dest)
-          PY
+          python3 scripts/distribution.py evidence "$KIND" "$commit" downloaded.zip
+          mv downloaded.zip "$dest"
           sha=$(sha256sum "$dest" | cut -d ' ' -f 1)
-          gh release upload v0.1.0 "$dest"
-          gh release view v0.1.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
+          gh release upload v0.2.0 "$dest"
+          gh release view v0.2.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
             '.assets[]|select(.name==$name and .digest==$digest)|{name,digest}'
