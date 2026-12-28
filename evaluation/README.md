@@ -66,6 +66,10 @@ cargo build --locked --bin branchline
 python3 evaluation/history.py work/published --binary target/debug/branchline --replay
 ```
 
+## Inferred method results
+
+The [optional native study](results/observations/README.md) compares result categories on builds that pass on both releases. It checks generated programs with stronger requirements separately. Fresh and incremental modes must agree. A third mode disables generation to test budget handling.
+
 ## Post-release test on Apache Arrow
 
 The [Chrono experiment](arrow/README.md) uses the released Linux binary on three unmodified versions of `arrow-arith`. It checks both a confirmed failure and versions excluded by dependency resolution. A separate source run discovers the conflicting method, reduces the original client and verifies an intervention on three identifiers.

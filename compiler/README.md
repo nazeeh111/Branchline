@@ -29,6 +29,14 @@ In [the after-analysis callback](https://github.com/rust-lang/rust/blob/b90dc1e5
 
 The [coordinator](../src/compiler/native.rs) rejects missing, reordered, extra or inconsistent reads. When the driver is requested, a successful process with an invalid receipt leaves the batch unresolved. Compilations with errors take the diagnostic isolation path. Refinement by direct invocation is disabled for this mode. The [independent verifier](../evaluation/verify.py) checks that successful guarded facts have a matching receipt.
 
+## Optional method observations
+
+With `--observe-types` the driver reads the pre-adjustment type of method expressions from the same [type-check tables](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/ty/typeck_results.rs#L357-L380). The side table contains one entry per compiler owner with byte positions relative to the original body, method names and result categories. It includes primitive scalars, references, mutable references and a single category for structs, enums and unions. Other results cannot provide comparison evidence.
+
+The coordinator parses each body separately, checks method names and byte ranges, and rejects a missing, reordered or malformed receipt. Across revisions it joins on the interned body, request guard, method and source range. It intersects each match with the assignments where both clients passed after audit. The resulting guard licenses an observation in that region. It never authorizes copying a type across compiler contexts.
+
+When possible, Branchline inserts a type constraint at the call, runs ordinary Cargo against both libraries at one minimal assignment and saves a separate example only for a matching result. Original client verdicts keep priority over this optional work. [See the six runs and limits](../evaluation/results/observations/README.md).
+
 ## Results
 
 [The paired run](https://github.com/nazeeh111/Branchline/actions/runs/52156680185) used Rust commit `b90dc1e597db0bbc0cab0eccb39747b1a9d7e607`. Each column describes the successful generated batches for the same three revisions and two consumers.

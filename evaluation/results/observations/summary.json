@@ -1,0 +1,873 @@
+{
+  "pulse-fresh": {
+    "report_sha256": "f5fbc89e1c42623a817ee23aba93c15061ccde027f5296ea2884b033bfedf6a8",
+    "evidence": {
+      "builds": {
+        "passed": 36
+      },
+      "comparisons": {
+        "retained": 24
+      },
+      "witnesses": 0,
+      "audits": 36,
+      "checks": 46,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "recorder",
+        "candidate": "narrow",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "metrics"
+            ],
+            "root": 11,
+            "when": "(compact && metrics)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "metrics"
+                ],
+                "root": 11,
+                "when": "(compact && metrics)"
+              },
+              "example": {
+                "after": 43,
+                "before": 42,
+                "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 47,
+                  "file": "lib.rs",
+                  "label": "expected `u16`, found `u8`",
+                  "line": 3,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "compact",
+                  "metrics"
+                ],
+                "mask": 3,
+                "path": "witnesses/observed-0000"
+              },
+              "new_run": 3,
+              "note": null,
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "narrow",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "live"
+            ],
+            "root": 13,
+            "when": "(compact && live)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "live"
+                ],
+                "root": 13,
+                "when": "(compact && live)"
+              },
+              "example": {
+                "after": 45,
+                "before": 44,
+                "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 47,
+                  "file": "lib.rs",
+                  "label": "expected `u16`, found `u8`",
+                  "line": 3,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "compact",
+                  "live"
+                ],
+                "mask": 5,
+                "path": "witnesses/observed-0001"
+              },
+              "new_run": 3,
+              "note": null,
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      },
+      {
+        "client": "recorder",
+        "candidate": "preserve",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "preserve",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      }
+    ]
+  },
+  "pulse-incremental": {
+    "report_sha256": "c152236797618ed80721ae2912b818c34d561425f163d03881c2ffd249ae0091",
+    "evidence": {
+      "builds": {
+        "passed": 36
+      },
+      "comparisons": {
+        "retained": 24
+      },
+      "witnesses": 0,
+      "audits": 36,
+      "checks": 46,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "recorder",
+        "candidate": "narrow",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "metrics"
+            ],
+            "root": 11,
+            "when": "(compact && metrics)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "metrics"
+                ],
+                "root": 11,
+                "when": "(compact && metrics)"
+              },
+              "example": {
+                "after": 43,
+                "before": 42,
+                "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 47,
+                  "file": "lib.rs",
+                  "label": "expected `u16`, found `u8`",
+                  "line": 3,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "compact",
+                  "metrics"
+                ],
+                "mask": 3,
+                "path": "witnesses/observed-0000"
+              },
+              "new_run": 3,
+              "note": null,
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "narrow",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "live"
+            ],
+            "root": 13,
+            "when": "(compact && live)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "live"
+                ],
+                "root": 13,
+                "when": "(compact && live)"
+              },
+              "example": {
+                "after": 45,
+                "before": 44,
+                "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 47,
+                  "file": "lib.rs",
+                  "label": "expected `u16`, found `u8`",
+                  "line": 3,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "compact",
+                  "live"
+                ],
+                "mask": 5,
+                "path": "witnesses/observed-0001"
+              },
+              "new_run": 3,
+              "note": null,
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      },
+      {
+        "client": "recorder",
+        "candidate": "preserve",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "preserve",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      }
+    ]
+  },
+  "pulse-no-probes": {
+    "report_sha256": "0882d79214b085fddb08dec935eeb25773be839d49568d20e003551f2e9f8e4c",
+    "evidence": {
+      "builds": {
+        "passed": 36
+      },
+      "comparisons": {
+        "retained": 24
+      },
+      "witnesses": 0,
+      "audits": 36,
+      "checks": 42,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "recorder",
+        "candidate": "narrow",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "metrics"
+            ],
+            "root": 11,
+            "when": "(compact && metrics)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "metrics"
+                ],
+                "root": 11,
+                "when": "(compact && metrics)"
+              },
+              "example": null,
+              "new_run": 3,
+              "note": "No remaining witness or check budget",
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "narrow",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "compact",
+              "live"
+            ],
+            "root": 13,
+            "when": "(compact && live)"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "live"
+                ],
+                "root": 13,
+                "when": "(compact && live)"
+              },
+              "example": null,
+              "new_run": 3,
+              "note": "No remaining witness or check budget",
+              "now": "u8",
+              "old_run": 1,
+              "query": 0,
+              "site": {
+                "end": 52,
+                "name": "slot",
+                "shape": "u16",
+                "start": 44
+              }
+            }
+          ],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      },
+      {
+        "client": "recorder",
+        "candidate": "preserve",
+        "retained": 8,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "metrics"
+            ],
+            "root": 3,
+            "when": "metrics"
+          },
+          "without_pair": {
+            "count": 4,
+            "minimum": [],
+            "root": 7,
+            "when": "!metrics"
+          }
+        }
+      },
+      {
+        "client": "panel",
+        "candidate": "preserve",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          },
+          "differences": [],
+          "paired": {
+            "count": 4,
+            "minimum": [
+              "live"
+            ],
+            "root": 4,
+            "when": "live"
+          },
+          "without_pair": {
+            "count": 0,
+            "minimum": null,
+            "root": 0,
+            "when": "false"
+          }
+        }
+      }
+    ]
+  },
+  "once_cell-fresh": {
+    "report_sha256": "5bdfc354b8348ce74e7b87b843567f7bd85b3093b445112de2ef995ad435b6c0",
+    "evidence": {
+      "builds": {
+        "passed": 8
+      },
+      "comparisons": {
+        "retained": 4
+      },
+      "witnesses": 0,
+      "audits": 8,
+      "checks": 12,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "consumer",
+        "candidate": "v1.21.0",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "alias"
+            ],
+            "root": 2,
+            "when": "alias"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "alias"
+                ],
+                "root": 2,
+                "when": "alias"
+              },
+              "example": {
+                "after": 11,
+                "before": 10,
+                "body": "let _ = |value: &api::race::OnceBox<u32>| { let _alias = ::core::convert::identity::<&_>(value.clone()); };",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 90,
+                  "file": "lib.rs",
+                  "label": "expected `&_`, found `OnceBox<u32>`",
+                  "line": 2,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "alias"
+                ],
+                "mask": 1,
+                "path": "witnesses/observed-0000"
+              },
+              "new_run": 1,
+              "note": null,
+              "now": "adt",
+              "old_run": 0,
+              "query": 0,
+              "site": {
+                "end": 70,
+                "name": "clone",
+                "shape": "ref",
+                "start": 57
+              }
+            }
+          ],
+          "paired": {
+            "count": 3,
+            "minimum": [
+              "alias"
+            ],
+            "root": 7,
+            "when": "(alias || inspect)"
+          },
+          "without_pair": {
+            "count": 1,
+            "minimum": [],
+            "root": 6,
+            "when": "(!alias && !inspect)"
+          }
+        }
+      }
+    ]
+  },
+  "once_cell-incremental": {
+    "report_sha256": "7c21312173f9ff4cd10ac2e79638fafbca93ce758c3ebf8400e37355130ab401",
+    "evidence": {
+      "builds": {
+        "passed": 8
+      },
+      "comparisons": {
+        "retained": 4
+      },
+      "witnesses": 0,
+      "audits": 8,
+      "checks": 12,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "consumer",
+        "candidate": "v1.21.0",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "alias"
+            ],
+            "root": 2,
+            "when": "alias"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "alias"
+                ],
+                "root": 2,
+                "when": "alias"
+              },
+              "example": {
+                "after": 11,
+                "before": 10,
+                "body": "let _ = |value: &api::race::OnceBox<u32>| { let _alias = ::core::convert::identity::<&_>(value.clone()); };",
+                "diagnostic": {
+                  "code": "E0308",
+                  "column": 90,
+                  "file": "lib.rs",
+                  "label": "expected `&_`, found `OnceBox<u32>`",
+                  "line": 2,
+                  "message": "mismatched types",
+                  "query": 0
+                },
+                "features": [
+                  "alias"
+                ],
+                "mask": 1,
+                "path": "witnesses/observed-0000"
+              },
+              "new_run": 1,
+              "note": null,
+              "now": "adt",
+              "old_run": 0,
+              "query": 0,
+              "site": {
+                "end": 70,
+                "name": "clone",
+                "shape": "ref",
+                "start": 57
+              }
+            }
+          ],
+          "paired": {
+            "count": 3,
+            "minimum": [
+              "alias"
+            ],
+            "root": 7,
+            "when": "(alias || inspect)"
+          },
+          "without_pair": {
+            "count": 1,
+            "minimum": [],
+            "root": 6,
+            "when": "(!alias && !inspect)"
+          }
+        }
+      }
+    ]
+  },
+  "once_cell-no-probes": {
+    "report_sha256": "23e2cc08c27fb06534682622adab33971b907a57469fcb871f627c858675da72",
+    "evidence": {
+      "builds": {
+        "passed": 8
+      },
+      "comparisons": {
+        "retained": 4
+      },
+      "witnesses": 0,
+      "audits": 8,
+      "checks": 10,
+      "controls": []
+    },
+    "rows": [
+      {
+        "client": "consumer",
+        "candidate": "v1.21.0",
+        "retained": 4,
+        "observation": {
+          "changed": {
+            "count": 2,
+            "minimum": [
+              "alias"
+            ],
+            "root": 2,
+            "when": "alias"
+          },
+          "differences": [
+            {
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "alias"
+                ],
+                "root": 2,
+                "when": "alias"
+              },
+              "example": null,
+              "new_run": 1,
+              "note": "No remaining witness or check budget",
+              "now": "adt",
+              "old_run": 0,
+              "query": 0,
+              "site": {
+                "end": 70,
+                "name": "clone",
+                "shape": "ref",
+                "start": 57
+              }
+            }
+          ],
+          "paired": {
+            "count": 3,
+            "minimum": [
+              "alias"
+            ],
+            "root": 7,
+            "when": "(alias || inspect)"
+          },
+          "without_pair": {
+            "count": 1,
+            "minimum": [],
+            "root": 6,
+            "when": "(!alias && !inspect)"
+          }
+        }
+      }
+    ]
+  }
+}
