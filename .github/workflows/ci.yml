@@ -17,7 +17,7 @@ jobs:
         include:
           - {os: ubuntu-24.04, rust: stable}
           - {os: ubuntu-24.04, rust: 1.82.0}
-          - {os: macos-26, rust: stable}
+          - {os: macos-26-intel, rust: stable}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
@@ -62,6 +62,9 @@ jobs:
           cp partial/report.html run/unknown.html
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/report.cjs run run/screens
+      - name: Verify archived observations and benchmark denominators
+        if: matrix.rust == 'stable' && runner.os == 'Linux'
+        run: python3 evaluation/qualify.py
       - name: Preserve the demo evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

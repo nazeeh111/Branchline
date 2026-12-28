@@ -1,0 +1,42 @@
+{
+  "benchmark": {
+    "sha256": "2767b16d00fb2d8480cc26491508cd26ab45337a0c259241b45bc52e87f1cbb5",
+    "commit": "6331aba5a28cbd537830318ee427133e99019818",
+    "tree": "evaluation/results/release"
+  },
+  "discovery": {
+    "sha256": "727012b1c0a930c7ec4ba2eb29c24789de9b9c5adbff77e6efd04c4a5c60de28",
+    "commit": "6331aba5a28cbd537830318ee427133e99019818",
+    "tree": "evaluation/findings"
+  },
+  "history": {
+    "sha256": "a216cd01296bed221f15af0b865f65cdff9cd0febcd3952b1eafd44e8cf6c031",
+    "commit": "6331aba5a28cbd537830318ee427133e99019818",
+    "tree": "evaluation/results/history"
+  },
+  "linux-evaluation": {
+    "sha256": "50baf63eb4825f13c2137f6a7ab30d912c31c6d8dc706f19be8a96fa619a4785",
+    "commit": "bbc2d7d15aeeaab71c2c4466e1953f1a49f86756",
+    "tree": "evaluation/results/linux"
+  },
+  "native": {
+    "sha256": "9fb832eeb4d1f2ff92b3c13831e57cec1888ba5060164c68bf45eaa518e2f878",
+    "commit": "c4ccf5583f74daa4a659fe9ef541aa86b912766c",
+    "tree": "evaluation/results/native"
+  },
+  "revisions": {
+    "sha256": "e6a6ffd56fcb8def7117f64bc1e528a14955e511a6b6d147389e25d2dba8a94e",
+    "commit": "328c071b4d1c5c42c600b18a188d0b291bfcbc86",
+    "tree": "evaluation/results/revisions"
+  },
+  "screenshots": {
+    "sha256": "e3aa6dce65ec0ea94403ac74bdd33b40cb0ed7a6755b64cbfb65ac978c3011b1",
+    "commit": "c4ccf5583f74daa4a659fe9ef541aa86b912766c",
+    "tree": null
+  },
+  "rejected-history": {
+    "sha256": "1a27a51ac26300b2e5793dbf4643a95edc6dda3ee1b140a12ffe383ef4707465",
+    "commit": "916c625ffcc7ef18427a28a5ac972badbe8f4670",
+    "tree": null
+  }
+}

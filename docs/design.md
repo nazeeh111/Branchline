@@ -59,6 +59,8 @@ The independent verifier checks facts, client identities, regions and the order 
 
 ## Research connections
 
+See the [research and upstream design](upstream.md) for the argument behind the guard boundary, a proposal for conditional dependency validation and concrete acceptance tests.
+
 - [rustc queries](https://rustc-dev-guide.rust-lang.org/query.html) and [incremental compilation](https://rustc-dev-guide.rust-lang.org/queries/incremental-compilation-in-detail.html) motivate the separation of demand identity from dependency validation. The [driver and interface](https://rustc-dev-guide.rust-lang.org/rustc-driver/intro.html) describe the in-process interfaces a future upstream implementation could use.
 - [TypeChef](https://www.cs.cmu.edu/~ckaestne/pdf/oopsla12.pdf) attaches conditions to program fragments. [Variational execution](https://arxiv.org/abs/1809.04193) executes shared regions once. Branchline uses those ideas at the Rust item boundary and delegates language semantics to rustc.
 - [Shadow symbolic execution](https://srg.doc.ic.ac.uk/publications/shadow-icse-16.html) motivates searching for divergent old/new behavior. Here the symbolic variables describe build configurations, with no symbolic execution of runtime values.

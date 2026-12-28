@@ -13,6 +13,12 @@ Cargo builds are offline after setup. Run `python3 evaluation/fetch.py` without 
 
 The manual [Evaluate workflow](../.github/workflows/evaluate.yml) runs the same benchmark on a single clean Linux runner. It fixes the compiler and cargo-hack versions, rotates the execution order, checks every trial, and publishes the raw per-assignment results. To run the full set locally after fetching all packages, omit `--packages` and use `--repetitions 3`. Run `python3 evaluation/table.py work/trial --save` to recompute the table for a three-trial run. Use a fresh directory for each experiment.
 
+## Check everything offline
+
+From a checkout, `python3 evaluation/qualify.py` recomputes the two Linux result tables, the Apple Silicon cross-check, the historical comparison, the discovery findings and the revision ordering from the committed records. It needs Python 3.12 or newer. No downloads, Rust toolchain or build scripts are involved.
+
+For a separate archive check, download the evidence ZIPs named in [archives.json](archives.json) from [the release](https://github.com/nazeeh111/Branchline/releases/tag/v0.1.0) into one directory. Run `python3 evaluation/qualify.py --archives DIRECTORY`. This verifies pinned SHA-256 digests and source commits, compares the raw evidence with the repository, checks the full 16-proposal reports, and requires the mismatched preliminary historical result to be rejected. The archives exclude raw compiler profiles. Recreate those with the pinned driver workflows.
+
 ## Inspect the published trial
 
 [Run 52181430379](https://github.com/nazeeh111/Branchline/actions/runs/52181430379) measured [6331aba](https://github.com/nazeeh111/Branchline/tree/6331aba5a28cbd537830318ee427133e99019818) with Rust 1.94.0 on Ubuntu. All 15 plan trials and their controls, per-mask verdicts, timings and Cargo reproductions are under [results/release](results/release). The [original workflow ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.1.0/branchline-0.1.0-benchmark.zip) has SHA-256 `2767b16d00fb2d8480cc26491508cd26ab45337a0c259241b45bc52e87f1cbb5`. It also contains the generated HTML pages.

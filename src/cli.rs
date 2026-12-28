@@ -179,7 +179,8 @@ fn run() -> Result<i32> {
                 return Err("timeout must be positive".into());
             }
             let default = PathBuf::from(".branchline").join(format!(
-                "run-{}",
+                "run-{}-{}",
+                std::process::id(),
                 SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
             ));
             let mut runner = Runner::new(&out.unwrap_or(default), s)?;

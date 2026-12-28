@@ -227,17 +227,33 @@ pub struct Scratch(pub PathBuf);
 impl Scratch {
     pub fn new() -> Result<Self> {
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-        let dir = env::temp_dir().join(format!("branchline-{}-{nanos}", std::process::id()));
+        Self::reserve(&env::temp_dir(), nanos)
+    }
+
+    fn reserve(parent: &Path, nanos: u128) -> Result<Self> {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;
             builder.mode(0o700);
         }
-        builder.create(&dir)?;
-        let dir = dir.canonicalize()?;
-        fs::create_dir(dir.join("target"))?;
-        Ok(Self(dir))
+        // Concurrent calls can see the same clock tick. Only an exclusive
+        // successful mkdir establishes ownership, even after PID reuse.
+        for _ in 0..64 {
+            let nonce = NEXT.fetch_add(1, Ordering::Relaxed);
+            let dir = parent.join(format!("branchline-{}-{nanos}-{nonce}", std::process::id()));
+            match builder.create(&dir) {
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                other => other?,
+            }
+            let mut scratch = Self(dir);
+            scratch.0 = scratch.0.canonicalize()?;
+            fs::create_dir(scratch.0.join("target"))?;
+            return Ok(scratch);
+        }
+        Err("unable to reserve an isolated compiler scratch directory".into())
     }
 }
 impl Drop for Scratch {
@@ -868,4 +884,28 @@ pub fn version(command: &str) -> Result<String> {
         return Err(format!("cannot run {command} -Vv").into());
     }
     Ok(String::from_utf8(out.stdout)?.trim().to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Scratch;
+    use std::{collections::BTreeSet, thread};
+
+    #[test]
+    fn scratch_directories_do_not_alias_on_the_same_clock_tick() {
+        let parent = Scratch::new().unwrap();
+        let dirs = thread::scope(|scope| {
+            let work: Vec<_> = (0..16)
+                .map(|_| scope.spawn(|| Scratch::reserve(&parent.0, 42).unwrap()))
+                .collect();
+            work.into_iter()
+                .map(|w| w.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        let unique: BTreeSet<_> = dirs.iter().map(|d| d.0.clone()).collect();
+        assert_eq!(unique.len(), 16);
+        assert!(unique.iter().all(|p| p.join("target").is_dir()));
+        drop(dirs);
+        assert!(unique.iter().all(|p| !p.exists()));
+    }
 }

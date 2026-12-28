@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Adversarial evidence checks. Run from the repository root with the CLI path."""
-from copy import deepcopy
+
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from verify import validate, check_control, require
+from copy import deepcopy
+from pathlib import Path
+
+from verify import check_control, require, validate
 
 HERE = Path(__file__).resolve().parent
 
@@ -15,72 +17,79 @@ def reject(reason, action):
     try:
         action()
     except ValueError as exc:
-        require(reason in str(exc), f'expected {reason!r}, received {exc!r}')
-        print('Rejected', reason)
+        require(reason in str(exc), f"expected {reason!r}, received {exc!r}")
+        print("Rejected", reason)
     else:
-        raise AssertionError(f'accepted invalid evidence: {reason}')
+        raise AssertionError(f"accepted invalid evidence: {reason}")
 
 
 def trial(binary, directory, plan, name, code, *options):
-    folder = directory/name
-    src = directory/(name+'.json')
+    folder = directory / name
+    src = directory / (name + ".json")
     src.write_text(json.dumps(plan))
-    proc = subprocess.run([binary, 'check', src, '--out', folder, *options], capture_output=True)
+    proc = subprocess.run([binary, "check", src, "--out", folder, *options], capture_output=True)
     require(proc.returncode == code, str(proc.stdout + proc.stderr))
     validate(folder, [], False)
-    return folder, json.loads((folder/'report.json').read_text())
+    return folder, json.loads((folder / "report.json").read_text())
 
 
 def mutated(path, data, reason):
-    original = (path/'report.json').read_bytes()
+    original = (path / "report.json").read_bytes()
     try:
-        (path/'report.json').write_text(json.dumps(data))
+        (path / "report.json").write_text(json.dumps(data))
         reject(reason, lambda: validate(path, [], False))
     finally:
-        (path/'report.json').write_bytes(original)
+        (path / "report.json").write_bytes(original)
 
 
 def checks(binary, temp):
-    for rev, ty in [('old','u16'),('new','u8')]:
-        crate = temp/rev
-        (crate/'src').mkdir(parents=True)
-        (crate/'Cargo.toml').write_text('[package]\nname="bl_input"\nversion="1.0.0"\nedition="2021"\n')
-        (crate/'src/lib.rs').write_text('pub fn word()->'+ty+'{ 0 }\n')
-    base = dict(schema=1, package='bl_input', revisions=[dict(id=r,path=r) for r in ('old','new')])
-    body = 'let _: u16=api::word();'
-    plan = dict(base, probes=[dict(id='call',body=body)])
-    path, report = trial(binary,temp,plan,'cause',1,'--attribute')
+    for rev, ty in [("old", "u16"), ("new", "u8")]:
+        crate = temp / rev
+        (crate / "src").mkdir(parents=True)
+        (crate / "Cargo.toml").write_text(
+            '[package]\nname="bl_input"\nversion="1.0.0"\nedition="2021"\n'
+        )
+        (crate / "src/lib.rs").write_text("pub fn word()->" + ty + "{ 0 }\n")
+    base = dict(
+        schema=1, package="bl_input", revisions=[dict(id=r, path=r) for r in ("old", "new")]
+    )
+    body = "let _: u16=api::word();"
+    plan = dict(base, probes=[dict(id="call", body=body)])
+    path, report = trial(binary, temp, plan, "cause", 1, "--attribute")
     validate(path, [], True, edits=True)
     partial = deepcopy(report)
-    w = partial['comparisons'][0]['witnesses'][0]
-    cause = next(c for c in w['causes'] if c['verified'])
-    cause.update(control=w['after'], intervention=w['before'], restored=w['after'])
-    mutated(path, partial, 'invalid intervention sequence')
+    w = partial["comparisons"][0]["witnesses"][0]
+    cause = next(c for c in w["causes"] if c["verified"])
+    cause.update(control=w["after"], intervention=w["before"], restored=w["after"])
+    mutated(path, partial, "invalid intervention sequence")
 
-    _, skipped = trial(binary,temp,plan,'skipped',3,'--audit','--max-direct','0')
-    require(skipped['counts']['unresolved_comparisons']==1,'skipped projection was credited')
+    _, skipped = trial(binary, temp, plan, "skipped", 3, "--audit", "--max-direct", "0")
+    require(skipped["counts"]["unresolved_comparisons"] == 1, "skipped projection was credited")
 
-    consumers=[]
-    for name in ('alpha','beta'):
-        (temp/(name+'.rs')).write_text('pub fn read() { let _ = api::word(); }\n')
-        consumers.append(dict(id=name,source=name+'.rs'))
-    copies, substitute=trial(binary,temp,dict(base,consumers=consumers),'clients',0)
-    worlds=substitute['study']['worlds']
-    worlds[0]['facts'][0]['run']=worlds[1]['facts'][0]['run']
-    mutated(copies,substitute,'evidence for a different client')
+    consumers = []
+    for name in ("alpha", "beta"):
+        (temp / (name + ".rs")).write_text("pub fn read() { let _ = api::word(); }\n")
+        consumers.append(dict(id=name, source=name + ".rs"))
+    copies, substitute = trial(binary, temp, dict(base, consumers=consumers), "clients", 0)
+    worlds = substitute["study"]["worlds"]
+    worlds[0]["facts"][0]["run"] = worlds[1]["facts"][0]["run"]
+    mutated(copies, substitute, "evidence for a different client")
 
     # Fail in the dependency itself with exactly the downstream's former E0308.
-    (temp/'new/src/lib.rs').write_text('pub fn word()->u8 { let _:u16=0u8; 0 }\n')
-    reject('selected dependency did not compile', lambda: validate(path, [], True))
-    hack=json.loads((HERE/'results/linux/bytes-hack-1.json').read_text())
-    workspace=json.loads((HERE/'results/linux/bytes-workspace-1.json').read_text())
-    reject('control identity mismatch',lambda:check_control(hack,'workspace'))
-    reject('unexpected workspace job count',lambda:check_control(dict(workspace,jobs=20),'workspace'))
-    hack['cargo hack --version']='cargo-hack 0.0.1'
-    reject('unexpected cargo-hack version',lambda:check_control(hack,'hack'))
+    (temp / "new/src/lib.rs").write_text("pub fn word()->u8 { let _:u16=0u8; 0 }\n")
+    reject("selected dependency did not compile", lambda: validate(path, [], True))
+    hack = json.loads((HERE / "results/linux/bytes-hack-1.json").read_text())
+    workspace = json.loads((HERE / "results/linux/bytes-workspace-1.json").read_text())
+    reject("control identity mismatch", lambda: check_control(hack, "workspace"))
+    reject(
+        "unexpected workspace job count",
+        lambda: check_control(dict(workspace, jobs=20), "workspace"),
+    )
+    hack["cargo hack --version"] = "cargo-hack 0.0.1"
+    reject("unexpected cargo-hack version", lambda: check_control(hack, "hack"))
 
 
-if __name__ == '__main__':
-    with tempfile.TemporaryDirectory(prefix='branchline-evidence-') as work:
-        checks(Path(sys.argv[1]).resolve(),Path(work))
-    print('All evidence checks passed.')
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="branchline-evidence-") as work:
+        checks(Path(sys.argv[1]).resolve(), Path(work))
+    print("All evidence checks passed.")
