@@ -45,7 +45,9 @@ type Edits = BTreeMap<PathBuf, String>;
 
 enum Kind {
     Declaration,
-    Impl,
+    Impl {
+        receiver: Option<String>,
+    },
     Derived,
     TraitMethod {
         owner: String,
@@ -133,7 +135,14 @@ impl<'ast> Visit<'ast> for Collect<'_> {
                     i.span(),
                     format!("{} for {receiver}", path.to_token_stream()),
                     last.ident.to_string(),
-                    Kind::Impl,
+                    Kind::Impl {
+                        receiver: match i.self_ty.as_ref() {
+                            syn::Type::Path(p) => {
+                                p.path.segments.last().map(|part| part.ident.to_string())
+                            }
+                            _ => None,
+                        },
+                    },
                 );
             }
         } else {
@@ -261,23 +270,54 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         .body
         .split(|c: char| !c.is_alphanumeric() && c != '_')
         .collect();
-    let orig = f
+    let origin = f
         .plan
         .probes
         .iter()
         .find(|p| req.query.is_some_and(|q| p.body == f.queries[q].body))
-        .and_then(|p| p.origin.as_ref())
-        .and_then(|o| o.after.as_deref());
+        .and_then(|p| p.origin.as_ref());
+    let orig = origin.and_then(|o| o.after.as_deref());
+    // A discovery span describes the seed's endpoint, which may be far
+    // from the first affected release. Also match the impl receiver and
+    // trait so a line change does not hide the intervention we should try.
+    let impl_hint = origin.and_then(|o| {
+        let kind = match o.rule.as_str() {
+            "infer-equality" | "infer-parse" => "PartialEq",
+            "infer-order" => "PartialOrd",
+            "infer-from" => "From",
+            "infer-borrow" | "infer-lookup" => "Borrow",
+            "infer-borrow-mut" => "BorrowMut",
+            "infer-extend" => "Extend",
+            "infer-collect" => "FromIterator",
+            "infer-index" => "Index",
+            "infer-as-mut" => "AsMut",
+            "as-ref-inference" => "AsRef",
+            "reference-clone" => "Clone",
+            _ => return None,
+        };
+        Some((kind, o.symbol.rsplit("::").next()?))
+    });
     let mut candidates = vec![];
     for next in &right {
         let same: Vec<_> = left
             .iter()
             .filter(|old| old.key == next.key && old.file == next.file)
             .collect();
-        let explicit = orig.is_some_and(|o| {
-            o.starts_with(&format!("{}:", next.file.display()))
-                && o.ends_with(&format!("-{}", next.last))
-        });
+        let semantic = match (&next.kind, impl_hint) {
+            (
+                Kind::Impl {
+                    receiver: Some(name),
+                },
+                Some((kind, ty)),
+            ) => next.name == kind && name == ty,
+            (Kind::Derived, Some(("Clone", ty))) => next.name == ty,
+            _ => false,
+        };
+        let explicit = semantic
+            || orig.is_some_and(|o| {
+                o.starts_with(&format!("{}:", next.file.display()))
+                    && o.ends_with(&format!("-{}", next.last))
+            });
         let mut named = words.contains(next.name.as_str());
         named |= matches!(next.name.as_str(), "AsRef" | "Clone")
             && words.contains(if next.name == "AsRef" {
@@ -292,7 +332,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             Kind::Derived if same.is_empty() && words.contains("clone") => {
                 candidates.push((!explicit, next, None, format!("remove {}", next.key)));
             }
-            Kind::Impl if same.is_empty() => {
+            Kind::Impl { .. } if same.is_empty() => {
                 candidates.push((!explicit, next, None, format!("remove impl {}", next.key)));
             }
             Kind::TraitMethod {

@@ -103,6 +103,17 @@ def validate_history(folder, plan):
     verification = validate(folder / "check", [], False)
     d = read(folder / "check/report.json")
     history = read(folder / "history.json")
+    if d["counts"]["unknown_builds"] or d["study"]["skipped_audits"]:
+        print("INCOMPLETE", d["counts"], flush=True)
+        print(
+            "UNKNOWN",
+            [
+                (r["revision"], r["role"], r["detail"])
+                for r in d["runs"]
+                if r["status"] == "unknown"
+            ][:16],
+            flush=True,
+        )
     order = [r["id"] for r in plan["revisions"]]
     total = 2 * len(plan["consumers"]) * len(order)
     require(
