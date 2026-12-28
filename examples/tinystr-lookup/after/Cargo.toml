@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "branchline-tinystr-lookup"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "../lib.rs"
+
+[features]
+explicit_types = []
+
+[dependencies]
+tinystr = "=0.8.1"

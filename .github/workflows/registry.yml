@@ -1,0 +1,33 @@
+name: Stock Cargo release reproductions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, studies/lookup-history]
+    paths:
+      - '.github/workflows/registry.yml'
+      - 'evaluation/intervals/registry.py'
+      - 'examples/tinystr-lookup/**'
+      - 'examples/serde-edge/**'
+  pull_request:
+    paths:
+      - 'examples/tinystr-lookup/**'
+      - 'examples/serde-edge/**'
+      - 'evaluation/intervals/registry.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test version-pinned registry clients without Branchline
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo -V
+          python3 evaluation/intervals/registry.py
+          git diff --exit-code -- examples

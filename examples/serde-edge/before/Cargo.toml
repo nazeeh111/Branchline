@@ -1,0 +1,19 @@
+[workspace]
+
+[package]
+name = "branchline-serde-edge"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "../lib.rs"
+
+[features]
+default = ["wire/std"]
+alloc = ["wire/alloc"]
+companion = ["dep:serde_core", "serde_core/std"]
+
+[dependencies]
+wire = { package = "serde_bytes", version = "=0.11.17", default-features = false }
+serde_core = { version = "=1.0.230", default-features = false, optional = true }
