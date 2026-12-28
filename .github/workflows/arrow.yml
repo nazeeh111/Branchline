@@ -11,6 +11,8 @@ on:
       - 'evaluation/replay.py'
       - 'evaluation/verify.py'
       - 'src/cause.rs'
+      - 'src/cause/**'
+      - 'src/evidence.rs'
       - 'src/compiler.rs'
       - 'src/discover.rs'
       - 'src/slice.rs'
@@ -48,6 +50,7 @@ jobs:
           rustup toolchain install nightly-2026-09-01 --profile minimal
           cargo build --locked --bin branchline
           cargo test --locked --test end_to_end new_default_method
+          cargo test --locked --test end_to_end rename_follows
           python3 evaluation/arrow.py --binary target/debug/branchline --out work/investigate --investigate
           cat work/investigate/discovery/check/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve results, ordinary Cargo projects and dependency snapshots

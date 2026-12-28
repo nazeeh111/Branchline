@@ -67,6 +67,16 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
                         "  - Verified by intervention at {} lines {}–{} ({})",
                         cause.file, cause.first, cause.last, cause.edit
                     )?;
+                    if let Some(rename) = &cause.rename {
+                        for site in &rename.calls {
+                            writeln!(
+                                &mut out,
+                                "    - Updated internal call in {} at line {}",
+                                site.file.display(),
+                                site.line
+                            )?;
+                        }
+                    }
                 }
             }
         }

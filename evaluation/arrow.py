@@ -208,7 +208,9 @@ def explanation(witness, scope, extension):
     )
     (edit,) = [c for c in witness["causes"] if c["verified"]]
     require(
-        edit["edit"] == "remove default method Datelike::quarter"
+        edit["edit"] == "rename default method Datelike::quarter"
+        and [(s["file"], s["line"]) for s in edit["rename"]["calls"]]
+        == [("src/format/formatting.rs", 188), ("src/format/parsed.rs", 723)]
         and edit["scope"] == scope
         and edit["file"] == "src/traits.rs",
         "unexpected cause or scope",
@@ -239,10 +241,7 @@ def discover(binary, folder, toolchain):
     report = json.loads((out / "report.json").read_text())
     print((out / "summary.md").read_text()[:3000], flush=True)
     (w,) = [
-        w
-        for row in report["comparisons"]
-        if row["client"] == probe["id"]
-        for w in row["witnesses"]
+        w for row in report["comparisons"] if row["client"] == probe["id"] for w in row["witnesses"]
     ]
     verified = validate(out, [], True, edits=True)
     return dict(

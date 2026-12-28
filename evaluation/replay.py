@@ -131,7 +131,9 @@ def resolve(cargo, folder, expected, flags, target, name, api_path, client_path)
     return library(root), library(client), library(api)
 
 
-def check(folder, run, target, name, diagnostic, target_dir, api_path, client_path):
+def check(
+    folder, run, target, name, diagnostic, target_dir, api_path, client_path, *, missing=None
+):
     target_dir.mkdir()
     env = dict(
         os.environ,
@@ -177,6 +179,28 @@ def check(folder, run, target, name, diagnostic, target_dir, api_path, client_pa
         [m["success"] for m in messages if m["reason"] == "build-finished"] == [passing],
         "missing build completion or unexpected verdict",
     )
+    if missing is not None:
+        require(not passing, "deletion unexpectedly passed")
+        sites = set()
+        for item in messages:
+            if item["reason"] != "compiler-message" or library_key(item) != api:
+                continue
+            msg = item["message"]
+            if msg["level"] != "error":
+                continue
+            require(
+                (msg.get("code") or {}).get("code") == "E0599"
+                and msg["message"].startswith(f"no method named `{missing}`"),
+                "unexpected cause of upstream failure",
+            )
+            for span in msg["spans"]:
+                if span["is_primary"]:
+                    path = Path(span["file_name"])
+                    if path.is_absolute():
+                        path = path.relative_to(api_path)
+                    sites.add((path, span["byte_start"], span["byte_end"]))
+        require(sites, "no missing method diagnostics from the candidate")
+        return sites
     artifacts = [m for m in messages if m["reason"] == "compiler-artifact"]
     api_features = {tuple(sorted(m["features"])) for m in artifacts if library_key(m) == api}
     require(
@@ -254,18 +278,48 @@ def byte_range(data, location):
     return a, b
 
 
+def source_file(name):
+    file = Path(name)
+    require(
+        file.parts and file.parts[0] == "src" and ".." not in file.parts and file.suffix == ".rs",
+        "unexpected intervention path",
+    )
+    return file
+
+
+def rename_source(candidate, cause, file, a, b):
+    """Rebuild the coordinated identifier edits, with offsets in the original tree."""
+    rename = cause["rename"]
+    original = {file: (candidate / file).read_bytes()}
+    method = rename["method"].encode()
+    new_name = rename["replacement"].encode()
+    ranges = {file: [(a, b)]}
+    for call in rename["calls"]:
+        path = source_file(call["file"])
+        if path not in original:
+            original[path] = (candidate / path).read_bytes()
+        data = original[path]
+        start, end = byte_range(data, call["range"])
+        require(data[:start].count(b"\n") + 1 == call["line"], "incorrect call line")
+        ranges.setdefault(path, []).append((start, end))
+    edited = original.copy()
+    for path, offsets in ranges.items():
+        limit = len(original[path])
+        for start, end in sorted(offsets, reverse=True):
+            require(end <= limit and original[path][start:end] == method, "invalid rename site")
+            edited[path] = edited[path][:start] + new_name + edited[path][end:]
+            limit = start
+    return original, edited
+
+
 def intervene(root, w, cause, report):
-    """Reconstruct the specified single edit using only bytes from the two checkouts."""
+    """Reconstruct a specific intervention in a fresh disposable checkout."""
     require(report.get("evidence_version") == 2, "this archive predates replayable edit ranges")
     name = report["family"]["plan"]["package"]
     witness = witness_dir(root, w["path"])
     original, _ = paths(witness / "before", name)
     candidate, client = paths(witness / "after", name)
-    file = Path(cause["file"])
-    require(
-        file.parts[0] == "src" and ".." not in file.parts and file.suffix == ".rs",
-        "unexpected intervention path",
-    )
+    file = source_file(cause["file"])
     source = (candidate / file).read_bytes()
     a, b = byte_range(source, cause["candidate_range"])
     require(
@@ -273,13 +327,17 @@ def intervene(root, w, cause, report):
         == (cause["first"], cause["last"]),
         "source range and attribution lines differ",
     )
-    replacement = b""
-    if cause["baseline_range"] is not None:
-        baseline = (original / file).read_bytes()
-        left, right = byte_range(baseline, cause["baseline_range"])
-        replacement = baseline[left:right]
-    edited = source[:a] + replacement + source[b:]
-    require(edited != source, "no change to apply")
+    if cause.get("rename"):
+        clean, edited = rename_source(candidate, cause, file, a, b)
+    else:
+        replacement = b""
+        if cause["baseline_range"] is not None:
+            baseline = (original / file).read_bytes()
+            left, right = byte_range(baseline, cause["baseline_range"])
+            replacement = baseline[left:right]
+        clean = {file: source}
+        edited = {file: source[:a] + replacement + source[b:]}
+    require(edited != clean, "no change to apply")
     with tempfile.TemporaryDirectory(prefix="branchline-edit-") as tmp:
         temp = Path(tmp).resolve()
         copy = temp / "candidate"
@@ -308,14 +366,42 @@ def intervene(root, w, cause, report):
             require(text.count(old) == 1, "ambiguous path in witness manifest")
             text = text.replace(old, "path = " + json.dumps(str(current), ensure_ascii=False))
         (harness / "Cargo.toml").write_text(text)
+        if rename := cause.get("rename"):
+            # Reproduce the blocked deletion before trusting the claimed list of callers.
+            (deletion,) = [c for c in w["causes"] if c["intervention"] == rename["removed_run"]]
+            left, right = byte_range(source, deletion["candidate_range"])
+            (copy / file).write_bytes(source[:left] + source[right:])
+            after = report["runs"][w["after"]]
+            sites = check(
+                harness,
+                after,
+                after["target"],
+                name,
+                w["diagnostic"],
+                temp / "deletion",
+                copy,
+                client,
+                missing=rename["method"],
+            )
+            wanted = set()
+            for call in rename["calls"]:
+                path = source_file(call["file"])
+                start, end = byte_range(clean[path], call["range"])
+                offset = right - left if path == file and start >= right else 0
+                wanted.add((path, start - offset, end - offset))
+            require(sites == wanted, "rename sites differ from compiler errors")
+            (copy / file).write_bytes(source)
         for step, prior, wanted in [
-            ("control", source, source),
-            ("intervention", source, edited),
-            ("restored", edited, source),
+            ("control", clean, clean),
+            ("intervention", clean, edited),
+            ("restored", edited, clean),
         ]:
-            require((copy / file).read_bytes() == prior, "source drift during intervention")
-            if prior != wanted:
-                (copy / file).write_bytes(wanted)
+            for path, content in wanted.items():
+                require(
+                    (copy / path).read_bytes() == prior[path], "source drift during intervention"
+                )
+                if prior[path] != content:
+                    (copy / path).write_bytes(content)
             expected = report["runs"][cause[step]]
             check(
                 harness,
@@ -327,4 +413,5 @@ def intervene(root, w, cause, report):
                 copy,
                 client,
             )
-            require((copy / file).read_bytes() == wanted, "unexpected source mutation")
+            for path, content in wanted.items():
+                require((copy / path).read_bytes() == content, "unexpected source mutation")

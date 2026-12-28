@@ -97,6 +97,28 @@ def checks(binary, temp):
     w_after = witness["slice"]["after"]
     data["runs"][w_after]["diagnostics"][0]["trait_candidates"] = ["List", "Other"]
     mutated(amb, data, "slice changed the diagnostic")
+    # Only compiler-identified uses may move with a default method. A second,
+    # unrelated type calls a method with exactly the same spelling.
+    calls = (
+        "pub trait List { fn show(&self) {} }\n"
+        "pub fn list<T:List>(t:T){ t.show(); }\n"
+        "struct Other; impl Other { fn show(&self) {} }\n"
+        "pub fn other(){ Other.show(); }\n"
+    )
+    (temp / "new/src/lib.rs").write_text(calls)
+    group, report = trial(binary, temp, inputs, "rename", 1, "--attribute")
+    validate(group, [], True, edits=True)
+    witness = report["comparisons"][0]["witnesses"][0]
+    (rename,) = [c["rename"] for c in witness["causes"] if c["verified"]]
+    (site,) = rename["calls"]
+    require(site["line"] == 2, "wrong use of show")
+    extra = calls.index("Other.show") + len("Other.")
+    site.update(line=4, range=dict(start=extra, end=extra + 4))
+    (group / "report.json").write_text(json.dumps(report))
+    reject(
+        "rename sites differ from compiler errors", lambda: validate(group, [], True, edits=True)
+    )
+
     (temp / "old/src/lib.rs").write_text("pub fn word()->u16{ 0 }\n")
 
     # Fail in the dependency itself with exactly the downstream's former E0308.

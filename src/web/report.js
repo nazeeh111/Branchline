@@ -97,6 +97,7 @@
       if (cause.verified) {
         const scope=cause.scope==='project'?'on the full project':cause.scope==='witness'?'on the witness':'';
         item.append(el('p','Verified '+(scope?scope+' ':'')+'by changing '+cause.file+' lines '+cause.first+'–'+cause.last+' ('+cause.edit+')'));
+        if(cause.rename) item.append(el('p','Internal calls updated in '+cause.rename.calls.map(site=>site.file+' line '+site.line).join(', ')+'.'));
       }
     }
     const caption='Replay from the report directory with '+(w.features.length?'features '+w.features.join(', '):'no local features');

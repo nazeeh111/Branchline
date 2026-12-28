@@ -688,6 +688,72 @@ impl Runner {
             lanes: BTreeMap::new(),
         })
     }
+    /// Only the controlled dependency's own errors can propose follow-up
+    /// edits. These observations never count as downstream failures.
+    pub(crate) fn missing_calls(
+        &self,
+        id: usize,
+        dep: &Path,
+        method: &str,
+    ) -> Result<Vec<(PathBuf, usize, usize)>> {
+        let run = &self.runs[id];
+        if run.role != "intervention" || run.status != Status::Unknown {
+            return Ok(vec![]);
+        }
+        let stdout = fs::read_to_string(self.scratch.0.join(format!("unit{id}/stdout")))?;
+        let prefix = format!("no method named `{method}`");
+        let mut calls = vec![];
+        for line in stdout.lines() {
+            let Ok(event) = serde_json::from_str::<serde_json::Value>(line) else {
+                continue;
+            };
+            if event["reason"] != "compiler-message"
+                || !library(&event)
+                || !same_manifest(&event, dep)
+            {
+                continue;
+            }
+            let m = &event["message"];
+            if m["level"] != "error" {
+                continue;
+            }
+            if m["code"]["code"] != "E0599"
+                || !m["message"]
+                    .as_str()
+                    .is_some_and(|msg| msg.starts_with(&prefix))
+            {
+                return Ok(vec![]);
+            }
+            for span in m["spans"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|s| s["is_primary"] == true)
+            {
+                let path = Path::new(span["file_name"].as_str().ok_or("missing error filename")?);
+                let file = if path.is_absolute() {
+                    path.strip_prefix(dep)?
+                } else {
+                    path
+                };
+                calls.push((
+                    file.to_path_buf(),
+                    span["byte_start"]
+                        .as_u64()
+                        .ok_or("missing byte offset")?
+                        .try_into()?,
+                    span["byte_end"]
+                        .as_u64()
+                        .ok_or("missing end offset")?
+                        .try_into()?,
+                ));
+            }
+        }
+        calls.sort();
+        calls.dedup();
+        Ok(calls)
+    }
+
     pub fn cargo_checks(&self) -> usize {
         self.runs
             .iter()

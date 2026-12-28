@@ -1,5 +1,6 @@
-//! Intervene on a single syntax node in an expendable copy. A mere diff or
-//! diagnostic span is never by itself evidence of necessity.
+//! Test proposed syntax changes in a disposable copy, including a controlled
+//! rename when the dependency itself already calls a new default method.
+mod rename;
 use crate::{
     compiler::{Build, Diagnostic, Runner, Scratch, Status},
     model::Family,
@@ -24,8 +25,7 @@ pub struct Cause {
     pub first: usize,
     pub last: usize,
     pub edit: String,
-    /// Half-open UTF-8 byte ranges in the original files. A missing
-    /// baseline range means that the selected candidate node was removed.
+    /// Half-open UTF-8 byte ranges in the original files.
     pub candidate_range: Range<usize>,
     pub baseline_range: Option<Range<usize>>,
     pub scope: &'static str,
@@ -33,12 +33,20 @@ pub struct Cause {
     pub intervention: Option<usize>,
     pub restored: Option<usize>,
     pub verified: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rename: Option<rename::Rename>,
 }
+
+type Edits = BTreeMap<PathBuf, String>;
 
 enum Kind {
     Declaration,
     Impl,
-    TraitMethod { owner: String, provided: bool },
+    TraitMethod {
+        owner: String,
+        provided: bool,
+        token: proc_macro2::Span,
+    },
 }
 
 struct Entry {
@@ -97,6 +105,7 @@ impl<'ast> Visit<'ast> for Collect<'_> {
                     Kind::TraitMethod {
                         owner: i.ident.to_string(),
                         provided: m.default.is_some(),
+                        token: m.sig.ident.span(),
                     },
                 );
             }
@@ -272,6 +281,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             Kind::TraitMethod {
                 owner,
                 provided: true,
+                ..
             } if same.is_empty()
                 && req.expected.code == "E0034"
                 && req.expected.trait_candidates.contains(owner)
@@ -308,14 +318,14 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             req.revision,
             req.target,
             req.mask,
-            req.query.into_iter().collect(),
+            runner.runs[req.after].items.clone(),
             role,
         );
         b.client = Some(req.client);
         b.project = f.clients[req.client].project.as_ref();
         // In project mode the slice only helps find candidate edits. Test
         // each edit with the original client and its dependency choices.
-        if b.project.is_none() {
+        if b.project.is_none() && req.query.is_some() {
             b.replacement = Some(req.body);
         }
         b.package = Some(&dir);
@@ -332,23 +342,49 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
                 .iter()
                 .any(|d| req.expected.matches(d))
     };
+    let attempt = |runner: &mut Runner, mut cause: Cause, changes: Edits| -> Result<Cause> {
+        for (path, text) in &changes {
+            if fs::read_to_string(dir.join(path))? != new[path] {
+                return Err("candidate copy changed during attribution".into());
+            }
+            syn::parse_file(text)?;
+        }
+        cause.control = check(runner, "control")?;
+        if matches(runner, cause.control) {
+            for (path, text) in &changes {
+                if fs::read_to_string(dir.join(path))? != new[path] {
+                    return Err("control changed its own source".into());
+                }
+                fs::write(dir.join(path), text)?;
+            }
+            let intervention = check(runner, "intervention")?;
+            cause.intervention = Some(intervention);
+            for (path, text) in &changes {
+                if fs::read_to_string(dir.join(path))? != *text {
+                    return Err("modified copy changed during check".into());
+                }
+                fs::write(dir.join(path), &new[path])?;
+            }
+            let restored = check(runner, "restored")?;
+            cause.restored = Some(restored);
+            cause.verified = runner.runs[intervention].status == Status::Pass
+                && runner.runs[intervention].resolved == runner.runs[req.after].resolved
+                && runner.runs[intervention].dependency_edge
+                    == runner.runs[req.after].dependency_edge
+                && matches(runner, restored);
+        }
+        Ok(cause)
+    };
     for (_, entry, replacement, edit) in candidates.into_iter().take(4) {
         if runner.left() < 3 {
             break;
         }
-        let file = dir.join(&entry.file);
-        let source = &new[&entry.file];
-        if fs::read_to_string(&file)? != *source {
-            return Err("candidate copy changed during attribution".into());
-        }
-        let mut edited = source.clone();
+        let mut edited = new[&entry.file].clone();
         edited.replace_range(
             entry.range.clone(),
             replacement.map_or("", |original| original.text.as_str()),
         );
-        syn::parse_file(&edited)?;
-        let control = check(runner, "control")?;
-        let mut cause = Cause {
+        let proposal = Cause {
             file: entry.file.to_string_lossy().into_owned(),
             first: entry.first,
             last: entry.last,
@@ -360,30 +396,27 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             } else {
                 "witness"
             },
-            control,
+            control: 0,
             intervention: None,
             restored: None,
             verified: false,
+            rename: None,
         };
-        if matches(runner, control) {
-            fs::write(&file, &edited)?;
-            let intervention = check(runner, "intervention")?;
-            cause.intervention = Some(intervention);
-            if fs::read_to_string(&file)? != edited {
-                return Err("modified copy changed during check".into());
-            }
-            fs::write(&file, source)?;
-            let restored = check(runner, "restored")?;
-            cause.restored = Some(restored);
-            cause.verified = runner.runs[intervention].status == Status::Pass
-                && runner.runs[intervention].resolved == runner.runs[req.after].resolved
-                && runner.runs[intervention].dependency_edge
-                    == runner.runs[req.after].dependency_edge
-                && matches(runner, restored);
-        }
-        let done = cause.verified;
+        let cause = attempt(
+            runner,
+            proposal,
+            Edits::from([(entry.file.clone(), edited)]),
+        )?;
+        let follow = if !cause.verified && runner.left() >= 3 {
+            rename::propose(runner, &dir, &new, entry, &cause)?
+        } else {
+            None
+        };
         causes.push(cause);
-        if done {
+        if let Some((why, patches)) = follow {
+            causes.push(attempt(runner, why, patches)?);
+        }
+        if causes.last().is_some_and(|c| c.verified) {
             break;
         }
     }

@@ -584,3 +584,33 @@ fn new_default_method_reduces_only_the_two_reported_traits() {
         source
     );
 }
+
+#[test]
+fn rename_follows_only_unresolved_internal_calls_in_the_dependency() {
+    let f = Fixture::new();
+    fs::write(f.path("old/src/lib.rs"), "pub trait Calendar {}\n").unwrap();
+    let source = "pub trait Calendar { fn month(&self) -> u32 {1} }\npub fn m<T:Calendar>(v:T)->u32 {v.month()}\nmod uses;\n";
+    let uses = "use super::Calendar;\npub fn read<T:Calendar>(v:T){let _=v.month();}\nstruct Clock; impl Clock {fn month(&self){}}\nfn unrelated(c:Clock) {c.month();}\n";
+    fs::write(f.path("new/src/lib.rs"), source).unwrap();
+    fs::write(f.path("new/src/uses.rs"), uses).unwrap();
+    let plan = f.plan(json!({"probes":[{"id":"default","body":"trait Ext {fn month(&self);}\nfn call<T:api::Calendar+Ext>(v:T) { v.month(); }"}]}));
+    let result = f.run(&plan, "out", 1, &["--attribute"]);
+    let w = &result["comparisons"][0]["witnesses"][0];
+    let causes = w["causes"].as_array().unwrap();
+    assert_eq!(causes.len(), 2, "{w} {}", result["runs"]);
+    assert_eq!(causes[0]["verified"], false);
+    assert_eq!(causes[1]["verified"], true, "{w}");
+    assert_eq!(causes[1]["edit"], "rename default method Calendar::month");
+    assert_eq!(
+        causes[1]["rename"]["removed_run"],
+        causes[0]["intervention"]
+    );
+    let calls = causes[1]["rename"]["calls"].as_array().unwrap();
+    assert_eq!(calls.len(), 2);
+    assert!(calls.iter().all(|c| c["line"] == 2));
+    assert_eq!(
+        fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
+        source
+    );
+    assert_eq!(fs::read_to_string(f.path("new/src/uses.rs")).unwrap(), uses);
+}

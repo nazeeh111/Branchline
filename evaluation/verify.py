@@ -579,11 +579,18 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                         )
                         require(
                             (cause["baseline_range"] is None)
-                            == cause["edit"].startswith(("remove impl ", "remove default method ")),
+                            == cause["edit"].startswith(
+                                ("remove impl ", "remove default method ", "rename default method ")
+                            ),
                             "intervention description differs from source operation",
                         )
-                        if cause["edit"].startswith("remove default method "):
-                            name = cause["edit"].removeprefix("remove default method ")
+                        renaming = cause["edit"].startswith("rename default method ")
+                        require(
+                            renaming == bool(cause.get("rename")),
+                            "missing or spuriously added rename",
+                        )
+                        if renaming or cause["edit"].startswith("remove default method "):
+                            name = cause["edit"].split(" default method ", 1)[1]
                             trait, _, method = name.partition("::")
                             diag = w["diagnostic"]
                             require(
@@ -593,6 +600,39 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                                 and f"`{method}`" in diag["label"],
                                 "edit did not match a candidate trait method",
                             )
+                            if renaming:
+                                rename = cause["rename"]
+                                removed = rename["removed_run"]
+                                source = [c for c in w["causes"] if c["intervention"] == removed]
+                                require(
+                                    len(source) == 1
+                                    and not source[0]["verified"]
+                                    and source[0]["file"] == cause["file"]
+                                    and source[0]["edit"] == "remove default method " + name
+                                    and source[0]["scope"] == scope
+                                    and source[0]["candidate_range"]["start"]
+                                    <= cause["candidate_range"]["start"]
+                                    < cause["candidate_range"]["end"]
+                                    <= source[0]["candidate_range"]["end"]
+                                    and w["after"] < removed < cause["control"]
+                                    and runs[removed]["role"] == "intervention"
+                                    and runs[removed]["status"] == "unknown"
+                                    and all(
+                                        runs[removed][k] == b[k]
+                                        for k in (
+                                            "revision",
+                                            "target",
+                                            "items",
+                                            "local",
+                                            "requested",
+                                            "client",
+                                        )
+                                    )
+                                    and rename["method"] == method
+                                    and rename["replacement"] == "__branchline_renamed_" + method
+                                    and 1 <= len(rename["calls"]) <= 16,
+                                    "unjustified rename",
+                                )
                     require(
                         [r["status"] for r in experiment] == ["fail", "pass", "fail"]
                         and all(

@@ -237,9 +237,20 @@ fn replay(
         (&diagnostic, before, after),
     )?;
     let reduced = slice.as_ref().map(crate::slice::Slice::body);
+    // A direct check can still identify the originating function. Its text
+    // helps find edits, but interventions must rebuild every active item.
+    let input = &f.clients[spec.client];
+    let direct = diagnostic
+        .query
+        .filter(|id| {
+            input.source.is_none()
+                && input.project.is_none()
+                && runner.runs[after].items.contains(id)
+        })
+        .map(|id| f.queries[id].body.as_str());
     if let (true, Some(source)) = (
         runner.settings.attribute,
-        body.as_deref().or(reduced.as_deref()),
+        body.as_deref().or(reduced.as_deref()).or(direct),
     ) {
         let request = crate::cause::Request {
             client: spec.client,
