@@ -717,6 +717,15 @@ impl Runner {
             if m["level"] != "error" {
                 continue;
             }
+            // Older rustc emits a final, uncoded error summarizing the failures.
+            if m["code"].is_null()
+                && m["spans"].as_array().is_some_and(Vec::is_empty)
+                && m["message"]
+                    .as_str()
+                    .is_some_and(|text| text.starts_with("aborting due to "))
+            {
+                continue;
+            }
             if m["code"]["code"] != "E0599"
                 || !m["message"]
                     .as_str()

@@ -188,6 +188,12 @@ def check(
             msg = item["message"]
             if msg["level"] != "error":
                 continue
+            if (
+                not msg.get("code")
+                and not msg["spans"]
+                and msg["message"].startswith("aborting due to ")
+            ):
+                continue
             require(
                 (msg.get("code") or {}).get("code") == "E0599"
                 and msg["message"].startswith(f"no method named `{missing}`"),
