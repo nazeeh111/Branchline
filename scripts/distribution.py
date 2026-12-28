@@ -127,12 +127,13 @@ def evidence(kind, path, commit=None):
         # Mirror the original nesting. Relative plan and report references
         # resolve under one disposable tree even on a machine without Rust.
         base = Path(tmp).resolve() / "evaluation"
-        tree = base / "results" / "scale-ci"
+        tree = base.parent / "work/wide" if kind == "wide" else base / "results/scale-ci"
         extract(path, tree)
         stamp = tree / ("arrow/commit.txt" if kind == "arrow" else "commit.txt")
         sha = source_commit(stamp, manifest["commit"])
         if kind == "sweep":
             shutil.copytree(ROOT / "evaluation/plans", base / "plans")
+            shutil.copyfile(ROOT / "evaluation/scaling.json", base / "scaling.json")
             with patch.object(sweep, "HERE", base):
                 sweep.process(tree, None, False)
             info = read(tree / "summary.json")
