@@ -54,7 +54,13 @@ def algebra():
     names = ["f" + str(i) for i in range(48)]
     wide = Sets(names)
     sparse = wide.formula("(f0 && f47) || (f8 && !f47)")
-    require(wide.stats(sparse) == (1 << 46, 1 << 8), "high-bit count or minimum differs")
+    # For each value of the top bit, one of the two lower bits is required.
+    # Enumerate those three bits independently and account for 45 free choices.
+    truth = [m for m in range(8) if (m & 1 and m & 4) or (m & 2 and not m & 4)]
+    require(
+        len(truth) == 4 and wide.stats(sparse) == (len(truth) << 45, 1 << 8),
+        "high-bit count or minimum differs",
+    )
     any_on = wide.formula(" || ".join(names))
     require(wide.stats(any_on) == ((1 << 48) - 1, 1), "incorrect skipped dimensions")
     require(wide.stats(wide.complement(any_on)) == (1, 0), "incorrect all-off case")
