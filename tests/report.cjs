@@ -104,9 +104,9 @@ async function test() {
       assert.equal(await page.locator('#callers button').count(),3);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll(
-        'header, main, section, .title, .head, .body, #neighbors, #users, #focus, #result'
+        'header, main, section, .title, .head, .body, #neighbors, #users, .node-rail, #focus, #result'
       )).filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className));
-      assert.deepEqual(overflow,[]);
+      assert.deepEqual(overflow,[], "Offending elements at "+width+"px "+JSON.stringify(overflow));
       await page.screenshot({path:path.join(artifacts,'queries-'+width+'.png'),fullPage:true});
       await page.locator('#parent button').click();
       assert.match(await label('sub'),/^Run 0 /);
