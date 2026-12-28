@@ -1,0 +1,48 @@
+name: Wide configuration certificates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'studies/**']
+    paths:
+      - '.github/workflows/wide.yml'
+      - 'evaluation/family_sets.py'
+      - 'evaluation/certificate.py'
+      - 'evaluation/test_certificate.py'
+      - 'evaluation/plans/arrayvec-wide.json'
+      - 'evaluation/wide.py'
+      - 'src/guard.rs'
+      - 'src/engine.rs'
+permissions:
+  contents: read
+jobs:
+  wide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare the algebra against exhaustive controls
+        run: |
+          python3 evaluation/test_certificate.py
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+          python3 evaluation/fetch.py arrayvec
+      - name: Check the complete report and three incomplete cases, then run a fixed Cargo sample
+        run: |
+          python3 evaluation/wide.py work/wide --binary target/debug/branchline --sample
+          git rev-parse HEAD > work/wide/commit.txt
+          python3 evaluation/wide.py work/wide
+          cat work/wide/complete/summary.md >> "$GITHUB_STEP_SUMMARY"
+          jq '.control' work/wide/summary.json
+      - name: Save raw evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wide-certificates
+          path: work/wide
+          if-no-files-found: warn
+          retention-days: 30

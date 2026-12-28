@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "package": "arrayvec",
+  "revisions": [
+    {
+      "id": "v0.7.4",
+      "path": "../corpus/arrayvec-0.7.4"
+    },
+    {
+      "id": "v0.7.6",
+      "path": "../corpus/arrayvec-0.7.6"
+    }
+  ],
+  "features": [
+    "std",
+    "text",
+    "vector-size",
+    "vector-empty",
+    "vector-full",
+    "vector-free",
+    "vector-push",
+    "vector-checked-push",
+    "vector-truncate",
+    "vector-clear",
+    "vector-insert",
+    "vector-checked-insert",
+    "vector-pop",
+    "vector-swap-remove",
+    "vector-swap-pop",
+    "vector-remove",
+    "vector-pop-at",
+    "vector-filter",
+    "vector-extend",
+    "vector-drain",
+    "vector-array",
+    "vector-take",
+    "vector-slice",
+    "vector-mut",
+    "vector-pointer",
+    "vector-mut-pointer",
+    "vector-iter",
+    "vector-copy",
+    "vector-compare",
+    "vector-consume",
+    "vector-capacity",
+    "text-length",
+    "text-empty",
+    "text-limit",
+    "text-full",
+    "text-free",
+    "text-append",
+    "text-checked-char",
+    "text-append-str",
+    "text-checked-str",
+    "text-pop",
+    "text-truncate",
+    "text-remove",
+    "text-clear",
+    "text-view",
+    "text-edit",
+    "text-display",
+    "text-bytes"
+  ],
+  "default_features": false,
+  "forward": {
+    "std": "std"
+  },
+  "probes": [
+    {
+      "id": "header",
+      "body": "let _ = api::ArrayString::<4>::from_byte_string(b\"note\");"
+    },
+    {
+      "id": "text",
+      "when": "text",
+      "body": "let _ = api::ArrayString::<16>::new().as_ref().len();"
+    },
+    {
+      "id": "vector-size",
+      "when": "vector-size",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.len();"
+    },
+    {
+      "id": "vector-empty",
+      "when": "vector-empty",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_empty();"
+    },
+    {
+      "id": "vector-full",
+      "when": "vector-full",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.is_full();"
+    },
+    {
+      "id": "vector-free",
+      "when": "vector-free",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remaining_capacity();"
+    },
+    {
+      "id": "vector-push",
+      "when": "vector-push",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.push(9);"
+    },
+    {
+      "id": "vector-checked-push",
+      "when": "vector-checked-push",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_push(8);"
+    },
+    {
+      "id": "vector-truncate",
+      "when": "vector-truncate",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.truncate(2);"
+    },
+    {
+      "id": "vector-clear",
+      "when": "vector-clear",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.clear();"
+    },
+    {
+      "id": "vector-insert",
+      "when": "vector-insert",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.insert(0, 9);"
+    },
+    {
+      "id": "vector-checked-insert",
+      "when": "vector-checked-insert",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_insert(1, 4);"
+    },
+    {
+      "id": "vector-pop",
+      "when": "vector-pop",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop();"
+    },
+    {
+      "id": "vector-swap-remove",
+      "when": "vector-swap-remove",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_remove(1);"
+    },
+    {
+      "id": "vector-swap-pop",
+      "when": "vector-swap-pop",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.swap_pop(0);"
+    },
+    {
+      "id": "vector-remove",
+      "when": "vector-remove",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.remove(0);"
+    },
+    {
+      "id": "vector-pop-at",
+      "when": "vector-pop-at",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.pop_at(1);"
+    },
+    {
+      "id": "vector-filter",
+      "when": "vector-filter",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); v.retain(|n| *n > 1);"
+    },
+    {
+      "id": "vector-extend",
+      "when": "vector-extend",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.try_extend_from_slice(&[8, 9]);"
+    },
+    {
+      "id": "vector-drain",
+      "when": "vector-drain",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.drain(1..);"
+    },
+    {
+      "id": "vector-array",
+      "when": "vector-array",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.into_inner();"
+    },
+    {
+      "id": "vector-take",
+      "when": "vector-take",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.take();"
+    },
+    {
+      "id": "vector-slice",
+      "when": "vector-slice",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &[u8] = v.as_slice();"
+    },
+    {
+      "id": "vector-mut",
+      "when": "vector-mut",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: &mut [u8] = v.as_mut_slice();"
+    },
+    {
+      "id": "vector-pointer",
+      "when": "vector-pointer",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *const u8 = v.as_ptr();"
+    },
+    {
+      "id": "vector-mut-pointer",
+      "when": "vector-mut-pointer",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: *mut u8 = v.as_mut_ptr();"
+    },
+    {
+      "id": "vector-iter",
+      "when": "vector-iter",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: u16 = v.iter().copied().map(u16::from).sum();"
+    },
+    {
+      "id": "vector-copy",
+      "when": "vector-copy",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: api::ArrayVec<u8, 8> = v.clone();"
+    },
+    {
+      "id": "vector-compare",
+      "when": "vector-compare",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v == v.clone();"
+    },
+    {
+      "id": "vector-consume",
+      "when": "vector-consume",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _: Vec<_> = v.into_iter().collect();"
+    },
+    {
+      "id": "vector-capacity",
+      "when": "vector-capacity",
+      "body": "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(2); v.push(3); let _ = v.capacity();"
+    },
+    {
+      "id": "text-length",
+      "when": "text-length",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.len();"
+    },
+    {
+      "id": "text-empty",
+      "when": "text-empty",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_empty();"
+    },
+    {
+      "id": "text-limit",
+      "when": "text-limit",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.capacity();"
+    },
+    {
+      "id": "text-full",
+      "when": "text-full",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.is_full();"
+    },
+    {
+      "id": "text-free",
+      "when": "text-free",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remaining_capacity();"
+    },
+    {
+      "id": "text-append",
+      "when": "text-append",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push('x');"
+    },
+    {
+      "id": "text-checked-char",
+      "when": "text-checked-char",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push('!');"
+    },
+    {
+      "id": "text-append-str",
+      "when": "text-append-str",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.push_str(\"ok\");"
+    },
+    {
+      "id": "text-checked-str",
+      "when": "text-checked-str",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.try_push_str(\"ok\");"
+    },
+    {
+      "id": "text-pop",
+      "when": "text-pop",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.pop();"
+    },
+    {
+      "id": "text-truncate",
+      "when": "text-truncate",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.truncate(2);"
+    },
+    {
+      "id": "text-remove",
+      "when": "text-remove",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.remove(1);"
+    },
+    {
+      "id": "text-clear",
+      "when": "text-clear",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.clear();"
+    },
+    {
+      "id": "text-view",
+      "when": "text-view",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _: &str = s.as_str();"
+    },
+    {
+      "id": "text-edit",
+      "when": "text-edit",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); s.as_mut_str().make_ascii_uppercase();"
+    },
+    {
+      "id": "text-display",
+      "when": "text-display",
+      "body": "let mut s = api::ArrayString::<16>::from(\"note\").unwrap(); use std::fmt::Write; let _ = s.write_str(\"log\");"
+    },
+    {
+      "id": "text-bytes",
+      "when": "text-bytes",
+      "body": "let s = api::ArrayString::<16>::from(\"note\").unwrap(); let _ = s.as_bytes();"
+    }
+  ]
+}
