@@ -78,7 +78,16 @@ def prepare(root, version, out):
         stdout=subprocess.DEVNULL,
     )
     for api, manifest in zip(CHRONO, [old, new], strict=True):
-        shutil.copyfile(manifest.with_name("Cargo.lock"), out / (api + ".lock"))
+        dest = out / (api + ".lock")
+        shutil.copyfile(manifest.with_name("Cargo.lock"), dest)
+        if not (STUDY / "locks" / version / dest.name).exists():
+            # Print the public Cargo resolution when bootstrapping a new case.
+            # Every registry package is named with its upstream checksum.
+            print(f"::group::Registry resolution for Arrow {version} and Chrono {api}")
+            print("LOCK_DIGEST", version, api, hashlib.sha256(dest.read_bytes()).hexdigest())
+            for line in dest.read_text().splitlines():
+                print("LOCK_LINE", json.dumps(line))
+            print("::endgroup::")
     home = root / "offline"
     home.mkdir()
     (home / "config.toml").write_text(
