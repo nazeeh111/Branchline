@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0001",
+  "query": 1,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&IntoIter<u32>`, found `IntoIter<u32>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 79,
+    "query": 1
+  },
+  "before": 13,
+  "after": 14,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/set/iter.rs",
+      "first": 93,
+      "last": 93,
+      "edit": "remove derived Clone for IntoIter",
+      "candidate_range": {
+        "start": 2156,
+        "end": 2172
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 15,
+      "intervention": 16,
+      "restored": 17,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

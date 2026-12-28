@@ -45,7 +45,9 @@ To check the complete distribution, use a clean folder with just the twelve payl
 gh release download v0.2.0 --repo nazeeh111/Branchline --dir dist/v0.2.0
 cmp releases/v0.2.0/SHA256SUMS dist/v0.2.0/SHA256SUMS
 (cd dist/v0.2.0 && shasum -a 256 -c SHA256SUMS)
-python3 scripts/distribution.py release "$(git rev-parse 'v0.2.0^{commit}')" dist/v0.2.0
+git worktree add --detach dist/verify-0.2.0 v0.2.0
+python3 dist/verify-0.2.0/scripts/distribution.py release "$(git rev-parse 'v0.2.0^{commit}')" dist/v0.2.0
+git worktree remove dist/verify-0.2.0
 ```
 
 ## Raw evidence

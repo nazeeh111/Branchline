@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&FxSeededState`, found `FxSeededState`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 69,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/seeded_state.rs",
+      "first": 21,
+      "last": 21,
+      "edit": "remove derived Clone for FxSeededState",
+      "candidate_range": {
+        "start": 725,
+        "end": 741
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 6,
+      "intervention": 7,
+      "restored": 8,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

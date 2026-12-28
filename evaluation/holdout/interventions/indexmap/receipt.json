@@ -1,0 +1,39 @@
+{
+  "audits": 4,
+  "comparisons": {
+    "regressed": 2
+  },
+  "crate": "indexmap",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/map/iter.rs",
+          "first": 223,
+          "last": 223,
+          "operation": "remove derived Clone for IntoIter"
+        }
+      ]
+    },
+    {
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/set/iter.rs",
+          "first": 93,
+          "last": 93,
+          "operation": "remove derived Clone for IntoIter"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "e5818170d14836bcc95fa7bdeafbbf1d8e9a0bf8872452882793e2e013442c83",
+  "previously_verified": 0,
+  "probes": 2,
+  "report": "f8b18645cd232f7eb29f4c87d580504de3e1e6c98bd876a44b6fc63a8d505d3a",
+  "verified": 2
+}

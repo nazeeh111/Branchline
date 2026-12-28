@@ -44,6 +44,8 @@ All 17 witnesses exercise the **same class of method resolution change**. Multip
 
 cargo-semver-checks 0.52.0 ran 208 active lints on each of the seven default-feature rustdoc pairs and skipped 71. Five release comparisons passed, accounting for 15 of the 17 clients. The other two each triggered a major-change check. The evidence records the pair-level outcome. It does not establish which particular witness an API lint could predict. There is no cross-tool timing comparison here.
 
+A [post-study development experiment](INTERVENTIONS.md) then verified interventions for all 17 programs. Five needed additional edits to containing types and one needed a joint Clone and Copy change.
+
 ## Prior reports and scope
 
 The language behavior is [known](https://github.com/rust-lang/rust/issues/43236). Projects deliberately added Clone to support real use cases. Relevant public discussions include [memchr #102](https://github.com/BurntSushi/memchr/pull/102), [bstr #174](https://github.com/BurntSushi/bstr/pull/174), [indexmap #348](https://github.com/indexmap-rs/indexmap/pull/348), [rustc-hash #52](https://github.com/rust-lang/rustc-hash/pull/52), [slab #110](https://github.com/tokio-rs/slab/pull/110) and [winnow #739](https://github.com/winnow-rs/winnow/issues/739).

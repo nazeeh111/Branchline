@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0005",
+  "query": 6,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&SplitN<'_, '_>`, found `SplitN<'_, '_>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 91,
+    "query": 6
+  },
+  "before": 77,
+  "after": 78,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/ext_slice.rs",
+      "first": 3558,
+      "last": 3558,
+      "edit": "remove derived Clone for SplitN",
+      "candidate_range": {
+        "start": 116443,
+        "end": 116449
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 79,
+      "intervention": 80,
+      "restored": 81,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

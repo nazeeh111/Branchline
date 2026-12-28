@@ -1,0 +1,27 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "rustc-hash",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/seeded_state.rs",
+          "first": 21,
+          "last": 21,
+          "operation": "remove derived Clone for FxSeededState"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "f82ca86aa07cbd3cdd09dd011e91b1fa99d4b3c5004020dca4574f0c7ca9f85f",
+  "previously_verified": 0,
+  "probes": 1,
+  "report": "f81ee93d69e4ebc70a95475392d0b4adc6ba8da407a13804d3b360d327e8c8a4",
+  "verified": 1
+}

@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "branchline_subject"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+api = { package = "slab", path = "../../../../../../../corpus/slab-0.4.3", default-features = true, features = [] }
+
+[features]

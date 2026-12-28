@@ -1,0 +1,14 @@
+{
+  "package": "memchr",
+  "revisions": [
+    {
+      "id": "v2.3.0",
+      "path": "../../../corpus/memchr-2.3.0"
+    },
+    {
+      "id": "v2.7.6",
+      "path": "../../../corpus/memchr-2.7.6"
+    }
+  ],
+  "schema": 1
+}

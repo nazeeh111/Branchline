@@ -1,0 +1,27 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "thin-vec",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/lib.rs",
+          "first": 2329,
+          "last": 2339,
+          "operation": "remove impl Clone for IntoIter < T >"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "6a677d15f7309988f906a0ac189ed0afa5656e350776a72288c62f3ab1274e7b",
+  "previously_verified": 1,
+  "probes": 1,
+  "report": "f66c6bded23239741ed2bf46e6f95924ccaa3fa9c65ccbe4103959320d5fae30",
+  "verified": 1
+}

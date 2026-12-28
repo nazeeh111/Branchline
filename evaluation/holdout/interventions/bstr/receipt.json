@@ -1,0 +1,112 @@
+{
+  "audits": 18,
+  "comparisons": {
+    "regressed": 8,
+    "retained": 1
+  },
+  "crate": "bstr",
+  "edits": [
+    {
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3369,
+          "last": 3369,
+          "operation": "remove derived Clone for Fields"
+        }
+      ]
+    },
+    {
+      "client": "d002-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3400,
+          "last": 3400,
+          "operation": "remove derived Clone for FieldsWith together with Fields"
+        }
+      ]
+    },
+    {
+      "client": "d003-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3249,
+          "last": 3249,
+          "operation": "remove derived Clone for Find together with Split, SplitN"
+        }
+      ]
+    },
+    {
+      "client": "d004-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3277,
+          "last": 3277,
+          "operation": "remove derived Clone for FindReverse together with SplitReverse, SplitNReverse"
+        }
+      ]
+    },
+    {
+      "client": "d005-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3445,
+          "last": 3445,
+          "operation": "remove derived Clone for Split together with SplitN"
+        }
+      ]
+    },
+    {
+      "client": "d006-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3558,
+          "last": 3558,
+          "operation": "remove derived Clone for SplitN"
+        }
+      ]
+    },
+    {
+      "client": "d007-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3597,
+          "last": 3597,
+          "operation": "remove derived Clone for SplitNReverse"
+        }
+      ]
+    },
+    {
+      "client": "d008-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/ext_slice.rs",
+          "first": 3501,
+          "last": 3501,
+          "operation": "remove derived Clone for SplitReverse together with SplitNReverse"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "bb91f8d1cc05bc6c37a7134a97ba1bb8730ec88959f314b50b7e722008690e0f",
+  "previously_verified": 0,
+  "probes": 9,
+  "report": "d0e1b526f8d7d6fb2da930d80c0ec0da2e024e10a9b8981cdf9d115ca3360d55",
+  "verified": 8
+}

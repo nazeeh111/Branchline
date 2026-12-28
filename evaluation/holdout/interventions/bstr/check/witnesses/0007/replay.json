@@ -1,0 +1,77 @@
+{
+  "path": "witnesses/0007",
+  "query": 8,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&SplitReverse<'_, '_>`, found `SplitReverse<'_, '_>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 103,
+    "query": 8
+  },
+  "before": 87,
+  "after": 88,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/ext_slice.rs",
+      "first": 3501,
+      "last": 3501,
+      "edit": "remove derived Clone for SplitReverse",
+      "candidate_range": {
+        "start": 114511,
+        "end": 114517
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 89,
+      "intervention": 90,
+      "restored": 91,
+      "verified": false
+    },
+    {
+      "file": "src/ext_slice.rs",
+      "first": 3501,
+      "last": 3501,
+      "edit": "remove derived Clone for SplitReverse together with SplitNReverse",
+      "candidate_range": {
+        "start": 114511,
+        "end": 114517
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 93,
+      "intervention": 94,
+      "restored": 95,
+      "verified": true,
+      "linked": {
+        "blocked": 90,
+        "control": 92,
+        "sites": [
+          {
+            "owner": "SplitNReverse",
+            "first": 3597,
+            "last": 3597,
+            "range": {
+              "start": 117457,
+              "end": 117463
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

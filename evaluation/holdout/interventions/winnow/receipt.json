@@ -1,0 +1,27 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "winnow",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/stream/range.rs",
+          "first": 29,
+          "last": 29,
+          "operation": "remove derived Clone and Copy for Range"
+        }
+      ]
+    }
+  ],
+  "joint": 1,
+  "original": "e1dd13e9f00b9f4786c69eac300e9efd9b35c27053048c14122970f0c6855e1f",
+  "previously_verified": 0,
+  "probes": 1,
+  "report": "a8ec266635540cf3746def872fa1b1e8d1331c508d576a7c81617ca72255aa59",
+  "verified": 1
+}

@@ -1,0 +1,46 @@
+{
+  "path": "witnesses/0000",
+  "query": 0,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&Iter<'_, u32>`, found `Iter<'_, u32>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 79,
+    "query": 0
+  },
+  "before": 4,
+  "after": 5,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/lib.rs",
+      "first": 240,
+      "last": 247,
+      "edit": "remove impl Clone for Iter < '_ , T >",
+      "candidate_range": {
+        "start": 6905,
+        "end": 7069
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 6,
+      "intervention": 7,
+      "restored": 8,
+      "verified": true
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

@@ -1,0 +1,86 @@
+{
+  "path": "witnesses/0002",
+  "query": 3,
+  "condition": {
+    "root": 1,
+    "count": 1,
+    "when": "true",
+    "minimum": []
+  },
+  "mask": 0,
+  "features": [],
+  "diagnostic": {
+    "code": "E0308",
+    "message": "mismatched types",
+    "label": "expected `&Find<'_, '_>`, found `Find<'_, '_>`",
+    "file": "lib.rs",
+    "line": 2,
+    "column": 87,
+    "query": 3
+  },
+  "before": 50,
+  "after": 51,
+  "statement_minimal": true,
+  "reductions": 0,
+  "removals": [],
+  "causes": [
+    {
+      "file": "src/ext_slice.rs",
+      "first": 3249,
+      "last": 3249,
+      "edit": "remove derived Clone for Find",
+      "candidate_range": {
+        "start": 107726,
+        "end": 107732
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 52,
+      "intervention": 53,
+      "restored": 54,
+      "verified": false
+    },
+    {
+      "file": "src/ext_slice.rs",
+      "first": 3249,
+      "last": 3249,
+      "edit": "remove derived Clone for Find together with Split, SplitN",
+      "candidate_range": {
+        "start": 107726,
+        "end": 107732
+      },
+      "baseline_range": null,
+      "scope": "witness",
+      "control": 56,
+      "intervention": 57,
+      "restored": 58,
+      "verified": true,
+      "linked": {
+        "blocked": 53,
+        "control": 55,
+        "sites": [
+          {
+            "owner": "Split",
+            "first": 3445,
+            "last": 3445,
+            "range": {
+              "start": 112646,
+              "end": 112652
+            }
+          },
+          {
+            "owner": "SplitN",
+            "first": 3558,
+            "last": 3558,
+            "range": {
+              "start": 116443,
+              "end": 116449
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "attribution_error": null,
+  "slice": null
+}

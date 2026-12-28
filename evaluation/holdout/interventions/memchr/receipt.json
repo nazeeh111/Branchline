@@ -1,0 +1,51 @@
+{
+  "audits": 6,
+  "comparisons": {
+    "regressed": 3
+  },
+  "crate": "memchr",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/memchr.rs",
+          "first": 287,
+          "last": 287,
+          "operation": "remove derived Clone for Memchr"
+        }
+      ]
+    },
+    {
+      "client": "d001-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/memchr.rs",
+          "first": 363,
+          "last": 363,
+          "operation": "remove derived Clone for Memchr2"
+        }
+      ]
+    },
+    {
+      "client": "d002-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/memchr.rs",
+          "first": 431,
+          "last": 431,
+          "operation": "remove derived Clone for Memchr3"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "daf3b2e9d370432282c149f7e04da3688a267a979bb06537c80e700260c037d2",
+  "previously_verified": 0,
+  "probes": 3,
+  "report": "404115391f26aafa84eb28a5662953c413eed60937a52a268c9ed962073bad94",
+  "verified": 3
+}

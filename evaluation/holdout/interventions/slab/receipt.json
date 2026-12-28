@@ -1,0 +1,27 @@
+{
+  "audits": 2,
+  "comparisons": {
+    "regressed": 1
+  },
+  "crate": "slab",
+  "edits": [
+    {
+      "client": "d000-reference-clone",
+      "code": "E0308",
+      "verified": [
+        {
+          "file": "src/lib.rs",
+          "first": 240,
+          "last": 247,
+          "operation": "remove impl Clone for Iter < '_ , T >"
+        }
+      ]
+    }
+  ],
+  "joint": 0,
+  "original": "9c82bd5440e3e9e263a9a1f66b41872af80542286d7d48c49a4e293d885bff49",
+  "previously_verified": 1,
+  "probes": 1,
+  "report": "6e6523b03821bff744f40792f547509b36459aaf48bcaa84e3572c82f637adc0",
+  "verified": 1
+}

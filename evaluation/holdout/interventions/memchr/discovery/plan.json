@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "package": "memchr",
+  "revisions": [
+    {
+      "id": "v2.3.0",
+      "path": "../../../../corpus/memchr-2.3.0"
+    },
+    {
+      "id": "v2.7.6",
+      "path": "../../../../corpus/memchr-2.7.6"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Memchr<'static>| { let _: &api::Memchr<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Memchr",
+        "before": "src/iter.rs:34-40",
+        "after": "src/memchr.rs:287-287"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Memchr2<'static>| { let _: &api::Memchr2<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Memchr2",
+        "before": "src/iter.rs:72-79",
+        "after": "src/memchr.rs:363-363"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Memchr3<'static>| { let _: &api::Memchr3<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Memchr3",
+        "before": "src/iter.rs:119-127",
+        "after": "src/memchr.rs:431-431"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    }
+  ]
+}

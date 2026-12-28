@@ -1,6 +1,6 @@
 # Held-out discovery protocol
 
-[Read the findings](FINDINGS.md) · [Inspect all 62 selections](RESULTS.md) · [Check the run and record hashes](runs.json)
+[Read the findings](FINDINGS.md) · [Check the developer follow-up](INTERVENTIONS.md) · [Inspect all 62 selections](RESULTS.md) · [Check the run and record hashes](runs.json)
 
 **Question.** Can the already published [v0.2.0 program](https://github.com/nazeeh111/Branchline/releases/tag/v0.2.0) synthesize a passing client that becomes a compiler error on a new library pair? The names, versions, compiler, decision rule and limits were fixed before inspecting the discovery outputs. This is a targeted convenience sample of libraries. It cannot estimate how often Rust projects break.
 

@@ -17,3 +17,6 @@
 /evaluation/findings/**/report.html
 /evaluation/results/*-branchline-*/report.html
 /evaluation/findings-ci/
+/evaluation/holdout/fresh/
+/evaluation/holdout/recheck/
+/evaluation/timeline/fresh/

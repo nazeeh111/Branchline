@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "package": "bstr",
+  "revisions": [
+    {
+      "id": "v1.0.0",
+      "path": "../../../../corpus/bstr-1.0.0"
+    },
+    {
+      "id": "v1.12.1",
+      "path": "../../../../corpus/bstr-1.12.1"
+    }
+  ],
+  "features": [],
+  "support": "true",
+  "targets": [
+    "host"
+  ],
+  "default_features": true,
+  "forward": {},
+  "probes": [
+    {
+      "id": "d000-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::BStr| { let _: &api::BStr = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::BStr",
+        "before": "src/bstr.rs:34-36",
+        "after": "src/impls.rs:848-853"
+      }
+    },
+    {
+      "id": "d001-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Fields<'static>| { let _: &api::Fields<'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Fields",
+        "before": "src/ext_slice.rs:3311-3313",
+        "after": "src/ext_slice.rs:3369-3369"
+      }
+    },
+    {
+      "id": "d002-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::FieldsWith<'static, u32>| { let _: &api::FieldsWith<'static, u32> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::FieldsWith",
+        "before": "src/ext_slice.rs:3342-3346",
+        "after": "src/ext_slice.rs:3400-3400"
+      }
+    },
+    {
+      "id": "d003-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Find<'static, 'static>| { let _: &api::Find<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Find",
+        "before": "src/ext_slice.rs:3191-3195",
+        "after": "src/ext_slice.rs:3249-3249"
+      }
+    },
+    {
+      "id": "d004-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::FindReverse<'static, 'static>| { let _: &api::FindReverse<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::FindReverse",
+        "before": "src/ext_slice.rs:3219-3223",
+        "after": "src/ext_slice.rs:3277-3277"
+      }
+    },
+    {
+      "id": "d005-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::Split<'static, 'static>| { let _: &api::Split<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::Split",
+        "before": "src/ext_slice.rs:3387-3397",
+        "after": "src/ext_slice.rs:3445-3445"
+      }
+    },
+    {
+      "id": "d006-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::SplitN<'static, 'static>| { let _: &api::SplitN<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::SplitN",
+        "before": "src/ext_slice.rs:3500-3504",
+        "after": "src/ext_slice.rs:3558-3558"
+      }
+    },
+    {
+      "id": "d007-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::SplitNReverse<'static, 'static>| { let _: &api::SplitNReverse<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::SplitNReverse",
+        "before": "src/ext_slice.rs:3539-3543",
+        "after": "src/ext_slice.rs:3597-3597"
+      }
+    },
+    {
+      "id": "d008-reference-clone",
+      "when": "true",
+      "body": "let _ = |value: &api::SplitReverse<'static, 'static>| { let _: &api::SplitReverse<'static, 'static> = value.clone(); };",
+      "origin": {
+        "rule": "reference-clone",
+        "symbol": "api::SplitReverse",
+        "before": "src/ext_slice.rs:3443-3453",
+        "after": "src/ext_slice.rs:3501-3501"
+      }
+    }
+  ],
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "support": "true",
+      "probes": [
+        "d000-reference-clone"
+      ]
+    },
+    {
+      "id": "d001-reference-clone",
+      "support": "true",
+      "probes": [
+        "d001-reference-clone"
+      ]
+    },
+    {
+      "id": "d002-reference-clone",
+      "support": "true",
+      "probes": [
+        "d002-reference-clone"
+      ]
+    },
+    {
+      "id": "d003-reference-clone",
+      "support": "true",
+      "probes": [
+        "d003-reference-clone"
+      ]
+    },
+    {
+      "id": "d004-reference-clone",
+      "support": "true",
+      "probes": [
+        "d004-reference-clone"
+      ]
+    },
+    {
+      "id": "d005-reference-clone",
+      "support": "true",
+      "probes": [
+        "d005-reference-clone"
+      ]
+    },
+    {
+      "id": "d006-reference-clone",
+      "support": "true",
+      "probes": [
+        "d006-reference-clone"
+      ]
+    },
+    {
+      "id": "d007-reference-clone",
+      "support": "true",
+      "probes": [
+        "d007-reference-clone"
+      ]
+    },
+    {
+      "id": "d008-reference-clone",
+      "support": "true",
+      "probes": [
+        "d008-reference-clone"
+      ]
+    }
+  ]
+}
