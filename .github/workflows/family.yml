@@ -1,0 +1,53 @@
+name: Compare compiler cache partitions
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/family-cache]
+    paths:
+      - '.github/workflows/family.yml'
+      - 'compiler/**'
+      - 'src/**'
+      - 'evaluation/query_graph.py'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [pulse, series, arrayvec, bytes, once_cell-clean]
+    env:
+      CASE: ${{ matrix.case }}
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build matching compiler and observer
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev --component llvm-tools-preview
+          bash compiler/build.sh
+          cargo build --locked --bin branchline
+          case "$CASE" in
+            pulse|series) ;;
+            once_cell-clean) python3 evaluation/fetch.py once_cell ;;
+            *) python3 evaluation/fetch.py "$CASE" ;;
+          esac
+      - name: Compare every client with identical Cargo and self-profile controls
+        run: |
+          python3 compiler/family_study.py "work/$CASE" --case "$CASE" --binary target/debug/branchline --driver target/branchline-driver
+          python3 compiler/family_study.py "work/$CASE" --case "$CASE"
+          git rev-parse HEAD > "work/$CASE/commit.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: cache-${{ matrix.case }}
+          path: |
+            work/${{ matrix.case }}
+            !work/**/profiles
+            !work/**/report.html
+          retention-days: 30
+          if-no-files-found: warn

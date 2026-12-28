@@ -31,6 +31,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --attribute           Test candidate edits in an isolated copy
   --repair              Test explicit trait calls on copied downstream projects
   --incremental         Route corresponding revision batches through one rustc cache
+  --family-cache        Share a private rustc cache across feature requests per target
   --driver PATH         Use the pinned nightly driver for guarded rustc queries
   --trace-queries       Map guards onto rustc dependencies (--driver and --incremental)
   --profile-queries     Record rustc query events (requires nightly)
@@ -162,6 +163,10 @@ fn run() -> Result<i32> {
                     "--observe-types" => s.observe_types = true,
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
+                    "--family-cache" => {
+                        s.incremental = true;
+                        s.family_cache = true;
+                    }
                     "--attribute" => s.attribute = true,
                     "--repair" => s.repair = true,
                     "--online" => s.online = true,

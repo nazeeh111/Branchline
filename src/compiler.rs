@@ -20,6 +20,7 @@ const REQUEST: &str = "BRANCHLINE_COMPILER_REQUEST";
 #[derive(Serialize, Deserialize)]
 struct Request {
     selected: Vec<usize>,
+    family_cache: bool,
     driver: Option<PathBuf>,
     profile: Option<PathBuf>,
     lane: Option<PathBuf>,
@@ -114,8 +115,12 @@ pub fn wrapper() -> Result<Option<i32>> {
             }
         }
         cmd.args(["--check-cfg", "cfg(branchline_query, values(any()))"]);
-        for id in &req.selected {
-            cmd.arg("--cfg").arg(format!("branchline_query=\"q{id}\""));
+        if !req.family_cache {
+            for id in &req.selected {
+                cmd.arg("--cfg").arg(format!("branchline_query=\"q{id}\""));
+            }
+        } else if req.lane.is_none() {
+            return Err("family cache requires a private compiler directory".into());
         }
         if let Some(lane) = &req.lane {
             // rustc tracks the working directory. Give the generated root
@@ -124,7 +129,15 @@ pub fn wrapper() -> Result<Option<i32>> {
             let bytes = fs::read(&req.source)?;
             if input.exists() {
                 if fs::read(&input)? != bytes {
-                    return Err("carrier changed within a lane".into());
+                    if !req.family_cache {
+                        return Err("carrier changed within a lane".into());
+                    }
+                    // The coordinator serializes compiler processes in this
+                    // private directory. Publish a complete new source file
+                    // and let rustc revalidate the changed owner set.
+                    let next = lane.join("src/next.rs");
+                    fs::write(&next, bytes)?;
+                    fs::rename(next, &input)?;
                 }
             } else {
                 fs::create_dir_all(lane.join("src"))?;
@@ -286,6 +299,7 @@ pub struct Settings {
     pub observe_types: bool,
     pub driver: Option<PathBuf>,
     pub incremental: bool,
+    pub family_cache: bool,
     pub online: bool,
     pub direct: bool,
     pub share_features: bool,
@@ -308,6 +322,7 @@ impl Default for Settings {
             observe_types: false,
             driver: None,
             incremental: false,
+            family_cache: false,
             online: false,
             direct: false,
             share_features: false,
@@ -319,6 +334,12 @@ impl Default for Settings {
     }
 }
 
+#[derive(PartialOrd, Ord, PartialEq, Eq)]
+enum Lane {
+    Fixed(usize, Vec<String>, Vec<usize>),
+    Family(usize),
+}
+
 pub struct Runner {
     _lease: crate::output::Lease,
     scratch: Scratch,
@@ -327,7 +348,7 @@ pub struct Runner {
     pub rustc_version: String,
     host: String,
     pub runs: Vec<Run>,
-    lanes: BTreeMap<(usize, Vec<String>, Vec<usize>), usize>,
+    lanes: BTreeMap<Lane, usize>,
 }
 
 pub struct Build<'a> {
@@ -405,7 +426,7 @@ pub fn emit_item(id: usize, body: &str) -> String {
     format!("pub fn __bl_q{id}() {{\n{body}\n}}\n")
 }
 
-fn carrier(f: &Family, b: &Build<'_>) -> (String, BTreeMap<usize, usize>) {
+fn carrier(f: &Family, b: &Build<'_>, family_cache: bool) -> (String, BTreeMap<usize, usize>) {
     if b.is_slice() {
         return (
             emit_item(0, b.replacement.expect("synthetic statement")),
@@ -416,7 +437,10 @@ fn carrier(f: &Family, b: &Build<'_>) -> (String, BTreeMap<usize, usize>) {
     let mut lines = BTreeMap::new();
     let mut line = 1;
     for &id in &b.items {
-        if b.role == "batch" {
+        // Family mode emits exactly the demanded functions. Activation by
+        // changing --cfg would invalidate rustc's session options on a split.
+        // Stable item names let the compiler match unchanged functions.
+        if b.role == "batch" && !family_cache {
             text.push_str(&format!("#[cfg(branchline_query = \"q{id}\")]\n"));
             line += 1;
         }
@@ -677,7 +701,13 @@ fn classify(
 }
 
 impl Runner {
-    pub fn new(out: &Path, settings: Settings) -> Result<Self> {
+    pub fn new(out: &Path, mut settings: Settings) -> Result<Self> {
+        if settings.family_cache {
+            if settings.direct {
+                return Err("the family cache only applies to compiler batches".into());
+            }
+            settings.incremental = true;
+        }
         let rustc_version = version("rustc")?;
         let host = rustc_version
             .lines()
@@ -827,7 +857,7 @@ impl Runner {
             alias(manifest(f, dep, src, &requested, defaults)?)
         };
         fs::write(dir.join("Cargo.toml"), &toml)?;
-        let (source, lines) = carrier(f, &b);
+        let (source, lines) = carrier(f, &b, self.settings.family_cache);
         if b.source.is_none() {
             fs::write(dir.join(src), &source)?;
         }
@@ -870,10 +900,12 @@ impl Runner {
             // rustc revalidates the dependency graph against each new input.
             let lane = if self.settings.incremental {
                 let next = self.lanes.len();
-                let slot = *self
-                    .lanes
-                    .entry((b.target, requested.clone(), b.items.clone()))
-                    .or_insert(next);
+                let key = if self.settings.family_cache {
+                    Lane::Family(b.target)
+                } else {
+                    Lane::Fixed(b.target, requested.clone(), b.items.clone())
+                };
+                let slot = *self.lanes.entry(key).or_insert(next);
                 lane_id = Some(slot);
                 let dir = self.scratch.0.join(format!("lane{slot}"));
                 fs::create_dir_all(&dir)?;
@@ -892,6 +924,7 @@ impl Runner {
             }
             let request = Request {
                 selected: b.items.clone(),
+                family_cache: self.settings.family_cache,
                 driver: self.settings.driver.clone(),
                 profile,
                 lane,
