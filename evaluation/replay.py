@@ -380,8 +380,9 @@ def intervene(root, w, cause, report):
         == (cause["first"], cause["last"]),
         "source range and attribution lines differ",
     )
+    secondary = None
     if cause["edit"].startswith("remove derived "):
-        check_derive(source[a:b], cause["edit"])
+        check_derive(source[a:b], cause["edit"].split(" together with ", 1)[0])
     if cause.get("rename"):
         clean, edited = rename_source(candidate, cause, file, a, b)
     else:
@@ -392,6 +393,29 @@ def intervene(root, w, cause, report):
             replacement = baseline[left:right]
         clean = {file: source}
         edited = {file: source[:a] + replacement + source[b:]}
+    if group := cause.get("linked"):
+        cuts = []
+        for site in group["sites"]:
+            lft, rgt = byte_range(source, site["range"])
+            require(
+                (source[:lft].count(b"\n") + 1, source[:rgt].count(b"\n") + 1)
+                == (site["first"], site["last"]),
+                "dependent source lines differ",
+            )
+            check_derive(source[lft:rgt], "remove derived Clone for " + site["owner"])
+            cuts.append((lft, rgt))
+
+        def delete(ranges):
+            text = source
+            limit = len(source)
+            for start, end in sorted(ranges, reverse=True):
+                require(start < end <= limit, "overlapping derive ranges")
+                text = text[:start] + text[end:]
+                limit = start
+            return {file: text}
+
+        secondary = delete(cuts)
+        edited = delete(cuts + [(a, b)])
     require(edited != clean, "no change to apply")
     with tempfile.TemporaryDirectory(prefix="branchline-edit-") as tmp:
         temp = Path(tmp).resolve()
@@ -446,18 +470,26 @@ def intervene(root, w, cause, report):
                 wanted.add((path, start - offset, end - offset))
             require(sites == wanted, "rename sites differ from compiler errors")
             (copy / file).write_bytes(source)
-        for step, prior, wanted in [
-            ("control", clean, clean),
-            ("intervention", clean, edited),
-            ("restored", edited, clean),
-        ]:
+        steps = []
+        if secondary is not None:
+            steps.append(("linked-control", clean, secondary))
+        steps.extend(
+            [
+                ("control", secondary or clean, clean),
+                ("intervention", clean, edited),
+                ("restored", edited, clean),
+            ]
+        )
+        for step, prior, wanted in steps:
             for path, content in wanted.items():
                 require(
                     (copy / path).read_bytes() == prior[path], "source drift during intervention"
                 )
                 if prior[path] != content:
                     (copy / path).write_bytes(content)
-            expected = report["runs"][cause[step]]
+            expected = report["runs"][
+                cause["linked"]["control"] if step == "linked-control" else cause[step]
+            ]
             check(
                 harness,
                 expected,

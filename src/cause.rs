@@ -1,6 +1,7 @@
 //! Test proposed syntax changes in a disposable copy, including a controlled
 //! rename when the dependency itself already calls a new default method.
 mod derive;
+mod linked;
 mod rename;
 use crate::{
     compiler::{Build, Diagnostic, Runner, Scratch, Status},
@@ -36,6 +37,8 @@ pub struct Cause {
     pub verified: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rename: Option<rename::Rename>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub linked: Option<linked::Linked>,
 }
 
 type Edits = BTreeMap<PathBuf, String>;
@@ -415,6 +418,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             restored: None,
             verified: false,
             rename: None,
+            linked: None,
         };
         let cause = attempt(
             runner,
@@ -429,6 +433,25 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         causes.push(cause);
         if let Some((why, patches)) = follow {
             causes.push(attempt(runner, why, patches)?);
+        } else if runner.left() >= 4 && !causes.last().unwrap().verified {
+            if let Some(mut test) =
+                linked::propose(runner, &new, &right, entry, causes.last().unwrap())
+            {
+                let path = dir.join(&entry.file);
+                if fs::read_to_string(&path)? != new[&entry.file] {
+                    return Err("candidate changed before linked control".into());
+                }
+                fs::write(&path, &test.secondary)?;
+                let control = check(runner, "linked-control")?;
+                if fs::read_to_string(&path)? != test.secondary {
+                    return Err("linked control changed its own source".into());
+                }
+                fs::write(&path, &new[&entry.file])?;
+                if matches(runner, control) {
+                    test.proposal.linked.as_mut().unwrap().control = control;
+                    causes.push(attempt(runner, test.proposal, test.changes)?);
+                }
+            }
         }
         if causes.last().is_some_and(|c| c.verified) {
             break;

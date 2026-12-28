@@ -134,6 +134,7 @@ pub(super) fn propose(
         intervention: None,
         restored: None,
         verified: false,
+        linked: None,
         rename: Some(Rename {
             removed_run,
             method: method.clone(),

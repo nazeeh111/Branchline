@@ -678,3 +678,30 @@ fn derived_clones_are_checked_as_precise_single_or_joint_interventions() {
         "#[derive(Debug, Clone)] pub struct Plain;\n#[derive(Clone, Copy)] pub struct Both;"
     );
 }
+
+#[test]
+fn linked_derives_keep_a_separate_negative_control() {
+    let f = Fixture::new();
+    let old = "pub struct Leaf; pub struct Branch(pub Leaf); pub enum Root {Wrapped(Branch)}";
+    let new="#[derive(Clone)] pub struct Leaf; #[derive(Debug)] pub struct Other; #[derive(Clone)] pub struct Branch(pub Leaf); #[derive(Clone)] pub enum Root {Wrapped(Branch)}";
+    fs::write(f.path("old/src/lib.rs"), old).unwrap();
+    fs::write(f.path("new/src/lib.rs"), new).unwrap();
+    let plan=f.plan(json!({"probes":[{"id":"leaf","body":"let _ = |x: &api::Leaf| {let _: &api::Leaf=x.clone();};"}]}));
+    let report = f.run(&plan, "nested", 1, &["--attribute", "--audit"]);
+    let w = &report["comparisons"][0]["witnesses"][0];
+    let causes = w["causes"].as_array().unwrap();
+    assert_eq!(causes.len(), 2);
+    assert_eq!(causes[0]["verified"], false);
+    assert_eq!(causes[1]["verified"], true);
+    assert_eq!(
+        causes[1]["edit"],
+        "remove derived Clone for Leaf together with Branch, Root"
+    );
+    let group = &causes[1]["linked"];
+    assert_eq!(group["blocked"], causes[0]["intervention"]);
+    let ctrl = &report["runs"][group["control"].as_u64().unwrap() as usize];
+    assert_eq!(ctrl["role"], "linked-control");
+    assert_eq!(ctrl["status"], "fail");
+    assert_eq!(ctrl["diagnostics"][0]["code"], "E0308");
+    assert_eq!(fs::read_to_string(f.path("new/src/lib.rs")).unwrap(), new);
+}

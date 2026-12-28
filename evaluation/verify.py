@@ -23,6 +23,72 @@ def require(ok, explanation):
         raise ValueError(explanation)
 
 
+def check_linked(w, cause, runs):
+    """Verify the separate negative control with only the secondary derives removed."""
+    group = cause["linked"]
+    blocked = group["blocked"]
+    control = group["control"]
+    require(
+        w["after"] < blocked < control < cause["control"]
+        and runs[blocked]["role"] == "intervention"
+        and runs[blocked]["status"] == "unknown"
+        and "Clone" in (runs[blocked].get("detail") or ""),
+        "missing blocked derive deletion",
+    )
+    prior = [c for c in w["causes"] if c["intervention"] == blocked]
+    require(
+        len(prior) == 1
+        and not prior[0]["verified"]
+        and not prior[0].get("linked")
+        and all(
+            prior[0][key] == cause[key]
+            for key in ("file", "first", "last", "candidate_range", "scope")
+        )
+        and prior[0]["edit"].startswith("remove derived Clone for "),
+        "wrong primary derive",
+    )
+    sites = group["sites"]
+    names = [item["owner"] for item in sites]
+    require(
+        0 < len(sites) <= 16
+        and len(set(names)) == len(names)
+        and all(re.fullmatch(r"(?:r#)?\w+", name) for name in names)
+        and prior[0]["edit"].split(" for ", 1)[1] not in names
+        and cause["edit"] == prior[0]["edit"] + " together with " + ", ".join(names),
+        "wrong dependent derives",
+    )
+    cuts = [s["range"] for s in sites] + [cause["candidate_range"]]
+    ranges = sorted((c["start"], c["end"]) for c in cuts)
+    require(
+        all(0 <= a < b for a, b in ranges)
+        and all(left[1] <= right[0] for left, right in zip(ranges, ranges[1:]))
+        and all(0 < s["first"] <= s["last"] for s in sites),
+        "overlapping derive edits",
+    )
+    r = runs[control]
+    expected = runs[w["after"]]
+    require(
+        r["role"] == "linked-control"
+        and r["status"] == "fail"
+        and all(
+            r.get(k) == expected.get(k)
+            for k in (
+                "revision",
+                "client",
+                "items",
+                "requested",
+                "local",
+                "resolved",
+                "target",
+                "dependency_edge",
+            )
+        )
+        and any(signature(d) == signature(w["diagnostic"]) for d in r["diagnostics"]),
+        "missing matching negative control",
+    )
+    return r
+
+
 def expression(s, selected):
     # Independent two-stack parser. No eval or command interpolation.
     tokens = re.findall(r"[A-Za-z0-9_+.-]+|&&|\|\||[()!]", s)
@@ -560,6 +626,14 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     require(
                         [r["role"] for r in experiment] == steps, "incorrect intervention roles"
                     )
+                    grouped = " together with " in cause["edit"] and cause["edit"].startswith(
+                        "remove derived "
+                    )
+                    require(
+                        grouped == bool(cause.get("linked")), "missing or unexpected derive group"
+                    )
+                    if grouped:
+                        owner(check_linked(w, cause, runs), ci)
                     for r in experiment:
                         owner(r, ci)
                         require(
