@@ -203,6 +203,47 @@ fn family_cache_invalidates_trait_selection_after_a_feature_or_revision_change()
 }
 
 #[test]
+fn multiple_added_conversions_reproduce_independently() {
+    let f = Fixture::new();
+    let base = "#[derive(Default)] pub struct Label;\n";
+    let added = r#"
+        impl From<u8> for Label { fn from(_:u8)->Self{Label} }
+        impl From<u16> for Label { fn from(_:u16)->Self{Label} }
+        impl From<u8> for Other { fn from(_:u8)->Self{Other} }
+        pub struct Other;
+    "#;
+    fs::write(f.path("old/src/lib.rs"), base).unwrap();
+    fs::write(f.path("new/src/lib.rs"), format!("{base}{added}")).unwrap();
+    let plan = f.plan(json!({
+        "probes":[
+            {"id":"from","body":"let _: api::Label = From::from(Default::default());",
+             "origin":{"rule":"infer-from","symbol":"api::Label"}}
+        ]
+    }));
+    let data = f.run(&plan, "conversions", 1, &["--attribute", "--audit"]);
+    let w = &data["comparisons"][0]["witnesses"][0];
+    let found = w["causes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["verified"] == true)
+        .unwrap();
+    let sites = found["impl_set"]["sites"].as_array().unwrap();
+    assert_eq!(sites.len(), 2);
+    for site in sites {
+        assert!(site["key"].as_str().unwrap().ends_with("for Label"));
+        let run = &data["runs"][site["retained"].as_u64().unwrap() as usize];
+        assert_eq!(run["role"], "impl-control");
+        assert_eq!(run["status"], "fail");
+        assert_eq!(run["diagnostics"][0]["code"], w["diagnostic"]["code"]);
+    }
+    assert_eq!(
+        fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
+        format!("{base}{added}")
+    );
+}
+
+#[test]
 fn unobservable_errors_missing_sdk_and_budget_are_never_green() {
     let f = Fixture::new();
     let plan = f.plan(

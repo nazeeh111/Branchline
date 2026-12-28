@@ -135,6 +135,7 @@ pub(super) fn propose(
         restored: None,
         verified: false,
         linked: None,
+        impl_set: None,
         rename: Some(Rename {
             removed_run,
             method: method.clone(),

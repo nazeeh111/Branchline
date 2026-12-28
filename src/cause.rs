@@ -1,6 +1,7 @@
 //! Test proposed syntax changes in a disposable copy, including a controlled
 //! rename when the dependency itself already calls a new default method.
 mod derive;
+mod impl_set;
 mod linked;
 mod rename;
 use crate::{
@@ -39,6 +40,8 @@ pub struct Cause {
     pub rename: Option<rename::Rename>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub linked: Option<linked::Linked>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub impl_set: Option<impl_set::ImplSet>,
 }
 
 type Edits = BTreeMap<PathBuf, String>;
@@ -459,6 +462,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             verified: false,
             rename: None,
             linked: None,
+            impl_set: None,
         };
         let cause = attempt(
             runner,
@@ -495,6 +499,42 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         }
         if causes.last().is_some_and(|c| c.verified) {
             break;
+        }
+    }
+    if !causes.iter().any(|c| c.verified) {
+        if let Some((proposal, edits)) = impl_hint
+            .and_then(|hint| impl_set::propose(&new, &left, &right, hint, causes.first()?.scope))
+        {
+            let file = PathBuf::from(&proposal.file);
+            let path = dir.join(&file);
+            let source = &new[&file];
+            if runner.left() >= 3 + proposal.impl_set.as_ref().unwrap().sites.len() {
+                let mut group = attempt(runner, proposal, edits)?;
+                if group.verified {
+                    let set = group.impl_set.as_mut().unwrap();
+                    for idx in 0..set.sites.len() {
+                        // Keep just this member of the proposed set. A failure in
+                        // the library itself can never confirm a client conflict.
+                        let Some(text) = set.remove(source, Some(idx)) else {
+                            continue;
+                        };
+                        if fs::read_to_string(&path)? != *source {
+                            return Err("candidate changed before implementation control".into());
+                        }
+                        fs::write(&path, &text)?;
+                        let run = check(runner, "impl-control")?;
+                        if fs::read_to_string(&path)? != text {
+                            return Err("implementation control changed its own source".into());
+                        }
+                        fs::write(&path, source)?;
+                        if matches(runner, run) {
+                            set.sites[idx].retained = Some(run);
+                        }
+                    }
+                    group.verified = set.sites.iter().any(|site| site.retained.is_some());
+                }
+                causes.push(group);
+            }
         }
     }
     Ok(causes)

@@ -162,6 +162,7 @@ pub(super) fn propose(
         restored: None,
         verified: false,
         rename: None,
+        impl_set: None,
         linked: Some(Linked {
             blocked,
             control: 0,

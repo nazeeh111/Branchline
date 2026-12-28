@@ -416,6 +416,44 @@ def intervene(root, w, cause, report):
 
         secondary = delete(cuts)
         edited = delete(cuts + [(a, b)])
+    restorations = []
+    if impl_set := cause.get("impl_set"):
+        sites = impl_set["sites"]
+        selections = []
+        for site in sites:
+            lo, hi = byte_range(source, site["range"])
+            require(
+                (source[:lo].count(b"\n") + 1, source[:hi].count(b"\n") + 1)
+                == (site["first"], site["last"]),
+                "wrong implementation lines",
+            )
+            fragment = source[lo:hi].decode().strip()
+            header = fragment.partition("{")[0]
+            require(
+                re.search(r"\bimpl\b", header)
+                and "".join(site["key"].split()) in "".join(header.split())
+                and fragment.endswith("}"),
+                "selected source is not the indicated implementation",
+            )
+            selections.append((lo, hi))
+
+        def subset(keep):
+            result = source
+            limit = len(source)
+            for i in range(len(selections) - 1, -1, -1):
+                lo, hi = selections[i]
+                require(0 <= lo < hi <= limit, "overlapping implementation ranges")
+                if i != keep:
+                    result = result[:lo] + result[hi:]
+                limit = lo
+            return {file: result}
+
+        edited = subset(None)
+        restorations = [
+            (site["retained"], subset(i))
+            for i, site in enumerate(sites)
+            if site["retained"] is not None
+        ]
     require(edited != clean, "no change to apply")
     with tempfile.TemporaryDirectory(prefix="branchline-edit-") as tmp:
         temp = Path(tmp).resolve()
@@ -480,6 +518,10 @@ def intervene(root, w, cause, report):
                 ("restored", edited, clean),
             ]
         )
+        prior = clean
+        for index, variant in restorations:
+            steps.append((index, prior, variant))
+            prior = variant
         for step, prior, wanted in steps:
             for path, content in wanted.items():
                 require(
@@ -487,9 +529,13 @@ def intervene(root, w, cause, report):
                 )
                 if prior[path] != content:
                     (copy / path).write_bytes(content)
-            expected = report["runs"][
-                cause["linked"]["control"] if step == "linked-control" else cause[step]
-            ]
+            if isinstance(step, int):
+                expected = report["runs"][step]
+                step = f"retained-{step}"
+            else:
+                expected = report["runs"][
+                    cause["linked"]["control"] if step == "linked-control" else cause[step]
+                ]
             check(
                 harness,
                 expected,

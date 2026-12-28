@@ -97,6 +97,12 @@
       if (cause.verified) {
         const scope=cause.scope==='project'?'on the full project':cause.scope==='witness'?'on the witness':'';
         item.append(el('p','Verified '+(scope?scope+' ':'')+'by changing '+cause.file+' lines '+cause.first+'–'+cause.last+' ('+cause.edit+')'));
+        if(cause.impl_set) {
+          for(const site of cause.impl_set.sites) {
+            item.append(el('p','Lines '+site.first+'–'+site.last+' · '+site.key+
+              (site.retained!=null?' · Restoring just this impl reproduced the client error.':' · Included in the joint edit.')));
+          }
+        }
         if(cause.rename) item.append(el('p','Internal calls updated in '+cause.rename.calls.map(site=>site.file+' line '+site.line).join(', ')+'.'));
       }
     }

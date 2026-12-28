@@ -24,6 +24,66 @@ def require(ok, explanation):
         raise ValueError(explanation)
 
 
+def check_impl_set(w, cause, runs):
+    """Proof of a joint edit and the individual restorations that reproduced the error."""
+    sites = cause["impl_set"]["sites"]
+    label = re.fullmatch(r"remove impl set for ((?:r#)?\w+) \((\d+) additions\)", cause["edit"])
+    require(
+        label
+        and int(label[2]) == len(sites)
+        and 2 <= len(sites) <= 8
+        and not cause.get("linked")
+        and not cause.get("rename")
+        and cause["baseline_range"] is None
+        and cause["candidate_range"] == sites[0]["range"]
+        and cause["first"] == sites[0]["first"]
+        and cause["last"] == sites[0]["last"],
+        "invalid implementation group",
+    )
+    expected = runs[w["after"]]
+    floor = cause["restored"]
+    end = 0
+    line = 0
+    for site in sites:
+        span = site["range"]
+        require(
+            end <= span["start"] < span["end"]
+            and max(1, line) <= site["first"] <= site["last"]
+            and site["key"]
+            and " for " in site["key"]
+            and re.search(r"\b" + re.escape(label[1]) + r"\b", site["key"].rsplit(" for ", 1)[1]),
+            "invalid implementation or overlapping range",
+        )
+        end = span["end"]
+        line = site["last"]
+        if site["retained"] is None:
+            continue
+        index = site["retained"]
+        require(type(index) is int and floor < index < len(runs), "invalid retained control index")
+        record = runs[index]
+        require(
+            record["role"] == "impl-control"
+            and record["status"] == "fail"
+            and all(
+                record.get(k) == expected.get(k)
+                for k in (
+                    "revision",
+                    "target",
+                    "client",
+                    "requested",
+                    "local",
+                    "resolved",
+                    "items",
+                    "dependency_edge",
+                )
+            )
+            and any(signature(d) == signature(w["diagnostic"]) for d in record["diagnostics"]),
+            "individual restoration changed the client or failed to reproduce the error",
+        )
+        floor = index
+    require(floor > cause["restored"], "no separately reproduced implementation")
+
+
 def check_linked(w, cause, runs):
     """Verify the separate negative control with only the secondary derives removed."""
     group = cause["linked"]
@@ -636,6 +696,13 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     )
                     if grouped:
                         owner(check_linked(w, cause, runs), ci)
+                    require(
+                        cause["edit"].startswith("remove impl set for ")
+                        == bool(cause.get("impl_set")),
+                        "implementation edit disagrees with its record",
+                    )
+                    if cause.get("impl_set"):
+                        check_impl_set(w, cause, runs)
                     for r in experiment:
                         owner(r, ci)
                         require(

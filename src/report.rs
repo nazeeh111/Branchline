@@ -94,6 +94,20 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
                         "  - Verified by intervention at {} lines {}–{} ({})",
                         cause.file, cause.first, cause.last, cause.edit
                     )?;
+                    if let Some(group) = &cause.impl_set {
+                        for site in &group.sites {
+                            let result = if site.retained.is_some() {
+                                "restoring only this impl reproduced the client error"
+                            } else {
+                                "included in the joint edit"
+                            };
+                            writeln!(
+                                &mut out,
+                                "    - Lines {}–{} · `{}` · {}",
+                                site.first, site.last, site.key, result
+                            )?;
+                        }
+                    }
                     if let Some(rename) = &cause.rename {
                         for site in &rename.calls {
                             writeln!(
