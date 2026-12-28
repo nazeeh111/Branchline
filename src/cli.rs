@@ -22,6 +22,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
   branchline render REPORT --out FILE.html
   branchline frontier REPORT [--json]
+  branchline trace REPORT [RUN [NODE]] [--json]
 
   --direct              Check each assignment with ordinary Cargo
   --share-features      Group equivalent Cargo and single-file feature requests
@@ -82,6 +83,11 @@ fn run() -> Result<i32> {
                 return Err("unexpected discover argument".into());
             }
             crate::discover::run(Path::new(&seed), Path::new(&dir), shadow)
+        }
+        "trace" => {
+            let path = args.next().ok_or("expected a saved report")?;
+            crate::trace::run(Path::new(&path), &args.collect::<Vec<_>>())?;
+            Ok(0)
         }
         "frontier" => {
             let path = args.next().ok_or("expected a saved report")?;
