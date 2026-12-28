@@ -579,9 +579,20 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                         )
                         require(
                             (cause["baseline_range"] is None)
-                            == cause["edit"].startswith("remove impl "),
+                            == cause["edit"].startswith(("remove impl ", "remove default method ")),
                             "intervention description differs from source operation",
                         )
+                        if cause["edit"].startswith("remove default method "):
+                            name = cause["edit"].removeprefix("remove default method ")
+                            trait, _, method = name.partition("::")
+                            diag = w["diagnostic"]
+                            require(
+                                diag["code"] == "E0034"
+                                and trait in diag.get("trait_candidates", [])
+                                and method
+                                and f"`{method}`" in diag["label"],
+                                "edit did not match a candidate trait method",
+                            )
                     require(
                         [r["status"] for r in experiment] == ["fail", "pass", "fail"]
                         and all(
@@ -594,6 +605,14 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     )
             if w.get("slice"):
                 sl = w["slice"]
+                if w["diagnostic"]["code"] == "E0034":
+                    candidates = w["diagnostic"].get("trait_candidates", [])
+                    require(
+                        len(candidates) == 2
+                        and len(set(candidates)) == 2
+                        and all(t in sl["call"] for t in candidates),
+                        "ambiguity slice lost the candidate traits",
+                    )
                 x, y = runs[sl["before"]], runs[sl["after"]]
                 require(sl["path"] == w["path"] + "/minimal", "unexpected slice path")
                 for side, origin in [(x, a), (y, b)]:

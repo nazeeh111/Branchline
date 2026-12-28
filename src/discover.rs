@@ -306,6 +306,32 @@ fn diff(old: &Doc, new: &Doc, shadow: bool) -> Vec<Proposal> {
         let left = old.impls(pre);
         let right = new.impls(post);
         if pre["inner"].get("trait").is_some() {
+            if shadow && post["inner"].get("trait").is_some() {
+                let previous = old.names(&inner(pre)["items"]);
+                for (name, added) in new.names(&inner(post)["items"]) {
+                    let function = &added["inner"]["function"];
+                    let args = list(&function["sig"]["inputs"]);
+                    if previous.contains_key(name)
+                        || function["has_body"] != true
+                        || args.len() != 1
+                        || args[0][0] != "self"
+                        || args[0][1]["borrowed_ref"]["is_mutable"] != false
+                        || syn::parse_str::<syn::Ident>(name).is_err()
+                    {
+                        continue;
+                    }
+                    emit(
+                        "trait-method-collision",
+                        &format!("{path}::{name}"),
+                        pre,
+                        added,
+                        format!(
+                            "let _ = {};",
+                            crate::slice::collision(&ty, "Extension", name)
+                        ),
+                    );
+                }
+            }
             // An extra implementation for a mutable slice may make the
             // element type of an otherwise inferred buffer ambiguous.
             let slices = |items: &[&Value]| {

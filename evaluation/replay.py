@@ -18,7 +18,19 @@ def require(ok, explanation):
 
 
 def signature(d):
-    return (d["code"], d["message"], d["label"])
+    return (d["code"], d["message"], d["label"], tuple(d.get("trait_candidates", [])))
+
+
+def trait_candidates(msg):
+    names = []
+    for child in msg.get("children", []):
+        note = child["message"]
+        if child["level"] == "note" and note.startswith("candidate #"):
+            _, marker, trait = note.partition(" is defined in the trait `")
+            if not marker or not trait.endswith("`"):
+                return ()
+            names.append(trait[:-1].split("::")[-1])
+    return tuple(sorted(names))
 
 
 @lru_cache(maxsize=1)
@@ -183,7 +195,12 @@ def check(folder, run, target, name, diagnostic, target_dir, api_path, client_pa
         msg = event["message"]
         if msg["level"] == "error" and msg.get("code"):
             observed += [
-                (msg["code"]["code"], msg["message"], span.get("label") or "")
+                (
+                    msg["code"]["code"],
+                    msg["message"],
+                    span.get("label") or "",
+                    trait_candidates(msg) if diagnostic.get("trait_candidates") else (),
+                )
                 for span in msg["spans"]
                 if span.get("is_primary")
             ]

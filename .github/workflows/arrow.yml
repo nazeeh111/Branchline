@@ -10,6 +10,10 @@ on:
       - 'evaluation/arrow/locks/**'
       - 'evaluation/replay.py'
       - 'evaluation/verify.py'
+      - 'src/cause.rs'
+      - 'src/compiler.rs'
+      - 'src/discover.rs'
+      - 'src/slice.rs'
 permissions:
   contents: read
 jobs:
@@ -39,11 +43,20 @@ jobs:
           python3 evaluation/arrow.py --binary "$RUNNER_TEMP/release/bin/branchline" --out work/arrow
           git rev-parse HEAD > work/arrow/commit.txt
           for summary in work/arrow/*/summary.md; do cat "$summary" >> "$GITHUB_STEP_SUMMARY"; done
+      - name: Exercise source reduction and automatic discovery on the working tree
+        run: |
+          rustup toolchain install nightly-2026-09-01 --profile minimal
+          cargo build --locked --bin branchline
+          cargo test --locked --test end_to_end new_default_method
+          python3 evaluation/arrow.py --binary target/debug/branchline --out work/investigate --investigate
+          cat work/investigate/discovery/check/summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve results, ordinary Cargo projects and dependency snapshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: chrono-release-holdout
-          path: work/arrow
+          path: |
+            work/arrow
+            work/investigate
           if-no-files-found: warn
           retention-days: 30

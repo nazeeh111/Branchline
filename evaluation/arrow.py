@@ -134,7 +134,7 @@ def active_registry(folder):
     )
 
 
-def verify(folder, version, code):
+def verify(folder, version, code, investigate):
     d = json.loads((folder / "report.json").read_text())
     req, base, candidate = EXPECTED[version]
     data = tomllib.loads((CORPUS / f"arrow-arith-{version}/Cargo.toml").read_text())
@@ -188,9 +188,70 @@ def verify(folder, version, code):
         result["registry_only_after"] = sorted(locks[1] - locks[0])
     else:
         require(row["unresolved"]["count"] == 1 and not row["witnesses"], "invented evidence")
-    result["independent"] = validate(folder, [], True)
+    if investigate:
+        require(version == "54.2.0", "unexpected client for attribution")
+        result["project"] = explanation(w, "project", "ChronoDateExt")
+        result["project"]["reduction"] = w["slice"]["call"]
+    result["independent"] = validate(folder, [], True, edits=investigate)
     result["report_sha256"] = hashlib.sha256((folder / "report.json").read_bytes()).hexdigest()
     return result
+
+
+def explanation(witness, scope, extension):
+    diag = witness["diagnostic"]
+    print("Checking conflict", diag, witness.get("causes"), flush=True)
+    require(
+        diag["code"] == "E0034"
+        and diag.get("trait_candidates") == sorted(["Datelike", extension])
+        and "`quarter`" in diag["label"],
+        "expected the two named traits in the diagnostic",
+    )
+    (edit,) = [c for c in witness["causes"] if c["verified"]]
+    require(
+        edit["edit"] == "remove default method Datelike::quarter"
+        and edit["scope"] == scope
+        and edit["file"] == "src/traits.rs",
+        "unexpected cause or scope",
+    )
+    return dict(diagnostic=diag, edit=edit)
+
+
+def discover(binary, folder, toolchain):
+    with patch.dict(os.environ, RUSTUP_TOOLCHAIN=toolchain):
+        result = subprocess.run(
+            [binary, "discover", STUDY / "seed.json", "--out", folder, "--shadow"]
+        )
+        print((folder / "discovery.json").read_text()[:2000], flush=True)
+        result.check_returncode()
+        compiler = subprocess.check_output(["rustc", "-Vv"], text=True)
+    plan = folder / "plan.json"
+    data = json.loads(plan.read_text())
+    print("Proposed symbols", [p["origin"]["symbol"] for p in data["probes"]], flush=True)
+    (probe,) = [
+        p
+        for p in data["probes"]
+        if p["origin"]["rule"] == "trait-method-collision"
+        and p["origin"]["symbol"] == "api::Datelike::quarter"
+    ]
+    out = folder / "check"
+    proc = subprocess.run([binary, "check", plan, "--attribute", "--audit", "--out", out])
+    require(proc.returncode == 1, "expected a confirmed generated regression")
+    report = json.loads((out / "report.json").read_text())
+    print((out / "summary.md").read_text()[:3000], flush=True)
+    (w,) = [
+        w
+        for row in report["comparisons"]
+        if row["client"] == probe["id"]
+        for w in row["witnesses"]
+    ]
+    verified = validate(out, [], True, edits=True)
+    return dict(
+        rustdoc_toolchain=compiler,
+        proposals=len(data["probes"]),
+        probe=probe,
+        explanation=explanation(w, "witness", "Extension"),
+        independent=verified,
+    )
 
 
 def main():
@@ -198,6 +259,12 @@ def main():
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cache", type=Path)
+    p.add_argument(
+        "--investigate",
+        action="store_true",
+        help="test the new reducer and trait discovery on the 54.2.0 incident",
+    )
+    p.add_argument("--discovery-toolchain", default="nightly-2026-09-01")
     args = p.parse_args()
     binary = args.binary.resolve(strict=True)
     records = json.loads((STUDY / "inputs.json").read_text())
@@ -213,7 +280,7 @@ def main():
         "cargo": subprocess.check_output(["cargo", "-V"], text=True).strip(),
         "results": [],
     }
-    for version in EXPECTED:
+    for version in ["54.2.0"] if args.investigate else EXPECTED:
         with tempfile.TemporaryDirectory(prefix="branchline-arrow-") as tmp:
             locks = args.out / "locks" / version
             locks.mkdir(parents=True)
@@ -221,9 +288,16 @@ def main():
             folder = args.out / version
             plan = STUDY / f"plan-{version}.json"
             with patch.dict(os.environ, CARGO_HOME=str(home), CARGO_NET_OFFLINE="true"):
-                proc = subprocess.run([binary, "check", plan, "--out", folder])
+                opts = ["--attribute"] if args.investigate else []
+                proc = subprocess.run([binary, "check", plan, "--out", folder, *opts])
                 print((folder / "summary.md").read_text()[:2500], flush=True)
-                receipt["results"].append(verify(folder, version, proc.returncode))
+                receipt["results"].append(
+                    verify(folder, version, proc.returncode, args.investigate)
+                )
+                if args.investigate:
+                    receipt["discovery"] = discover(
+                        binary, args.out / "discovery", args.discovery_toolchain
+                    )
     for path, original in snapshots.items():
         require(tree(path) == original, f"input changed: {path.name}")
     (args.out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")

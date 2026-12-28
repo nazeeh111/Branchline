@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "package": "chrono",
+  "revisions": [
+    {
+      "id": "v0.4.39",
+      "path": "../corpus/chrono-0.4.39"
+    },
+    {
+      "id": "v0.4.40",
+      "path": "../corpus/chrono-0.4.40"
+    }
+  ],
+  "features": [],
+  "default_features": false,
+  "forward": {
+    "clock": "true"
+  }
+}

@@ -75,6 +75,30 @@ def checks(binary, temp):
     worlds[0]["facts"][0]["run"] = worlds[1]["facts"][0]["run"]
     mutated(copies, substitute, "evidence for a different client")
 
+    # The same ambiguous method name can come from two different traits.
+    # Require both the method and the candidates when a report claims a slice.
+    (temp / "old/src/lib.rs").write_text("pub trait List {}")
+    (temp / "new/src/lib.rs").write_text("pub trait List { fn show(&self) {} }")
+    client = temp / "catalogue"
+    (client / "src").mkdir(parents=True)
+    (client / "Cargo.toml").write_text(
+        '[package]\nname="catalogue"\nversion="1.0.0"\nedition="2021"\n[dependencies]\nbl_input="1"\n'
+    )
+    (client / "src/lib.rs").write_text(
+        "trait Render {fn show(&self);}\nfn demo<T:bl_input::List + Render>(x:T){x.show();}\n"
+    )
+    inputs = dict(
+        base, consumers=[dict(id="full", project=dict(package="catalogue", path="catalogue"))]
+    )
+    amb, data = trial(binary, temp, inputs, "ambiguity", 1, "--attribute")
+    validate(amb, [], True, edits=True)
+    witness = data["comparisons"][0]["witnesses"][0]
+    require(witness["causes"][0]["verified"], "missing trait intervention")
+    w_after = witness["slice"]["after"]
+    data["runs"][w_after]["diagnostics"][0]["trait_candidates"] = ["List", "Other"]
+    mutated(amb, data, "slice changed the diagnostic")
+    (temp / "old/src/lib.rs").write_text("pub fn word()->u16{ 0 }\n")
+
     # Fail in the dependency itself with exactly the downstream's former E0308.
     (temp / "new/src/lib.rs").write_text("pub fn word()->u8 { let _:u16=0u8; 0 }\n")
     reject("selected dependency did not compile", lambda: validate(path, [], True))

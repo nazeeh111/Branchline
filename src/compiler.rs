@@ -191,10 +191,16 @@ pub struct Diagnostic {
     pub line: usize,
     pub column: usize,
     pub query: Option<usize>,
+    /// Sorted trait names from concrete rustc ambiguity notes, when available.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub trait_candidates: Vec<String>,
 }
 impl Diagnostic {
     pub fn matches(&self, other: &Diagnostic) -> bool {
-        self.code == other.code && self.message == other.message && self.label == other.label
+        self.code == other.code
+            && self.message == other.message
+            && self.label == other.label
+            && self.trait_candidates == other.trait_candidates
     }
 }
 
@@ -484,6 +490,24 @@ fn same_manifest(event: &serde_json::Value, dir: &Path) -> bool {
         .is_some_and(|p| Path::new(p) == dir.join("Cargo.toml"))
 }
 
+// Use only unambiguous, plain trait notes. A new diagnostic format or a
+// concrete impl candidate must not accidentally enable source synthesis.
+fn ambiguity_traits(message: &serde_json::Value) -> Option<Vec<String>> {
+    let mut names = Vec::new();
+    for child in message["children"].as_array()? {
+        let note = child["message"].as_str()?;
+        if child["level"] != "note" || !note.starts_with("candidate #") {
+            continue;
+        }
+        let (_, path) = note.split_once(" is defined in the trait `")?;
+        let name = path.strip_suffix('`')?.rsplit("::").next()?;
+        syn::parse_str::<syn::Ident>(name).ok()?;
+        names.push(name.to_owned());
+    }
+    names.sort();
+    (names.len() >= 2).then_some(names)
+}
+
 fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Option<Diagnostic> {
     let m = value;
     if m["level"] != "error" {
@@ -518,6 +542,11 @@ fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Opti
         file: Path::new(file).file_name()?.to_string_lossy().into_owned(),
         line,
         column: span["column_start"].as_u64()? as usize,
+        trait_candidates: if code == "E0034" {
+            ambiguity_traits(m).unwrap_or_default()
+        } else {
+            vec![]
+        },
         query,
     })
 }

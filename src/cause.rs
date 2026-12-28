@@ -35,6 +35,12 @@ pub struct Cause {
     pub verified: bool,
 }
 
+enum Kind {
+    Declaration,
+    Impl,
+    TraitMethod { owner: String, provided: bool },
+}
+
 struct Entry {
     file: PathBuf,
     range: Range<usize>,
@@ -43,7 +49,7 @@ struct Entry {
     key: String,
     name: String,
     text: String,
-    is_impl: bool,
+    kind: Kind,
 }
 
 struct Collect<'a> {
@@ -53,7 +59,7 @@ struct Collect<'a> {
 }
 
 impl Collect<'_> {
-    fn add(&mut self, span: proc_macro2::Span, key: String, name: String, is_impl: bool) {
+    fn add(&mut self, span: proc_macro2::Span, key: String, name: String, kind: Kind) {
         let range = span.byte_range();
         if let Some(text) = self.src.get(range.clone()) {
             self.entries.push(Entry {
@@ -64,7 +70,7 @@ impl Collect<'_> {
                 key,
                 name,
                 text: text.into(),
-                is_impl,
+                kind,
             });
         }
     }
@@ -72,12 +78,30 @@ impl Collect<'_> {
         // Keep the candidate's visibility, attributes and cfg at the call site.
         let name = func.ident.to_string();
         if let Some(span) = func.span().join(body.span()) {
-            self.add(span, format!("{context}::{name}"), name, false);
+            self.add(span, format!("{context}::{name}"), name, Kind::Declaration);
         }
     }
 }
 
 impl<'ast> Visit<'ast> for Collect<'_> {
+    fn visit_item_trait(&mut self, i: &'ast syn::ItemTrait) {
+        if !matches!(i.vis, syn::Visibility::Public(_)) {
+            return;
+        }
+        for item in &i.items {
+            if let syn::TraitItem::Fn(m) = item {
+                self.add(
+                    m.span(),
+                    format!("trait {}::{}", i.ident, m.sig.ident),
+                    m.sig.ident.to_string(),
+                    Kind::TraitMethod {
+                        owner: i.ident.to_string(),
+                        provided: m.default.is_some(),
+                    },
+                );
+            }
+        }
+    }
     fn visit_item_impl(&mut self, i: &'ast syn::ItemImpl) {
         let receiver = i.self_ty.to_token_stream().to_string();
         if let Some((_, path, _)) = &i.trait_ {
@@ -86,7 +110,7 @@ impl<'ast> Visit<'ast> for Collect<'_> {
                     i.span(),
                     format!("{} for {receiver}", path.to_token_stream()),
                     last.ident.to_string(),
-                    true,
+                    Kind::Impl,
                 );
             }
         } else {
@@ -114,7 +138,12 @@ impl<'ast> Visit<'ast> for Collect<'_> {
                 i.vis.span()
             };
             if let Some(span) = start.join(i.ident.span()) {
-                self.add(span, format!("mod {}", i.ident), i.ident.to_string(), false);
+                self.add(
+                    span,
+                    format!("mod {}", i.ident),
+                    i.ident.to_string(),
+                    Kind::Declaration,
+                );
             }
             visit::visit_item_mod(self, i);
         }
@@ -236,15 +265,34 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         if !explicit && !named {
             continue;
         }
-        if next.is_impl && same.is_empty() {
-            candidates.push((!explicit, next, None, format!("remove impl {}", next.key)));
-        } else if !next.is_impl && same.len() == 1 && same[0].text != next.text {
-            candidates.push((
-                !explicit,
-                next,
-                Some(same[0]),
-                format!("restore {}", next.key),
-            ));
+        match &next.kind {
+            Kind::Impl if same.is_empty() => {
+                candidates.push((!explicit, next, None, format!("remove impl {}", next.key)));
+            }
+            Kind::TraitMethod {
+                owner,
+                provided: true,
+            } if same.is_empty()
+                && req.expected.code == "E0034"
+                && req.expected.trait_candidates.contains(owner)
+                && req.expected.label.split('`').nth(1) == Some(next.name.as_str()) =>
+            {
+                candidates.push((
+                    !explicit,
+                    next,
+                    None,
+                    format!("remove default method {owner}::{}", next.name),
+                ));
+            }
+            Kind::Declaration if same.len() == 1 && same[0].text != next.text => {
+                candidates.push((
+                    !explicit,
+                    next,
+                    Some(same[0]),
+                    format!("restore {}", next.key),
+                ));
+            }
+            _ => {}
         }
     }
     candidates.sort_by_key(|(inferred, entry, _, _)| (*inferred, entry.file.clone(), entry.first));

@@ -1,4 +1,4 @@
-//! Extract a missing call or newly private import from a consumer. Guesses
+//! Extract a call, private import or trait ambiguity from a consumer. Guesses
 //! are only search proposals. Both Cargo builds are the acceptance test.
 use crate::{
     compiler::{Build, Diagnostic, Runner, Status},
@@ -41,9 +41,29 @@ struct Missing<'a> {
     name: &'a str,
     alias: &'a str,
     arity: Option<usize>,
+    method: bool,
+    local_traits: Vec<String>,
 }
 
 impl<'ast> Visit<'ast> for Missing<'_> {
+    fn visit_expr_method_call(&mut self, node: &'ast syn::ExprMethodCall) {
+        self.method |= node.method == self.name
+            && node.method.span().start().line == self.line
+            && node.args.is_empty()
+            && node.turbofish.is_none();
+        visit::visit_expr_method_call(self, node);
+    }
+
+    fn visit_item_trait(&mut self, node: &'ast syn::ItemTrait) {
+        if node.items.iter().any(|item| {
+            matches!(item, syn::TraitItem::Fn(m)
+            if m.sig.ident == self.name && m.sig.inputs.len() == 1
+            && m.sig.receiver().is_some_and(|r| r.reference.is_some() && r.mutability.is_none()))
+        }) {
+            self.local_traits.push(node.ident.to_string());
+        }
+    }
+
     fn visit_expr_call(&mut self, node: &'ast syn::ExprCall) {
         if let syn::Expr::Path(path) = &*node.func {
             let p = &path.path.segments;
@@ -60,15 +80,23 @@ impl<'ast> Visit<'ast> for Missing<'_> {
     }
 }
 
-fn find_call(root: &Path, diag: &Diagnostic, alias: &str, name: &str) -> Result<Option<usize>> {
+fn find_call<'a>(
+    root: &Path,
+    diag: &Diagnostic,
+    alias: &'a str,
+    name: &'a str,
+) -> Result<Option<Missing<'a>>> {
     let mut lookup = Missing {
         line: diag.line,
         name,
         alias,
         arity: None,
+        method: false,
+        local_traits: Vec::new(),
     };
     let mut work = vec![root.join("src")];
     let mut files = 0;
+    let mut matched = false;
     while let Some(dir) = work.pop() {
         if !fs::symlink_metadata(&dir)?.file_type().is_dir() {
             continue;
@@ -88,13 +116,47 @@ fn find_call(root: &Path, diag: &Diagnostic, alias: &str, name: &str) -> Result<
                 && e.file_name().to_str() == Some(diag.file.as_str())
                 && e.metadata()?.len() < 4 * 1024 * 1024
             {
+                // Diagnostics retain only the basename. Never combine a
+                // method call and trait declaration from different files.
+                if matched {
+                    return Ok(None);
+                }
+                matched = true;
                 if let Ok(ast) = syn::parse_file(&fs::read_to_string(e.path())?) {
                     lookup.visit_file(&ast);
                 }
             }
         }
     }
-    Ok(lookup.arity)
+    Ok(Some(lookup))
+}
+
+/// Build a generic method lookup without needing a constructor or a concrete
+/// implementor. The small example models the use with a fresh local trait.
+pub(crate) fn collision(ty: &str, local: &str, name: &str) -> String {
+    format!("{{\n    trait {local} {{ fn {name}(&self); }}\n    fn check<Receiver: {ty} + {local}>(value: Receiver) {{\n        let _ = value.{name}();\n    }}\n}}")
+}
+
+fn ambiguous(lookup: &Missing<'_>, traits: &[String]) -> Option<String> {
+    let [a, b] = traits else { return None };
+    if !lookup.method || a == b {
+        return None;
+    }
+    // Require direct syntax evidence of the extension trait in the reported
+    // file. Third-party and macro-generated traits remain full witnesses.
+    let (local, api) = match (
+        lookup.local_traits.contains(a),
+        lookup.local_traits.contains(b),
+    ) {
+        (true, false) => (a, b),
+        (false, true) => (b, a),
+        _ => return None,
+    };
+    Some(collision(
+        &format!("{}::{api}", lookup.alias),
+        local,
+        lookup.name,
+    ))
 }
 
 fn guesses(n: usize) -> Vec<&'static str> {
@@ -124,11 +186,16 @@ pub fn minimize(
     let Some(project) = &f.clients[client].project else {
         return Ok(None);
     };
-    if !matches!(diag.code.as_str(), "E0425" | "E0603") || !diag.file.ends_with(".rs") {
+    if !matches!(diag.code.as_str(), "E0425" | "E0603" | "E0034") || !diag.file.ends_with(".rs") {
         return Ok(None);
     }
     let alias = f.plan.package.replace('-', "_");
-    let Some(name) = diag.message.split('`').nth(1) else {
+    let text = if diag.code == "E0034" {
+        &diag.label
+    } else {
+        &diag.message
+    };
+    let Some(name) = text.split('`').nth(1) else {
         return Ok(None);
     };
     if syn::parse_str::<syn::Ident>(name).is_err() || syn::parse_str::<syn::Ident>(&alias).is_err()
@@ -138,13 +205,21 @@ pub fn minimize(
     let calls = if diag.code == "E0603" {
         vec![format!("use {alias}::{name}")]
     } else {
-        let Some(arity) = find_call(&project.path, diag, &alias, name)? else {
+        let Some(lookup) = find_call(&project.path, diag, &alias, name)? else {
             return Ok(None);
         };
-        guesses(arity)
-            .into_iter()
-            .map(|args| format!("{alias}::{name}({args})"))
-            .collect()
+        if diag.code == "E0034" {
+            ambiguous(&lookup, &diag.trait_candidates)
+                .into_iter()
+                .collect()
+        } else {
+            lookup
+                .arity
+                .into_iter()
+                .flat_map(guesses)
+                .map(|args| format!("{alias}::{name}({args})"))
+                .collect()
+        }
     };
     let (revision, target) = old_new;
     for call in calls.into_iter().take(runner.settings.max_reductions) {

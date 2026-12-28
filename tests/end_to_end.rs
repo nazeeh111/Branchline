@@ -549,3 +549,38 @@ bl_input={version="1",features=["extra"]}
         }
     }
 }
+
+#[test]
+fn new_default_method_reduces_only_the_two_reported_traits() {
+    let f = Fixture::new();
+    fs::write(f.path("old/src/lib.rs"), "pub trait Catalog {}\n").unwrap();
+    let source = "pub trait Catalog {\n    /// Added in the candidate.\n    #[inline]\n    fn preview(&self) -> bool { true }\n}\n";
+    fs::write(f.path("new/src/lib.rs"), source).unwrap();
+    let dir = f.path("client");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("Cargo.toml"),"[package]\nname=\"downstream\"\nversion=\"1.0.0\"\nedition=\"2021\"\n[dependencies]\nbl_input=\"1\"\n").unwrap();
+    fs::write(dir.join("src/lib.rs"),
+        "use bl_input::Catalog;\ntrait Unrelated {fn preview(&self);}\ntrait Extra {fn preview(&self)->u32;}\nfn use_it<T: Catalog + Extra>(x:T){let _:u32=x.preview();}\n").unwrap();
+    let plan = f.plan(
+        json!({"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}),
+    );
+    let result = f.run(&plan, "out", 1, &["--attribute"]);
+    let w = &result["comparisons"][0]["witnesses"][0];
+    assert_eq!(w["diagnostic"]["code"], "E0034");
+    assert_eq!(
+        w["diagnostic"]["trait_candidates"],
+        json!(["Catalog", "Extra"]),
+        "{w}"
+    );
+    let call = w["slice"]["call"].as_str().expect("reduced generic call");
+    assert!(call.contains("bl_input::Catalog + Extra") && call.contains("value.preview()"));
+    assert!(!call.contains("Unrelated"));
+    let cause = &w["causes"][0];
+    assert_eq!(cause["scope"], "project");
+    assert_eq!(cause["edit"], "remove default method Catalog::preview");
+    assert_eq!(cause["verified"], true, "{w}");
+    assert_eq!(
+        fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
+        source
+    );
+}
