@@ -80,9 +80,14 @@ def effective(closure, request):
 def check_control(con, expected):
     mode = con.get("mode")
     require(
-        mode in ("workspace", "hack", "cargo") and (expected is None or mode == expected),
+        mode in ("workspace", "hack", "cargo", "rustc") and (expected is None or mode == expected),
         f"control identity mismatch: {mode} versus {expected}",
     )
+    if mode == "rustc":
+        require(
+            con.get("strategy") == "rmeta-v1" and not con["incremental"],
+            "unexpected rustc strategy",
+        )
     if mode == "workspace":
         require(con.get("jobs") == 2, "unexpected workspace job count")
     if mode == "hack":
@@ -856,7 +861,7 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             require(len(arms) == len(controls), "missing control")
         for index, path in enumerate(controls):
             con = json.loads(path.read_text())
-            implied = re.search(r"-(workspace|hack|cargo)-[0-9]+[.]json$", path.name)
+            implied = re.search(r"-(workspace|hack|cargo|rustc)-[0-9]+[.]json$", path.name)
             expected = arms[index] if arms is not None else implied[1] if implied else None
             check_control(con, expected)
             require(

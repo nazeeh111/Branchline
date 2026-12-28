@@ -1,0 +1,59 @@
+{
+  "widths": [
+    4,
+    6,
+    8,
+    10
+  ],
+  "trials": 3,
+  "order": [
+    "hack",
+    "workspace",
+    "rustc",
+    "branchline"
+  ],
+  "extensions": {
+    "arrayvec": [
+      [
+        "drain",
+        "let mut v = api::ArrayVec::<u8, 8>::new(); v.push(1); let _ = v.drain(..);"
+      ],
+      [
+        "view",
+        "let mut v = api::ArrayVec::<u16, 8>::new(); let _: &mut [u16] = v.as_mut_slice();"
+      ]
+    ],
+    "bytes": [
+      [
+        "freeze",
+        "let _: api::Bytes = api::BytesMut::with_capacity(32).freeze();"
+      ],
+      [
+        "split_off",
+        "let mut msg = api::Bytes::from_static(b\"ABC\"); let _ = msg.split_off(1);"
+      ],
+      [
+        "copy",
+        "let _ = api::Bytes::copy_from_slice(&[5u8, 6, 7]);"
+      ]
+    ],
+    "once_cell-clean": [
+      [
+        "take",
+        "let mut cell = api::unsync::OnceCell::from(5u32); let _: Option<u32> = cell.take();"
+      ],
+      [
+        "insert",
+        "let value = api::sync::OnceCell::new(); let _ = value.try_insert(11i64);"
+      ],
+      [
+        "flag",
+        "let ready = api::race::OnceBool::new(); let _ = ready.get_or_init(|| true);"
+      ],
+      [
+        "force",
+        "let v = api::unsync::Lazy::new(|| 7u16); let _: &u16 = api::unsync::Lazy::force(&v);"
+      ]
+    ]
+  }
+}
