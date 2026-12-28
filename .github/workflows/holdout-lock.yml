@@ -2,10 +2,11 @@ name: Freeze held-out dependency graphs
 on:
   workflow_dispatch:
   push:
-    branches: [studies/held-out]
+    branches: [studies/held-out, studies/timeline]
     paths:
       - '.github/workflows/holdout-lock.yml'
       - 'evaluation/holdout/pairs.lock.json'
+      - 'evaluation/timeline/versions.json'
 permissions:
   contents: read
 jobs:
@@ -18,11 +19,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Resolve the two default-feature roots in one Cargo graph without running the libraries
+      - name: Resolve each library in one Cargo graph without running the libraries
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           cargo -V
-          python3 evaluation/holdout/dependencies.py --resolve work/locks
+          if [[ "$GITHUB_REF" == refs/heads/studies/timeline ]]; then
+            PYTHONPATH=evaluation/holdout python3 - <<'PY'
+          from dependencies import Path, json, resolve
+          resolve(Path("work/locks"), None, json.loads(Path("evaluation/timeline/versions.json").read_text()))
+          PY
+          else
+            python3 evaluation/holdout/dependencies.py --resolve work/locks
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: held-out-locks

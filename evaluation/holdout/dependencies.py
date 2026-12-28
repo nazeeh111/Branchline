@@ -31,17 +31,17 @@ def identity(row):
     return row["package"] + "-" + row["version"]
 
 
-def manifest(case, root):
+def manifest(case, root, releases=PAIRS):
     root.mkdir(parents=True, exist_ok=False)
     text = f'[workspace]\n[package]\nname="{ROOT}"\nversion="0.0.0"\nedition="2021"\n[lib]\npath="lib.rs"\n[dependencies]\n'
-    for i, row in enumerate(PAIRS[case]):
+    for i, row in enumerate(releases[case]):
         path = EVAL / "corpus" / identity(row)
         text += f"r{i}={{path={json.dumps(str(path))}, package={json.dumps(case)}}}\n"
     (root / "Cargo.toml").write_text(text)
     (root / "lib.rs").write_text("")
 
 
-def check_lock(case, lock):
+def check_lock(case, lock, releases=PAIRS):
     data = tomllib.loads(lock)
     require(data["version"] == 4, "unexpected Cargo.lock format")
     local = set()
@@ -59,26 +59,26 @@ def check_lock(case, lock):
         else:
             local.add(key)
     require(
-        local == {(ROOT, "0.0.0"), *((case, r["version"]) for r in PAIRS[case])},
+        local == {(ROOT, "0.0.0"), *((case, r["version"]) for r in releases[case])},
         "wrong release identities",
     )
     return len(seen) - len(local)
 
 
-def resolve(dest, cache):
+def resolve(dest, cache, releases=PAIRS):
     dest.mkdir(parents=True, exist_ok=False)
     summary = {}
-    for case in CASES:
-        for row in PAIRS[case]:
+    for case in [k for k, v in releases.items() if len(v) >= 2]:
+        for row in releases[case]:
             materialize(row, cache)
         with tempfile.TemporaryDirectory(prefix="bl-graph-") as tmp:
             root = Path(tmp).resolve() / "pair"
-            manifest(case, root)
+            manifest(case, root, releases)
             subprocess.run(
                 ["cargo", "generate-lockfile", "--quiet"], cwd=root, check=True, timeout=240
             )
             data = (root / "Cargo.lock").read_bytes()
-            count = check_lock(case, data.decode())
+            count = check_lock(case, data.decode(), releases)
             (dest / (case + ".lock")).write_bytes(data)
             summary[case] = hashlib.sha256(data).hexdigest()
             encoded = base64.b64encode(zlib.compress(data, 9)).decode()
@@ -88,14 +88,14 @@ def resolve(dest, cache):
     print("Locked", len(summary), "release comparisons", flush=True)
 
 
-def vendor(case, root, cache):
-    """Use the frozen allowed registry packages for both versions of this one pair."""
-    for row in PAIRS[case]:
+def vendor(case, root, cache, releases=PAIRS, locks=HERE / "locks"):
+    """Use the frozen allowed registry packages for all revisions of the selected library."""
+    for row in releases[case]:
         materialize(row, cache)
     path = root / "pair"
-    manifest(case, path)
-    lock = (HERE / "locks" / (case + ".lock")).read_text()
-    count = check_lock(case, lock)
+    manifest(case, path, releases)
+    lock = (locks / (case + ".lock")).read_text()
+    count = check_lock(case, lock, releases)
     (path / "Cargo.lock").write_text(lock)
     output = root / "vendor"
     if count:
