@@ -66,6 +66,10 @@ cargo build --locked --bin branchline
 python3 evaluation/history.py work/published --binary target/debug/branchline --replay
 ```
 
+## Post-release test on Apache Arrow
+
+The [Chrono experiment](arrow/README.md) uses the released Linux binary on three unmodified versions of `arrow-arith`. It checks both a confirmed failure and versions excluded by dependency resolution. A separate source run discovers the conflicting method, reduces the original client and verifies an intervention on three identifiers.
+
 ## Real library controls
 
 ```sh

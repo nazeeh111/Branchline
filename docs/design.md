@@ -49,7 +49,13 @@ rustc still owns red-green invalidation. Branchline does not declare an internal
 
 ## Locating a cause
 
-`--attribute` ranks matching change sites, copies the candidate and tests a single syntax change. A cause is verified only when the unchanged copy fails with the same diagnostic, the intervened copy passes, and restoration fails again. This demonstrates necessity for that reproduction under the controlled experiment. It does not establish a unique historical cause. Reductions test deletion of statements under a matching diagnostic and passing baseline. A fixed point is one-statement-deletion minimal, which can be larger than a globally smallest program.
+`--attribute` ranks matching change sites, copies the candidate and tests a proposed edit. A cause is verified only when the unchanged copy fails with the same diagnostic, the intervened copy passes, and restoration fails again. This demonstrates necessity for that reproduction under the controlled experiment. It does not establish a unique historical cause. Reductions test deletion of statements under a matching diagnostic and passing baseline. A fixed point is one-statement-deletion minimal, which can be larger than a globally smallest program.
+
+### When deleting a method breaks its own crate
+
+A [Chrono and Arrow experiment](../evaluation/arrow/README.md) motivates a second intervention for default trait methods. For a two-trait ambiguity a small generic probe must match the method and sorted candidate trait names as printed by rustc. Candidate names are diagnostic labels. They cannot establish global definition identity. Unsupported diagnostics, missing syntax and ambiguous source basenames keep the original project witness.
+
+If deleting the new method prevents the dependency from compiling, Branchline can propose a coordinated rename. It considers at most 16 internal zero-argument calls. Each location must be both a missing-method error in that dependency and a matching syntax node. Only those identifiers and the declaration change. The report preserves the failed deletion and every byte range. The verifier reproduces the deletion and rejects a different set of calls, even when a substituted method has the same spelling. The resulting causal claim concerns the whole coordinated change. The experiment never modifies the original libraries or infers runtime equivalence.
 
 ## Verify the evidence
 

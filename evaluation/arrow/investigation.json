@@ -1,0 +1,247 @@
+{
+  "binary_sha256": "66560d26963af7837779289e77863996b0ce7bcc6bd42d233d7158c997494bd4",
+  "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8\n",
+  "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+  "results": [
+    {
+      "arrow_arith": "54.2.0",
+      "requirement": "0.4.34",
+      "sides": [
+        {
+          "chrono": "0.4.39",
+          "status": "pass",
+          "edge": "arrow-arith 54.2.0 -> chrono (chrono 0.4.39)",
+          "reason": null
+        },
+        {
+          "chrono": "0.4.40",
+          "status": "fail",
+          "edge": "arrow-arith 54.2.0 -> chrono (chrono 0.4.40)",
+          "reason": null
+        }
+      ],
+      "exit": 1,
+      "diagnostic": {
+        "code": "E0034",
+        "column": 36,
+        "file": "temporal.rs",
+        "label": "multiple `quarter` found",
+        "line": 92,
+        "message": "multiple applicable items in scope",
+        "query": null,
+        "trait_candidates": [
+          "ChronoDateExt",
+          "Datelike"
+        ]
+      },
+      "active_registry_count": 33,
+      "active_registry_sha256": "d10d6c6165874e53bd7f9047acc1b00ce65af5e18f0d43c8bb283e006681c7d3",
+      "registry_only_before": [
+        [
+          "windows-targets",
+          "0.52.6",
+          "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+        ],
+        [
+          "windows_aarch64_gnullvm",
+          "0.52.6",
+          "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+        ],
+        [
+          "windows_aarch64_msvc",
+          "0.52.6",
+          "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+        ],
+        [
+          "windows_i686_gnu",
+          "0.52.6",
+          "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"
+        ],
+        [
+          "windows_i686_gnullvm",
+          "0.52.6",
+          "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+        ],
+        [
+          "windows_i686_msvc",
+          "0.52.6",
+          "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+        ],
+        [
+          "windows_x86_64_gnu",
+          "0.52.6",
+          "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+        ],
+        [
+          "windows_x86_64_gnullvm",
+          "0.52.6",
+          "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+        ],
+        [
+          "windows_x86_64_msvc",
+          "0.52.6",
+          "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+        ]
+      ],
+      "registry_only_after": [
+        [
+          "windows-link",
+          "0.1.3",
+          "5e6ad25900d524eaabdbbb96d20b4311e1e7ae1699af4fb28c17ae66c80d798a"
+        ]
+      ],
+      "project": {
+        "diagnostic": {
+          "code": "E0034",
+          "column": 36,
+          "file": "temporal.rs",
+          "label": "multiple `quarter` found",
+          "line": 92,
+          "message": "multiple applicable items in scope",
+          "query": null,
+          "trait_candidates": [
+            "ChronoDateExt",
+            "Datelike"
+          ]
+        },
+        "edit": {
+          "baseline_range": null,
+          "candidate_range": {
+            "end": 1918,
+            "start": 1911
+          },
+          "control": 9,
+          "edit": "rename default method Datelike::quarter",
+          "file": "src/traits.rs",
+          "first": 47,
+          "intervention": 10,
+          "last": 47,
+          "rename": {
+            "calls": [
+              {
+                "file": "src/format/formatting.rs",
+                "line": 188,
+                "range": {
+                  "end": 6837,
+                  "start": 6830
+                }
+              },
+              {
+                "file": "src/format/parsed.rs",
+                "line": 723,
+                "range": {
+                  "end": 27533,
+                  "start": 27526
+                }
+              }
+            ],
+            "method": "quarter",
+            "removed_run": 7,
+            "replacement": "__branchline_renamed_quarter"
+          },
+          "restored": 11,
+          "scope": "project",
+          "verified": true
+        },
+        "reduction": "{\n    trait ChronoDateExt { fn quarter(&self); }\n    fn check<Receiver: chrono::Datelike + ChronoDateExt>(value: Receiver) {\n        let _ = value.quarter();\n    }\n}"
+      },
+      "independent": {
+        "builds": {
+          "passed": 1,
+          "failed": 1
+        },
+        "comparisons": {
+          "regressed": 1
+        },
+        "witnesses": 1,
+        "audits": 0,
+        "checks": 12,
+        "controls": []
+      },
+      "report_sha256": "358b452fe13fb3514171adbf7dadb5d422ff17937796e6de9149b964bf0cf809"
+    }
+  ],
+  "discovery": {
+    "rustdoc_toolchain": "rustc 1.100.0-nightly (0dfb098f3 2026-08-31)\nbinary: rustc\ncommit-hash: 0dfb098f3aeecbe38c2566ca090193280e7349e7\ncommit-date: 2026-08-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0-nightly\nLLVM version: 23.1.0\n",
+    "proposals": 6,
+    "probe": {
+      "id": "d000-trait-method-collision",
+      "when": "true",
+      "body": "let _ = {\n    trait Extension { fn quarter(&self); }\n    fn check<Receiver: api::Datelike + Extension>(value: Receiver) {\n        let _ = value.quarter();\n    }\n};",
+      "origin": {
+        "rule": "trait-method-collision",
+        "symbol": "api::Datelike::quarter",
+        "before": "src/traits.rs:31-264",
+        "after": "src/traits.rs:47-49"
+      }
+    },
+    "explanation": {
+      "diagnostic": {
+        "code": "E0034",
+        "column": 23,
+        "file": "lib.rs",
+        "label": "multiple `quarter` found",
+        "line": 5,
+        "message": "multiple applicable items in scope",
+        "query": 0,
+        "trait_candidates": [
+          "Datelike",
+          "Extension"
+        ]
+      },
+      "edit": {
+        "baseline_range": null,
+        "candidate_range": {
+          "end": 1918,
+          "start": 1911
+        },
+        "control": 17,
+        "edit": "rename default method Datelike::quarter",
+        "file": "src/traits.rs",
+        "first": 47,
+        "intervention": 18,
+        "last": 47,
+        "rename": {
+          "calls": [
+            {
+              "file": "src/format/formatting.rs",
+              "line": 188,
+              "range": {
+                "end": 6837,
+                "start": 6830
+              }
+            },
+            {
+              "file": "src/format/parsed.rs",
+              "line": 723,
+              "range": {
+                "end": 27533,
+                "start": 27526
+              }
+            }
+          ],
+          "method": "quarter",
+          "removed_run": 15,
+          "replacement": "__branchline_renamed_quarter"
+        },
+        "restored": 19,
+        "scope": "witness",
+        "verified": true
+      }
+    },
+    "independent": {
+      "builds": {
+        "passed": 7,
+        "failed": 5
+      },
+      "comparisons": {
+        "regressed": 5,
+        "retained": 1
+      },
+      "witnesses": 5,
+      "audits": 0,
+      "checks": 34,
+      "controls": []
+    }
+  }
+}

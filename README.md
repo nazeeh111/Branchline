@@ -12,6 +12,8 @@ Branchline is an experimental Rust compiler extension and local CLI. Stable Rust
 
 Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-source-compatibility-hazards-from-additive-changes) in bytes and once_cell. In each case, adding a trait implementation changed what an existing Rust program meant.
 
+A [post-release test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library.
+
 ## Reading the configuration map
 
 In a generated consumer of `arrayvec`, `ArrayString::<16>::new().as_ref().len()` builds on 0.7.4. On 0.7.6 an extra `AsRef<Path>` implementation makes the receiver ambiguous when `std` is enabled. The [known upstream report](https://github.com/bluss/arrayvec/issues/276) describes the same inference problem.
