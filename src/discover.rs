@@ -1,6 +1,7 @@
 //! Mine concrete use-site obligations from rustdoc's public, expanded view.
 //! Discovery is heuristic. Only paired cargo check results can be regressions.
 mod document;
+mod inference;
 use crate::{
     compiler::{cargo_command, execute, manifest, Scratch},
     guard::NO,
@@ -241,7 +242,7 @@ struct Proposal {
     origin: Origin,
 }
 
-fn diff(old: &Doc, new: &Doc, shadow: bool) -> Vec<Proposal> {
+fn diff(old: &Doc, new: &Doc, shadow: bool, inference: bool) -> Vec<Proposal> {
     let earlier = old.exports();
     let later = new.exports();
     let mut probes = vec![];
@@ -370,6 +371,11 @@ fn diff(old: &Doc, new: &Doc, shadow: bool) -> Vec<Proposal> {
             }
             continue;
         }
+        if inference {
+            for test in inference::tests(&ty, pre, post, &left, &right) {
+                emit(test.rule, &path, pre, test.origin, test.body);
+            }
+        }
         let has_old = |kind: &str| left.iter().any(|x| impl_name(x) == kind);
         for &i in &right {
             match impl_name(i) {
@@ -454,6 +460,10 @@ fn diff(old: &Doc, new: &Doc, shadow: bool) -> Vec<Proposal> {
 }
 
 pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
+    run_with_inference(seed, out, shadow, false)
+}
+
+pub fn run_with_inference(seed: &Path, out: &Path, shadow: bool, inference: bool) -> Result<i32> {
     let mut f = Family::load(seed)?;
     if f.paths.len() != 2
         || f.plan.targets.len() != 1
@@ -494,7 +504,7 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
         } else {
             guard.join(" && ")
         };
-        match document::compare(&f, mask, shadow) {
+        match document::compare(&f, mask, shadow, inference) {
             Ok((changes, formats)) => {
                 contexts.push(
                     json!({"features":features,"guard":guard,"proposed":changes.len(),
@@ -540,7 +550,7 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
     }
     let counts = plan.probes.len();
     let evidence = json!({"schema":"branchline-discovery/1","contexts":contexts,"partial":partial,
-        "unvisited_assignments":f.bdd.count(pending),"probes":counts,"speculative_shadow_probes":shadow});
+        "unvisited_assignments":f.bdd.count(pending),"probes":counts,"speculative_shadow_probes":shadow,"inference_probes":inference});
     fs::write(
         out.join("discovery.json"),
         serde_json::to_vec_pretty(&evidence)?,

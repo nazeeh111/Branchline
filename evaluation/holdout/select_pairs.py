@@ -37,17 +37,22 @@ def versions(rows, spec):
     return [accepted[k] for k in sorted({earliest, latest})]
 
 
-def generate(directory=None):
-    spec = json.loads((HERE / "spec.json").read_text())
+def generate(directory=None, folder=HERE):
+    spec = json.loads((folder / "spec.json").read_text())
     names = spec["packages"]
-    if names != sorted(set(names)) or len(names) != 62:
+    if names != sorted(set(names)) or len(names) != (62 if folder == HERE else 93):
         raise ValueError("unexpected selection")
     records = {}
     for package in names:
         if directory:
             data = (directory / package).read_bytes()
         else:
-            prefix = package[:2] + "/" + package[2:4] if len(package) > 3 else "3/" + package[0]
+            if len(package) < 3:
+                prefix = str(len(package))
+            elif len(package) == 3:
+                prefix = "3/" + package[0]
+            else:
+                prefix = package[:2] + "/" + package[2:4]
             url = "https://raw.githubusercontent.com/rust-lang/crates.io-index/"
             with urlopen(f"{url}{spec['registry_snapshot']}/{prefix}/{package}", timeout=90) as r:
                 data = r.read()
@@ -62,10 +67,18 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--index", type=Path, help="flat directory of unmodified registry entries")
     p.add_argument("--write", action="store_true", help="create an absent lock")
+    p.add_argument(
+        "--inference", action="store_true", help="select the second, disjoint set of packages"
+    )
     args = p.parse_args()
-    result = generate(args.index)
+    folder = HERE.parent / "inference" if args.inference else HERE
+    result = generate(args.index, folder)
+    if args.inference and set(result).intersection(
+        json.loads((HERE / "pairs.lock.json").read_text())
+    ):
+        raise ValueError("overlap in the two lists")
     text = json.dumps(result, indent=2) + "\n"
-    filename = HERE / "pairs.lock.json"
+    filename = folder / "pairs.lock.json"
     if args.write:
         with filename.open("x") as dest:
             dest.write(text)

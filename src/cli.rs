@@ -17,7 +17,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
   branchline plan PLAN.json
-  branchline discover SEED.json --out DIR [--shadow]
+  branchline discover SEED.json --out DIR [--shadow] [--inference]
   branchline check PLAN.json [--out DIR] [OPTIONS]
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
   branchline render REPORT --out FILE.html
@@ -74,15 +74,20 @@ fn run() -> Result<i32> {
                 return Err("discover needs --out DIR".into());
             }
             let dir = args.next().ok_or("expected output directory")?;
-            let shadow = match args.next().as_deref() {
-                None => false,
-                Some("--shadow") => true,
-                _ => return Err("expected --shadow".into()),
-            };
-            if args.next().is_some() {
-                return Err("unexpected discover argument".into());
+            let (mut shadow, mut inference) = (false, false);
+            for opt in args {
+                match opt.as_str() {
+                    "--shadow" if !shadow => shadow = true,
+                    "--inference" if !inference => inference = true,
+                    _ => return Err(format!("unknown or repeated discovery option {opt}").into()),
+                }
             }
-            crate::discover::run(Path::new(&seed), Path::new(&dir), shadow)
+            crate::discover::run_with_inference(
+                Path::new(&seed),
+                Path::new(&dir),
+                shadow,
+                inference,
+            )
         }
         "trace" => {
             let path = args.next().ok_or("expected a saved report")?;

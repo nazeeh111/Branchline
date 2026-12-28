@@ -131,17 +131,33 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--resolve", type=Path, help="write fresh locks in an empty destination")
     parser.add_argument("--cache", type=Path)
+    parser.add_argument(
+        "--dataset", choices=["holdout", "timeline", "inference"], default="holdout"
+    )
     args = parser.parse_args()
+    folder = EVAL / args.dataset
+    releases = json.loads(
+        (
+            folder / ("versions.json" if args.dataset == "timeline" else "pairs.lock.json")
+        ).read_text()
+    )
     if args.resolve:
         require(
             subprocess.check_output(["cargo", "-V"], text=True).startswith("cargo " + STABLE + " "),
             "wrong Cargo",
         )
-        resolve(args.resolve, args.cache)
+        resolve(args.resolve, args.cache, releases)
     else:
-        folder = HERE / "locks"
+        locks = folder / "locks"
+        chosen = [k for k, v in releases.items() if len(v) >= 2]
         require(
-            {p.name for p in folder.iterdir()} == {c + ".lock" for c in CASES}, "lock inventory"
+            {p.name for p in locks.iterdir()} == {c + ".lock" for c in chosen}, "lock inventory"
         )
-        counts = [check_lock(c, (folder / (c + ".lock")).read_text()) for c in CASES]
-        print("Verified", len(counts), "pairs,", counts.count(0), "without registry dependencies")
+        counts = [check_lock(c, (locks / (c + ".lock")).read_text(), releases) for c in chosen]
+        print(
+            "Verified",
+            len(counts),
+            "dependency graphs,",
+            counts.count(0),
+            "without registry dependencies",
+        )

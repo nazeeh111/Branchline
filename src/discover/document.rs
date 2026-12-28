@@ -53,7 +53,12 @@ pub(super) fn parse(bytes: &[u8]) -> Result<Value> {
     Ok(result)
 }
 
-pub(super) fn compare(f: &Family, mask: u64, shadow: bool) -> Result<(Vec<Proposal>, [u64; 2])> {
+pub(super) fn compare(
+    f: &Family,
+    mask: u64,
+    shadow: bool,
+    inference: bool,
+) -> Result<(Vec<Proposal>, [u64; 2])> {
     bounded(|| {
         let old = Doc::load(f, 0, mask)?;
         let new = Doc::load(f, 1, mask)?;
@@ -63,7 +68,7 @@ pub(super) fn compare(f: &Family, mask: u64, shadow: bool) -> Result<(Vec<Propos
                 .ok_or("missing rustdoc format")
         };
         let formats = [format(&old)?, format(&new)?];
-        Ok((diff(&old, &new, shadow), formats))
+        Ok((diff(&old, &new, shadow, inference), formats))
     })
 }
 
