@@ -30,6 +30,8 @@
         "message": "multiple applicable items in scope",
         "query": null
       },
+      "active_registry_count": 33,
+      "active_registry_sha256": "d10d6c6165874e53bd7f9047acc1b00ce65af5e18f0d43c8bb283e006681c7d3",
       "registry_only_before": [
         [
           "windows-targets",
@@ -97,7 +99,7 @@
         "checks": 4,
         "controls": []
       },
-      "report_sha256": "fb83cedfb24b94316d4f9dd7f0a3f584ca934bf81c192c4c5f87fd028aae041c"
+      "report_sha256": "1244e3672ba8003f64e5cdb175e54d13462b1ccd525397f0eb545282ec808def"
     },
     {
       "arrow_arith": "54.2.1",
@@ -130,7 +132,7 @@
         "checks": 2,
         "controls": []
       },
-      "report_sha256": "3621ad752d5335073854e8f3bed62b31ae2effce37e218c81cf81443b45061ee"
+      "report_sha256": "de3c6c6e0d827454a012bdf39d5b08ea1c5b1d2ae382298d8acdd32a7ea7fc15"
     },
     {
       "arrow_arith": "54.3.0",
@@ -163,7 +165,7 @@
         "checks": 2,
         "controls": []
       },
-      "report_sha256": "2f213dd493fee5f81eecbec63d255aeaa6b9a55bb6c996452c8dbb7e0b02c60c"
+      "report_sha256": "148c5b50cfdbeac86b9ceb970e876201462758e67640dc9b63e8f9d595ed6539"
     }
   ]
 }
