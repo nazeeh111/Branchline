@@ -43,6 +43,66 @@ def mutated(path, data, reason):
         (path / "report.json").write_bytes(original)
 
 
+def joint_checks(binary, temp, base):
+    initial = "#[derive(Default)] pub struct Label;\n"
+    (temp / "old/src/lib.rs").write_text(initial)
+    (temp / "new/src/lib.rs").write_text(
+        initial
+        + "impl From<u8> for Label { fn from(_:u8)->Self{Label} }\n"
+        + "impl From<u16> for Label { fn from(_:u16)->Self{Label} }\n"
+    )
+    plan = dict(
+        base, probes=[dict(id="from", body="let _: api::Label=From::from(Default::default());")]
+    )
+    folder, data = trial(binary, temp, plan, "combined", 1, "--attribute", "--audit")
+    validate(folder, [], True, edits=True)
+
+    def joint(report):
+        (record,) = [c for c in report["comparisons"][0]["witnesses"][0]["causes"] if c["verified"]]
+        return record
+
+    proof = joint(data)
+    sites = proof["impl_set"]["sites"]
+    require(
+        len(sites) == 2 and all(s["retained"] for s in sites), "missing individual reproductions"
+    )
+    for index, reason in enumerate(
+        [
+            "invalid retained control index",
+            "invalid implementation or overlapping range",
+            "no separately reproduced implementation",
+            "implementation edit disagrees",
+            "individual restoration changed the client",
+        ]
+    ):
+        altered = deepcopy(data)
+        record = joint(altered)
+        selected = record["impl_set"]["sites"]
+        if index == 0:
+            selected[1]["retained"] = selected[0]["retained"]
+        elif index == 1:
+            selected[1]["range"] = selected[0]["range"]
+        elif index == 2:
+            for s in selected:
+                s["retained"] = None
+        elif index == 3:
+            del record["impl_set"]
+        else:
+            altered["runs"][selected[0]["retained"]]["diagnostics"][0]["label"] = "other error"
+        mutated(folder, altered, reason)
+    changed = deepcopy(data)
+    joint(changed)["impl_set"]["sites"][1]["key"] = "From < u32 > for Label"
+    original = (folder / "report.json").read_bytes()
+    try:
+        (folder / "report.json").write_text(json.dumps(changed))
+        reject(
+            "selected source is not the indicated implementation",
+            lambda: validate(folder, [], True, edits=True),
+        )
+    finally:
+        (folder / "report.json").write_bytes(original)
+
+
 def checks(binary, temp):
     for rev, ty in [("old", "u16"), ("new", "u8")]:
         crate = temp / rev
@@ -88,6 +148,8 @@ def checks(binary, temp):
     worlds = substitute["study"]["worlds"]
     worlds[0]["facts"][0]["run"] = worlds[1]["facts"][0]["run"]
     mutated(copies, substitute, "evidence for a different client")
+
+    joint_checks(binary, temp, base)
 
     # The same ambiguous method name can come from two different traits.
     # Require both the method and the candidates when a report claims a slice.

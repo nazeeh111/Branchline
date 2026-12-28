@@ -300,6 +300,25 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
         };
         Some((kind, o.symbol.rsplit("::").next()?))
     });
+    let impl_hint = impl_hint.or_else(|| {
+        if !matches!(
+            req.expected.code.as_str(),
+            "E0282" | "E0283" | "E0284" | "E0277"
+        ) {
+            return None;
+        }
+        // A hand-written client can also name the trait and the receiver.
+        // Only choose one unambiguous combination. Rustc still checks every edit.
+        let mut choices = BTreeSet::new();
+        for entry in &right {
+            if let Kind::Impl { receiver: Some(ty) } = &entry.kind {
+                if words.contains(entry.name.as_str()) && words.contains(ty.as_str()) {
+                    choices.insert((entry.name.as_str(), ty.as_str()));
+                }
+            }
+        }
+        (choices.len() == 1).then(|| choices.into_iter().next().unwrap())
+    });
     let mut candidates = vec![];
     for next in &right {
         let same: Vec<_> = left
@@ -395,6 +414,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
     };
     let matches = |runner: &Runner, id: usize| {
         runner.runs[id].status == Status::Fail
+            && runner.same_lock(id, req.after)
             && runner.runs[id].resolved == runner.runs[req.after].resolved
             && runner.runs[id].dependency_edge == runner.runs[req.after].dependency_edge
             && runner.runs[id]
@@ -428,6 +448,7 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             let restored = check(runner, "restored")?;
             cause.restored = Some(restored);
             cause.verified = runner.runs[intervention].status == Status::Pass
+                && runner.same_lock(intervention, req.after)
                 && runner.runs[intervention].resolved == runner.runs[req.after].resolved
                 && runner.runs[intervention].dependency_edge
                     == runner.runs[req.after].dependency_edge
