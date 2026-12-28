@@ -37,10 +37,13 @@ gh attestation verify "$file" --repo nazeeh111/Branchline \
   --deny-self-hosted-runners
 ```
 
+Compare your downloaded files with the [independent checksum list](SHA256SUMS) in the repository. The [build and attestation run](https://github.com/nazeeh111/Branchline/actions/runs/52293518176) used [8a9829e](https://github.com/nazeeh111/Branchline/commit/8a9829e1fa4249d178a52424c3ee483870eb92f7), the commit tagged `v0.2.0`.
+
 To check the complete distribution, use a clean folder with just the twelve payloads and `SHA256SUMS`. The following command sequence checks the bytes and recomputes the archived results using Python 3.12 or newer. It reads the evidence without running the packaged binaries or Cargo.
 
 ```sh
 gh release download v0.2.0 --repo nazeeh111/Branchline --dir dist/v0.2.0
+cmp releases/v0.2.0/SHA256SUMS dist/v0.2.0/SHA256SUMS
 (cd dist/v0.2.0 && shasum -a 256 -c SHA256SUMS)
 python3 scripts/distribution.py release "$(git rev-parse 'v0.2.0^{commit}')" dist/v0.2.0
 ```
