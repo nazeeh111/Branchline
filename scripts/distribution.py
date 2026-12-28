@@ -139,8 +139,12 @@ def evidence(kind, path, commit=None):
             with patch.object(sweep, "HERE", base):
                 sweep.process(tree, None, False)
             info = read(tree / "summary.json")
+            published = read(ROOT / "releases" / ("v" + VERSION) / "throughput.json")
             require(
-                digest(tree / "summary.json") == expected["summary_sha256"]
+                set(published)
+                == {"primary", "compatible", "width-4", "width-6", "width-8", "width-10"}
+                and all(info["groups"][name] == record for name, record in published.items())
+                and digest(tree / "summary.json") == expected["summary_sha256"]
                 and len(info["rows"]) == 51
                 and info["profile"] == "full"
                 and sum(r["builds"] for r in info["rows"]) == 30624,
