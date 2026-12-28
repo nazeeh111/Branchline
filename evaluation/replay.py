@@ -421,3 +421,82 @@ def intervene(root, w, cause, report):
             )
             for path, content in wanted.items():
                 require((copy / path).read_bytes() == content, "unexpected source mutation")
+
+
+def verify_repair(root, w, report):
+    """Reconstruct one downstream edit and independently rerun its five controls."""
+    edit = w["repair"]
+    name = report["family"]["plan"]["package"]
+    witness = witness_dir(root, w["path"])
+    file = source_file(edit["file"])
+    api, client = paths(witness / "after", name)
+    source = (client / file).read_bytes()
+    left, right = byte_range(source, edit["range"])
+    require(
+        source[left:right] == edit["original"].encode()
+        and source[:left].count(b"\n") + 1 == edit["line"]
+        and source.endswith(b"\n")
+        and b"\r" not in source,
+        "unexpected repair expression",
+    )
+    patched = source[:left] + edit["replacement"].encode() + source[right:]
+    # Require an exact, single-file unified diff even if the presentation
+    # artifact was replaced without changing the machine-readable evidence.
+    start = max(1, edit["line"] - 3)
+    lines = source.split(b"\n")[:-1]
+    end = min(len(lines), edit["line"] + 3)
+    region = f"{start},{end - start + 1}"
+    diff = f"--- a/{file}\n+++ b/{file}\n@@ -{region} +{region} @@\n".encode()
+    for n in range(start, end + 1):
+        if n == edit["line"]:
+            diff += b"-" + lines[n - 1] + b"\n+" + patched.split(b"\n")[n - 1] + b"\n"
+        else:
+            diff += b" " + lines[n - 1] + b"\n"
+    artifact = witness / "repair.patch"
+    require(not artifact.is_symlink() and artifact.read_bytes() == diff, "repair patch drift")
+    with tempfile.TemporaryDirectory(prefix="branchline-repair-") as tmp:
+        temp = Path(tmp).resolve()
+        copy = temp / "client"
+        shutil.copytree(
+            client,
+            copy,
+            symlinks=True,
+            ignore=shutil.ignore_patterns(".*", "work", "target", "dist", "node_modules"),
+        )
+        require(not any(p.is_symlink() for p in copy.rglob("*")), "symlink in repaired client")
+        side_paths = {}
+        for side in ("before", "after"):
+            folder = witness / side
+            api, selected = paths(folder, name)
+            require(selected == client, "repair changed clients")
+            harness = temp / side
+            (harness / "src").mkdir(parents=True)
+            for filename in ["Cargo.lock", "src/lib.rs"]:
+                shutil.copyfile(folder / filename, harness / filename)
+            text = (folder / "Cargo.toml").read_text()
+            manifest = tomllib.loads(text)
+            for prior, wanted in [
+                (manifest["dependencies"]["client"]["path"], copy),
+                (manifest["patch"]["crates-io"][name]["path"], api),
+            ]:
+                old = "path = " + json.dumps(prior, ensure_ascii=False)
+                require(text.count(old) == 1, "ambiguous path in repair manifest")
+                text = text.replace(old, "path = " + json.dumps(str(wanted), ensure_ascii=False))
+            (harness / "Cargo.toml").write_text(text)
+            side_paths[side] = (harness, api)
+        for i, side in enumerate(["before", "after", "before", "after", "after"]):
+            harness, api = side_paths[side]
+            if i == 2:
+                subprocess.run(
+                    ["git", "apply", "--no-index", "--whitespace=nowarn", artifact],
+                    check=True,
+                    cwd=copy,
+                    timeout=30,
+                )
+            if i == 4:
+                (copy / file).write_bytes(source)
+            expected = patched if i in (2, 3) else source
+            require((copy / file).read_bytes() == expected, "incorrect patch application")
+            run = report["runs"][edit["checks"][i]]
+            check(harness, run, run["target"], name, w["diagnostic"], temp / str(i), api, copy)
+            require((copy / file).read_bytes() == expected, "repair source changed during check")

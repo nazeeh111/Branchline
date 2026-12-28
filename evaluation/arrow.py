@@ -192,6 +192,17 @@ def verify(folder, version, code, investigate):
         require(version == "54.2.0", "unexpected client for attribution")
         result["project"] = explanation(w, "project", "ChronoDateExt")
         result["project"]["reduction"] = w["slice"]["call"]
+        repair = w.get("repair")
+        print("Downstream edit", repair or w.get("repair_note"), flush=True)
+        require(
+            repair
+            and repair["file"] == "src/temporal.rs"
+            and repair["line"] == 92
+            and repair["original"] == "d.quarter()"
+            and repair["replacement"] == "ChronoDateExt::quarter(&d)",
+            "missing verified Arrow repair",
+        )
+        result["project"]["repair"] = repair
     result["independent"] = validate(folder, [], True, edits=investigate)
     result["report_sha256"] = hashlib.sha256((folder / "report.json").read_bytes()).hexdigest()
     return result
@@ -287,7 +298,7 @@ def main():
             folder = args.out / version
             plan = STUDY / f"plan-{version}.json"
             with patch.dict(os.environ, CARGO_HOME=str(home), CARGO_NET_OFFLINE="true"):
-                opts = ["--attribute"] if args.investigate else []
+                opts = ["--attribute", "--repair"] if args.investigate else []
                 proc = subprocess.run([binary, "check", plan, "--out", folder, *opts])
                 print((folder / "summary.md").read_text()[:2500], flush=True)
                 receipt["results"].append(

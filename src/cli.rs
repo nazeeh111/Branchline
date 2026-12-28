@@ -24,6 +24,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --share-features      Group equivalent Cargo and single-file feature requests
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
+  --repair              Test explicit trait calls on copied downstream projects
   --incremental         Route corresponding revision batches through one rustc cache
   --driver PATH         Use the pinned nightly driver for guarded rustc queries
   --profile-queries     Record rustc query events (requires nightly)
@@ -138,6 +139,7 @@ fn run() -> Result<i32> {
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
                     "--attribute" => s.attribute = true,
+                    "--repair" => s.repair = true,
                     "--online" => s.online = true,
                     "--cargo-only" => s.refine = false,
                     "--max-checks" => s.max_checks = next()?.parse()?,

@@ -100,6 +100,11 @@
         if(cause.rename) item.append(el('p','Internal calls updated in '+cause.rename.calls.map(site=>site.file+' line '+site.line).join(', ')+'.'));
       }
     }
+    if(w.repair) {
+      item.append(el('p','Candidate downstream edit for this witness. Both releases compiled. Review behavior before applying.'));
+      item.append(el('pre',w.repair.original+' → '+w.repair.replacement));
+      item.append(el('p',w.repair.patch,'label'));
+    }
     const caption='Replay from the report directory with '+(w.features.length?'features '+w.features.join(', '):'no local features');
     item.append(el('p',caption));
     const block=el('div',undefined,'cmd');

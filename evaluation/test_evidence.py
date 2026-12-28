@@ -90,10 +90,25 @@ def checks(binary, temp):
     inputs = dict(
         base, consumers=[dict(id="full", project=dict(package="catalogue", path="catalogue"))]
     )
-    amb, data = trial(binary, temp, inputs, "ambiguity", 1, "--attribute")
+    amb, data = trial(binary, temp, inputs, "ambiguity", 1, "--attribute", "--repair")
     validate(amb, [], True, edits=True)
     witness = data["comparisons"][0]["witnesses"][0]
     require(witness["causes"][0]["verified"], "missing trait intervention")
+    require(witness["repair"]["replacement"] == "Render::show(&x)", "incorrect qualified call")
+    forged = deepcopy(data)
+    forged["comparisons"][0]["witnesses"][0]["repair"]["replacement"] = "List::show(&x)"
+    mutated(amb, forged, "incorrect trait call repair")
+    forged = deepcopy(data)
+    proof = forged["comparisons"][0]["witnesses"][0]["repair"]
+    proof["checks"][-1] = proof["checks"][0]
+    mutated(amb, forged, "incorrect repair order")
+    patch_path = amb / witness["repair"]["patch"]
+    original_patch = patch_path.read_bytes()
+    try:
+        patch_path.write_bytes(original_patch + b"extra\n")
+        reject("repair patch drift", lambda: validate(amb, [], True, edits=True))
+    finally:
+        patch_path.write_bytes(original_patch)
     w_after = witness["slice"]["after"]
     data["runs"][w_after]["diagnostics"][0]["trait_candidates"] = ["List", "Other"]
     mutated(amb, data, "slice changed the diagnostic")

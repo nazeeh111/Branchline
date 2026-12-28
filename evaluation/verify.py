@@ -13,7 +13,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from replay import intervene, replay, signature
+from replay import intervene, replay, signature, verify_repair
 
 
 def require(ok, explanation):
@@ -682,6 +682,68 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     )
             if execute:
                 replay(root, w, row["target"], d, ci)
+            if patch := w.get("repair"):
+                diag = w["diagnostic"]
+                match = re.fullmatch(
+                    r"([a-zA-Z_][a-zA-Z0-9_]*)\.([a-zA-Z_][a-zA-Z0-9_]*)\(\)", patch["original"]
+                )
+                trait = patch["qualified_trait"]
+                require(
+                    version == 2
+                    and d["mode"].get("repair")
+                    and not w.get("repair_note")
+                    and plan["consumers"][ci].get("project")
+                    and w.get("slice")
+                    and diag["code"] == "E0034"
+                    and trait in diag["trait_candidates"]
+                    and patch["line"] == diag["line"]
+                    and Path(patch["file"]).name == diag["file"]
+                    and patch["patch"] == w["path"] + "/repair.patch"
+                    and match
+                    and re.fullmatch("[a-zA-Z_][a-zA-Z0-9_]*", trait)
+                    and f"trait {trait} " in w["slice"]["call"]
+                    and f"`{match[2]}`" in diag["label"]
+                    and patch["replacement"] == f"{trait}::{match[2]}(&{match[1]})",
+                    "incorrect trait call repair",
+                )
+                ids = patch["checks"]
+                require(
+                    len(ids) == 5
+                    and w["after"] < min(ids)
+                    and sorted(set(ids)) == ids
+                    and max(ids) < len(runs),
+                    "incorrect repair order",
+                )
+                sequence = [
+                    (a, "repair-control", "pass"),
+                    (b, "repair-control", "fail"),
+                    (a, "repair-check", "pass"),
+                    (b, "repair-check", "pass"),
+                    (b, "repair-restored", "fail"),
+                ]
+                for rid, (origin, role, status) in zip(ids, sequence, strict=True):
+                    step = runs[rid]
+                    owner(step, ci)
+                    require(
+                        step["status"] == status
+                        and step["role"] == role
+                        and all(
+                            step[k] == origin[k]
+                            for k in (
+                                "revision",
+                                "target",
+                                "requested",
+                                "resolved",
+                                "local",
+                                "items",
+                                "dependency_edge",
+                            )
+                        )
+                        and (status == "pass" or diag in step["diagnostics"]),
+                        "repair checks changed inputs or verdicts",
+                    )
+                if edits:
+                    verify_repair(root, w, d)
             if edits:
                 for cause in w.get("causes", []):
                     if cause["verified"]:

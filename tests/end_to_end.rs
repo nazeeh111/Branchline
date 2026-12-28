@@ -564,7 +564,7 @@ fn new_default_method_reduces_only_the_two_reported_traits() {
     let plan = f.plan(
         json!({"consumers":[{"id":"full","project":{"package":"downstream","path":"client"}}]}),
     );
-    let result = f.run(&plan, "out", 1, &["--attribute"]);
+    let result = f.run(&plan, "out", 1, &["--attribute", "--repair"]);
     let w = &result["comparisons"][0]["witnesses"][0];
     assert_eq!(w["diagnostic"]["code"], "E0034");
     assert_eq!(
@@ -579,6 +579,20 @@ fn new_default_method_reduces_only_the_two_reported_traits() {
     assert_eq!(cause["scope"], "project");
     assert_eq!(cause["edit"], "remove default method Catalog::preview");
     assert_eq!(cause["verified"], true, "{w}");
+    let repair = &w["repair"];
+    assert_eq!(repair["replacement"], "Extra::preview(&x)", "{w}");
+    assert_eq!(repair["checks"].as_array().unwrap().len(), 5);
+    let patch = f.path("out/witnesses/0000/repair.patch");
+    assert!(Command::new("git")
+        .current_dir(&dir)
+        .args(["apply", "--check", "--no-index"])
+        .arg(&patch)
+        .status()
+        .unwrap()
+        .success());
+    assert!(fs::read_to_string(dir.join("src/lib.rs"))
+        .unwrap()
+        .contains("x.preview()"));
     assert_eq!(
         fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
         source

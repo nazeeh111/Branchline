@@ -45,6 +45,10 @@ pub struct Witness {
     pub causes: Vec<crate::cause::Cause>,
     pub attribution_error: Option<String>,
     pub slice: Option<crate::slice::Slice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repair: Option<crate::repair::Repair>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repair_note: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -274,7 +278,9 @@ fn replay(
             .open(root.join("README.md"))?;
         writeln!(file,"\n## Single-statement reproduction\n\nThe same diagnostic survives in these two small libraries.\n\n```sh\ncargo check --manifest-path minimal/before/Cargo.toml {flags}\ncargo check --manifest-path minimal/after/Cargo.toml {flags}\n```")?;
     }
-    let w = Witness {
+    let mut w = Witness {
+        repair: None,
+        repair_note: None,
         path,
         slice,
         causes,
@@ -289,6 +295,23 @@ fn replay(
         statement_minimal: minimal,
         reductions: changes,
     };
+    if runner.settings.repair {
+        match crate::repair::test(f, runner, &w, spec.client, spec.revision, spec.target) {
+            Ok(Some(repair)) => {
+                use std::io::Write;
+                let mut readme = fs::OpenOptions::new()
+                    .append(true)
+                    .open(root.join("README.md"))?;
+                writeln!(readme, "\n## Candidate downstream edit\n\nThe [patch](repair.patch) compiled on both releases for this witness. The original ambiguity returned after restoration. Review the intended method and behavior before applying. From the downstream package root, run `git apply --check /path/to/repair.patch`.")?;
+                w.repair = Some(repair);
+            }
+            Ok(None) => w.repair_note = Some(
+                "No verified repair for this witness within the supported syntax and check budget."
+                    .into(),
+            ),
+            Err(error) => w.repair_note = Some(error.to_string()),
+        }
+    }
     fs::write(root.join("replay.json"), serde_json::to_vec_pretty(&w)?)?;
     Ok(Some(w))
 }

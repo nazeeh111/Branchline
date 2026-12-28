@@ -202,7 +202,7 @@ fn index(tree: &BTreeMap<PathBuf, String>) -> Vec<Entry> {
     entries
 }
 
-fn copy_package(from: &Path, to: &Path, quota: &mut u64) -> Result<()> {
+pub(crate) fn copy_package(from: &Path, to: &Path, quota: &mut u64) -> Result<()> {
     fs::create_dir_all(to)?;
     for entry in fs::read_dir(from)? {
         let e = entry?;

@@ -10,6 +10,7 @@ mod cli;
 pub mod closure;
 mod frontier;
 mod output;
+mod repair;
 pub mod report;
 pub mod source;
 pub use cli::entry;

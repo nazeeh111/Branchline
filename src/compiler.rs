@@ -286,6 +286,7 @@ pub struct Settings {
     pub share_features: bool,
     pub audit: bool,
     pub attribute: bool,
+    pub repair: bool,
     pub refine: bool,
 }
 impl Default for Settings {
@@ -305,6 +306,7 @@ impl Default for Settings {
             share_features: false,
             audit: false,
             attribute: false,
+            repair: false,
             refine: true,
         }
     }
@@ -688,6 +690,29 @@ impl Runner {
             lanes: BTreeMap::new(),
         })
     }
+    pub(crate) fn same_lock(&self, first: usize, second: usize) -> bool {
+        let lock = |id| fs::read(self.scratch.0.join(format!("unit{id}/Cargo.lock")));
+        matches!((lock(first), lock(second)), (Ok(a), Ok(b)) if a == b)
+    }
+
+    pub(crate) fn library_errors(&self, id: usize, root: &Path) -> Result<Vec<serde_json::Value>> {
+        let stdout = fs::read_to_string(self.scratch.0.join(format!("unit{id}/stdout")))?;
+        let mut errors = vec![];
+        for line in stdout.lines() {
+            let Ok(mut event) = serde_json::from_str::<serde_json::Value>(line) else {
+                continue;
+            };
+            if event["reason"] == "compiler-message"
+                && library(&event)
+                && same_manifest(&event, root)
+                && event["message"]["level"] == "error"
+            {
+                errors.push(event["message"].take());
+            }
+        }
+        Ok(errors)
+    }
+
     /// Only the controlled dependency's own errors can propose follow-up
     /// edits. These observations never count as downstream failures.
     pub(crate) fn missing_calls(
@@ -700,23 +725,9 @@ impl Runner {
         if run.role != "intervention" || run.status != Status::Unknown {
             return Ok(vec![]);
         }
-        let stdout = fs::read_to_string(self.scratch.0.join(format!("unit{id}/stdout")))?;
         let prefix = format!("no method named `{method}`");
         let mut calls = vec![];
-        for line in stdout.lines() {
-            let Ok(event) = serde_json::from_str::<serde_json::Value>(line) else {
-                continue;
-            };
-            if event["reason"] != "compiler-message"
-                || !library(&event)
-                || !same_manifest(&event, dep)
-            {
-                continue;
-            }
-            let m = &event["message"];
-            if m["level"] != "error" {
-                continue;
-            }
+        for m in self.library_errors(id, dep)? {
             // Older rustc emits a final, uncoded error summarizing the failures.
             if m["code"].is_null()
                 && m["spans"].as_array().is_some_and(Vec::is_empty)
