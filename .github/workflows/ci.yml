@@ -56,6 +56,7 @@ jobs:
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |
           target/debug/branchline render evaluation/results/linux/arrayvec-branchline-1 --out run/arrayvec.html
+          target/debug/branchline trace evaluation/results/dependencies 2 296 --html run/queries.html
           code=0
           target/debug/branchline check examples/pulse/plan.json --out partial --max-checks 0 || code=$?
           test "$code" = 3

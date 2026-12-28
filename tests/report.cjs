@@ -10,7 +10,7 @@ async function test() {
   const root = process.argv[2];
   const artifacts = process.argv[3];
   fs.mkdirSync(artifacts,{recursive:true});
-  const files = new Map(['report','arrayvec','unknown','migration','repair'].filter(n=>fs.existsSync(path.join(root,n+'.html')))
+  const files = new Map(['report','arrayvec','unknown','migration','repair','queries'].filter(n=>fs.existsSync(path.join(root,n+'.html')))
       .map(n=>['/'+n,fs.readFileSync(path.join(root,n+'.html'))]));
   const server=http.createServer((req,res)=>{
     if (!files.has(req.url)) return res.writeHead(404).end();
@@ -90,6 +90,45 @@ async function test() {
         assert.equal(await label('status'),'Retained');
         assert.doesNotMatch(await label('details'),/repair\.patch/);
       }
+      await page.goto(url+'/queries');
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator('#matrix td button').count(),29);
+      assert.equal(await page.locator('#matrix .loaded').count(),3);
+      assert.equal(await page.locator('#matrix .again').count(),12);
+      assert.equal(await label('nodeIndex'),'Node 296');
+      assert.equal(await label('nodeName'),'receive');
+      assert.equal(await label('result'),'Disk load');
+      assert.equal(await page.locator('#users code').count(),2);
+      assert.deepEqual(await page.locator('#users code').allTextContents(),['(!compact && live)','(!compact && live)']);
+      assert.equal(await page.locator('#deps button').count(),28);
+      assert.equal(await page.locator('#callers button').count(),3);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+      const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll(
+        'header, main, section, .title, .head, .body, #neighbors, #users, #focus, #result'
+      )).filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className));
+      assert.deepEqual(overflow,[]);
+      await page.screenshot({path:path.join(artifacts,'queries-'+width+'.png'),fullPage:true});
+      await page.locator('#parent button').click();
+      assert.match(await label('sub'),/^Run 0 /);
+      assert.equal(await label('result'),'Computed');
+      await page.getByRole('button',{name:'Back',exact:true}).click();
+      assert.match(await label('sub'),/^Run 2 /);
+      await page.getByRole('button',{name:'Borrow check',exact:true}).click();
+      assert.equal(await label('kind'),'mir_borrowck');
+      assert.match(await label('reason'),/ran once/);
+      await page.locator('#filter').fill('#296');
+      await page.locator('#matches button').click();
+      assert.equal(await label('kind'),'typeck');
+      await page.locator('#deps button').first().click();
+      assert.equal(await label('nodeIndex'),'Node 3');
+      assert.match(await label('reason'),/No provider counter/);
+      await page.locator('#back').click();
+      assert.equal(await label('nodeIndex'),'Node 296');
+      await page.locator('#matrix [data-run="1"][data-item="0"]').click();
+      assert.equal(await label('nodeName'),'read-slot');
+      assert.match(await label('sub'),/compact/);
+      await page.locator('#reset').click();
+      assert.equal(await label('result'),'Disk load');
       await page.goto(url+'/unknown');
       assert.equal(await label('status'),'Unresolved');
       assert.match(await label('details'),/budget/);
@@ -101,4 +140,8 @@ async function test() {
   }
 }
 
-test().catch(error=>{console.error(error);process.exitCode=1;});
+test().catch(error=>{
+  console.error(error);
+  if(process.env.GITHUB_ACTIONS==='true')console.error('::error title=Report test::'+String(error.stack).slice(0,1400).replace(/\n/g,' '));
+  process.exitCode=1;
+});

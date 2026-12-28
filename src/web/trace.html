@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · Compiler queries</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__STYLES__
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></g>
+    </svg>
+    Branchline
+  </div>
+  <div class="scope"><span>Compiler trace</span><span class="slash">/</span><strong id="crate"></strong></div>
+  <button type="button" id="download" class="utility">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg>
+    Save JSON
+  </button>
+</header>
+<div class="layout">
+  <aside>
+    <div class="label" id="runLabel">Successful batches</div>
+    <nav id="choices" aria-labelledby="runLabel"></nav>
+    <div class="run-details">
+      <div class="label">All traced batches</div>
+      <dl id="run"></dl>
+    </div>
+  </aside>
+  <main>
+    <noscript>Use the trace command for a text view. The interactive graph needs JavaScript.</noscript>
+    <div class="mobile"><label for="picker">Batch</label><select id="picker"></select></div>
+    <div class="title">
+      <div><h1>Compiler queries</h1><p id="sub"></p></div>
+      <button type="button" id="reset">First disk load</button>
+    </div>
+    <p id="warning" hidden role="alert"></p>
+    <div class="trace-panes">
+      <section class="panel" aria-labelledby="matrixHeading">
+        <div class="head">
+          <h2 id="matrixHeading">Type checks by batch</h2>
+          <p>Select an item to see where rustc used it.</p>
+        </div>
+        <div class="body">
+          <div class="matrix-scroll">
+            <table id="matrix" aria-label="Type check outcomes for each item and compiler batch"></table>
+          </div>
+          <div id="columns" hidden><button id="earlier" type="button">Earlier</button><span id="which"></span><button id="later" type="button">Later</button></div>
+          <div id="pages" hidden><button id="prev" type="button">Previous</button><span id="range"></span><button id="more" type="button">Next</button></div>
+          <div class="legend">
+            <span><i class="computed"></i>Computed</span>
+            <span><i class="loaded"></i>Disk load</span>
+            <span><i class="again"></i>Recomputed, green</span>
+            <span><i class="absent"></i>Absent</span>
+          </div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="nodeName">
+        <div class="head">
+          <div class="pair"><h2 id="nodeName"></h2><strong id="result"></strong></div>
+          <p id="context"></p>
+        </div>
+        <div class="body inspection">
+          <div id="switch" role="group" aria-label="Compiler query for this item"></div>
+          <pre id="body" tabindex="0"></pre>
+          <div id="reason" aria-live="polite"></div>
+          <div id="parent"></div>
+          <div id="users"></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel" id="graph" aria-labelledby="graphHeading">
+      <div class="head">
+        <div class="pair">
+          <h2 id="graphHeading">Dependency graph</h2>
+          <div class="search">
+            <button type="button" id="back">Back</button>
+            <label><span class="visually-hidden">Find a node by number or kind</span>
+              <input type="search" id="filter" autocomplete="off" placeholder="Find a node or kind">
+            </label>
+          </div>
+        </div>
+        <p id="graphSub"></p>
+      </div>
+      <div id="matches" hidden role="group" aria-label="Matching nodes"></div>
+      <div id="neighbors">
+        <div><h3 id="left"></h3><div id="callers" class="edges" role="group" aria-labelledby="left"></div></div>
+        <div id="focus">
+          <span id="nodeIndex"></span>
+          <strong class="mono" id="kind"></strong>
+          <span id="color"></span>
+          <code id="key"></code>
+        </div>
+        <div><h3 id="right"></h3><div id="deps" class="edges" role="group" aria-labelledby="right"></div></div>
+      </div>
+    </section>
+    <details class="panel">
+      <summary>What the graph establishes</summary>
+      <div class="body notes">
+        <p>Each column shows one successful compiler batch. A disk load means rustc read the saved type-check result. Green means that the compiler found an unchanged result, which can still require recomputation. Only type-check and borrow-check roots have provider counters.</p>
+        <p>Consumer counts are unions of supported feature assignments reaching this node in the recorded graph. The graph may omit dependencies. Its edges show demand. They cannot prove another build is compatible.</p>
+        <p id="omitted"></p>
+      </div>
+    </details>
+    <footer id="footer"></footer>
+  </main>
+</div>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!-- Embedded DM Sans subset. License follows.
+__LICENSE__
+-->
+</body>
+</html>

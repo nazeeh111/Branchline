@@ -23,7 +23,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline render REPORT --out FILE.html
   branchline frontier REPORT [--json]
   branchline history REPORT [--json]
-  branchline trace REPORT [RUN [NODE]] [--json]
+  branchline trace REPORT [RUN [NODE]] [--json | --html FILE]
 
   --direct              Check each assignment with ordinary Cargo
   --share-features      Group equivalent Cargo and single-file feature requests
@@ -188,12 +188,15 @@ fn run() -> Result<i32> {
                     || s.share_features)
             {
                 return Err(
-                    "--direct excludes --share-features, --audit, --driver, --incremental and --profile-queries"
+                    "--direct excludes --share-features, --audit, --driver, --incremental, --family-cache and --profile-queries"
                         .into(),
                 );
             }
             if s.trace_queries && (s.driver.is_none() || !s.incremental) {
-                return Err("--trace-queries requires --driver and --incremental".into());
+                return Err(
+                    "--trace-queries requires --driver and either --incremental or --family-cache"
+                        .into(),
+                );
             }
             if s.observe_types && s.driver.is_none() {
                 return Err("--observe-types needs a matching --driver".into());

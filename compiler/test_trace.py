@@ -117,6 +117,54 @@ def check_pairs(folder, data, rows):
     print("TRACE_PAIRS", lanes, "lanes", len(records), "loads across requests", flush=True)
 
 
+def check_saved_page(binary, folder, data, rows):
+    with tempfile.TemporaryDirectory(prefix="bl-trace-html-") as tmp:
+        output = Path(tmp) / "trace preview.html"
+        first = rows[0]
+        j = first["roots"][0]["typeck"]
+        cmd = [binary, "trace", folder, str(first["run"]), str(j), "--html", output]
+        subprocess.run(cmd, check=True)
+        html = output.read_text()
+        page = json.loads(html.split('id="data">')[1].split("</script>")[0])
+        require(
+            page["schema"] == "branchline-trace/1"
+            and page["view"]["run"] == first["run"]
+            and page["view"]["node"] == j
+            and page["view"]["queries"] == data["family"]["queries"]
+            and page["view"]["decision_nodes"] == data["family"]["decision_nodes"]
+            and "innerHTML" not in html
+            and html.count("</script>") == 2,
+            "incorrect offline viewer",
+        )
+        for row, saved in zip(rows, page["batches"], strict=True):
+            graph = read(location(folder, row["run"]))
+            run = data["runs"][row["run"]]
+            require(
+                saved.pop("nodes") == graph["nodes"]
+                and len(saved["groups"]) == len(graph["groups"]),
+                "viewer changed the graph",
+            )
+            groups = saved.pop("groups")
+            require(saved == row, "viewer disagrees with CLI")
+            for g, users in enumerate(groups):
+                actual = {d["client"]: d["count"] for d in users}
+                require(
+                    len(actual) == len(users)
+                    and actual == coverage(data, run, graph, {"group": g}),
+                    "viewer consumer count changed",
+                )
+        require(
+            subprocess.run(cmd, capture_output=True).returncode == 2 and output.read_text() == html,
+            "trace export overwrote a file",
+        )
+        for run, node in ((9999999, 0), (first["run"], 9999999)):
+            bad = [binary, "trace", folder, str(run), str(node), "--html", Path(tmp) / "bad.html"]
+            require(
+                subprocess.run(bad, capture_output=True).returncode == 2 and not bad[-1].exists(),
+                "viewer accepted nonexistent selection",
+            )
+
+
 def check_cli(binary, folder):
     data = read(folder / "report.json")
     proof = validate(folder, [], False)
@@ -134,6 +182,7 @@ def check_cli(binary, folder):
         "CLI missed a compiler session",
     )
     check_pairs(folder, data, rows)
+    check_saved_page(binary, folder, data, rows)
     shared = loaded = 0
     sample = None
     for row in rows:

@@ -169,7 +169,12 @@ fn read_graph(base: &Path, i: usize, run: &Value, reads: &[Demand]) -> Result<Gr
     Ok(graph)
 }
 
-fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result<Value> {
+fn inspect(
+    path: &Path,
+    which: Option<usize>,
+    selected: Option<usize>,
+    embed: bool,
+) -> Result<Value> {
     let (v, _, mut bdd) = report::load(path)?;
     let limit = bdd.nodes.len() + 2;
     let family = &v["family"];
@@ -186,12 +191,13 @@ fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result
     };
     let runs = v["runs"].as_array().ok_or("missing runs")?;
     let previous = predecessors(&v, runs)?;
-    let needed = which.and_then(|i| previous.get(i).copied().flatten());
+    let filter = if embed { None } else { which };
+    let needed = filter.and_then(|i| previous.get(i).copied().flatten());
     let mut batches = vec![];
     // Only the owner identities are needed after each graph has been verified.
     let mut identities = BTreeMap::new();
     for (i, r) in runs.iter().enumerate() {
-        if r.get("query_graph").is_none() || (which.is_some_and(|n| i != n) && needed != Some(i)) {
+        if r.get("query_graph").is_none() || (filter.is_some_and(|n| i != n) && needed != Some(i)) {
             continue;
         }
         let reads = demands(family, r, &mut bdd, limit)?;
@@ -235,7 +241,17 @@ fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result
         let mut row = json!({"run":i,"revision":r["revision"],"target":r["target"],"lane":r["lane"],
             "requested":r["requested"],"resolved":r["resolved"],"previous":adjacent,
             "summary":r["query_graph"],"roots":graph.roots});
-        if let Some(id) = selected {
+        if embed {
+            // Compute once per distinct group using the same BDD as the text
+            // view. The web viewer needs neither a compiler nor network access.
+            let groups: Vec<_> = graph
+                .groups
+                .iter()
+                .map(|g| usage(family, &reads, g, &mut bdd))
+                .collect();
+            row["groups"] = json!(groups);
+            row["nodes"] = serde_json::to_value(&graph.nodes)?;
+        } else if let Some(id) = selected {
             let node = graph
                 .nodes
                 .get(id)
@@ -262,24 +278,43 @@ fn inspect(path: &Path, which: Option<usize>, selected: Option<usize>) -> Result
         }
         batches.push(row);
     }
-    if which.is_some() && batches.is_empty() {
-        return Err("no successful traced batch for this run".into());
+    if let Some(id) = which {
+        let row = batches
+            .iter()
+            .find(|b| b["run"] == id)
+            .ok_or("no successful traced batch for this run")?;
+        if embed && selected.is_some_and(|j| row["nodes"].get(j).is_none()) {
+            return Err("node does not exist in this batch".into());
+        }
+    } else if embed && batches.is_empty() {
+        return Err("no successful compiler batches to display".into());
     }
-    Ok(json!({"schema":"branchline-trace/1","batches":batches,
-        "audit_disagreements":v["study"]["disagreements"],"skipped_audits":v["study"]["skipped_audits"]}))
+    let mut data = json!({"schema":"branchline-trace/1","batches":batches,
+        "audit_disagreements":v["study"]["disagreements"],"skipped_audits":v["study"]["skipped_audits"]});
+    if embed {
+        data["view"] = json!({"run":which,"node":selected,"package":family["plan"]["package"],
+            "queries":family["queries"],"features":family["plan"]["features"],
+            "decision_nodes":family["decision_nodes"],"family_cache":v["mode"]["family_cache"]==true,
+            "omitted":runs.iter().filter(|r|r["role"]=="batch" && r["status"]!="pass").count()});
+    }
+    Ok(data)
 }
 
 pub fn run(path: &Path, rest: &[String]) -> Result<()> {
-    let (machine, indices) = match rest.last().map(String::as_str) {
-        Some("--json") => (true, &rest[..rest.len() - 1]),
-        _ => (false, rest),
+    let (machine, page, indices) = match rest {
+        [indices @ .., flag, path] if flag == "--html" => (false, Some(Path::new(path)), indices),
+        [indices @ .., flag] if flag == "--json" => (true, None, indices),
+        _ => (false, None, rest),
     };
     if indices.len() > 2 {
-        return Err("usage: branchline trace REPORT [RUN [NODE]] [--json]".into());
+        return Err("usage: branchline trace REPORT [RUN [NODE]] [--json | --html FILE]".into());
     }
     let id = indices.first().map(|s| s.parse()).transpose()?;
     let selected = indices.get(1).map(|s| s.parse()).transpose()?;
-    let data = inspect(path, id, selected)?;
+    let data = inspect(path, id, selected, page.is_some())?;
+    if let Some(target) = page {
+        return crate::web::trace(&data, target);
+    }
     if machine {
         println!("{}", serde_json::to_string_pretty(&data)?);
         return Ok(());
