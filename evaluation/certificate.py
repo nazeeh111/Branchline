@@ -13,8 +13,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from check_records import check_records
 from family_sets import Sets
-from replay import replay, require, signature, witness_dir
+from replay import replay, require, signature
 
 
 def normalized(path):
@@ -384,15 +385,6 @@ class Proof:
                     "wrong replay context",
                 )
             if execute:
-                case = witness_dir(self.root, w["path"])
-                src = [(case / side / "src/lib.rs").read_bytes() for side in ("before", "after")]
-                require(src[0] == src[1], "paired client changed")
-                if not w["reductions"]:
-                    body = self.family["queries"][q]["body"]
-                    require(
-                        src[0] == f"pub fn __bl_q{q}() {{\n{body}\n}}\n".encode(),
-                        "different witness body",
-                    )
                 replay(self.root, w, row["target"], self.d, ci)
             confirmed = s.union(confirmed, condition)
         retained = s.intersect(x, a)
@@ -418,6 +410,7 @@ class Proof:
 
     def verify(self, execute):
         self.check_runs()
+        check_records(self.root, self.d, execute, strict=True)
         keys = set(
             itertools.product(
                 range(len(self.clients)), range(len(self.revs)), range(len(self.targets))

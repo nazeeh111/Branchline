@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/wide.yml'
       - 'evaluation/family_sets.py'
+      - 'evaluation/check_records.py'
       - 'evaluation/certificate.py'
       - 'evaluation/test_certificate.py'
       - 'evaluation/plans/arrayvec-wide.json'

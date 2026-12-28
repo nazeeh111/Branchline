@@ -13,6 +13,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from check_records import check_records
 from observations import verify_observations
 from replay import intervene, replay, signature, verify_repair
 
@@ -235,6 +236,7 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     and set(r["items"]) < set(parent["items"]),
                     "invalid rustc refinement",
                 )
+    check_records(root, d, execute)
     input_masks = {}
     active = {}
     for ci, c in enumerate(plan["consumers"]):

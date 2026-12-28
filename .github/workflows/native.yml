@@ -8,6 +8,7 @@ on:
       - 'evaluation/verify.py'
       - 'evaluation/plans/once_cell-observed.json'
       - 'evaluation/observations.py'
+      - 'evaluation/check_records.py'
       - 'evaluation/observed_cases.py'
       - 'evaluation/profile.py'
       - '.github/workflows/native.yml'

@@ -31,6 +31,14 @@ impl Region {
 }
 
 #[derive(Debug, Serialize)]
+pub struct Removal {
+    /// UTF-8 bytes in the body immediately before this accepted deletion.
+    pub range: std::ops::Range<usize>,
+    pub after: usize,
+    pub before: usize,
+}
+
+#[derive(Debug, Serialize)]
 pub struct Witness {
     pub path: String,
     pub query: Option<usize>,
@@ -42,6 +50,7 @@ pub struct Witness {
     pub after: usize,
     pub statement_minimal: bool,
     pub reductions: usize,
+    pub removals: Vec<Removal>,
     pub causes: Vec<crate::cause::Cause>,
     pub attribution_error: Option<String>,
     pub slice: Option<crate::slice::Slice>,
@@ -112,7 +121,9 @@ fn same_failure(runner: &Runner, index: usize, d: &Diagnostic) -> bool {
     run.status == Status::Fail && run.diagnostics.iter().any(|e| d.matches(e))
 }
 
-fn deletions(body: &str) -> Result<Vec<String>> {
+type Candidate = (std::ops::Range<usize>, String);
+
+fn deletions(body: &str) -> Result<Vec<Candidate>> {
     let mut proposals = vec![];
     for statement in parse_body(body)?.stmts {
         let range = statement.span().byte_range();
@@ -125,7 +136,7 @@ fn deletions(body: &str) -> Result<Vec<String>> {
         }
         let mut s = body.to_owned();
         s.replace_range(start..end, "");
-        proposals.push(s.trim().to_string());
+        proposals.push((start..end, s.trim().to_string()));
     }
     Ok(proposals)
 }
@@ -134,12 +145,12 @@ fn reduce(
     f: &Family,
     runner: &mut Runner,
     spec: &Replay<'_>,
-) -> Result<(Option<String>, bool, usize)> {
+) -> Result<(Option<String>, bool, Vec<Removal>)> {
     let Some(id) = spec.query else {
-        return Ok((None, false, 0));
+        return Ok((None, false, vec![]));
     };
     let mut body = f.queries[id].body.clone();
-    let mut changes = 0;
+    let mut changes = vec![];
     let mut attempts = 0;
     'sweep: loop {
         let choices = deletions(&body)?;
@@ -148,7 +159,7 @@ fn reduce(
         if choices.len() <= 1 {
             return Ok((Some(body), true, changes));
         }
-        for next in choices {
+        for (range, next) in choices {
             if attempts >= runner.settings.max_reductions || runner.left() < 4 {
                 return Ok((Some(body), false, changes));
             }
@@ -163,7 +174,11 @@ fn reduce(
                 match runner.runs[before].status {
                     Status::Pass => {
                         body = next;
-                        changes += 1;
+                        changes.push(Removal {
+                            range,
+                            after,
+                            before,
+                        });
                         continue 'sweep;
                     }
                     Status::Unknown => return Ok((Some(body), false, changes)),
@@ -295,7 +310,8 @@ fn replay(
         before,
         after,
         statement_minimal: minimal,
-        reductions: changes,
+        reductions: changes.len(),
+        removals: changes,
     };
     if runner.settings.repair {
         match crate::repair::test(f, runner, &w, spec.client, spec.revision, spec.target) {
@@ -403,6 +419,9 @@ mod tests {
     #[test]
     fn deletion_respects_unicode_and_semicolons() {
         let d = deletions("let é = 2;\nlet _ = é;").unwrap();
-        assert_eq!(d, vec!["let _ = é;", "let é = 2;"]);
+        assert_eq!(
+            d,
+            vec![(0..11, "let _ = é;".into()), (12..23, "let é = 2;".into())]
+        );
     }
 }

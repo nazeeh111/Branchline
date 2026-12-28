@@ -8,6 +8,7 @@ import tempfile
 from copy import deepcopy
 from pathlib import Path
 
+from replay import replay
 from verify import check_control, require, validate
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +57,19 @@ def checks(binary, temp):
     body = "let _: u16=api::word();"
     plan = dict(base, probes=[dict(id="call", body=body)])
     path, report = trial(binary, temp, plan, "cause", 1, "--attribute")
+    # Successful deletion records bind the accepted pair and the exact bytes
+    # of the final program. Disturb the pair and the span independently.
+    reduce_plan = dict(base, probes=[dict(id="reduced", body="let é = 9;\n" + body)])
+    reduced, trace = trial(binary, temp, reduce_plan, "deletion", 1)
+    validate(reduced, [], True)
+    witness = trace["comparisons"][0]["witnesses"][0]
+    require(witness["reductions"] == 1 and len(witness["removals"]) == 1, "no deletion receipt")
+    altered = deepcopy(trace)
+    altered["comparisons"][0]["witnesses"][0]["removals"][0]["before"] = witness["after"]
+    mutated(reduced, altered, "missing or incorrect reduction trace")
+    witness["removals"][0]["range"]["start"] = 1
+    (reduced / "report.json").write_text(json.dumps(trace))
+    reject("different witness body", lambda: validate(reduced, [], True))
     validate(path, [], True, edits=True)
     partial = deepcopy(report)
     w = partial["comparisons"][0]["witnesses"][0]
@@ -94,7 +108,17 @@ def checks(binary, temp):
     validate(amb, [], True, edits=True)
     witness = data["comparisons"][0]["witnesses"][0]
     require(witness["causes"][0]["verified"], "missing trait intervention")
+    for field, value in (("file", "another.rs"), ("line", 99), ("column", 15)):
+        shifted = deepcopy(witness)
+        shifted["diagnostic"][field] = value
+        reject("downstream diagnostic changed", lambda: replay(amb, shifted, "host", data, 0))
     require(witness["repair"]["replacement"] == "Render::show(&x)", "incorrect qualified call")
+    swapped = deepcopy(data)
+    swapped["mode"]["max_witnesses"] = 0
+    mutated(amb, swapped, "witness budget")
+    swapped = deepcopy(data)
+    swapped["comparisons"][0]["witnesses"][0]["reductions"] = 1
+    mutated(amb, swapped, "unsubstantiated reduction count")
     forged = deepcopy(data)
     forged["comparisons"][0]["witnesses"][0]["repair"]["replacement"] = "List::show(&x)"
     mutated(amb, forged, "incorrect trait call repair")

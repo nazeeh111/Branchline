@@ -129,6 +129,9 @@ def adversarial(out):
         "parent",
         "replay",
         "quarantine",
+        "witness-budget",
+        "refinement-mode",
+        "unearned-reduction",
     ):
         d = deepcopy(report)
         row = d["comparisons"][0]
@@ -150,6 +153,12 @@ def adversarial(out):
             next(r for r in d["runs"] if r["compiler_parent"] is not None)["compiler_parent"] = 0
         elif change == "replay":
             d["runs"][row["witnesses"][0]["after"]]["requested"] = []
+        elif change == "witness-budget":
+            d["mode"]["max_witnesses"] = 0
+        elif change == "refinement-mode":
+            d["mode"]["refine"] = False
+        elif change == "unearned-reduction":
+            row["witnesses"][0]["reductions"] = 1
         elif change == "quarantine":
             d["study"]["worlds"][1]["quarantined"] = 1
         try:

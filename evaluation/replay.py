@@ -132,7 +132,17 @@ def resolve(cargo, folder, expected, flags, target, name, api_path, client_path)
 
 
 def check(
-    folder, run, target, name, diagnostic, target_dir, api_path, client_path, *, missing=None
+    folder,
+    run,
+    target,
+    name,
+    diagnostic,
+    target_dir,
+    api_path,
+    client_path,
+    *,
+    missing=None,
+    locate=True,
 ):
     target_dir.mkdir()
     env = dict(
@@ -233,6 +243,14 @@ def check(
                 )
                 for span in msg["spans"]
                 if span.get("is_primary")
+                and (
+                    not locate
+                    or (
+                        Path(span["file_name"]).name == diagnostic["file"]
+                        and span["line_start"] == diagnostic["line"]
+                        and span["column_start"] == diagnostic["column"]
+                    )
+                )
             ]
     require(expected in observed, f"downstream diagnostic changed: {observed[:5]}")
 
@@ -274,7 +292,17 @@ def replay(root, w, target, report, ci, *, reduced=False):
                         == (root / client["source"]).resolve(),
                         "wrong library root",
                     )
-            check(folder, run, target, name, w["diagnostic"], Path(t) / side, api_path, client_path)
+            check(
+                folder,
+                run,
+                target,
+                name,
+                w["diagnostic"],
+                Path(t) / side,
+                api_path,
+                client_path,
+                locate=not reduced,
+            )
 
 
 def byte_range(data, location):

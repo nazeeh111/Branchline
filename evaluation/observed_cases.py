@@ -44,6 +44,14 @@ def inspect(folder, name, execute, budget=True):
         )
         for delta in obs["differences"]:
             example = delta["example"]
+            if name == "once_cell":
+                calls = []
+                for side in ("old_run", "new_run"):
+                    run = data["runs"][delta[side]]
+                    (receipt,) = [r for r in run["compiler_reads"] if r["query"] == delta["query"]]
+                    calls.append(receipt["resolutions"])
+                require(calls == [["std::clone::Clone::clone"]] * 2, "Clone resolution changed")
+                rows[-1]["resolutions"] = calls
             expected = ("slot", "u16", "u8") if name == "pulse" else ("clone", "ref", "adt")
             require(
                 (delta["site"]["name"], delta["site"]["shape"], delta["now"]) == expected,
