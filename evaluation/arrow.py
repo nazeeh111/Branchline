@@ -22,7 +22,7 @@ COMPANIONS = ("arrow-array", "arrow-buffer", "arrow-data", "arrow-schema")
 # An incompatible normal dependency requirement is not a Rust compilation failure.
 EXPECTED = {
     "54.2.0": ("^0.4.34", "pass", "fail"),
-    "54.2.1": (">=0.4.34, <0.4.40", "pass", "unknown"),
+    "54.2.1": (">= 0.4.34, < 0.4.40", "pass", "unknown"),
     "54.3.0": ("^0.4.40", "unknown", "pass"),
 }
 
