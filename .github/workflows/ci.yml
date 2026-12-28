@@ -60,6 +60,11 @@ jobs:
           target/debug/branchline check examples/pulse/plan.json --out partial --max-checks 0 || code=$?
           test "$code" = 3
           cp partial/report.html run/unknown.html
+          code=0
+          target/debug/branchline check examples/dial/plan.json --out dial --attribute --repair || code=$?
+          test "$code" = 1
+          cp dial/report.html run/repair.html
+          git apply --check --directory=examples/dial/display dial/witnesses/0000/repair.patch
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/report.cjs run run/screens
       - name: Verify archived observations and benchmark denominators
@@ -135,3 +140,21 @@ jobs:
           assert c['projected']==c['audit_checks']==48 and c['direct']==24
           assert not d['study']['disagreements']
           PY
+      - uses: ./
+        id: repair
+        continue-on-error: true
+        with:
+          plan: examples/dial/plan.json
+          output: patch-report
+          attribute: 'true'
+          repair: 'true'
+      - name: Verify that generating a patch preserves the failing gate and the original source
+        env:
+          OUTCOME: ${{ steps.repair.outcome }}
+          CODE: ${{ steps.repair.outputs.exit-code }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$CODE" = 1
+          git apply --check --directory=examples/dial/display patch-report/witnesses/0000/repair.patch
+          python3 evaluation/verify.py patch-report --replay-edits
+          git diff --exit-code -- examples/dial

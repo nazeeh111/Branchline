@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "branchline-display"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[features]
+panel = []
+
+[dependencies]
+branchline-meter = "1"

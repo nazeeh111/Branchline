@@ -10,7 +10,7 @@ repository = "https://github.com/nazeeh111/Branchline"
 readme = "README.md"
 keywords = ["cargo", "semver", "compiler", "features", "regression"]
 categories = ["development-tools::testing", "development-tools::cargo-plugins"]
-include = ["src/**", "Cargo.toml", "Cargo.lock", "LICENSE-*", "README.md", "docs/**", "examples/pulse/**"]
+include = ["src/**", "Cargo.toml", "Cargo.lock", "LICENSE-*", "README.md", "docs/**", "examples/pulse/**", "examples/dial/**"]
 
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }

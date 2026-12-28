@@ -36,6 +36,7 @@ def main():
         "ls-files",
         "--",
         "examples/pulse",
+        "examples/dial",
         "LICENSE-APACHE",
         "LICENSE-MIT",
         "docs/plans.md",

@@ -1,0 +1,7 @@
+[workspace]
+
+[package]
+name = "branchline-meter"
+version = "1.0.1"
+edition = "2021"
+publish = false

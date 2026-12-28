@@ -10,7 +10,7 @@ async function test() {
   const root = process.argv[2];
   const artifacts = process.argv[3];
   fs.mkdirSync(artifacts,{recursive:true});
-  const files = new Map(['report','arrayvec','unknown','migration'].filter(n=>fs.existsSync(path.join(root,n+'.html')))
+  const files = new Map(['report','arrayvec','unknown','migration','repair'].filter(n=>fs.existsSync(path.join(root,n+'.html')))
       .map(n=>['/'+n,fs.readFileSync(path.join(root,n+'.html'))]));
   const server=http.createServer((req,res)=>{
     if (!files.has(req.url)) return res.writeHead(404).end();
@@ -79,6 +79,17 @@ async function test() {
       }
       assert.equal(await label('status'),'Retained');
       assert.equal(await page.locator('#grid [data-state=regressed]').count(),0);
+      if(files.has('/repair')) {
+        await page.goto(url+'/repair');
+        assert.equal(await label('status'),'Regressed');
+        assert.match(await label('details'),/DisplayLevel::level\(&sensor\)/);
+        assert.match(await label('details'),/repair\.patch/);
+        assert.match(await label('details'),/Internal calls/);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+        await page.getByRole('checkbox',{name:'panel',exact:true}).uncheck();
+        assert.equal(await label('status'),'Retained');
+        assert.doesNotMatch(await label('details'),/repair\.patch/);
+      }
       await page.goto(url+'/unknown');
       assert.equal(await label('status'),'Unresolved');
       assert.match(await label('details'),/budget/);

@@ -57,8 +57,16 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
         for w in &row.witnesses {
             writeln!(
                 &mut out,
-                "- `{}` under `{}` · [{} assignments]({}/README.md)",
-                w.diagnostic.code, w.condition.when, w.condition.count, w.path
+                "- `{}` under `{}` · [{} {}]({}/README.md)",
+                w.diagnostic.code,
+                w.condition.when,
+                w.condition.count,
+                if w.condition.count == 1 {
+                    "assignment"
+                } else {
+                    "assignments"
+                },
+                w.path
             )?;
             if let Some(repair) = &w.repair {
                 writeln!(&mut out, "  - [Downstream patch]({}) compiled for the witness on both releases. Review before applying.",repair.patch)?;
@@ -123,6 +131,10 @@ fn sarif(f: &Family, rows: &[Comparison]) -> Value {
                 "properties":{"condition":w.condition.root,"query":w.query,"code":d.code,
                     "diagnosticFile":d.file,"line":d.line,"column":d.column}
             });
+            if let Some(repair) = &w.repair {
+                result["properties"]["repairPatch"] = json!(repair.patch);
+                result["properties"]["repairWitnessFeatures"] = json!(w.features);
+            }
             // A whole project can point outside the report. Never attribute
             // a downstream diagnostic to the generated dependency harness.
             if f.clients
@@ -350,6 +362,12 @@ pub fn explain(
                 "{} {}  {}",
                 w["diagnostic"]["code"], w["diagnostic"]["message"], w["path"]
             );
+            if let Some(patch) = w["repair"]["patch"].as_str() {
+                println!(
+                    "Candidate patch for witness feature set {} in {}",
+                    w["features"], patch
+                );
+            }
         }
     }
     Ok(())

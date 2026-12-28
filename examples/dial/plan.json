@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "package": "branchline-meter",
+  "revisions": [
+    {"id": "published", "path": "original"},
+    {"id": "proposed", "path": "candidate"}
+  ],
+  "features": ["panel"],
+  "consumers": [
+    {"id": "display", "project": {"package": "branchline-display", "path": "display"}}
+  ]
+}

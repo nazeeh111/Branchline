@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -15,7 +16,8 @@ from verify import validate  # noqa: E402
 
 
 def demo(cli, dest):
-    name = "branchline-0.1.0-demo"
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
+    name = f"branchline-{version}-demo"
     dest.mkdir(exist_ok=True, parents=True)
     path = dest / (name + ".zip")
     with tempfile.TemporaryDirectory(prefix="branchline-demo-") as tmp:
@@ -28,6 +30,7 @@ def demo(cli, dest):
                 "ls-files",
                 "--",
                 "examples/pulse",
+                "examples/dial",
                 "LICENSE-MIT",
                 "LICENSE-APACHE",
                 "src/web/OFL.txt",
@@ -50,13 +53,27 @@ def demo(cli, dest):
         (stage / "frontier.json").write_bytes(
             subprocess.check_output([cli, "frontier", "report", "--json"], cwd=stage)
         )
+        repaired = subprocess.run(
+            [cli, "check", "examples/dial/plan.json", "--attribute", "--repair", "--out", "dial"],
+            cwd=stage,
+        )
+        if repaired.returncode != 1 or not (stage / "dial/witnesses/0000/repair.patch").is_file():
+            raise ValueError("missing tested downstream patch")
         (stage / "START.md").write_text("""# Branchline offline demonstration
 
 Open [the report](report/report.html) in a browser. Everything it displays is inside the file.
 Select a square to change the requested build. Compare the same build across candidates.
 The recorder loses three supported configurations when the channel slot type narrows.
 
-## Reproduce the break
+The [second report](dial/report.html) has one broken feature combination. The optional
+[patch](dial/witnesses/0000/repair.patch) explicitly calls the display trait.
+It passed a build with each release. Check its context here without editing any files.
+
+```sh
+git apply --check --no-index --directory=examples/dial/display dial/witnesses/0000/repair.patch
+```
+
+## Reproduce the first break
 
 You only need an installed Rust toolchain. The archived lockfiles were tested on Rust 1.94.0.
 Open a terminal in this extracted directory. The first command succeeds. The second
@@ -92,7 +109,10 @@ verifier, historical experiments and installation instructions.
         evidence = validate(extracted / name / "report", [], True, edits=True)
         if (evidence["comparisons"]["regressed"], evidence["audits"]) != (3, 120):
             raise ValueError("incorrect demo evidence")
-        print(path, evidence)
+        patched = validate(extracted / name / "dial", [], True, edits=True)
+        if patched["comparisons"] != {"regressed": 1, "retained": 1}:
+            raise ValueError("incorrect repair demo")
+        print(path, evidence, patched)
 
 
 if __name__ == "__main__":

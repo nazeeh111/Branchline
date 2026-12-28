@@ -20,7 +20,7 @@ The first row produced an ordinary Cargo witness. A separate Python verifier rep
 
 ## Automatic discovery and intervention
 
-We then extended the analyzer on this case. [The follow-up run](https://github.com/nazeeh111/Branchline/actions/runs/52250638175) used [source revision 2d42c9c](https://github.com/nazeeh111/Branchline/tree/2d42c9c720b70675208acbaf2022dd105e9d518f). Its [receipt](investigation.json) distinguishes the unmodified client from the generated program. The new reducer is outside the v0.1.0 measurement above.
+We then extended the analyzer on this case. [The follow-up run](https://github.com/nazeeh111/Branchline/actions/runs/52254202185) used [source revision b943ec3](https://github.com/nazeeh111/Branchline/tree/b943ec30479d520184b97f5de020bc0c40f9be1e). Its [receipt](investigation.json) distinguishes the unmodified client from the generated program. The new reducer is outside the v0.1.0 measurement above.
 
 Given just [two Chrono trees and the clock feature](seed.json), `discover --shadow` generated six probes. Five broke, including repeated paths through re-exports. These are five test programs. The count cannot establish five distinct defects. One generated program exposed the `Datelike::quarter` conflict without reading Arrow.
 
@@ -38,6 +38,10 @@ let _ = {
 Deleting the default method breaks Chrono itself. rustc reported two missing calls, in [formatting.rs](https://github.com/chronotope/chrono/blob/v0.4.40/src/format/formatting.rs#L188) and [parsed.rs](https://github.com/chronotope/chrono/blob/v0.4.40/src/format/parsed.rs#L723). Branchline renamed [the declaration](https://github.com/chronotope/chrono/blob/v0.4.40/src/traits.rs#L47) and just those calls in a temporary copy. Both Arrow and the generated client then compiled. Restoring the original names brought both failures back.
 
 The verifier repeats the deletion, requires the exact set of missing-call spans, then recompiles the control, rename and restoration. The experiment establishes the effect of the coordinated change on these clients. A public method rename would itself break other uses and is not a recommended release fix.
+
+### Downstream patch
+
+The command also found a one-expression edit to Arrow at `src/temporal.rs:92`. Replacing `d.quarter()` with `ChronoDateExt::quarter(&d)` selects the original extension trait. In the [five recorded checks](investigation.json), the unchanged downstream passed with 0.4.39 and failed with 0.4.40, the patched copy passed with both releases, and restoring the old call brought back `E0034` on 0.4.40. The verifier applies the exact patch in a fresh copy and repeats the five builds with locked dependencies. This is a build result for the tested target. Verify the intended semantics before using the change.
 
 ## Reproduce
 

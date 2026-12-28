@@ -83,6 +83,28 @@ Discovery visits up to 32 upstream feature vectors and retains at most 256 hypot
 
 `branchline explain RESULT CANDIDATE CONSUMER TARGET [FEATURE ...]` evaluates a saved report locally. Omitted features are off. `--direct` bypasses symbolic projection for a fresh check. `--audit` checks projected results separately. `--incremental` enables experimental reuse between successive revision batches. `--profile-queries` requests nightly self-profiles. The [pinned nightly driver](../compiler/README.md) accepts `--driver PATH` and verifies individual compiler reads. See `branchline --help` for ceilings on checks, direct builds, contexts, witnesses, reduction attempts and process duration.
 
+### Test a downstream repair
+
+Run this example from the repository root with a locally built CLI. The screen uses a downstream extension trait. A new method with the same name makes the original receiver ambiguous only with `panel` enabled.
+
+```sh
+code=0
+branchline check examples/dial/plan.json --out work/dial --attribute --repair || code=$?
+test "$code" = 1
+python3 evaluation/verify.py work/dial --replay-edits
+git apply --check --directory=examples/dial/display work/dial/witnesses/0000/repair.patch
+```
+
+`--repair` writes a proposed unified diff inside a confirmed witness directory. It handles two-trait `E0034` conflicts on a single-line call such as `sensor.level()`. The old trait must be visible in the failing file. Branchline checks the syntax, rebuilds a copied project with the same lockfiles and resolved features, and requires these five outcomes.
+
+| Test | Baseline | Candidate |
+|---|---|---|
+| Unchanged copy | Pass | Original error |
+| Explicit trait call | Pass | Pass |
+| Restored copy | — | Original error |
+
+Nothing is applied to the input tree. A missing patch is inconclusive. The original regression still determines the release gate. Check intent, behavior and other supported combinations before adopting a patch. The independent Python replayer needs Git and Cargo. Review the diff for private code before sharing. [The Arrow study](../evaluation/arrow/README.md) shows the same operation on a published package.
+
 ### Compare multiple revisions
 
 Use [`branchline frontier RESULT`](frontier.md) to compare exact regression sets across candidates. Add `--json` for structured results. This reads a completed report and returns a summary. Use the `check` exit code as the release gate.
