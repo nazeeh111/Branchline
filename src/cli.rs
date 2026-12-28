@@ -28,6 +28,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --incremental         Route corresponding revision batches through one rustc cache
   --driver PATH         Use the pinned nightly driver for guarded rustc queries
   --profile-queries     Record rustc query events (requires nightly)
+  --observe-types       Compare method result categories and test stronger clients (--driver)
   --online              Allow Cargo network access (offline by default)
   --cargo-only          Ask Cargo to drive even small refinement checks
   --max-checks N        Compilation budget including witnesses (2000)
@@ -136,6 +137,7 @@ fn run() -> Result<i32> {
                     "--audit" => s.audit = true,
                     "--share-features" => s.share_features = true,
                     "--profile-queries" => s.query_profile = true,
+                    "--observe-types" => s.observe_types = true,
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
                     "--attribute" => s.attribute = true,
@@ -162,6 +164,9 @@ fn run() -> Result<i32> {
                     "--direct excludes --share-features, --audit, --driver, --incremental and --profile-queries"
                         .into(),
                 );
+            }
+            if s.observe_types && s.driver.is_none() {
+                return Err("--observe-types needs a matching --driver".into());
             }
             if let Some(driver) = &s.driver {
                 let actual = compiler::version(compiler::path_string(driver)?)?;

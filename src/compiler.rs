@@ -279,6 +279,7 @@ pub struct Settings {
     pub max_witnesses: usize,
     pub timeout: u64,
     pub query_profile: bool,
+    pub observe_types: bool,
     pub driver: Option<PathBuf>,
     pub incremental: bool,
     pub online: bool,
@@ -299,6 +300,7 @@ impl Default for Settings {
             max_witnesses: 64,
             timeout: 600,
             query_profile: false,
+            observe_types: false,
             driver: None,
             incremental: false,
             online: false,
@@ -876,6 +878,9 @@ impl Runner {
             };
             if self.settings.driver.is_some() {
                 native::write(&dir, &b.demands)?;
+                if self.settings.observe_types {
+                    fs::write(dir.join("observe-types"), b"1")?;
+                }
             }
             let request = Request {
                 selected: b.items.clone(),
@@ -958,7 +963,7 @@ impl Runner {
             classify(&mut run, &dir, dep, client, exit, &lines)?;
         }
         if self.settings.driver.is_some() && b.role == "batch" && run.status == Status::Pass {
-            match native::read(&dir, &b.demands) {
+            match native::read(&dir, &b.demands, f, self.settings.observe_types) {
                 Ok(reads) => run.compiler_reads = Some(reads),
                 Err(e) => {
                     run.status = Status::Unknown;

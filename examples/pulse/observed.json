@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "package": "pulse-demo",
+  "revisions": [
+    {"id": "published", "path": "before"},
+    {"id": "narrow", "path": "after"},
+    {"id": "preserve", "path": "third"}
+  ],
+  "features": ["compact", "metrics", "live"],
+  "forward": {"compact": "compact"},
+  "probes": [
+    {"id": "read-slot", "when": "metrics", "body": "let c = api::Channel::open(5);\nlet _value = c.slot();"},
+    {"id": "display-slot", "body": "let c = api::Channel::open(5);\nlet _value = c.slot();"},
+    {"id": "display-stable", "body": "let _stable = 42u32.saturating_sub(4);"}
+  ],
+  "consumers": [
+    {"id": "recorder", "probes": ["read-slot"]},
+    {"id": "panel", "support": "live", "probes": ["display-slot", "display-stable"]}
+  ]
+}

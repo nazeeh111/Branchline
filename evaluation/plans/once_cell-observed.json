@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "package": "once_cell",
+  "revisions": [
+    {"id": "v1.20.2", "path": "../corpus/once_cell-1.20.2"},
+    {"id": "v1.21.0", "path": "../corpus/once_cell-1.21.0"}
+  ],
+  "features": ["alias", "inspect"],
+  "probes": [
+    {"id": "clone", "when": "alias", "body": "let _ = |value: &api::race::OnceBox<u32>| { let _alias = value.clone(); };"},
+    {"id": "inspect", "when": "inspect", "body": "let _ = api::race::OnceBox::<u32>::new().get().is_some();"}
+  ]
+}

@@ -6,6 +6,8 @@ on:
       - 'src/**'
       - 'examples/pulse/**'
       - 'evaluation/verify.py'
+      - 'evaluation/plans/once_cell-observed.json'
+      - 'evaluation/observations.py'
       - 'evaluation/profile.py'
       - '.github/workflows/native.yml'
   pull_request:
@@ -44,6 +46,22 @@ jobs:
             test "$code" = 1
             python3 evaluation/verify.py "proof/$mode" --replay
             python3 compiler/check.py "proof/$mode" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Inspect method results on clients that compile on both sides
+        run: |
+          set -euo pipefail
+          python3 evaluation/fetch.py once_cell
+          for name in pulse once_cell; do
+            plan=examples/pulse/observed.json
+            if [ "$name" = once_cell ]; then plan=evaluation/plans/once_cell-observed.json; fi
+            out="proof/$name"
+            code=0
+            target/debug/branchline check "$plan" --out "$out" --driver target/branchline-driver \
+              --observe-types --audit || code=$?
+            cat "$out/summary.md"
+            jq -c '.runs[]|select(.role=="batch")|{id,role,revision,status,detail,compiler_reads}' "$out/report.json"
+            test "$code" = 0
+            python3 evaluation/verify.py "$out" --replay
           done
       - name: Save receipts without private compiler data
         if: always()
