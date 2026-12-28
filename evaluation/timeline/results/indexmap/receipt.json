@@ -1,0 +1,97 @@
+{
+  "audits": 108,
+  "clients": [
+    {
+      "client": "d000-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::map::IntoIter",
+      "transitions": [
+        {
+          "after": "2.6.0",
+          "before": "2.5.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d001-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::set::IntoIter",
+      "transitions": [
+        {
+          "after": "2.6.0",
+          "before": "2.5.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "indexmap",
+  "edits_checked": 54,
+  "failures": 26,
+  "lock": "3ee343cd1c43318086f647c9a49f07a1d7b54d28b4702be0d65c5f40b37d4d63",
+  "report": "acc739da3b5619285975a8fde6d00fe8655fae62f2b0c88de41dc99d1d9549f9",
+  "versions": 27
+}

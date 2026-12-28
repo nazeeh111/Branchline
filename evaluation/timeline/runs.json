@@ -1,0 +1,14 @@
+{
+  "study": "709ca6f6fd1333b883fe402f9557560c05fb5f9a",
+  "run": 52318578764,
+  "resolution_run": 52317228584,
+  "case_sha256": {
+    "bstr": "9e36435dbb2365488a1282621687f06248268bac3d8f82052887f747a3a196db",
+    "indexmap": "bcc8164eff8c938f5470da217a0e41089ced2bda4092d339d2352cfaf69e3c0a",
+    "memchr": "11406375bbb1ff91e64f8fb4d336ff9eed82ea7bd289a6e3378e6522cd02f50b",
+    "rustc-hash": "a7cb1102bfe57699498cdc2a3fffea486ca5e31ada7986ef09bd848f935daf4d",
+    "slab": "801750ee5718da9e4eaa573b67fe77c9188d3a993bca94c9ea345b8003ee23c5",
+    "thin-vec": "d049a67e3440eb15138d098980805f794feeee9cea5658568da852b14b95e963",
+    "winnow": "d9214dab2f3f7757553e051ff04d0dbf89dca0cead59234b33db29b05f368e87"
+  }
+}

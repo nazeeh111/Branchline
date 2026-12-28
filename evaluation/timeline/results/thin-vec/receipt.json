@@ -1,0 +1,42 @@
+{
+  "audits": 30,
+  "clients": [
+    {
+      "client": "d000-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::IntoIter",
+      "transitions": [
+        {
+          "after": "0.2.10",
+          "before": "0.2.9",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "thin-vec",
+  "edits_checked": 15,
+  "failures": 5,
+  "lock": "0c6b8a7031d813013e3d1b49dbdeb7ff0f615ecee67a9d8658c3c6ca90334a08",
+  "report": "501ec8496db0100aff243f5dc2693b9a7ca7cf1ae6f1d120d874288cbdb9c8eb",
+  "versions": 15
+}

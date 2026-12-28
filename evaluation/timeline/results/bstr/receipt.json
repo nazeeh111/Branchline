@@ -1,0 +1,315 @@
+{
+  "audits": 352,
+  "clients": [
+    {
+      "client": "d001-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Fields",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d002-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::FieldsWith",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d003-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Find",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d004-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::FindReverse",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d005-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Split",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d006-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::SplitN",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d007-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::SplitNReverse",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d008-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::SplitReverse",
+      "transitions": [
+        {
+          "after": "1.9.0",
+          "before": "1.8.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "bstr",
+  "edits_checked": 176,
+  "failures": 80,
+  "lock": "ec444f231499e9e3e1fbce9ddcbcb311fee45c846ff6fa3b4ef3603187e59c76",
+  "report": "a760c9a616ec049ebfb8b45f4b97c91c9d89a16efdb69d958438c2e50ec8706c",
+  "versions": 22
+}

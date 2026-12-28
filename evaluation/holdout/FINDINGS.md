@@ -4,6 +4,8 @@ The [selection and protocol](https://github.com/nazeeh111/Branchline/commit/6970
 
 **The released program generated 21 clients across ten pairs.** Seventeen clients regressed, three kept compiling and one already failed on the baseline. The 42 separate Cargo audits agreed with the recorded classifications. Forty-eight other pairs generated no client at all. [typenum](results/typenum/discovery/discovery.json) exceeded the rustdoc JSON parser's recursion limit. These last 49 pairs supply no evidence of compatibility.
 
+A [separate history study](../timeline/README.md) localized these changes across 111 library versions. All 17 original baselines warned about the no-op clone. The direct-reference variant passed all 332 checks.
+
 ## Try the memchr failure
 
 This is the entire type constraint in one [generated consumer](results/memchr/check/witnesses/0000/before/src/lib.rs). Cargo calls the dependency `api`.

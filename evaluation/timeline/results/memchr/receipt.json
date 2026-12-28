@@ -1,0 +1,119 @@
+{
+  "audits": 120,
+  "clients": [
+    {
+      "client": "d000-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Memchr",
+      "transitions": [
+        {
+          "after": "2.6.0",
+          "before": "2.5.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d001-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Memchr2",
+      "transitions": [
+        {
+          "after": "2.6.0",
+          "before": "2.5.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    },
+    {
+      "client": "d002-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::Memchr3",
+      "transitions": [
+        {
+          "after": "2.6.0",
+          "before": "2.5.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "memchr",
+  "edits_checked": 60,
+  "failures": 36,
+  "lock": "6c24b9f71cb8ae0b67fecfe5063e100b7d0ba42d3e0259a0559f62595b1a31a1",
+  "report": "1c5cf42dd70221e17378b12c7f4883faed884cc22046c6c9db305605bbc597a1",
+  "versions": 20
+}

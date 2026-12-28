@@ -1,0 +1,153 @@
+{
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "probes": [
+        "d000-reference-clone",
+        "d000-reference-clone-borrow"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d001-reference-clone",
+      "probes": [
+        "d001-reference-clone",
+        "d001-reference-clone-borrow"
+      ],
+      "support": "true"
+    },
+    {
+      "id": "d002-reference-clone",
+      "probes": [
+        "d002-reference-clone",
+        "d002-reference-clone-borrow"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "borrow"
+  ],
+  "forward": {},
+  "package": "memchr",
+  "probes": [
+    {
+      "body": "let _ = |value: &api::Memchr<'static>| { let _: &api::Memchr<'static> = value.clone(); };",
+      "id": "d000-reference-clone",
+      "when": "!borrow"
+    },
+    {
+      "body": "let _ = |value: &api::Memchr<'static>| { let _: &api::Memchr<'static> = value; };",
+      "id": "d000-reference-clone-borrow",
+      "when": "borrow"
+    },
+    {
+      "body": "let _ = |value: &api::Memchr2<'static>| { let _: &api::Memchr2<'static> = value.clone(); };",
+      "id": "d001-reference-clone",
+      "when": "!borrow"
+    },
+    {
+      "body": "let _ = |value: &api::Memchr2<'static>| { let _: &api::Memchr2<'static> = value; };",
+      "id": "d001-reference-clone-borrow",
+      "when": "borrow"
+    },
+    {
+      "body": "let _ = |value: &api::Memchr3<'static>| { let _: &api::Memchr3<'static> = value.clone(); };",
+      "id": "d002-reference-clone",
+      "when": "!borrow"
+    },
+    {
+      "body": "let _ = |value: &api::Memchr3<'static>| { let _: &api::Memchr3<'static> = value; };",
+      "id": "d002-reference-clone-borrow",
+      "when": "borrow"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v2.3.0",
+      "path": "../../../corpus/memchr-2.3.0"
+    },
+    {
+      "id": "v2.3.1",
+      "path": "../../../corpus/memchr-2.3.1"
+    },
+    {
+      "id": "v2.3.2",
+      "path": "../../../corpus/memchr-2.3.2"
+    },
+    {
+      "id": "v2.3.3",
+      "path": "../../../corpus/memchr-2.3.3"
+    },
+    {
+      "id": "v2.3.4",
+      "path": "../../../corpus/memchr-2.3.4"
+    },
+    {
+      "id": "v2.4.0",
+      "path": "../../../corpus/memchr-2.4.0"
+    },
+    {
+      "id": "v2.4.1",
+      "path": "../../../corpus/memchr-2.4.1"
+    },
+    {
+      "id": "v2.5.0",
+      "path": "../../../corpus/memchr-2.5.0"
+    },
+    {
+      "id": "v2.6.0",
+      "path": "../../../corpus/memchr-2.6.0"
+    },
+    {
+      "id": "v2.6.1",
+      "path": "../../../corpus/memchr-2.6.1"
+    },
+    {
+      "id": "v2.6.2",
+      "path": "../../../corpus/memchr-2.6.2"
+    },
+    {
+      "id": "v2.6.3",
+      "path": "../../../corpus/memchr-2.6.3"
+    },
+    {
+      "id": "v2.6.4",
+      "path": "../../../corpus/memchr-2.6.4"
+    },
+    {
+      "id": "v2.7.0",
+      "path": "../../../corpus/memchr-2.7.0"
+    },
+    {
+      "id": "v2.7.1",
+      "path": "../../../corpus/memchr-2.7.1"
+    },
+    {
+      "id": "v2.7.2",
+      "path": "../../../corpus/memchr-2.7.2"
+    },
+    {
+      "id": "v2.7.3",
+      "path": "../../../corpus/memchr-2.7.3"
+    },
+    {
+      "id": "v2.7.4",
+      "path": "../../../corpus/memchr-2.7.4"
+    },
+    {
+      "id": "v2.7.5",
+      "path": "../../../corpus/memchr-2.7.5"
+    },
+    {
+      "id": "v2.7.6",
+      "path": "../../../corpus/memchr-2.7.6"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

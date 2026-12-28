@@ -1,0 +1,49 @@
+{
+  "consumers": [
+    {
+      "id": "d000-reference-clone",
+      "probes": [
+        "d000-reference-clone",
+        "d000-reference-clone-borrow"
+      ],
+      "support": "true"
+    }
+  ],
+  "default_features": true,
+  "features": [
+    "borrow"
+  ],
+  "forward": {},
+  "package": "rustc-hash",
+  "probes": [
+    {
+      "body": "let _ = |value: &api::FxSeededState| { let _: &api::FxSeededState = value.clone(); };",
+      "id": "d000-reference-clone",
+      "when": "!borrow"
+    },
+    {
+      "body": "let _ = |value: &api::FxSeededState| { let _: &api::FxSeededState = value; };",
+      "id": "d000-reference-clone-borrow",
+      "when": "borrow"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "v2.0.0",
+      "path": "../../../corpus/rustc-hash-2.0.0"
+    },
+    {
+      "id": "v2.1.0",
+      "path": "../../../corpus/rustc-hash-2.1.0"
+    },
+    {
+      "id": "v2.1.1",
+      "path": "../../../corpus/rustc-hash-2.1.1"
+    }
+  ],
+  "schema": 1,
+  "support": "true",
+  "targets": [
+    "host"
+  ]
+}

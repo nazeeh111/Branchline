@@ -1,0 +1,30 @@
+{
+  "audits": 6,
+  "clients": [
+    {
+      "client": "d000-reference-clone",
+      "states": [
+        "pass",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::FxSeededState",
+      "transitions": [
+        {
+          "after": "2.1.0",
+          "before": "2.0.0",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "rustc-hash",
+  "edits_checked": 3,
+  "failures": 2,
+  "lock": "49eef3b994cac296029892106f3dab23b0d3bda7deb08ef1f94b9facabf95329",
+  "report": "10d8f0d6dd471d70d340494743abc74bd4760e1d90a6b246763f6bd3f5d5f326",
+  "versions": 3
+}

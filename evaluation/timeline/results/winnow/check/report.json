@@ -1,0 +1,5010 @@
+{
+  "comparisons": [
+    {
+      "candidate": "v0.7.1",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "v0.7.2",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 72,
+          "attribution_error": null,
+          "before": 71,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0000",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.3",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 74,
+          "attribution_error": null,
+          "before": 73,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0001",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.4",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 76,
+          "attribution_error": null,
+          "before": 75,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0002",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.5",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 78,
+          "attribution_error": null,
+          "before": 77,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0003",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.6",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 80,
+          "attribution_error": null,
+          "before": 79,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0004",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.7",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 82,
+          "attribution_error": null,
+          "before": 81,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0005",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.8",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 84,
+          "attribution_error": null,
+          "before": 83,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0006",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.9",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 86,
+          "attribution_error": null,
+          "before": 85,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0007",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.10",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 88,
+          "attribution_error": null,
+          "before": 87,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0008",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.11",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 90,
+          "attribution_error": null,
+          "before": 89,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0009",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.12",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 92,
+          "attribution_error": null,
+          "before": 91,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0010",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.13",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 94,
+          "attribution_error": null,
+          "before": 93,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0011",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    },
+    {
+      "candidate": "v0.7.14",
+      "client": "d000-reference-clone",
+      "regressed": {
+        "count": 1,
+        "minimum": [],
+        "root": 3,
+        "when": "!borrow"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 1,
+        "minimum": [
+          "borrow"
+        ],
+        "root": 2,
+        "when": "borrow"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 2,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "!borrow",
+      "witnesses": [
+        {
+          "after": 96,
+          "attribution_error": null,
+          "before": 95,
+          "causes": [],
+          "condition": {
+            "count": 1,
+            "minimum": [],
+            "root": 3,
+            "when": "!borrow"
+          },
+          "diagnostic": {
+            "code": "E0308",
+            "column": 69,
+            "file": "lib.rs",
+            "label": "expected `&Range`, found `Range`",
+            "line": 2,
+            "message": "mismatched types",
+            "query": 0
+          },
+          "features": [],
+          "mask": 0,
+          "path": "witnesses/0012",
+          "query": 0,
+          "reductions": 0,
+          "removals": [],
+          "slice": null,
+          "statement_minimal": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "audit_checks": 30,
+    "builds": 30,
+    "cargo_checks": 71,
+    "classified": 30,
+    "direct": 0,
+    "projected": 30,
+    "regressions": 13,
+    "rustc_refinements": 26,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 1,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 3,
+          "1": 2
+        },
+        "id": "d000-reference-clone",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 2,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      }
+    ],
+    "forward": {},
+    "plan": {
+      "consumers": [
+        {
+          "id": "d000-reference-clone",
+          "probes": [
+            "d000-reference-clone",
+            "d000-reference-clone-borrow"
+          ],
+          "support": "true"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "borrow"
+      ],
+      "forward": {},
+      "package": "winnow",
+      "probes": [
+        {
+          "body": "let _ = |value: &api::stream::Range| { let _: &api::stream::Range = value.clone(); };",
+          "id": "d000-reference-clone",
+          "when": "!borrow"
+        },
+        {
+          "body": "let _ = |value: &api::stream::Range| { let _: &api::stream::Range = value; };",
+          "id": "d000-reference-clone-borrow",
+          "when": "borrow"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "v0.7.0",
+          "path": "../../../corpus/winnow-0.7.0"
+        },
+        {
+          "id": "v0.7.1",
+          "path": "../../../corpus/winnow-0.7.1"
+        },
+        {
+          "id": "v0.7.2",
+          "path": "../../../corpus/winnow-0.7.2"
+        },
+        {
+          "id": "v0.7.3",
+          "path": "../../../corpus/winnow-0.7.3"
+        },
+        {
+          "id": "v0.7.4",
+          "path": "../../../corpus/winnow-0.7.4"
+        },
+        {
+          "id": "v0.7.5",
+          "path": "../../../corpus/winnow-0.7.5"
+        },
+        {
+          "id": "v0.7.6",
+          "path": "../../../corpus/winnow-0.7.6"
+        },
+        {
+          "id": "v0.7.7",
+          "path": "../../../corpus/winnow-0.7.7"
+        },
+        {
+          "id": "v0.7.8",
+          "path": "../../../corpus/winnow-0.7.8"
+        },
+        {
+          "id": "v0.7.9",
+          "path": "../../../corpus/winnow-0.7.9"
+        },
+        {
+          "id": "v0.7.10",
+          "path": "../../../corpus/winnow-0.7.10"
+        },
+        {
+          "id": "v0.7.11",
+          "path": "../../../corpus/winnow-0.7.11"
+        },
+        {
+          "id": "v0.7.12",
+          "path": "../../../corpus/winnow-0.7.12"
+        },
+        {
+          "id": "v0.7.13",
+          "path": "../../../corpus/winnow-0.7.13"
+        },
+        {
+          "id": "v0.7.14",
+          "path": "../../../corpus/winnow-0.7.14"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "d000-reference-clone"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::stream::Range| { let _: &api::stream::Range = value.clone(); };",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "d000-reference-clone-borrow"
+        ],
+        "barrier": null,
+        "body": "let _ = |value: &api::stream::Range| { let _: &api::stream::Range = value; };",
+        "id": 1
+      }
+    ],
+    "supported": {
+      "count": 2,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../../../corpus/winnow-0.7.0",
+      "../../../../corpus/winnow-0.7.1",
+      "../../../../corpus/winnow-0.7.2",
+      "../../../../corpus/winnow-0.7.3",
+      "../../../../corpus/winnow-0.7.4",
+      "../../../../corpus/winnow-0.7.5",
+      "../../../../corpus/winnow-0.7.6",
+      "../../../../corpus/winnow-0.7.7",
+      "../../../../corpus/winnow-0.7.8",
+      "../../../../corpus/winnow-0.7.9",
+      "../../../../corpus/winnow-0.7.10",
+      "../../../../corpus/winnow-0.7.11",
+      "../../../../corpus/winnow-0.7.12",
+      "../../../../corpus/winnow-0.7.13",
+      "../../../../corpus/winnow-0.7.14"
+    ]
+  },
+  "mode": {
+    "attribute": false,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "incremental": false,
+    "max_checks": 5000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 512,
+    "native_driver": false,
+    "observe_types": false,
+    "online": false,
+    "profile_queries": false,
+    "reduction_ranges": true,
+    "refine": true,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 814,
+      "id": 0,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 829,
+      "id": 1,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.1",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 2,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 2,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 3,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 2,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 4,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 5,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 6,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 5,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 7,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 814,
+      "id": 8,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 8,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 9,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 8,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 10,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 845,
+      "id": 11,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 11,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 11,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 13,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 14,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 14,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 15,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 14,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 16,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 844,
+      "id": 17,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 17,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 18,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 17,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 19,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 844,
+      "id": 20,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 20,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 21,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 20,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 22,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 829,
+      "id": 23,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 23,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 24,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 23,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 25,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 845,
+      "id": 26,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 26,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 27,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 26,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 28,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 845,
+      "id": 29,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 29,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 30,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 29,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 31,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 859,
+      "id": 32,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 32,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 33,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 32,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 34,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 844,
+      "id": 35,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 35,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 36,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 35,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 37,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 860,
+      "id": 38,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": 38,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 30,
+      "id": 39,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "batch",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": null,
+      "compiler_parent": 38,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 30,
+      "id": 40,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 41,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 42,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 43,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 44,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.1",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 45,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 46,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 47,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 48,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 49,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 50,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 51,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 52,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 53,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 54,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 55,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 56,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 57,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 58,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 59,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 60,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 105,
+      "id": 61,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 62,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 63,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 64,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 65,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 66,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 67,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 68,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 69,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "audit",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 70,
+      "items": [
+        1
+      ],
+      "lane": null,
+      "local": [
+        "borrow"
+      ],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 71,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 72,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.2",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 73,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 74,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.3",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 75,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 76,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.4",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 77,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 78,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.5",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 79,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 80,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.6",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 81,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 82,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.7",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 83,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 84,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.8",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 85,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 86,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.9",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 87,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 88,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.10",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 89,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 90,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.11",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 91,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 92,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.12",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 93,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 94,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.13",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 95,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.0",
+      "role": "replay",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 69,
+          "file": "lib.rs",
+          "label": "expected `&Range`, found `Range`",
+          "line": 2,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 96,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "alloc",
+        "default",
+        "std"
+      ],
+      "revision": "v0.7.14",
+      "role": "replay",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 41,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 42,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 43,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 44,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 2,
+        "run": 45,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 46,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 3,
+        "run": 47,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 3,
+        "run": 48,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 4,
+        "run": 49,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 4,
+        "run": 50,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 5,
+        "run": 51,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 5,
+        "run": 52,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 6,
+        "run": 53,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 6,
+        "run": 54,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 7,
+        "run": 55,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 7,
+        "run": 56,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 8,
+        "run": 57,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 8,
+        "run": 58,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 9,
+        "run": 59,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 9,
+        "run": 60,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 10,
+        "run": 61,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 10,
+        "run": 62,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 11,
+        "run": 63,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 11,
+        "run": 64,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 12,
+        "run": 65,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 12,
+        "run": 66,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 13,
+        "run": 67,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 13,
+        "run": 68,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "fail",
+        "predicted": "fail",
+        "revision": 14,
+        "run": 69,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 14,
+        "run": 70,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      1
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 3,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 6,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 7,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 3,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 9,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 10,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 4,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 12,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 13,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 5,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 15,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 16,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 6,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 18,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 19,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 7,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 21,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 22,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 8,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 24,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 25,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 9,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 27,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 28,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 10,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 30,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 31,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 11,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 33,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 34,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 12,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 36,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 37,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 13,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 3,
+            "kind": "item",
+            "query": 0,
+            "run": 39,
+            "status": "fail"
+          },
+          {
+            "guard": 2,
+            "kind": "item",
+            "query": 1,
+            "run": 40,
+            "status": "pass"
+          }
+        ],
+        "failed": 3,
+        "passed": 2,
+        "quarantined": 0,
+        "revision": 14,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)\nrelease: 1.94.0\ncommit-hash: 85eff7c80277b57f78b11e28d14154ab12fcf643\ncommit-date: 2026-01-15\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.3 vendored)\nlibcurl: 8.17.0-DEV (sys:0.4.84+curl-8.17.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)\nbinary: rustc\ncommit-hash: 4a4ef493e3a1488c6e321570238084b38948f6db\ncommit-date: 2026-03-02\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.0\nLLVM version: 21.1.8"
+  },
+  "version": "0.2.0"
+}

@@ -1,0 +1,42 @@
+{
+  "audits": 30,
+  "clients": [
+    {
+      "client": "d000-reference-clone",
+      "states": [
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "symbol": "api::stream::Range",
+      "transitions": [
+        {
+          "after": "0.7.2",
+          "before": "0.7.1",
+          "change": "regressed"
+        }
+      ],
+      "warnings": [
+        "noop_method_call"
+      ]
+    }
+  ],
+  "crate": "winnow",
+  "edits_checked": 15,
+  "failures": 13,
+  "lock": "f1333064079e7ee607380b788174a9912683acd4c13f66ae4bec9243d7192c9a",
+  "report": "f8bbd7e3e645e404debf260438de491792617587650a6f96c22fdd09221821b7",
+  "versions": 15
+}
