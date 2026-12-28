@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fetch import HERE, materialize, tree
+from replay import host
 from verify import require, validate
 
 STUDY = HERE / "arrow"
@@ -50,10 +51,7 @@ def seed(root, version, api):
     )
     lock = project / "Cargo.lock"
     reference = STUDY / "locks" / version / (api + ".lock")
-    if reference.exists():
-        shutil.copyfile(reference, lock)
-    else:
-        subprocess.run(["cargo", "generate-lockfile"], cwd=project, check=True)
+    shutil.copyfile(reference, lock)
     return manifest
 
 
@@ -80,14 +78,10 @@ def prepare(root, version, out):
     for api, manifest in zip(CHRONO, [old, new], strict=True):
         dest = out / (api + ".lock")
         shutil.copyfile(manifest.with_name("Cargo.lock"), dest)
-        if not (STUDY / "locks" / version / dest.name).exists():
-            # Print the public Cargo resolution when bootstrapping a new case.
-            # Every registry package is named with its upstream checksum.
-            print(f"::group::Registry resolution for Arrow {version} and Chrono {api}")
-            print("LOCK_DIGEST", version, api, hashlib.sha256(dest.read_bytes()).hexdigest())
-            for line in dest.read_text().splitlines():
-                print("LOCK_LINE", json.dumps(line))
-            print("::endgroup::")
+        require(
+            dest.read_bytes() == (STUDY / "locks" / version / dest.name).read_bytes(),
+            "vendor resolution changed",
+        )
     home = root / "offline"
     home.mkdir()
     (home / "config.toml").write_text(
@@ -112,6 +106,32 @@ def check_lock(lock, version, api):
         "Chrono substitution drift",
     )
     return {(p["name"], p["version"], p["checksum"]) for p in pkgs if "source" in p}
+
+
+def active_registry(folder):
+    """Compare the target-filtered registry selections independently of the unfiltered locks."""
+    meta = json.loads(
+        subprocess.check_output(
+            [
+                "cargo",
+                "metadata",
+                "--format-version",
+                "1",
+                "--filter-platform",
+                host(),
+                "--locked",
+                "--offline",
+                "--no-default-features",
+            ],
+            cwd=folder,
+        )
+    )
+    pkgs = {p["id"]: p for p in meta["packages"] if p["source"]}
+    return sorted(
+        (pkgs[n["id"]]["name"], pkgs[n["id"]]["version"], sorted(n["features"]))
+        for n in meta["resolve"]["nodes"]
+        if n["id"] in pkgs
+    )
 
 
 def verify(folder, version, code):
@@ -160,6 +180,10 @@ def verify(folder, version, code):
             check_lock(folder / w["path"] / side / "Cargo.lock", version, api)
             for side, api in zip(("before", "after"), CHRONO, strict=True)
         ]
+        before, after = [active_registry(folder / w["path"] / side) for side in ("before", "after")]
+        require(before == after and before, "target-filtered registry packages or features differ")
+        result["active_registry_count"] = len(before)
+        result["active_registry_sha256"] = hashlib.sha256(json.dumps(before).encode()).hexdigest()
         result["registry_only_before"] = sorted(locks[0] - locks[1])
         result["registry_only_after"] = sorted(locks[1] - locks[0])
     else:
