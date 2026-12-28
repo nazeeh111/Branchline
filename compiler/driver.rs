@@ -4,12 +4,14 @@
 #![forbid(unsafe_code)]
 
 extern crate rustc_driver;
+extern crate rustc_hir;
 extern crate rustc_interface;
 extern crate rustc_middle;
 
 use rustc_driver::{Callbacks, Compilation};
+use rustc_hir::{ExprKind, HirId, Node};
 use rustc_interface::interface;
-use rustc_middle::ty::TyCtxt;
+use rustc_middle::ty::{self, TyCtxt};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,6 +19,22 @@ use std::process::ExitCode;
 use std::{env, fs, ptr};
 
 struct Branchline;
+
+// Deliberately coarse, pre-adjustment type categories. Do not compare pretty
+// printed generic arguments, regions or crate-local definition IDs.
+fn shape(t: ty::Ty<'_>) -> &'static str {
+    match t.kind() {
+        ty::Ref(_, _, m) if m.is_mut() => "mut-ref",
+        ty::Ref(..) => "ref",
+        ty::Adt(..) => "adt",
+        ty::Bool => "bool",
+        ty::Char => "char",
+        ty::Int(kind) => kind.name_str(),
+        ty::Uint(kind) => kind.name_str(),
+        ty::Float(kind) => kind.name_str(),
+        _ => "other",
+    }
+}
 
 impl Callbacks for Branchline {
     fn after_analysis<'tcx>(
@@ -51,6 +69,8 @@ impl Callbacks for Branchline {
 
         let mut output = String::from("branchline-queries-v1\n");
         let mut answers = BTreeMap::new();
+        let observe = root.join("observe-types").is_file();
+        let mut calls = String::from("branchline-methods-v1\n");
         for row in input.lines() {
             let q = row
                 .split('\t')
@@ -66,6 +86,36 @@ impl Callbacks for Branchline {
             let shared = usize::from(answers.contains_key(&q));
             let (first_types, first_loans) = answers.entry(q).or_insert((types, loans));
             assert!(ptr::eq(types, *first_types) && ptr::eq(loans, *first_loans));
+            if observe && shared == 0 {
+                // Generated carriers put one LF immediately after the opening
+                // brace. Offsets in this side table refer to the query text.
+                let base = tcx.hir_body_owned_by(owner).value.span.lo().0 + 2;
+                write!(calls, "{q}").unwrap();
+                for (local_id, def) in types.type_dependent_defs().items_in_stable_order() {
+                    if def.is_err() {
+                        continue;
+                    }
+                    let id = HirId {
+                        owner: types.hir_owner,
+                        local_id,
+                    };
+                    let Node::Expr(expr) = tcx.hir_node(id) else {
+                        continue;
+                    };
+                    let ExprKind::MethodCall(segment, ..) = expr.kind else {
+                        continue;
+                    };
+                    if expr.span.from_expansion() || expr.span.lo().0 < base {
+                        continue;
+                    }
+                    let start = expr.span.lo().0 - base;
+                    let end = expr.span.hi().0 - base;
+                    let name = segment.ident.name;
+                    let kind = shape(types.expr_ty(expr));
+                    write!(calls, "\t{start}:{end}:{name}:{kind}").unwrap();
+                }
+                calls.push('\n');
+            }
             let nodes = types.node_types().items_in_stable_order().len();
             write!(output, "{row}\t{nodes}\t{shared}").unwrap();
             for (_, def) in types.type_dependent_defs().items_in_stable_order() {
@@ -77,6 +127,9 @@ impl Callbacks for Branchline {
             output.push('\n');
         }
         assert_eq!(answers.len(), owners.len(), "unclaimed compiler owner");
+        if observe {
+            fs::write(root.join("methods.tsv"), calls).expect("write method observations");
+        }
         fs::write(root.join("answers.tsv"), output).expect("write guarded query evidence");
         Compilation::Continue
     }
