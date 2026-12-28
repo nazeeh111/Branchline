@@ -18,6 +18,8 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs, ptr};
 
+mod graph;
+
 struct Branchline;
 
 // Deliberately coarse, pre-adjustment type categories. Do not compare pretty
@@ -37,6 +39,13 @@ fn shape(t: ty::Ty<'_>) -> &'static str {
 }
 
 impl Callbacks for Branchline {
+    fn config(&mut self, config: &mut interface::Config) {
+        if env::var_os("BRANCHLINE_QUERY_DIR")
+            .is_some_and(|root| Path::new(&root).join("trace-queries").is_file())
+        {
+            graph::configure(config);
+        }
+    }
     fn after_analysis<'tcx>(
         &mut self,
         _compiler: &interface::Compiler,
@@ -127,6 +136,9 @@ impl Callbacks for Branchline {
             output.push('\n');
         }
         assert_eq!(answers.len(), owners.len(), "unclaimed compiler owner");
+        if root.join("trace-queries").is_file() {
+            graph::save(tcx, root, &owners).expect("write query graph");
+        }
         if observe {
             fs::write(root.join("methods.tsv"), calls).expect("write method observations");
         }
