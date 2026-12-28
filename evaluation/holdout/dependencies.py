@@ -166,13 +166,14 @@ if __name__ == "__main__":
     parser.add_argument("--resolve", type=Path, help="write fresh locks in an empty destination")
     parser.add_argument("--cache", type=Path)
     parser.add_argument(
-        "--dataset", choices=["holdout", "timeline", "inference"], default="holdout"
+        "--dataset", choices=["holdout", "timeline", "inference", "intervals"], default="holdout"
     )
     args = parser.parse_args()
     folder = EVAL / args.dataset
     releases = json.loads(
         (
-            folder / ("versions.json" if args.dataset == "timeline" else "pairs.lock.json")
+            folder
+            / ("versions.json" if args.dataset in ("timeline", "intervals") else "pairs.lock.json")
         ).read_text()
     )
     if args.resolve:

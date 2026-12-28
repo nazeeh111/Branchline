@@ -1,0 +1,982 @@
+{
+  "bstr": [
+    {
+      "package": "bstr",
+      "version": "1.0.0",
+      "source": "crates.io",
+      "sha256": "11aee792a41973cf54c837d6f344e35a03076328831b01ef30a14d965d47bfbc",
+      "published": "2022-09-07T17:09:52Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.0.1",
+      "source": "crates.io",
+      "sha256": "fca0852af221f458706eb0725c03e4ed6c46af9ac98e6a689d5e634215d594dd",
+      "published": "2022-09-12T13:49:24Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.1.0",
+      "source": "crates.io",
+      "sha256": "b45ea9b00a7b3f2988e9a65ad3917e62123c38dba709b666506207be96d1790b",
+      "published": "2022-12-15T16:08:07Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.2.0",
+      "source": "crates.io",
+      "sha256": "b7f0778972c64420fdedc63f09919c8a88bda7b25135357fd25a5d9f3257e832",
+      "published": "2023-02-01T16:54:20Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.3.0",
+      "source": "crates.io",
+      "sha256": "5ffdb39cb703212f3c11973452c2861b972f757b021158f3516ba10f2fa8b2c1",
+      "published": "2023-02-20T12:42:00Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.4.0",
+      "source": "crates.io",
+      "sha256": "c3d4260bcc2e8fc9df1eac4919a720effeb63a3f0952f5bf4944adfa18897f09",
+      "published": "2023-03-18T02:29:15Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.5.0",
+      "source": "crates.io",
+      "sha256": "a246e68bb43f6cd9db24bea052a53e40405417c5fb372e3d1a8a7f770a564ef5",
+      "published": "2023-05-21T12:12:41Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.6.0",
+      "source": "crates.io",
+      "sha256": "6798148dccfbff0fae41c7574d2fa8f1ef3492fba0face179de5d8d447d67b05",
+      "published": "2023-07-05T15:06:19Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.6.1",
+      "source": "crates.io",
+      "sha256": "8042c26c77e5bd6897a7358e0abb3ec412ed126d826988135653fc669263899d",
+      "published": "2023-08-29T17:17:57Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.6.2",
+      "source": "crates.io",
+      "sha256": "4c2f7349907b712260e64b0afe2f84692af14a454be26187d9df565c7f69266a",
+      "published": "2023-08-30T12:36:15Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.7.0",
+      "source": "crates.io",
+      "sha256": "c79ad7fb2dd38f3dabd76b09c6a5a20c038fc0213ef1e9afd30eb777f120f019",
+      "published": "2023-10-09T22:22:37Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.8.0",
+      "source": "crates.io",
+      "sha256": "542f33a8835a0884b006a0c3df3dadd99c0c3f296ed26c2fdc8028e01ad6230c",
+      "published": "2023-11-09T17:23:13Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.9.0",
+      "source": "crates.io",
+      "sha256": "c48f0051a4b4c5e0b6d365cd04af53aeaa209e3cc15ec2cdb69e73cc87fbd0dc",
+      "published": "2023-12-28T22:12:34Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.9.1",
+      "source": "crates.io",
+      "sha256": "05efc5cfd9110c8416e471df0e96702d58690178e206e61b7173706673c93706",
+      "published": "2024-02-24T18:56:50Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.9.2",
+      "source": "crates.io",
+      "sha256": "d1bc3887947e51b03a2aa6dff41aaf64f2bd8f7369ebcb1ef49b2b54b6a0d1de",
+      "published": "2024-07-25T13:20:59Z",
+      "yanked": true
+    },
+    {
+      "package": "bstr",
+      "version": "1.10.0",
+      "source": "crates.io",
+      "sha256": "40723b8fb387abc38f4f4a37c09073622e41dd12327033091ef8950659e6dc0c",
+      "published": "2024-07-25T23:54:06Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.11.0",
+      "source": "crates.io",
+      "sha256": "1a68f1f47cdf0ec8ee4b941b2eee2a80cb796db73118c0dd09ac63fbe405be22",
+      "published": "2024-11-13T22:25:16Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.11.1",
+      "source": "crates.io",
+      "sha256": "786a307d683a5bf92e6fd5fd69a7eb613751668d1d8d67d802846dfe367c62c8",
+      "published": "2024-12-11T17:34:24Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.11.2",
+      "source": "crates.io",
+      "sha256": "c94feba04f99cbce6558bbe1c18e38692a056981cb66c96f0878c2452aa28023",
+      "published": "2025-01-02T14:03:35Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.11.3",
+      "source": "crates.io",
+      "sha256": "531a9155a481e2ee699d4f98f43c0ca4ff8ee1bfd55c31e9e98fb29d2b176fe0",
+      "published": "2025-01-02T19:12:37Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.12.0",
+      "source": "crates.io",
+      "sha256": "234113d19d0d7d613b40e86fb654acf958910802bcceab913a4f9e7cda03b1a4",
+      "published": "2025-04-08T16:37:00Z",
+      "yanked": false
+    },
+    {
+      "package": "bstr",
+      "version": "1.12.1",
+      "source": "crates.io",
+      "sha256": "63044e1ae8e69f3b5a92c736ca6269b8d12fa7efe39bf34ddb06d102cf0e2cab",
+      "published": "2025-10-26T19:10:51Z",
+      "yanked": false
+    }
+  ],
+  "serde_bytes": [
+    {
+      "package": "serde_bytes",
+      "version": "0.11.4",
+      "source": "crates.io",
+      "sha256": "3bf487fbf5c6239d7ea2ff8b10cb6b811cd4b5080d1c2aeed1dec18753c06e10",
+      "published": "2020-05-02T04:53:17Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.5",
+      "source": "crates.io",
+      "sha256": "16ae07dd2f88a366f15bd0632ba725227018c69a1c8550a927324f8eb8368bb9",
+      "published": "2020-06-11T03:18:52Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.6",
+      "source": "crates.io",
+      "sha256": "212e73464ebcde48d723aa02eb270ba62eff38a9b732df31f33f1b4e145f3a54",
+      "published": "2022-04-30T21:51:43Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.7",
+      "source": "crates.io",
+      "sha256": "cfc50e8183eeeb6178dcb167ae34a8051d63535023ae38b5d8d12beae193d37b",
+      "published": "2022-08-03T14:07:14Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.8",
+      "source": "crates.io",
+      "sha256": "718dc5fff5b36f99093fc49b280cfc96ce6fc824317783bff5a1fed0c7a64819",
+      "published": "2022-12-17T19:48:37Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.9",
+      "source": "crates.io",
+      "sha256": "416bda436f9aab92e02c8e10d49a15ddd339cea90b6e340fe51ed97abb548294",
+      "published": "2023-02-05T05:07:07Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.10",
+      "source": "crates.io",
+      "sha256": "f3c5113243e4a3a1c96587342d067f3e6b0f50790b6cf40d2868eb647a3eef0e",
+      "published": "2023-07-03T18:32:01Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.11",
+      "source": "crates.io",
+      "sha256": "5a16be4fe5320ade08736447e3198294a5ea9a6d44dde6f35f0a5e06859c427a",
+      "published": "2023-07-05T16:59:56Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.12",
+      "source": "crates.io",
+      "sha256": "ab33ec92f677585af6d88c65593ae2375adde54efdbf16d597f2cbc7a6d368ff",
+      "published": "2023-07-15T21:17:27Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.13",
+      "source": "crates.io",
+      "sha256": "8bb1879ea93538b78549031e2d54da3e901fd7e75f2e4dc758d760937b123d10",
+      "published": "2023-12-27T02:13:55Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.14",
+      "source": "crates.io",
+      "sha256": "8b8497c313fd43ab992087548117643f6fcd935cbf36f176ffda0aacf9591734",
+      "published": "2024-01-02T17:27:47Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.15",
+      "source": "crates.io",
+      "sha256": "387cc504cb06bb40a96c8e04e951fe01854cf6bc921053c954e4a606d9675c6a",
+      "published": "2024-06-25T03:46:31Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.16",
+      "source": "crates.io",
+      "sha256": "364fec0df39c49a083c9a8a18a23a6bcfd9af130fe9fe321d18520a0d113e09e",
+      "published": "2025-03-03T08:34:46Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.17",
+      "source": "crates.io",
+      "sha256": "8437fd221bde2d4ca316d61b90e337e9e702b3820b87d63caa9ba6c02bd06d96",
+      "published": "2025-03-09T20:51:20Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.18",
+      "source": "crates.io",
+      "sha256": "fe07b5d88710e3b807c16a06ccbc9dfecd5fff6a4d2745c59e3e26774f10de6a",
+      "published": "2025-09-14T16:07:54Z",
+      "yanked": false
+    },
+    {
+      "package": "serde_bytes",
+      "version": "0.11.19",
+      "source": "crates.io",
+      "sha256": "a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8",
+      "published": "2025-09-15T12:15:42Z",
+      "yanked": false
+    }
+  ],
+  "thin-vec": [
+    {
+      "package": "thin-vec",
+      "version": "0.2.0",
+      "source": "crates.io",
+      "sha256": "9e14d8617c84dbbc3f3b4e1c470fc07c3f4fead6bd9723b8b3f47df6a7960398",
+      "published": "2020-08-13T14:56:50Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.1",
+      "source": "crates.io",
+      "sha256": "dcc760ada4a9f56fc6d0e81bd143984ebc7bb1b875a6891aa2fa613ca7394fc0",
+      "published": "2020-08-14T01:14:39Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.2",
+      "source": "crates.io",
+      "sha256": "3a33c69726da418b3ee54fedf0adf26ae4bf2174539025b1df0819420b5a8417",
+      "published": "2021-05-02T17:53:37Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.3",
+      "source": "crates.io",
+      "sha256": "b06f88e13a7763c201a51245db79a61ede78e35ff8d4fc9375ef8de985cbca75",
+      "published": "2021-07-05T21:52:53Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.4",
+      "source": "crates.io",
+      "sha256": "0579a04d7334e62fa087222544f379bbe99d4c9b2f13f2b4737f717a1ea627ea",
+      "published": "2021-12-04T00:22:36Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.5",
+      "source": "crates.io",
+      "sha256": "ceb94bb4b121597e14f054e8c3368afd6e7219a64598037bd480184b456a5df4",
+      "published": "2022-02-17T02:42:46Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.6",
+      "source": "crates.io",
+      "sha256": "b841f72fa3aa0cab85d4b7674cbb9c0ea6d89f6818d4e63f6a1595ea8a86f733",
+      "published": "2022-08-18T01:05:08Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.7",
+      "source": "crates.io",
+      "sha256": "d09c1b1ea9de6818eef6f364cc27b6a56bfd52168e33038d795ec8880a67a632",
+      "published": "2022-08-19T13:38:20Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.8",
+      "source": "crates.io",
+      "sha256": "104c2cb3180b6fb6d5b2278768e9b88b578d32ba751ea6e8d026688a40d7ed87",
+      "published": "2022-08-23T21:25:06Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.9",
+      "source": "crates.io",
+      "sha256": "ceb05e71730d396f960f8f3901cdb41be2d339b303e9d7d3a07c5ff0536e671b",
+      "published": "2022-11-02T20:53:16Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.10",
+      "source": "crates.io",
+      "sha256": "c630eb670b67091a53c40a5f8819be456c8c155c18d350c4e2c43c7cfe1f9c26",
+      "published": "2022-12-05T22:53:06Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.11",
+      "source": "crates.io",
+      "sha256": "98df03714993f2d1a2f20d341f454b0209ec14941e6239a8f67da4983917ceca",
+      "published": "2023-02-19T20:02:44Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.12",
+      "source": "crates.io",
+      "sha256": "aac81b6fd6beb5884b0cf3321b8117e6e5d47ecb6fc89f414cfdcca8b2fe2dd8",
+      "published": "2023-02-20T01:15:21Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.13",
+      "source": "crates.io",
+      "sha256": "a38c90d48152c236a3ab59271da4f4ae63d678c5d7ad6b7714d7cb9760be5e4b",
+      "published": "2023-12-03T03:15:54Z",
+      "yanked": false
+    },
+    {
+      "package": "thin-vec",
+      "version": "0.2.14",
+      "source": "crates.io",
+      "sha256": "144f754d318415ac792f9d69fc87abbbfc043ce2ef041c60f16ad828f638717d",
+      "published": "2025-03-24T00:00:50Z",
+      "yanked": false
+    }
+  ],
+  "tinystr": [
+    {
+      "package": "tinystr",
+      "version": "0.8.0",
+      "source": "crates.io",
+      "sha256": "b2b56a820bb70060f096338fcc02edb78cb3f8fb21c5078503f48588cfcaf494",
+      "published": "2024-11-23T01:51:18Z",
+      "yanked": false
+    },
+    {
+      "package": "tinystr",
+      "version": "0.8.1",
+      "source": "crates.io",
+      "sha256": "5d4f6d1145dcb577acf783d4e601bc1d76a13337bb54e6233add580b07344c8b",
+      "published": "2025-02-26T18:22:16Z",
+      "yanked": false
+    },
+    {
+      "package": "tinystr",
+      "version": "0.8.2",
+      "source": "crates.io",
+      "sha256": "42d3e9c45c09de15d06dd8acf5f4e0e399e85927b7f00711024eb7ae10fa4869",
+      "published": "2025-10-28T15:57:03Z",
+      "yanked": false
+    }
+  ],
+  "tracing-core": [
+    {
+      "package": "tracing-core",
+      "version": "0.1.9",
+      "source": "crates.io",
+      "sha256": "13a46f11e372b8bd4b4398ea54353412fdd7fd42a8370c7e543e218cf7661978",
+      "published": "2020-01-10T22:50:19Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.10",
+      "source": "crates.io",
+      "sha256": "0aa83a9a47081cd522c09c81b31aec2c9273424976f922ad61c053b58350b715",
+      "published": "2020-02-24T19:32:33Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.11",
+      "source": "crates.io",
+      "sha256": "94ae75f0d28ae10786f3b1895c55fe72e79928fd5ccdebb5438c75e93fec178f",
+      "published": "2020-07-08T23:58:07Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.12",
+      "source": "crates.io",
+      "sha256": "b2734b5a028fa697686f16c6d18c2c6a3c7e41513f9a213abb6754c4acb3c8d7",
+      "published": "2020-07-31T18:20:03Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.13",
+      "source": "crates.io",
+      "sha256": "d593f98af59ebc017c0648f0117525db358745a8894a8d684e185ba3f45954f9",
+      "published": "2020-08-05T03:09:21Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.14",
+      "source": "crates.io",
+      "sha256": "db63662723c316b43ca36d833707cc93dff82a02ba3d7e354f342682cc8b3545",
+      "published": "2020-08-10T22:13:13Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.15",
+      "source": "crates.io",
+      "sha256": "4f0e00789804e99b20f12bc7003ca416309d28a6f495d6af58d1e2c2842461b5",
+      "published": "2020-08-23T00:31:50Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.16",
+      "source": "crates.io",
+      "sha256": "5bcf46c1f1f06aeea2d6b81f3c863d0930a596c86ad1920d4e5bad6dd1d7119a",
+      "published": "2020-09-08T19:08:10Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.17",
+      "source": "crates.io",
+      "sha256": "f50de3927f93d202783f4513cda820ab47ef17f624b03c096e86ef00c67e6b5f",
+      "published": "2020-09-28T17:40:25Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.18",
+      "source": "crates.io",
+      "sha256": "a9ff14f98b1a4b289c6248a023c1c2fa1491062964e9fed67ab29c4e4da4a052",
+      "published": "2021-04-30T22:12:53Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.19",
+      "source": "crates.io",
+      "sha256": "2ca517f43f0fb96e0c3072ed5c275fe5eece87e8cb52f4a77b69226d3b1c9df8",
+      "published": "2021-08-17T22:05:06Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.20",
+      "source": "crates.io",
+      "sha256": "46125608c26121c81b0c6d693eab5a420e416da7e43c426d2e8f7df8da8a3acf",
+      "published": "2021-09-12T22:29:40Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.21",
+      "source": "crates.io",
+      "sha256": "1f4ed65637b8390770814083d20756f87bfa2c21bf2f110babdc5438351746e4",
+      "published": "2021-10-01T23:57:10Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.22",
+      "source": "crates.io",
+      "sha256": "03cfcb51380632a72d3111cb8d3447a8d908e577d31beeac006f836383d29a23",
+      "published": "2022-02-04T00:59:42Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.23",
+      "source": "crates.io",
+      "sha256": "aa31669fa42c09c34d94d8165dd2012e8ff3c66aca50f3bb226b68f216f2706c",
+      "published": "2022-03-09T00:27:22Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.24",
+      "source": "crates.io",
+      "sha256": "90442985ee2f57c9e1b548ee72ae842f4a9a20e3f417cc38dbc5dc684d9bb4ee",
+      "published": "2022-04-01T20:52:59Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.25",
+      "source": "crates.io",
+      "sha256": "6dfce9f3241b150f36e8e54bb561a742d5daa1a47b5dd9a5ce369fd4a4db2210",
+      "published": "2022-04-12T21:56:41Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.26",
+      "source": "crates.io",
+      "sha256": "f54c8ca710e81886d498c2fd3331b56c93aa248d49de2222ad2742247c60072f",
+      "published": "2022-04-14T21:48:43Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.27",
+      "source": "crates.io",
+      "sha256": "7709595b8878a4965ce5e87ebf880a7d39c9afc6837721b21a5a816a8117d921",
+      "published": "2022-06-07T21:19:08Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.28",
+      "source": "crates.io",
+      "sha256": "7b7358be39f2f274f322d2aaed611acc57f382e8eb1e5b48cb9ae30933495ce7",
+      "published": "2022-06-24T00:35:48Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.29",
+      "source": "crates.io",
+      "sha256": "5aeea4303076558a00714b823f9ad67d58a3bbda1df83d8827d21193156e22f7",
+      "published": "2022-07-29T19:45:50Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.30",
+      "source": "crates.io",
+      "sha256": "24eb03ba0eab1fd845050058ce5e616558e8f8d8fca633e6b163fe25c797213a",
+      "published": "2022-10-06T17:52:22Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.31",
+      "source": "crates.io",
+      "sha256": "0955b8137a1df6f1a2e9a37d8a6656291ff0297c1a97c24e0d8425fe2312f79a",
+      "published": "2023-05-11T23:22:50Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.32",
+      "source": "crates.io",
+      "sha256": "c06d3da6113f116aaee68e4d601191614c9053067f9ab7f6edbcb161237daa54",
+      "published": "2023-10-13T22:14:45Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.33",
+      "source": "crates.io",
+      "sha256": "e672c95779cf947c5311f83787af4fa8fffd12fb27e4993211a84bdfd9610f9c",
+      "published": "2024-11-25T22:10:20Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.34",
+      "source": "crates.io",
+      "sha256": "b9d12581f227e93f094d3af2ae690a574abb8a2b9b7a96e7cfe9647b2b617678",
+      "published": "2025-06-06T10:08:58Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.35",
+      "source": "crates.io",
+      "sha256": "7a04e24fab5c89c6a36eb8558c9656f30d81de51dfa4d3b45f26b21d61fa0a6c",
+      "published": "2025-11-26T11:03:31Z",
+      "yanked": false
+    },
+    {
+      "package": "tracing-core",
+      "version": "0.1.36",
+      "source": "crates.io",
+      "sha256": "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a",
+      "published": "2025-12-18T14:13:04Z",
+      "yanked": false
+    }
+  ],
+  "uuid": [
+    {
+      "package": "uuid",
+      "version": "1.0.0",
+      "source": "crates.io",
+      "sha256": "8cfcd319456c4d6ea10087ed423473267e1a071f3bc0aa89f80d60997843c6f0",
+      "published": "2022-04-20T05:02:09Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.1.0",
+      "source": "crates.io",
+      "sha256": "93bbc61e655a4833cf400d0d15bf3649313422fa7572886ad6dab16d79886365",
+      "published": "2022-05-25T05:55:58Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.1.1",
+      "source": "crates.io",
+      "sha256": "c6d5d669b51467dcf7b2f1a796ce0f955f05f01cafda6c19d6e95f730df29238",
+      "published": "2022-06-01T00:29:35Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.1.2",
+      "source": "crates.io",
+      "sha256": "dd6469f4314d5f1ffec476e05f17cc9a78bc7a27a6a857842170bdf8d6f98d2f",
+      "published": "2022-06-10T22:20:58Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.2.0",
+      "source": "crates.io",
+      "sha256": "683f0a095f6dcf74520a5f17a12452ae6f970abbd2443299a1e226fd38195f2b",
+      "published": "2022-10-08T02:24:40Z",
+      "yanked": true
+    },
+    {
+      "package": "uuid",
+      "version": "1.2.1",
+      "source": "crates.io",
+      "sha256": "feb41e78f93363bb2df8b0e86a2ca30eed7806ea16ea0c790d757cf93f79be83",
+      "published": "2022-10-08T23:57:54Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.2.2",
+      "source": "crates.io",
+      "sha256": "422ee0de9031b5b948b97a8fc04e3aa35230001a722ddd27943e0be31564ce4c",
+      "published": "2022-11-14T22:35:22Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.3.0",
+      "source": "crates.io",
+      "sha256": "1674845326ee10d37ca60470760d4288a6f80f304007d92e5c53bab78c9cfd79",
+      "published": "2023-02-01T08:07:58Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.3.1",
+      "source": "crates.io",
+      "sha256": "5b55a3fef2a1e3b3a00ce878640918820d3c51081576ac657d23af9fc7928fdb",
+      "published": "2023-04-09T04:13:03Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.3.2",
+      "source": "crates.io",
+      "sha256": "4dad5567ad0cf5b760e5665964bec1b47dfd077ba8a2544b513f3556d3d239a2",
+      "published": "2023-04-29T07:07:50Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.3.3",
+      "source": "crates.io",
+      "sha256": "345444e32442451b267fc254ae85a209c64be56d2890e601a0c37ff0c3c5ecd2",
+      "published": "2023-05-15T08:51:12Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.3.4",
+      "source": "crates.io",
+      "sha256": "0fa2982af2eec27de306107c027578ff7f423d65f7250e40ce0fea8f45248b81",
+      "published": "2023-06-13T05:34:08Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.4.0",
+      "source": "crates.io",
+      "sha256": "d023da39d1fde5a8a3fe1f3e01ca9632ada0a63e9797de55a879d6e2236277be",
+      "published": "2023-06-27T05:10:57Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.4.1",
+      "source": "crates.io",
+      "sha256": "79daa5ed5740825c40b389c5e50312b9c86df53fccd33f281df655642b43869d",
+      "published": "2023-07-17T05:07:08Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.5.0",
+      "source": "crates.io",
+      "sha256": "88ad59a7560b41a70d191093a945f0b87bc1deeda46fb237479708a1d6b6cdfc",
+      "published": "2023-10-18T13:08:04Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.6.0",
+      "source": "crates.io",
+      "sha256": "c58fe91d841bc04822c9801002db4ea904b9e4b8e6bbad25127b46eff8dc516b",
+      "published": "2023-11-20T00:21:29Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.6.1",
+      "source": "crates.io",
+      "sha256": "5e395fcf16a7a3d8127ec99782007af141946b4795001f876d54fb0d55978560",
+      "published": "2023-11-20T11:14:21Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.7.0",
+      "source": "crates.io",
+      "sha256": "f00cc9702ca12d3c81455259621e676d0f7251cec66a21e98fe2e9a37db93b2a",
+      "published": "2024-01-19T00:31:42Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.8.0",
+      "source": "crates.io",
+      "sha256": "a183cf7feeba97b4dd1c0d46788634f6221d87fa961b305bed08c851829efcc0",
+      "published": "2024-03-19T00:20:38Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.9.0",
+      "source": "crates.io",
+      "sha256": "3ea73390fe27785838dcbf75b91b1d84799e28f1ce71e6f372a5dc2200c80de5",
+      "published": "2024-06-24T04:27:02Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.9.1",
+      "source": "crates.io",
+      "sha256": "5de17fd2f7da591098415cff336e12965a28061ddace43b59cb3c430179c9439",
+      "published": "2024-06-24T22:45:24Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.10.0",
+      "source": "crates.io",
+      "sha256": "81dfa00651efa65069b0b6b651f4aaa31ba9e3c3ce0137aaad053604ee7e0314",
+      "published": "2024-07-09T01:33:10Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.11.0",
+      "source": "crates.io",
+      "sha256": "f8c5f0a0af699448548ad1a2fbf920fb4bee257eae39953ba95cb84891a0446a",
+      "published": "2024-10-16T05:07:38Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.11.1",
+      "source": "crates.io",
+      "sha256": "b913a3b5fe84142e269d63cc62b64319ccaf89b748fc31fe025177f767a756c4",
+      "published": "2025-01-10T02:30:47Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.12.0",
+      "source": "crates.io",
+      "sha256": "744018581f9a3454a9e15beb8a33b017183f1e7c0cd170232a2d1453b23a51c4",
+      "published": "2025-01-14T11:11:31Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.12.1",
+      "source": "crates.io",
+      "sha256": "b3758f5e68192bb96cc8f9b7e2c2cfdabb435499a28499a42f8f984092adad4b",
+      "published": "2025-01-21T02:26:33Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.13.0",
+      "source": "crates.io",
+      "sha256": "5b9d026a9ffd5fc7a7d88090ee3e480521e6af932f0d2a4eafb63da0c3927060",
+      "published": "2025-02-05T02:24:21Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.13.1",
+      "source": "crates.io",
+      "sha256": "ced87ca4be083373936a67f8de945faa23b6b42384bd5b64434850802c6dccd0",
+      "published": "2025-02-05T05:44:45Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.13.2",
+      "source": "crates.io",
+      "sha256": "8c1f41ffb7cf259f1ecc2876861a17e7142e63ead296f671f81f6ae85903e0d6",
+      "published": "2025-02-17T23:07:25Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.14.0",
+      "source": "crates.io",
+      "sha256": "93d59ca99a559661b96bf898d8fce28ed87935fd2bea9f05983c1464dd6c71b1",
+      "published": "2025-02-21T00:27:27Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.15.0",
+      "source": "crates.io",
+      "sha256": "bd8dcafa1ca14750d8d7a05aa05988c17aab20886e1f3ae33a40223c58d92ef7",
+      "published": "2025-02-26T05:44:56Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.15.1",
+      "source": "crates.io",
+      "sha256": "e0f540e3240398cce6128b64ba83fdbdd86129c16a3aa1a3a252efd66eb3d587",
+      "published": "2025-02-26T21:07:30Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.16.0",
+      "source": "crates.io",
+      "sha256": "458f7a779bf54acc9f347480ac654f68407d3aab21269a6e3c9f922acd9e2da9",
+      "published": "2025-03-14T04:14:24Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.17.0",
+      "source": "crates.io",
+      "sha256": "3cf4199d1e5d15ddd86a694e4d0dffa9c323ce759fea589f00fef9d81cc1931d",
+      "published": "2025-05-23T02:37:24Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.18.0",
+      "source": "crates.io",
+      "sha256": "f33196643e165781c20a5ead5582283a7dacbb87855d867fbc2df3f81eddc1be",
+      "published": "2025-08-11T10:09:29Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.18.1",
+      "source": "crates.io",
+      "sha256": "2f87b8aa10b915a06587d0dec516c282ff295b475d94abf425d62b57710070a2",
+      "published": "2025-09-02T06:11:41Z",
+      "yanked": false
+    },
+    {
+      "package": "uuid",
+      "version": "1.19.0",
+      "source": "crates.io",
+      "sha256": "e2e054861b4bd027cd373e18e8d8d8e6548085000e41290d95ce0c373a654b4a",
+      "published": "2025-12-02T02:39:54Z",
+      "yanked": false
+    }
+  ]
+}

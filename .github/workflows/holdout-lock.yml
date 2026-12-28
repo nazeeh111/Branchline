@@ -2,12 +2,13 @@ name: Freeze held-out dependency graphs
 on:
   workflow_dispatch:
   push:
-    branches: [studies/held-out, studies/timeline, studies/trait-inference]
+    branches: [studies/held-out, studies/timeline, studies/trait-inference, studies/lookup-history]
     paths:
       - '.github/workflows/holdout-lock.yml'
       - 'evaluation/holdout/pairs.lock.json'
       - 'evaluation/holdout/dependencies.py'
       - 'evaluation/timeline/versions.json'
+      - 'evaluation/intervals/versions.json'
       - 'evaluation/inference/pairs.lock.json'
 permissions:
   contents: read
@@ -28,6 +29,7 @@ jobs:
           case "$GITHUB_REF" in
             refs/heads/studies/timeline) dataset=timeline ;;
             refs/heads/studies/trait-inference) dataset=inference ;;
+            refs/heads/studies/lookup-history) dataset=intervals ;;
             *) dataset=holdout ;;
           esac
           python3 evaluation/holdout/dependencies.py --dataset "$dataset" --resolve work/locks
