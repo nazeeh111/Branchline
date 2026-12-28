@@ -62,11 +62,12 @@ pub fn save(
             .map(|kind| DepNode::from_def_path_hash(tcx, hash, kind));
         roots.push((q, pair, calls.get(&owner).copied().unwrap_or_default()));
     }
-    let mut starts = Vec::new();
-    let mut nodes = BTreeMap::new();
+    let retained = std::cell::OnceCell::new();
     // Copy the minimal reachable subgraph while the debug graph is locked.
     // Do not call back into the query system while holding this lock.
     tcx.dep_graph.with_retained_dep_graph(|g| {
+        let mut starts = Vec::new();
+        let mut nodes = BTreeMap::new();
         let mut pending = Vec::new();
         for &(q, pair, called) in &roots {
             let ids = pair.map(|node| g.indices[&node]);
@@ -88,7 +89,9 @@ pub fn save(
             deps.dedup();
             nodes.insert(ix.0, (node, deps));
         }
+        assert!(retained.set((starts, nodes)).is_ok());
     });
+    let (starts, nodes) = retained.into_inner().expect("missing retained graph");
     assert_eq!(starts.len(), owners.len(), "no retained graph");
     let ids: HashMap<_, _> = nodes
         .keys()

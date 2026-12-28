@@ -69,6 +69,7 @@ def main():
         "SECURITY.md",
         "compiler/build.sh",
         "compiler/driver.rs",
+        "compiler/graph.rs",
         "compiler/README.md",
         "evaluation/verify.py",
         "evaluation/observations.py",
