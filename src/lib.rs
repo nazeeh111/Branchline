@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 pub mod guard;
+mod init;
 pub mod model;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 pub mod compiler;

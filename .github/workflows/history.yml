@@ -2,10 +2,13 @@ name: Published downstreams
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'history/**']
+    branches: [main, 'history/**', 'studies/inventory']
     paths:
       - '.github/workflows/history.yml'
       - 'evaluation/history.py'
+      - 'evaluation/inventory.py'
+      - 'src/init.rs'
+      - 'tests/init.rs'
       - 'evaluation/replay.py'
       - 'evaluation/verify.py'
       - 'evaluation/plans/prost-*.json'
@@ -41,6 +44,11 @@ jobs:
           target/debug/branchline frontier evaluation/results/history-ci/protoc-gen-prost
           git rev-parse HEAD > evaluation/results/history-ci/commit.txt
           for report in evaluation/results/history-ci/*/summary.md; do cat "$report" >> "$GITHUB_STEP_SUMMARY"; done
+          python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost
+      - name: Discover both clients from manifests and compare all three releases at once
+        run: |
+          cargo test --locked --test init
+          python3 evaluation/inventory.py evaluation/results/history-ci/inventory --binary target/debug/branchline
           python3 evaluation/fetch.py prost-types prost-reflect protoc-gen-prost
       - name: Archive reports, lockfiles and replays
         if: always()

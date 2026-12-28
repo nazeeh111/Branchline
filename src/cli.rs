@@ -13,6 +13,9 @@ use std::{
 const HELP: &str = "\
 Branchline  ·  compare downstream Rust builds across release candidates
 
+  branchline init --baseline DIR --candidate DIR --downstream DIR --out DIR
+    [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
+    Repeat --candidate, --downstream or --target to include more inputs.
   branchline plan PLAN.json
   branchline discover SEED.json --out DIR [--shadow]
   branchline check PLAN.json [--out DIR] [OPTIONS]
@@ -62,6 +65,7 @@ fn run() -> Result<i32> {
             println!("branchline {}", env!("CARGO_PKG_VERSION"));
             Ok(0)
         }
+        "init" => crate::init::run(args),
         "discover" => {
             let seed = args.next().ok_or("expected seed plan")?;
             if args.next().as_deref() != Some("--out") {
