@@ -1,5 +1,6 @@
 //! Test proposed syntax changes in a disposable copy, including a controlled
 //! rename when the dependency itself already calls a new default method.
+mod derive;
 mod rename;
 use crate::{
     compiler::{Build, Diagnostic, Runner, Scratch, Status},
@@ -42,6 +43,7 @@ type Edits = BTreeMap<PathBuf, String>;
 enum Kind {
     Declaration,
     Impl,
+    Derived,
     TraitMethod {
         owner: String,
         provided: bool,
@@ -92,6 +94,15 @@ impl Collect<'_> {
 }
 
 impl<'ast> Visit<'ast> for Collect<'_> {
+    fn visit_item_struct(&mut self, i: &'ast syn::ItemStruct) {
+        self.derive(&i.ident, &i.attrs);
+    }
+    fn visit_item_enum(&mut self, i: &'ast syn::ItemEnum) {
+        self.derive(&i.ident, &i.attrs);
+    }
+    fn visit_item_union(&mut self, i: &'ast syn::ItemUnion) {
+        self.derive(&i.ident, &i.attrs);
+    }
     fn visit_item_trait(&mut self, i: &'ast syn::ItemTrait) {
         if !matches!(i.vis, syn::Visibility::Public(_)) {
             return;
@@ -275,6 +286,9 @@ pub fn test(f: &Family, runner: &mut Runner, req: Request<'_>) -> Result<Vec<Cau
             continue;
         }
         match &next.kind {
+            Kind::Derived if same.is_empty() && words.contains("clone") => {
+                candidates.push((!explicit, next, None, format!("remove {}", next.key)));
+            }
             Kind::Impl if same.is_empty() => {
                 candidates.push((!explicit, next, None, format!("remove impl {}", next.key)));
             }

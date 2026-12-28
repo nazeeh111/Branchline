@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -346,6 +347,24 @@ def rename_source(candidate, cause, file, a, b):
     return original, edited
 
 
+def check_derive(fragment, edit):
+    """A named derive deletion may only remove the indicated traits and delimiters."""
+    label = re.fullmatch(r"remove derived (Clone(?: and Copy)?) for (?:r#)?\w+", edit)
+    require(label, "invalid derived implementation label")
+    text = "".join(fragment.decode().split())
+    attr = re.fullmatch(r"#\[derive\((.*)\)\]", text)
+    if attr:
+        names = attr[1].removesuffix(",")
+    elif text.startswith(","):
+        names = text[1:]
+    elif text.endswith(","):
+        names = text[:-1]
+    else:
+        raise ValueError("missing derive delimiter")
+    allowed = ("Clone",) if label[1] == "Clone" else ("Clone,Copy", "Copy,Clone")
+    require(names in allowed, "incorrect derived trait deletion")
+
+
 def intervene(root, w, cause, report):
     """Reconstruct a specific intervention in a fresh disposable checkout."""
     require(report.get("evidence_version") == 2, "this archive predates replayable edit ranges")
@@ -361,6 +380,8 @@ def intervene(root, w, cause, report):
         == (cause["first"], cause["last"]),
         "source range and attribution lines differ",
     )
+    if cause["edit"].startswith("remove derived "):
+        check_derive(source[a:b], cause["edit"])
     if cause.get("rename"):
         clean, edited = rename_source(candidate, cause, file, a, b)
     else:

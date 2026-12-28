@@ -1,5 +1,6 @@
 //! Mine concrete use-site obligations from rustdoc's public, expanded view.
 //! Discovery is heuristic. Only paired cargo check results can be regressions.
+mod document;
 use crate::{
     compiler::{cargo_command, execute, manifest, Scratch},
     guard::NO,
@@ -66,7 +67,7 @@ impl Doc {
         if files.len() != 1 {
             return Err("rustdoc must produce exactly one crate JSON".into());
         }
-        let data: Value = serde_json::from_slice(&fs::read(&files[0])?)?;
+        let data = document::parse(&fs::read(&files[0])?)?;
         let doc = Self {
             root: dep.clone(),
             data,
@@ -493,13 +494,11 @@ pub fn run(seed: &Path, out: &Path, shadow: bool) -> Result<i32> {
         } else {
             guard.join(" && ")
         };
-        let docs = Doc::load(&f, 0, mask).and_then(|a| Doc::load(&f, 1, mask).map(|b| (a, b)));
-        match docs {
-            Ok((a, b)) => {
-                let changes = diff(&a, &b, shadow);
+        match document::compare(&f, mask, shadow) {
+            Ok((changes, formats)) => {
                 contexts.push(
                     json!({"features":features,"guard":guard,"proposed":changes.len(),
-                    "rustdoc_formats":[a.data["format_version"],b.data["format_version"]]}),
+                    "rustdoc_formats":formats}),
                 );
                 for item in changes {
                     proposals.push((guard.clone(), item));

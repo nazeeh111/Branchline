@@ -596,7 +596,13 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                         require(
                             (cause["baseline_range"] is None)
                             == cause["edit"].startswith(
-                                ("remove impl ", "remove default method ", "rename default method ")
+                                (
+                                    "remove impl ",
+                                    "remove default method ",
+                                    "rename default method ",
+                                    "remove derived Clone for ",
+                                    "remove derived Clone and Copy for ",
+                                )
                             ),
                             "intervention description differs from source operation",
                         )

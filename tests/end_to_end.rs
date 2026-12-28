@@ -628,3 +628,53 @@ fn rename_follows_only_unresolved_internal_calls_in_the_dependency() {
     );
     assert_eq!(fs::read_to_string(f.path("new/src/uses.rs")).unwrap(), uses);
 }
+
+#[test]
+fn derived_clones_are_checked_as_precise_single_or_joint_interventions() {
+    let f = Fixture::new();
+    fs::write(
+        f.path("old/src/lib.rs"),
+        "pub struct Plain; pub struct Both;",
+    )
+    .unwrap();
+    fs::write(
+        f.path("new/src/lib.rs"),
+        "#[derive(Debug, Clone)] pub struct Plain;\n#[derive(Clone, Copy)] pub struct Both;",
+    )
+    .unwrap();
+    let plan = f.plan(json!({
+      "probes":[
+        {"id":"single","body":"let _ = |value: &api::Plain| { let _: &api::Plain = value.clone(); };"},
+        {"id":"joint","body":"let _ = |value: &api::Both| { let _: &api::Both = value.clone(); };"}
+      ],
+      "consumers":[{"id":"plain","probes":["single"]},{"id":"both","probes":["joint"]}]
+    }));
+    let report = f.run(&plan, "derived", 1, &["--attribute", "--audit"]);
+    assert_eq!(report["counts"]["regressions"], 2);
+    assert_eq!(report["study"]["disagreements"], 0);
+    let mut edits = vec![];
+    for row in report["comparisons"].as_array().unwrap() {
+        let witness = &row["witnesses"][0];
+        assert_eq!(witness["diagnostic"]["code"], "E0308");
+        let causes = witness["causes"].as_array().unwrap();
+        let cause = causes.last().unwrap();
+        assert_eq!(cause["verified"], true);
+        edits.push(cause["edit"].as_str().unwrap());
+        if row["client"] == "both" {
+            assert_eq!(causes[0]["verified"], false);
+            assert_eq!(causes[0]["edit"], "remove derived Clone for Both");
+        }
+    }
+    edits.sort_unstable();
+    assert_eq!(
+        edits,
+        [
+            "remove derived Clone and Copy for Both",
+            "remove derived Clone for Plain"
+        ]
+    );
+    assert_eq!(
+        fs::read_to_string(f.path("new/src/lib.rs")).unwrap(),
+        "#[derive(Debug, Clone)] pub struct Plain;\n#[derive(Clone, Copy)] pub struct Both;"
+    );
+}

@@ -1,0 +1,53 @@
+name: Recheck deep types and derived implementations
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/derive]
+    paths:
+      - '.github/workflows/followup.yml'
+      - 'evaluation/holdout/followup.py'
+      - 'src/cause/**'
+      - 'src/discover/**'
+      - 'src/discover.rs'
+      - 'src/cause.rs'
+permissions:
+  contents: read
+jobs:
+  followup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the development binary and verify frozen inputs
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup toolchain install nightly-2026-09-01 --profile minimal
+          cargo test --locked --lib
+          cargo test --locked --test end_to_end derived_clones_are_checked
+          cargo build --locked --bin branchline
+          python3 evaluation/holdout/summary.py
+      - name: Verify deep rustdoc discovery on the previously unresolved pair
+        run: |
+          python3 evaluation/holdout/followup.py evaluation/holdout/recheck \
+            --binary target/debug/branchline --emit --case typenum
+      - name: Compare and replay the seven original release pairs
+        if: always() && hashFiles('target/debug/branchline') != ''
+        run: |
+          for name in bstr indexmap memchr rustc-hash slab thin-vec winnow; do
+            python3 evaluation/holdout/followup.py evaluation/holdout/recheck \
+              --binary target/debug/branchline --emit --case "$name"
+          done
+          python3 evaluation/holdout/followup.py evaluation/holdout/recheck
+          git diff --exit-code -- evaluation/holdout/results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: verified-interventions
+          path: evaluation/holdout/recheck
+          if-no-files-found: warn
+          retention-days: 30
