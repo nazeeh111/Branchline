@@ -240,15 +240,18 @@ fn scalar(t: &Value) -> Option<String> {
 struct Proposal {
     body: String,
     origin: Origin,
+    explicit: Option<String>,
 }
 
 fn diff(old: &Doc, new: &Doc, shadow: bool, inference: bool) -> Vec<Proposal> {
     let earlier = old.exports();
     let later = new.exports();
     let mut probes = vec![];
+    let mut controls = BTreeMap::new();
     let mut emit = |rule: &str, symbol: &str, a: &Value, b: &Value, body: String| {
         probes.push(Proposal {
             body,
+            explicit: None,
             origin: Origin {
                 rule: rule.into(),
                 symbol: symbol.into(),
@@ -373,6 +376,9 @@ fn diff(old: &Doc, new: &Doc, shadow: bool, inference: bool) -> Vec<Proposal> {
         }
         if inference {
             for test in inference::tests(&ty, pre, post, &left, &right) {
+                if let Some(body) = inference::explicit(&ty, &test) {
+                    controls.insert(test.body.clone(), body);
+                }
                 emit(test.rule, &path, pre, test.origin, test.body);
             }
         }
@@ -456,6 +462,9 @@ fn diff(old: &Doc, new: &Doc, shadow: bool, inference: bool) -> Vec<Proposal> {
             }
         }
     }
+    for proposal in &mut probes {
+        proposal.explicit = controls.get(&proposal.body).cloned();
+    }
     probes
 }
 
@@ -525,8 +534,12 @@ pub fn run_with_inference(seed: &Path, out: &Path, shadow: bool, inference: bool
     let mut plan = f.plan;
     let seed_support = plan.consumers[0].support.clone();
     plan.consumers.clear();
+    let mut alternatives = BTreeMap::new();
     for (i, (guard, proposal)) in proposals.into_iter().take(256).enumerate() {
         let id = format!("d{i:03}-{}", proposal.origin.rule);
+        if let Some(body) = proposal.explicit {
+            alternatives.insert(id.clone(), body);
+        }
         plan.probes.push(Probe {
             id: id.clone(),
             when: "true".into(),
@@ -549,8 +562,17 @@ pub fn run_with_inference(seed: &Path, out: &Path, shadow: bool, inference: bool
         rev.path = crate::project::relative(&out.canonicalize()?, &dir);
     }
     let counts = plan.probes.len();
+    let mut control_feature = None;
+    if let Some((paired, feature)) = inference::controls(&plan, &alternatives) {
+        Family::compile(paired.clone(), out)?;
+        fs::write(
+            out.join("controls.json"),
+            serde_json::to_vec_pretty(&paired)?,
+        )?;
+        control_feature = Some(feature);
+    }
     let evidence = json!({"schema":"branchline-discovery/1","contexts":contexts,"partial":partial,
-        "unvisited_assignments":f.bdd.count(pending),"probes":counts,"speculative_shadow_probes":shadow,"inference_probes":inference});
+        "unvisited_assignments":f.bdd.count(pending),"probes":counts,"speculative_shadow_probes":shadow,"inference_probes":inference,"control_feature":control_feature});
     fs::write(
         out.join("discovery.json"),
         serde_json::to_vec_pretty(&evidence)?,

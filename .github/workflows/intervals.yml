@@ -1,0 +1,45 @@
+name: Check type inference boundaries and explicit repairs
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/lookup-history]
+    paths:
+      - '.github/workflows/intervals.yml'
+      - 'evaluation/intervals/recheck.py'
+permissions:
+  contents: read
+jobs:
+  chronology:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [bstr, serde_bytes, thin-vec, tinystr, tracing-core, uuid]
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CASE: ${{ matrix.package }}
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Revalidate the original client records and build the history command
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup toolchain install nightly-2026-09-01 --profile minimal
+          python3 evaluation/inference/ledger.py
+          cargo test --locked --lib history
+          cargo build --locked --bin branchline
+      - name: Check original clients, explicit type controls and adjacent interventions
+        run: |
+          python3 -u evaluation/intervals/recheck.py evaluation/intervals/fresh \
+            --binary target/debug/branchline --case "$CASE" --emit
+          git diff --exit-code -- evaluation/inference/results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: inference-boundaries-${{ matrix.package }}
+          path: evaluation/intervals/fresh
+          retention-days: 30
+          if-no-files-found: warn

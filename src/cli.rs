@@ -22,6 +22,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline explain REPORT CANDIDATE CONSUMER TARGET [FEATURE ...]
   branchline render REPORT --out FILE.html
   branchline frontier REPORT [--json]
+  branchline history REPORT [--json]
   branchline trace REPORT [RUN [NODE]] [--json]
 
   --direct              Check each assignment with ordinary Cargo
@@ -94,7 +95,7 @@ fn run() -> Result<i32> {
             crate::trace::run(Path::new(&path), &args.collect::<Vec<_>>())?;
             Ok(0)
         }
-        "frontier" => {
+        "frontier" | "history" => {
             let path = args.next().ok_or("expected a saved report")?;
             let json = match args.next().as_deref() {
                 None => false,
@@ -102,9 +103,13 @@ fn run() -> Result<i32> {
                 _ => return Err("expected --json".into()),
             };
             if args.next().is_some() {
-                return Err("unexpected frontier argument".into());
+                return Err(format!("unexpected {command} argument").into());
             }
-            crate::frontier::run(Path::new(&path), json)?;
+            if command == "history" {
+                crate::history::run(Path::new(&path), json)?;
+            } else {
+                crate::frontier::run(Path::new(&path), json)?;
+            }
             Ok(0)
         }
         "render" => {

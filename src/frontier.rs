@@ -113,8 +113,21 @@ struct Frontier {
     candidates: Vec<Candidate>,
 }
 
-fn calculate(v: &Value, bdd: &mut Bdd) -> Result<Frontier> {
-    let plan: Plan = serde_json::from_value(v["family"]["plan"].clone())?;
+#[derive(Clone, Copy, Default)]
+pub(crate) struct State {
+    pub pass: Id,
+    pub fail: Id,
+}
+
+pub(crate) struct Sequence {
+    pub client: String,
+    pub target: String,
+    pub support: Id,
+    pub states: Vec<State>,
+    bounds: Vec<Bounds>,
+}
+
+pub(crate) fn sequences(v: &Value, plan: &Plan, bdd: &mut Bdd) -> Result<(Vec<Sequence>, u64)> {
     plan.validate()?;
     let limit = bdd.nodes.len() + 2;
     let inputs: Vec<Input> = serde_json::from_value(v["comparisons"].clone())?;
@@ -136,6 +149,7 @@ fn calculate(v: &Value, bdd: &mut Bdd) -> Result<Frontier> {
                 .checked_add(bdd.count(support))
                 .ok_or("support count overflow")?;
             let mut bounds = Vec::new();
+            let mut states = vec![State::default()];
             for revision in &plan.revisions[1..] {
                 let row = map
                     .remove(&(&revision.id, &client.id, target))
@@ -144,13 +158,40 @@ fn calculate(v: &Value, bdd: &mut Bdd) -> Result<Frontier> {
                     return Err("declared support differs across comparisons".into());
                 }
                 bounds.push(row.bounds(bdd, limit)?);
+                let pass = bdd.or(row.retained.root, row.regressed.root);
+                let fail = bdd.or(row.still_failing.root, row.repaired.root);
+                states[0].pass = bdd.or(states[0].pass, pass);
+                states[0].fail = bdd.or(states[0].fail, fail);
+                states.push(State {
+                    pass: bdd.or(row.retained.root, row.repaired.root),
+                    fail: bdd.or(row.regressed.root, row.still_failing.root),
+                });
             }
-            groups.push((&client.id, target, bounds));
+            if bdd.and(states[0].pass, states[0].fail) != NO {
+                return Err("contradictory baseline outcomes".into());
+            }
+            groups.push(Sequence {
+                client: client.id.clone(),
+                target: target.clone(),
+                support,
+                states,
+                bounds,
+            });
         }
     }
     if !map.is_empty() || groups.is_empty() {
         return Err("missing consumers or unexpected comparison".into());
     }
+    Ok((groups, supported_per_candidate))
+}
+
+fn calculate(v: &Value, bdd: &mut Bdd) -> Result<Frontier> {
+    let plan: Plan = serde_json::from_value(v["family"]["plan"].clone())?;
+    let (series, supported_per_candidate) = sequences(v, &plan, bdd)?;
+    let groups: Vec<_> = series
+        .iter()
+        .map(|seq| (&seq.client, &seq.target, &seq.bounds))
+        .collect();
     let comparisons_withheld =
         v["study"]["disagreements"] != 0 || v["study"]["skipped_audits"] != 0;
     let mut candidates = Vec::new();

@@ -10,6 +10,7 @@ pub mod evidence;
 mod cli;
 pub mod closure;
 mod frontier;
+mod history;
 mod observe;
 mod output;
 mod repair;

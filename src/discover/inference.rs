@@ -89,24 +89,101 @@ pub(super) fn tests<'a>(
             })
         };
         match trait_name {
-            "PartialEq"=>{
-                emit("infer-equality",format!("let _ = |value: {ty}| value == Default::default();"));
-                if can_parse{
-                    emit("infer-parse",format!("let _ = |value: {ty}, text: &str| text.parse().is_ok_and(|x| value == x);"));
+            "PartialEq" => {
+                emit("infer-equality", format!("let _ = |value: {ty}| value == Default::default();"));
+                if can_parse {
+                    emit("infer-parse",format!(
+                        "let _ = |value: {ty}, text: &str| text.parse().is_ok_and(|x| value == x);"
+                    ));
                 }
             }
-            "PartialOrd"=>emit("infer-order",format!("let _ = |value: {ty}| value < Default::default();")),
-            "AsMut"=>emit("infer-as-mut",format!("let _ = |value: &mut {ty}| {{ let _ = value.as_mut(); }};")),
-            "Borrow"=>emit("infer-borrow",format!("let _ = |value: &{ty}| {{ let _ = ::std::borrow::Borrow::borrow(value); }};")),
-            "BorrowMut"=>emit("infer-borrow-mut",format!("let _ = |value: &mut {ty}| {{ let _ = ::std::borrow::BorrowMut::borrow_mut(value); }};")),
-            "From"=>emit("infer-from",format!("let _: {ty} = From::from(Default::default());")),
-            "Extend"=>emit("infer-extend",format!("let _ = |value: &mut {ty}| value.extend(::std::iter::empty());")),
-            "FromIterator"=>emit("infer-collect",format!("let _: {ty} = ::std::iter::empty().collect();")),
-            "Index"=>emit("infer-index",format!("let _ = |value: &{ty}| {{ let _ = &value[Default::default()]; }};")),
-            _=>unreachable!()
+            "PartialOrd" => emit("infer-order",format!(
+                "let _ = |value: {ty}| value < Default::default();"
+            )),
+            "AsMut" => emit("infer-as-mut",format!(
+                "let _ = |value: &mut {ty}| {{ let _ = value.as_mut(); }};"
+            )),
+            "Borrow" => {
+                emit("infer-borrow",format!(
+                    "let _ = |value: &{ty}| {{ let _ = ::std::borrow::Borrow::borrow(value); }};"
+                ));
+                // A map lookup requires the key to borrow the parsed type.
+                // A second Borrow implementation may leave that type open.
+                if can_parse {
+                    emit("infer-lookup",format!(
+                        "let _ = |table: &::std::collections::HashMap<{ty}, u32>, text: &str| -> Option<u32> {{\n    table.get(&text.parse().ok()?).copied()\n}};"
+                    ));
+                }
+            }
+            "BorrowMut" => emit("infer-borrow-mut",format!(
+                "let _ = |value: &mut {ty}| {{ let _ = ::std::borrow::BorrowMut::borrow_mut(value); }};"
+            )),
+            "From" => emit("infer-from",format!("let _: {ty} = From::from(Default::default());")),
+            "Extend" => emit("infer-extend",format!(
+                "let _ = |value: &mut {ty}| value.extend(::std::iter::empty());"
+            )),
+            "FromIterator" => emit("infer-collect",format!("let _: {ty} = ::std::iter::empty().collect();")),
+            "Index" => emit("infer-index",format!(
+                "let _ = |value: &{ty}| {{ let _ = &value[Default::default()]; }};"
+            )),
+            _ => unreachable!(),
         }
     }
     out
+}
+
+// These alternatives are hypotheses about intent. Run both variants with
+// precisely the same library switches. Never credit a fix before compilation.
+pub(super) fn explicit(ty: &str, test: &Test<'_>) -> Option<String> {
+    let (old, new) = match test.rule {
+        "infer-equality" | "infer-order" => ("Default::default()", format!("<{ty}>::default()")),
+        "infer-parse" | "infer-lookup" => ("text.parse()", format!("text.parse::<{ty}>()")),
+        "infer-from" => (
+            "From::from(Default::default())",
+            "Default::default()".to_owned(),
+        ),
+        "infer-borrow" => ("Borrow::borrow", format!("Borrow::<{ty}>::borrow")),
+        "infer-borrow-mut" => (
+            "BorrowMut::borrow_mut",
+            format!("BorrowMut::<{ty}>::borrow_mut"),
+        ),
+        _ => return None,
+    };
+    if test.body.matches(old).count() != 1 {
+        return None;
+    }
+    Some(test.body.replacen(old, &new, 1))
+}
+
+pub(super) fn controls(
+    plan: &crate::model::Plan,
+    alternatives: &std::collections::BTreeMap<String, String>,
+) -> Option<(crate::model::Plan, String)> {
+    if alternatives.is_empty() || plan.features.len() >= 48 {
+        return None;
+    }
+    let mut paired = plan.clone();
+    let mut flag = "explicit_types".to_owned();
+    while paired.features.contains(&flag) {
+        flag.push('_');
+    }
+    paired.features.push(flag.clone());
+    paired
+        .consumers
+        .retain(|c| alternatives.contains_key(&c.id));
+    paired.probes.clear();
+    for consumer in &mut paired.consumers {
+        let mut probe = plan.probes.iter().find(|p| p.id == consumer.id)?.clone();
+        probe.when = format!("!{flag}");
+        paired.probes.push(probe.clone());
+        probe.id.push_str("-explicit");
+        probe.when = flag.clone();
+        probe.body = alternatives[&consumer.id].clone();
+        probe.origin = None;
+        consumer.probes.push(probe.id.clone());
+        paired.probes.push(probe);
+    }
+    Some((paired, flag))
 }
 
 #[cfg(test)]
