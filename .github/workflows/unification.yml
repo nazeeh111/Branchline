@@ -1,0 +1,65 @@
+name: Check feature contributions in the registry
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/unification.yml'
+      - 'evaluation/unification/selection.json'
+      - 'evaluation/unification/resolve.py'
+      - 'evaluation/unification/index_scan.py'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Reconstruct candidate lists from a pinned registry snapshot
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 900 --retry 2 https://codeload.github.com/rust-lang/crates.io-index/tar.gz/4a70fd703b7f5ed3b6b5b1fa505f1cd9bc9be5a4 -o "$RUNNER_TEMP/registry.tgz"
+          mkdir work
+          if ! python3 -Bu evaluation/unification/index_scan.py "$RUNNER_TEMP/registry.tgz" --out work/hypotheses.json > "$RUNNER_TEMP/scan.log" 2>&1; then
+            cat "$RUNNER_TEMP/scan.log"
+            echo "::error title=Scan::$(tail -c 1200 "$RUNNER_TEMP/scan.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/scan.log"
+          echo "::notice title=Registry::$(tail -1 "$RUNNER_TEMP/scan.log")"
+          git rev-parse HEAD > work/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: registry-leads
+          path: work/
+          retention-days: 30
+          if-no-files-found: error
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Resolve exact normal dependencies with Cargo
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 -Bu evaluation/unification/resolve.py work/resolve --shard "$SHARD"
+          git rev-parse HEAD > work/resolve/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resolved-${{ matrix.shard }}
+          path: work/resolve
+          retention-days: 30
+          if-no-files-found: error
