@@ -1,0 +1,177 @@
+{
+  "bstr": {
+    "audits": 12,
+    "clients": [
+      {
+        "client": "d000-infer-borrow",
+        "code": "E0283",
+        "jointly_removed": [
+          676,
+          690
+        ],
+        "restored": [
+          676
+        ],
+        "sha256": "d4c76370b14eb3c96a8146471b1d4ec2bfa0290cb4f9a307a91f0f0365b9d521",
+        "single": null,
+        "source": "src/impls.rs"
+      },
+      {
+        "client": "d001-infer-borrow-mut",
+        "code": "E0283",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "d358267f5763c3fce574d3d70b07e5d64bab9caa14fec1724852d842cb903f38",
+        "single": 690,
+        "source": "src/impls.rs"
+      },
+      {
+        "client": "d003-infer-borrow-mut",
+        "code": "E0283",
+        "jointly_removed": [
+          165,
+          172
+        ],
+        "restored": [
+          165,
+          172
+        ],
+        "sha256": "0730ba726d87a72a38977924fbc46dc427003d03e3fd788d58cc2e87d00fc4fa",
+        "single": null,
+        "source": "src/impls.rs"
+      }
+    ],
+    "confirmed": 3,
+    "package": "bstr"
+  },
+  "serde_bytes": {
+    "audits": 4,
+    "clients": [
+      {
+        "client": "d000-infer-from",
+        "code": "E0283",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "872decc1fa926ec2ab6aa59982099c294161eeca639de07bfa2c7cc644b88bd4",
+        "single": 134,
+        "source": "src/bytebuf.rs"
+      }
+    ],
+    "confirmed": 1,
+    "package": "serde_bytes"
+  },
+  "thin-vec": {
+    "audits": 4,
+    "clients": [
+      {
+        "client": "d001-infer-from",
+        "code": "E0283",
+        "jointly_removed": [
+          1953,
+          1968,
+          1984,
+          1999,
+          2019,
+          2074
+        ],
+        "restored": [
+          1953,
+          1968,
+          1984,
+          1999,
+          2019
+        ],
+        "sha256": "87eabeab5b40cfd5924200d2fd9dd4246a1a52ba6593aea04b5a585b714fa3d1",
+        "single": null,
+        "source": "src/lib.rs"
+      }
+    ],
+    "confirmed": 1,
+    "package": "thin-vec"
+  },
+  "tinystr": {
+    "audits": 8,
+    "clients": [
+      {
+        "client": "d000-infer-borrow",
+        "code": "E0283",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "0b0a82a10e0bbe1492cbea3c7fd4dcf245b117a7a7e0d8fc2c9aa34af097e9eb",
+        "single": 778,
+        "source": "src/ascii.rs"
+      },
+      {
+        "client": "d001-infer-lookup",
+        "code": "E0277",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "04cc4a110a0ab99a1ea331751fcd61472dfef37d40b0b5f8d915356997e221e6",
+        "single": 778,
+        "source": "src/ascii.rs"
+      }
+    ],
+    "confirmed": 2,
+    "package": "tinystr"
+  },
+  "tracing-core": {
+    "audits": 8,
+    "clients": [
+      {
+        "client": "d001-infer-parse",
+        "code": "E0284",
+        "jointly_removed": [
+          654,
+          695
+        ],
+        "restored": [
+          654
+        ],
+        "sha256": "42afa6b83ef3f4d6b8ad95be4b027bdfc48fbdb96b2f5ce0687a1df328c76056",
+        "single": null,
+        "source": "src/metadata.rs"
+      },
+      {
+        "client": "d004-infer-parse",
+        "code": "E0284",
+        "jointly_removed": [
+          654,
+          695
+        ],
+        "restored": [
+          654
+        ],
+        "sha256": "5e9ce75955da5ec545d13994f4bebf41030cd08b94b8f92a13183ec3fc43276a",
+        "single": null,
+        "source": "src/metadata.rs"
+      }
+    ],
+    "confirmed": 2,
+    "package": "tracing-core"
+  },
+  "uuid": {
+    "audits": 8,
+    "clients": [
+      {
+        "client": "d000-infer-equality",
+        "code": "E0283",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "ef80dd0699537448c989099f3234fc554d7fea67a4b457f74c7a69ea03bba38f",
+        "single": 51,
+        "source": "src/non_nil.rs"
+      },
+      {
+        "client": "d001-infer-parse",
+        "code": "E0284",
+        "jointly_removed": [],
+        "restored": [],
+        "sha256": "ab8bf9ffc65d711ae630cf30b390cd23412d05cde6e300303ceff0b8f9ad82f4",
+        "single": 51,
+        "source": "src/non_nil.rs"
+      }
+    ],
+    "confirmed": 2,
+    "package": "uuid"
+  }
+}

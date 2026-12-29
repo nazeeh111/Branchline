@@ -1,0 +1,37 @@
+{
+  "artifacts": {
+    "impl-bstr": {
+      "bytes": 29746,
+      "id": 18094614964,
+      "sha256": "0b1e055ac3008c0502760b6e9e89caf145be48a69c058f8897bdae696d43b736"
+    },
+    "impl-serde_bytes": {
+      "bytes": 9363,
+      "id": 18094844455,
+      "sha256": "7a186cc7b28a54edebf8fe87d43bd40ad2d820b8b1758f9ed70adb7cb89c3807"
+    },
+    "impl-thin-vec": {
+      "bytes": 9619,
+      "id": 18095568024,
+      "sha256": "4a185fc734087052b56d6b45760b78d2fe660a8430328b1f6998ac6600bf6001"
+    },
+    "impl-tinystr": {
+      "bytes": 18755,
+      "id": 18097485067,
+      "sha256": "65308f6a0b867a8fe7bebb8d49ed174dfa6348a24ee61aaf0a68957b4564ad57"
+    },
+    "impl-tracing-core": {
+      "bytes": 18099,
+      "id": 18097665109,
+      "sha256": "736564ba667f6736b84626b18b4b6ec38438b9f906cb3460854cad22f4c683bb"
+    },
+    "impl-uuid": {
+      "bytes": 16053,
+      "id": 18094889249,
+      "sha256": "d2e7f86ca900bca31e34570c3688790ba0afd052624589baed72c1209c1ee0ea"
+    }
+  },
+  "commit": "6c5fe9590bce5353e8d69fd58993a0c6ec32b520",
+  "records_sha256": "5351014b4242a499c37e1f40c833e68d544fbd3c3b756c26cbc4324fb71d92da",
+  "run": 52406622049
+}

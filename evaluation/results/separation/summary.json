@@ -1,0 +1,124 @@
+{
+  "checks": 68,
+  "failed": 32,
+  "pairs": 135,
+  "selected": 4,
+  "smaller_subsets": 5489,
+  "tests": [
+    {
+      "client": "collector",
+      "distinguishes": 72,
+      "features": [
+        "borrow"
+      ],
+      "mask": 4,
+      "outcomes": [
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "pass",
+        "pass"
+      ],
+      "target": "host"
+    },
+    {
+      "client": "collector",
+      "distinguishes": 72,
+      "features": [
+        "window"
+      ],
+      "mask": 8,
+      "outcomes": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "target": "host"
+    },
+    {
+      "client": "collector",
+      "distinguishes": 72,
+      "features": [
+        "compact",
+        "metrics"
+      ],
+      "mask": 3,
+      "outcomes": [
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "pass"
+      ],
+      "target": "host"
+    },
+    {
+      "client": "collector",
+      "distinguishes": 72,
+      "features": [
+        "compact",
+        "window",
+        "archive"
+      ],
+      "mask": 25,
+      "outcomes": [
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail",
+        "fail"
+      ],
+      "target": "host"
+    }
+  ]
+}

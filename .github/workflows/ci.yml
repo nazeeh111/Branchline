@@ -79,6 +79,7 @@ jobs:
           python3 evaluation/inference/ledger.py
           python3 evaluation/intervals/summary.py --binary target/debug/branchline
           python3 evaluation/separation.py target/debug/branchline
+          python3 evaluation/paired_checks.py
           python3 compiler/test_trace.py target/debug/branchline evaluation/results/dependencies
       - name: Preserve the demo evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

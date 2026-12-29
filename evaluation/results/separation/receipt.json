@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "distinguishing-suite": {
+      "bytes": 197662,
+      "id": 18096973295,
+      "sha256": "1721c0081327792047a304733949d78e92abcea7e7cdecc3831ea1b0291bfcfe"
+    }
+  },
+  "commit": "ecd4903aa55fc706a277651a32fded89589a16a2",
+  "raw_report_sha256": "d0c85589455c3c639eb53bd877aeb12a88981022ebb328f8b8e321a2adda7194",
+  "records": {
+    "checks.json": "aeb43177f051a3ccace84619535be049aed204f36552b8396e8b7dc4bb1a5d74",
+    "suite.json": "37a63b6c617073d60ecfa6d49fcbb8a39067e3830c53e503240518fe2a8a53ab",
+    "summary.json": "0d310ab7a57a484e0fab24cbfe1dddde02327734215ef84ebcb86500fc340a85"
+  },
+  "replay_toolchain": "rustc 1.100.0-nightly (860c29730 2026-11-16) (1.100.0.0)",
+  "run": 52410128937
+}

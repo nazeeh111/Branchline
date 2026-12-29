@@ -40,7 +40,8 @@ def inspect(name, folder):
             and witness["diagnostic"] == old["diagnostic"]
             and data["mode"]["attribute"]
             and not data["study"]["disagreements"]
-            and data["family"]["plan"] == before["family"]["plan"]
+            and data["family"]["plan"]
+            == dict(before["family"]["plan"], revisions=plan["revisions"])
             and all(
                 (root / witness["path"] / side / "src/lib.rs").read_bytes()
                 == (
