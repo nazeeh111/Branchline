@@ -100,11 +100,11 @@ def prepare(base, entry, d, locks, cache):
     return version
 
 
-def run(image, base, phase):
+def container(base, phase):
     # Some published source files are owner-readable only. Give the isolated process
     # read access under the unprivileged UID that prepared its read-only inputs.
     require(os.getuid() != 0 and os.getgid() != 0, "use an unprivileged account")
-    cmd = [
+    return [
         "docker",
         "run",
         "--rm",
@@ -137,6 +137,11 @@ def run(image, base, phase):
         "CARGO_BUILD_JOBS=2",
         "-e",
         "CARGO_PROFILE_DEV_DEBUG=0",
+    ]
+
+
+def run(image, base, phase):
+    cmd = container(base, phase) + [
         image,
         "cargo",
         "check",
@@ -148,10 +153,10 @@ def run(image, base, phase):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=600)
 
 
-def parse(p, entry, phase, version):
+def parse(p, entry, phase, version, *, directory="source"):
     side = "before" if phase == "before" else "after"
     names = {
-        f"/input/source/{identity(entry[k])}/Cargo.toml": key
+        f"/input/{directory}/{identity(entry[k])}/Cargo.toml": key
         for k, key in (("client", "client"), (side, "api"))
     }
     names[f"/input/{phase}/Cargo.toml"] = "root"

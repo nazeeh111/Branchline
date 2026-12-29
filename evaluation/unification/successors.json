@@ -1,0 +1,23 @@
+{
+  "4": {
+    "package": "fireblocks-config",
+    "version": "0.1.8",
+    "published": "2025-08-18T13:54:44Z",
+    "sha256": "bf703fd10ae06b73d08251c1609d9b9e7400c74af0fd4fa33fcb6ba98af24b8a",
+    "source": "crates.io"
+  },
+  "5": {
+    "package": "optify",
+    "version": "0.17.0",
+    "published": "2025-08-17T14:30:38Z",
+    "sha256": "cb4168fc76613d0210b19b03fc2f6332fc0edf944bfd4aaecbb0ff420d7453ab",
+    "source": "crates.io"
+  },
+  "29": {
+    "package": "utapi-rs",
+    "version": "0.1.1",
+    "published": "2024-03-04T06:56:21Z",
+    "sha256": "68a0d749d3dbdcb2bc5c4c06ef266bc167b58ae904a68144f5c1eb33ec0c2daa",
+    "source": "crates.io"
+  }
+}
