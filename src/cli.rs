@@ -17,6 +17,9 @@ Branchline  ·  compare downstream Rust builds across release candidates
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
+  branchline diagnose BEFORE AFTER [--client NAME[@VERSION]] [--out DIR]
+    [--features A,B] [--no-default-features] [--target TRIPLE] [--budget N]
+    [--timeout SECONDS] [--online] [--audit]  Compare two Cargo.lock files or directories.
   branchline plan PLAN.json
   branchline discover SEED.json --out DIR [--shadow] [--inference]
   branchline check PLAN.json [--out DIR] [OPTIONS]
@@ -76,6 +79,7 @@ fn run() -> Result<i32> {
             Ok(0)
         }
         "init" => crate::init::run(args),
+        "diagnose" => crate::upgrades::run(args),
         "reproduce" => crate::cases::run(&args.collect::<Vec<_>>()),
         "discover" => {
             let seed = args.next().ok_or("expected seed plan")?;

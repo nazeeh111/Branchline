@@ -1,0 +1,86 @@
+name: Diagnose combinations from lockfiles alone
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/locked-upgrades]
+    paths:
+      - '.github/workflows/diagnose.yml'
+      - 'src/upgrades*.rs'
+      - 'src/upgrades/**'
+      - 'evaluation/diagnose/**'
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test the full search, a limited budget and a changed client feature
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+          cargo fmt --all -- --check
+          cargo build --locked --bin branchline
+          cargo test --locked --lib upgrades
+          python3 -Bu evaluation/diagnose/fixture.py target/debug/branchline
+      - name: Check lint diagnostics
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+  published:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {rust: 1.76.0, shard: 0}
+          - {rust: 1.89.0, shard: 0}
+          - {rust: 1.92.0, shard: 0}
+          - {rust: 1.94.0, shard: 0}
+          - {rust: 1.94.0, shard: 1}
+          - {rust: 1.94.0, shard: 2}
+    env:
+      TOOLCHAIN: ${{ matrix.rust }}
+      SHARD: ${{ matrix.shard }}
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build without the case catalog or its expected results
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup toolchain install "$TOOLCHAIN" --profile minimal
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          docker pull "$image"
+          mkdir -p work "$RUNNER_TEMP/cli"
+          echo '{"schema":"branchline-examples/1","cases":[],"blocks":[]}' > work/empty.json
+          cargo vendor --locked work/vendor-cli > work/config.toml
+          docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+            --user "$(id -u):$(id -g)" --security-opt=no-new-privileges \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/cli:/build" -w /src \
+            -v "$PWD/work/empty.json:/src/src/cases.json:ro" \
+            -e HOME=/build -e TMPDIR=/build -e CARGO_HOME=/build/cargo -e CARGO_TARGET_DIR=/build/target \
+            "$image" cargo --config /src/work/config.toml build --locked --offline --bin branchline
+          cp "$RUNNER_TEMP/cli/target/debug/branchline" work/branchline
+          test "$(work/branchline reproduce --json)" = '[]'
+      - name: Independently check the two endpoints and every withheld grid cell
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/diagnose/study.py work/branchline work/results --toolchain "$TOOLCHAIN" --shard "$SHARD"
+          git rev-parse HEAD > work/results/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: interactions-${{ matrix.rust }}-${{ matrix.shard }}
+          path: work/results
+          if-no-files-found: warn
+          retention-days: 30
