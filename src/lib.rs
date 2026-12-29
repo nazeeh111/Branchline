@@ -9,6 +9,7 @@ pub mod evidence;
 
 mod cli;
 pub mod closure;
+pub mod feature_repair;
 mod frontier;
 mod history;
 mod observe;

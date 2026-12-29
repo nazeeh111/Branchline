@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "package": "branchline-settings",
+  "revisions": [
+    {"id": "previous", "path": "original"},
+    {"id": "upgrade", "path": "candidate"}
+  ],
+  "features": ["wire", "explicit", "bundle"],
+  "consumers": [
+    {"id": "queue", "project": {"package": "branchline-queue", "path": "consumer"}}
+  ]
+}

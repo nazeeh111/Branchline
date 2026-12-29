@@ -1,0 +1,10 @@
+[workspace]
+
+[package]
+name = "branchline-settings"
+version = "1.0.1"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = "=1.0.228"

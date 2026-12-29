@@ -111,6 +111,13 @@
       item.append(el('pre',w.repair.original+' → '+w.repair.replacement));
       item.append(el('p',w.repair.patch,'label'));
     }
+    if(w.feature_repair) {
+      const r=w.feature_repair.request;
+      item.append(el('h4','Verified feature request'));
+      item.append(el('pre',r.package+'/'+r.feature+' · '+r.version));
+      item.append(el('p','Requesting this feature passed on both releases for this witness. Removing it reproduced the error.'));
+      item.append(el('p',w.path+'/README.md','label'));
+    }
     const caption='Replay from the report directory with '+(w.features.length?'features '+w.features.join(', '):'no local features');
     item.append(el('p',caption));
     const block=el('div',undefined,'cmd');

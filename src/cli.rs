@@ -32,7 +32,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --share-features      Group equivalent Cargo and single-file feature requests
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
-  --repair              Test explicit trait calls on copied downstream projects
+  --repair              Test qualified trait calls and lost dependency features
   --incremental         Route corresponding revision batches through one rustc cache
   --family-cache        Share a private rustc cache across feature requests per target
   --driver PATH         Use the pinned nightly driver for guarded rustc queries

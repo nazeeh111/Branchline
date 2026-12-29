@@ -195,6 +195,7 @@ impl Runner {
             status,
             dependency_edge: None,
             feature_closure: None,
+            project_features: None,
             diagnostics,
             detail: (status == Status::Unknown)
                 .then(|| format!("rustc refinement incomplete (exit {exit:?})")),

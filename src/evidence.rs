@@ -57,6 +57,8 @@ pub struct Witness {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub repair: Option<crate::repair::Repair>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_repair: Option<crate::feature_repair::Repair>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub repair_note: Option<String>,
 }
 
@@ -297,6 +299,7 @@ fn replay(
     }
     let mut w = Witness {
         repair: None,
+        feature_repair: None,
         repair_note: None,
         path,
         slice,
@@ -323,10 +326,24 @@ fn replay(
                 writeln!(readme, "\n## Candidate downstream edit\n\nThe [patch](repair.patch) compiled on both releases for this witness. The original ambiguity returned after restoration. Review the intended method and behavior before applying. From the downstream package root, run `git apply --check /path/to/repair.patch`.")?;
                 w.repair = Some(repair);
             }
-            Ok(None) => w.repair_note = Some(
-                "No verified repair for this witness within the supported syntax and check budget."
-                    .into(),
-            ),
+            Ok(None) => match crate::feature_repair::test(
+                f,runner,&w,spec.client,spec.revision,spec.target
+            ) {
+                Ok(Some(proof)) => {
+                    use std::io::Write;
+                    let mut readme = fs::OpenOptions::new()
+                        .append(true)
+                        .open(root.join("README.md"))?;
+                    let r = &proof.request;
+                    writeln!(readme, "\n## Verified feature request\n\nThe client lost `{}/{}` on version `{}`. An explicit request in the harness compiled on both releases. Removing it reproduced the diagnostic. Review enabling this feature directly in the client's existing dependency declaration. This test covers the witnessed configuration only.\n\n```sh\ncargo check --manifest-path feature-before/Cargo.toml {flags}\ncargo check --manifest-path feature-after/Cargo.toml {flags}\ncargo check --manifest-path after/Cargo.toml {flags}\n```",r.package,r.feature,r.version)?;
+                    w.feature_repair = Some(proof);
+                }
+                Ok(None) => w.repair_note = Some(
+                    "No verified repair for this witness within the supported syntax and check budget."
+                        .into(),
+                ),
+                Err(error) => w.repair_note = Some(error.to_string()),
+            },
             Err(error) => w.repair_note = Some(error.to_string()),
         }
     }

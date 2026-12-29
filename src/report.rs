@@ -87,6 +87,10 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
             if let Some(repair) = &w.repair {
                 writeln!(&mut out, "  - [Downstream patch]({}) compiled for the witness on both releases. Review before applying.",repair.patch)?;
             }
+            if let Some(proof) = &w.feature_repair {
+                let r = &proof.request;
+                writeln!(&mut out,"  - [Explicit feature request]({}/README.md#verified-feature-request) for `{}/{}` on `{}` compiled on both releases. Removing the request reproduced this failure.",w.path,r.package,r.feature,r.version)?;
+            }
             for cause in &w.causes {
                 if cause.verified {
                     writeln!(
@@ -163,6 +167,10 @@ fn sarif(f: &Family, rows: &[Comparison]) -> Value {
             });
             if let Some(repair) = &w.repair {
                 result["properties"]["repairPatch"] = json!(repair.patch);
+                result["properties"]["repairWitnessFeatures"] = json!(w.features);
+            }
+            if let Some(proof) = &w.feature_repair {
+                result["properties"]["featureRequest"] = json!(&proof.request);
                 result["properties"]["repairWitnessFeatures"] = json!(w.features);
             }
             // A whole project can point outside the report. Never attribute
@@ -410,6 +418,13 @@ pub fn explain(
                 "{} {}  {}",
                 w["diagnostic"]["code"], w["diagnostic"]["message"], w["path"]
             );
+            if let Some(request) = w["feature_repair"]["request"].as_object() {
+                println!("Explicit request for {}/{} on {} passed for witness feature set {} on both releases",
+                    request["package"].as_str().unwrap_or("?"),
+                    request["feature"].as_str().unwrap_or("?"),
+                    request["version"].as_str().unwrap_or("?"),
+                    w["features"]);
+            }
             if let Some(patch) = w["repair"]["patch"].as_str() {
                 println!(
                     "Candidate patch for witness feature set {} in {}",

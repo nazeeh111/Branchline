@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "branchline-queue"
+version = "1.2.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+branchline-settings = "1"
+serde = "=1.0.228"
+
+[features]
+wire = []
+explicit = ["serde/derive"]
+bundle = ["wire", "explicit"]

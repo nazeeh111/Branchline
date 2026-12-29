@@ -95,6 +95,7 @@ pub struct Selected {
     pub edge: String,
     pub(crate) library: Option<crate::compiler::owners::Library>,
     pub closure: Option<crate::closure::Closure>,
+    pub(crate) features: Option<crate::feature_repair::Observation>,
     normal_client: String,
     normal_api: String,
 }
@@ -133,6 +134,7 @@ fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<Selected> 
     };
     Some(Selected {
         library: crate::compiler::owners::library(client, edge),
+        features: None,
         normal_client: package_line(client, &project.path)?,
         normal_api: package_line(actual, dep)?,
         closure: crate::closure::Closure::new(client, node, project.default_features),
@@ -154,13 +156,14 @@ pub struct Selection<'a> {
     pub target: &'a str,
     pub online: bool,
     pub timeout: u64,
+    pub record_features: bool,
 }
 
 impl Selection<'_> {
     // An active build dependency can leave an *inactive* normal dep_kind in
     // cargo metadata even with --filter-platform. Independently demand the
     // two edges in the normal-only tree of the exact same locked harness.
-    fn confirm_normal(&self, selected: Selected) -> Result<Selected> {
+    fn confirm_normal(&self, mut selected: Selected, data: &Value) -> Result<Selected> {
         let mut cmd = cargo_command(self.online, self.target_dir);
         cmd.args([
             "tree",
@@ -170,7 +173,7 @@ impl Selection<'_> {
             "--prefix",
             "depth",
             "--format",
-            "{p}",
+            "{p}\t{f}|",
             "--no-default-features",
             "--no-dedupe",
             "--depth",
@@ -186,14 +189,39 @@ impl Selection<'_> {
         }
         let tree = fs::read_to_string(self.dir.join("stdout"))?;
         let mut in_client = false;
+        let mut found = false;
+        let mut active = vec![];
+        let mut client_features = None;
         for line in tree.lines() {
-            if let Some(name) = line.strip_prefix('1') {
+            let (unit, labels) = line
+                .strip_suffix('|')
+                .and_then(|s| s.rsplit_once('\t'))
+                .ok_or("unexpected cargo tree output")?;
+            if let Some(name) = unit.strip_prefix('1') {
                 in_client = name == selected.normal_client;
-            } else if in_client && line.strip_prefix('2') == Some(selected.normal_api.as_str()) {
-                return Ok(selected);
+                if in_client && client_features.replace(labels).is_some() {
+                    return Err("ambiguous client unit in the active tree".into());
+                }
+            } else if in_client {
+                if let Some(name) = unit.strip_prefix('2') {
+                    found |= name == selected.normal_api;
+                    active.push((name, labels));
+                }
             }
         }
-        Err("the patched package is absent from the active normal dependency tree".into())
+        if !found {
+            return Err(
+                "the patched package is absent from the active normal dependency tree".into(),
+            );
+        }
+        if self.record_features {
+            selected.features = crate::feature_repair::Observation::new(
+                data,
+                client_features.ok_or("client absent from tree")?,
+                active,
+            );
+        }
+        Ok(selected)
     }
     pub fn verify(&self, project: &Project, dep: &Path, name: &str) -> Result<Selected> {
         let resolve = || {
@@ -208,7 +236,7 @@ impl Selection<'_> {
         };
         let initial = resolve()?;
         if let Some(edge) = direct_edge(&initial, project, dep) {
-            return self.confirm_normal(edge);
+            return self.confirm_normal(edge, &initial);
         }
         // Pin only our disposable harness lock. The consumer's own manifest,
         // lockfile and dependency constraints remain untouched.
@@ -238,10 +266,11 @@ impl Selection<'_> {
             )
             .into());
         }
-        let selected = direct_edge(&resolve()?, project, dep).ok_or_else(|| {
+        let final_graph = resolve()?;
+        let selected = direct_edge(&final_graph, project, dep).ok_or_else(|| {
             format!("Cargo did not resolve a direct normal dependency on the proposed {name}")
         })?;
-        self.confirm_normal(selected)
+        self.confirm_normal(selected, &final_graph)
     }
 }
 

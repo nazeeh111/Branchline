@@ -237,6 +237,8 @@ pub struct Run {
     pub dependency_edge: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature_closure: Option<crate::closure::Closure>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_features: Option<crate::feature_repair::Observation>,
     pub diagnostics: Vec<Diagnostic>,
     pub detail: Option<String>,
     pub wrapper: bool,
@@ -374,6 +376,8 @@ pub struct Build<'a> {
     pub package: Option<&'a Path>,
     pub project: Option<&'a crate::model::Project>,
     pub save: Option<PathBuf>,
+    pub(crate) request: Option<&'a crate::feature_repair::Request>,
+    pub(crate) lock_from: Option<usize>,
 }
 
 impl<'a> Build<'a> {
@@ -402,6 +406,8 @@ impl<'a> Build<'a> {
             package: None,
             project: None,
             save: None,
+            request: None,
+            lock_from: None,
         }
     }
 }
@@ -617,6 +623,11 @@ fn classify(
         let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
             continue;
         };
+        if let Some(record) = &mut run.project_features {
+            if v["reason"] == "compiler-artifact" && library(&v) {
+                record.observe(&v);
+            }
+        }
         match v["reason"].as_str() {
             Some("compiler-artifact") if same_manifest(&v, dep) && library(&v) => {
                 let mut features: Vec<String> = serde_json::from_value(v["features"].clone())?;
@@ -659,6 +670,9 @@ fn classify(
             }
             _ => {}
         }
+    }
+    if let Some(record) = &mut run.project_features {
+        record.finish();
     }
     let observed = run.role != "batch" || run.wrapper;
     let ordinary = !conflicting_units
@@ -736,6 +750,11 @@ impl Runner {
             runs: vec![],
             lanes: BTreeMap::new(),
         })
+    }
+    pub(crate) fn lock(&self, id: usize) -> Result<Vec<u8>> {
+        Ok(fs::read(
+            self.scratch.0.join(format!("unit{id}/Cargo.lock")),
+        )?)
     }
     pub(crate) fn same_lock(&self, first: usize, second: usize) -> bool {
         let lock = |id| fs::read(self.scratch.0.join(format!("unit{id}/Cargo.lock")));
@@ -866,7 +885,15 @@ impl Runner {
         } else {
             alias(manifest(f, dep, src, &requested, defaults)?)
         };
+        let toml = if let Some(request) = b.request {
+            request.augment(&toml)?
+        } else {
+            toml
+        };
         fs::write(dir.join("Cargo.toml"), &toml)?;
+        if let Some(input) = b.lock_from {
+            fs::write(dir.join("Cargo.lock"), self.lock(input)?)?;
+        }
         let (source, lines) = carrier(f, &b, self.settings.family_cache);
         if b.source.is_none() {
             fs::write(dir.join(src), &source)?;
@@ -959,6 +986,7 @@ impl Runner {
         let mut feature_closure = None;
         let mut unavailable = None;
         let mut project_lane = None;
+        let mut project_features = None;
         if let Some(project) = b.project {
             let selection = crate::project::Selection {
                 dir: &dir,
@@ -967,10 +995,13 @@ impl Runner {
                 target: if target == "host" { &self.host } else { target },
                 online: self.settings.online,
                 timeout: self.settings.timeout,
+                record_features: self.settings.repair
+                    && (b.role == "replay" || b.role.starts_with("feature-")),
             };
             match selection.verify(project, dep, &f.plan.package) {
                 Ok(selected) => {
                     edge = Some(selected.edge);
+                    project_features = selected.features;
                     if self.settings.trace_projects && b.role == "direct" {
                         let client = b.client.ok_or("missing project client")?;
                         let key = Lane::Project(
@@ -1045,6 +1076,7 @@ impl Runner {
             status: Status::Unknown,
             dependency_edge: edge,
             feature_closure,
+            project_features,
             diagnostics: vec![],
             detail: unavailable,
             wrapper,
