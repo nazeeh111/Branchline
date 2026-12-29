@@ -1,7 +1,8 @@
 # Reproduce a result
 
-The [v0.3.0 replication](../releases/v0.3.0/README.md#independent-measurements) includes all four comparison arms, [paired compiler cache experiments](results/cache/README.md) and an offline graph inspector. Code and archival commands for earlier trials remain linked below.
+The [v0.4.0 studies](../releases/v0.4.0/README.md#independent-measurements) separate [unmodified downstream libraries](projects/README.md) from generated programs. The [compiler value study](results/query-values/README.md) and [minimum test set](results/separation/README.md) have separate controls. Run `python3 evaluation/paired_checks.py` to validate their published tables and the [intervention results](intervals/impl-sets/README.md).
 
+The [v0.3.0 replication](../releases/v0.3.0/README.md#independent-measurements) includes all four comparison arms, [paired compiler cache experiments](results/cache/README.md) and an offline graph inspector. Code and archival commands for earlier trials remain linked below.
 
 Start with the [v0.2.0 measurements](results/scaling/README.md) for the three-way comparison with cargo-hack, batched Cargo and direct rustc. The [protocol](SCALING.md) gives a short smoke test and a full run. The [release guide](../releases/v0.2.0/README.md) describes the seven evidence archives and the offline verifier.
 

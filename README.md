@@ -2,7 +2,7 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.3.0/branchline-0.3.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.3.0/README.md)
+[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.4.0/README.md)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
@@ -20,13 +20,13 @@ A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono m
 
 ## Comparing proposed patches
 
-The development version adds three operations beyond the v0.3.0 downloads.
+Use these commands for hand-written or machine-generated candidates. Keep separate checkouts for each revision.
 
 - [Inspect result fingerprints](evaluation/results/query-values/README.md). `branchline values` shows exactly where the recorded type-check and borrow-check results occurred. Missing observations stay separate. This needs a newly recorded trace.
 - [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
 - [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
 
-Use `cargo build --locked --bins` from this checkout for these commands.
+The v0.4 packages include the compiler extension. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
 
 ## Start from your own crates
 
@@ -59,9 +59,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.3.0/branchline-0.3.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow an individual type check. Both work offline without an installation.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
 
-To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.3.0) include both commands and the same offline example. See `START.md` in the archive.
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.4.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
@@ -72,6 +72,7 @@ target/debug/branchline check examples/pulse/plan.json --out .branchline/demo
 
 ```sh
 target/debug/branchline frontier .branchline/demo
+target/debug/branchline suite .branchline/demo --plans .branchline/selected
 target/debug/branchline explain .branchline/demo narrow recorder host compact metrics
 cargo check --offline --locked --manifest-path .branchline/demo/witnesses/0000/before/Cargo.toml
 cargo check --offline --locked --manifest-path .branchline/demo/witnesses/0000/after/Cargo.toml
@@ -81,18 +82,31 @@ The `frontier` command shows which proposals have a strictly smaller regression 
 
 ## Measured coverage
 
-The [v0.3.0 Linux experiment](releases/v0.3.0/README.md#independent-measurements) checked every assignment against three controls. Each entry is the median of three paired measurements of **verified configuration verdicts per CPU-hour**. One verdict checks one side of a release pair. Branchline’s time includes reduction, replay and reporting. Discovery and independent validation are separate.
+The [v0.4.0 Linux trials](releases/v0.4.0/README.md#independent-measurements) measured **verified build verdicts per child CPU-hour**. Each table reports the median of three paired ratios. Above one favors Branchline. Each verdict concerns one requested build on one release. Branchline’s time includes checking, witness generation and reporting. Independent verification and discovery are separate.
+
+### Unmodified downstream libraries
+
+| Library and flags | Requests | Effective | Checks by Branchline | vs cargo-hack | vs grouped Cargo |
+|---|---:|---:|---:|---:|---:|
+| syn, defaults on | 256 | 8 | 8 | 2.36× | 0.93× |
+| syn, defaults off | 32 | 32 | 32 | 0.86× | 0.85× |
+| serde_json | 32 | 16 | 16 | 0.97× | 0.89× |
+| prost-reflect | 24 | 24 | 56 | 0.73× | 0.73× |
+
+With syn defaults on, 256 requests reduced to eight builds and Branchline reached 2.36× cargo-hack’s throughput. Grouped Cargo was faster in all four workloads. The [whole-library protocol](evaluation/projects/README.md) gives grouped Cargo the effective feature sets before timing. Branchline must derive its own groups. The 56 checks for prost-reflect include verification and reduction work for eight regressions. The other workloads found none.
+
+### Generated Rust clients
 
 | Generated workload | Verdicts per trial | vs cargo-hack | vs batched Cargo | vs direct rustc |
 |---|---:|---:|---:|---:|
-| Original compatible versions | 896 | 18.82× | 7.86× | 6.60× |
-| Including the itoa major migration | 1,920 | 31.71× | 13.61× | 11.21× |
-| 4 flags per compatible pair | 96 | 2.54× | 1.35× | 1.21× |
-| 6 flags | 384 | 8.49× | 3.72× | 3.26× |
-| 8 flags | 1,536 | 31.84× | 13.73× | 11.26× |
-| 10 flags | 6,144 | 133.06× | 60.87× | 44.66× |
+| Original compatible pairs | 896 | 17.36× | 7.30× | 6.08× |
+| Including the itoa major migration | 1,920 | 29.46× | 12.93× | 10.51× |
+| 4 flags per compatible pair | 96 | 2.42× | 1.27× | 1.19× |
+| 6 flags | 384 | 7.85× | 3.47× | 3.06× |
+| 8 flags | 1,536 | 30.04× | 12.90× | 10.70× |
+| 10 flags | 6,144 | 122.85× | 55.88× | 41.42× |
 
-**At ten flags, the aggregate exceeded 10× against every control in both releases.** The eight-flag aggregate cleared 10× in this run and fell short against direct rustc in the [earlier trial](evaluation/results/scaling/README.md). On the original compatible workload, the newest result was 6.60× against direct rustc. On bytes with four flags, Branchline was slower than batched Cargo (0.98×) and direct rustc (0.93×). These generated clients share many downstream functions. Results for whole projects can differ. See [all 17 workloads](evaluation/results/scaling-03/RESULTS.md), [each timing record](evaluation/results/scaling-03/summary.json), [CPU accounting protocol](evaluation/SCALING.md) and [original two-control study](evaluation/README.md#inspect-the-original-v010-trial).
+At ten flags every trial exceeded 10× against each control. The ratio against direct rustc ranged from 41.22× to 42.20×. The original compatible widths reached 6.08× by that comparison. These clients share many guarded Rust functions. The [protocol](evaluation/SCALING.md) uses the default stable wrapper. Compare the [prior study](evaluation/results/scaling-03/README.md), [complete generated-client archive](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-sweep.zip) and [per-library results](releases/v0.4.0/projects.json).
 
 ## What sharing looks like inside rustc
 
@@ -112,7 +126,7 @@ The [method result experiment](evaluation/results/observations/README.md) found 
 
 - **Guarded Rust functions** share type-check work across local feature assignments and consumers. A reduced decision diagram tracks when each result applies.
 - **Whole downstream libraries** run through Cargo. Branchline checks the resolved dependency edge before accepting a result. Use `--share-features` to group requests made equivalent by Cargo or by the configuration predicates of a single source file. Macros and other unmodeled interactions take a direct path.
-- **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests individual edits in a disposable copy. `--audit` compares modeled verdicts with separate builds.
+- **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests edits in a disposable copy and can verify individual restorations after a joint change. `--audit` compares modeled verdicts with separate builds.
 - **Output** includes an offline HTML explorer, `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
 
 The unit of compatibility is `cargo check --lib` under the declared policy. A clean result does not establish runtime, linking, test, MSRV or ecosystem-wide compatibility. The [design notes](docs/design.md) specify the assumptions behind reuse.

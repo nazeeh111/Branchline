@@ -59,7 +59,7 @@ jobs:
           id=$(jq -r .id artifact.json)
           [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           jq -e --arg name "$KIND" --argjson run "$RUN_ID" --argjson id "$id" --arg artifact "$artifact" --arg commit "$commit" '
-            .commit == $commit and .studies[$name].artifact == $id and .studies[$name].run == $run
+            (.studies[$name].commit // .commit) == $commit and .studies[$name].artifact == $id and .studies[$name].run == $run
               and .studies[$name].name == $artifact' releases/v0.4.0/studies.json
           gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > downloaded.zip
           echo "${digest#sha256:}  downloaded.zip" | sha256sum --check

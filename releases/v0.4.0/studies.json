@@ -1,0 +1,105 @@
+{
+  "commit": "076a1c2e734190afd5ded6d0607cf027971b6e61",
+  "studies": {
+    "impl-bstr": {
+      "artifact": 18103623904,
+      "bytes": 29779,
+      "name": "impl-bstr",
+      "run": 52425358675,
+      "sha256": "c9a0c161864ea38d9f12bcc9faaf8f2b8bc8d241b157a11819cb798dfba89205"
+    },
+    "impl-serde_bytes": {
+      "artifact": 18105180683,
+      "bytes": 9362,
+      "name": "impl-serde_bytes",
+      "run": 52425358675,
+      "sha256": "87ac5395f300befc95802bea464fb11ae32247c6ce2a3f67b4a5567a090b43ab"
+    },
+    "impl-thin-vec": {
+      "artifact": 18104648176,
+      "bytes": 9627,
+      "name": "impl-thin-vec",
+      "run": 52425358675,
+      "sha256": "6387faa03da484bc716ab5c1e3c4d48af228684c78f78249f7d0448d00ec0845"
+    },
+    "impl-tinystr": {
+      "artifact": 18104222397,
+      "bytes": 18757,
+      "name": "impl-tinystr",
+      "run": 52425358675,
+      "sha256": "27f7ae5ecf549709edeba6dd7bd044c42c3ec5e6af0387f55c51f89adac25108"
+    },
+    "impl-tracing-core": {
+      "artifact": 18103074479,
+      "bytes": 18127,
+      "name": "impl-tracing-core",
+      "run": 52425358675,
+      "sha256": "fe95345d310339e1d3d5b83359f1955c7eb876117552aed92233ed19f45eb60b"
+    },
+    "impl-uuid": {
+      "artifact": 18104208733,
+      "bytes": 16041,
+      "name": "impl-uuid",
+      "run": 52425358675,
+      "sha256": "3c341a00d0a87e89ce37401c3f737f484704dae6d0166e31e1a82733f95236e7"
+    },
+    "project-prost-reflect": {
+      "artifact": 18106153480,
+      "bytes": 537220,
+      "commit": "21d053556656dc8da1d111111137fdfdc1d87d74",
+      "name": "project-prost-reflect",
+      "run": 52429958455,
+      "sha256": "8dfb964e19b13e64a5a676b62b7b21c8eb2b1b32977d1b61bcba2016249312e8",
+      "summary_sha256": "b5003288b0424ca3bd0a384add1108e286896f0b25f61b0d50a4ee87164d3ddb"
+    },
+    "project-serde-json": {
+      "artifact": 18107170600,
+      "bytes": 308147,
+      "commit": "21d053556656dc8da1d111111137fdfdc1d87d74",
+      "name": "project-serde-json",
+      "run": 52429958455,
+      "sha256": "0e5dd7bbaeba9afc4bb585de177a92e6cdc0e0048349e041068aeb14a826a770",
+      "summary_sha256": "78e95e451e3d7c59a2cff49a900a9fc87a631b538c85762909f7e4c0fc4073ff"
+    },
+    "project-syn-defaults": {
+      "artifact": 18106807626,
+      "bytes": 317110,
+      "commit": "21d053556656dc8da1d111111137fdfdc1d87d74",
+      "name": "project-syn-defaults",
+      "run": 52429958455,
+      "sha256": "b7846570e45d226e906995cbd774d19e851a075e512dc062ef618fb922ec3ca1",
+      "summary_sha256": "21db5af95924287da431def023b2fcba007098ece96b6ede77596bc7f32dcfe3"
+    },
+    "project-syn-explicit": {
+      "artifact": 18106751578,
+      "bytes": 313413,
+      "commit": "21d053556656dc8da1d111111137fdfdc1d87d74",
+      "name": "project-syn-explicit",
+      "run": 52429958455,
+      "sha256": "6862e8aaa3f67200492611f1ad48a2b1e307144865ba0b8e0178cdc95dd03c91",
+      "summary_sha256": "aed52cc8b1e79fefda38faab8073f07335cd86a88a0ef3387c82a6ff0544c8a3"
+    },
+    "suite": {
+      "artifact": 18104931500,
+      "bytes": 197468,
+      "name": "distinguishing-suite",
+      "run": 52425350461,
+      "sha256": "68fb9be0b3ce3502f3d3c26082c41252b3b9971d44c50773a959ca394eebbea1"
+    },
+    "sweep": {
+      "artifact": 18106688134,
+      "bytes": 5777148,
+      "name": "exhaustive-scaling",
+      "run": 52425325174,
+      "sha256": "9ccb13acd6ad6c305d48dc3943553a67eea6be6db8d4430486704f8326f2d899",
+      "summary_sha256": "17e4724d9d7a07ed7ac9c61d500d6fda2d619e9ac736abe335c7a75379f117fc"
+    },
+    "values": {
+      "artifact": 18102774608,
+      "bytes": 627906,
+      "name": "guarded-values",
+      "run": 52425342470,
+      "sha256": "91efe458cf51981794db784b4344a92793df09d58b27082239ed335a81ff4f5a"
+    }
+  }
+}

@@ -117,8 +117,9 @@ def evidence(kind, path, commit=None):
     require(kind in KINDS, "unknown study")
     manifest = read(ROOT / "releases" / ("v" + VERSION) / "studies.json")
     expected = manifest["studies"][kind]
+    source = expected.get("commit", manifest["commit"])
     require(
-        (not commit or manifest["commit"] == commit)
+        (not commit or source == commit)
         and path.stat().st_size == expected["bytes"]
         and digest(path) == expected["sha256"],
         f"wrong {kind} study or archive",
@@ -132,7 +133,7 @@ def evidence(kind, path, commit=None):
             tree = base / "intervals/fresh"
         extract(path, tree)
         stamp = tree / "commit.txt"
-        sha = source_commit(stamp, manifest["commit"])
+        sha = source_commit(stamp, source)
         if kind == "sweep":
             shutil.copytree(ROOT / "evaluation/plans", base / "plans")
             shutil.copyfile(ROOT / "evaluation/scaling.json", base / "scaling.json")
