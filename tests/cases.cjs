@@ -45,7 +45,17 @@ async function test() {
       assert.match(await text('source'),/url 2.5.7Requested/);
       assert.match(await text('outcome'),/Compiles/);
       await page.click('#copy');
-      assert.match(await text('feedback'),/copied|selected/);
+      await page.waitForFunction(()=>/copied|selected/.test(document.getElementById('feedback').textContent));
+      if((await text('feedback')).includes('selected')){
+        assert.equal(await page.evaluate(()=>String(window.getSelection())),await text('cmd'));
+      }
+      // Exercise a clipboard-disabled local file independently of browser policy.
+      await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined}));
+      await page.click('[data-project="before-before"]');
+      assert.equal(await text('feedback'),'');
+      await page.click('#copy');
+      assert.match(await text('feedback'),/selected/);
+      assert.equal(await page.evaluate(()=>String(window.getSelection())),await text('cmd'));
       let count=0;
       for(const entry of cases){
         await page.selectOption('#cases',entry.id);

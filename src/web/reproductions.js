@@ -126,10 +126,12 @@
  });
  $('copy').addEventListener('click',async()=>{
    const cmd=$('cmd');
+   const requested=cmd.textContent;
    try{
-     await navigator.clipboard.writeText(cmd.textContent);
-     $('feedback').textContent='Command copied.';
+     await navigator.clipboard.writeText(requested);
+     if(cmd.textContent===requested)$('feedback').textContent='Command copied.';
    }catch{
+     if(cmd.textContent!==requested)return;
      const range=document.createRange();
      range.selectNodeContents(cmd);
      const selected=window.getSelection();
