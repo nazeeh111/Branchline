@@ -44,7 +44,18 @@ jobs:
       - name: Build and check a synthetic feature loss
         run: |
           set -euo pipefail
-          cargo build --locked --bin branchline
+          # The runner's libc can be newer than the isolated compiler image.
+          # Build the tool against the exact libc used for the historical trials.
+          mkdir -p work "$RUNNER_TEMP/cli"
+          cargo vendor --locked work/vendor-cli > work/config.toml
+          docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+            --user "$(id -u):$(id -g)" --security-opt=no-new-privileges \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/cli:/build" -w /src \
+            -e HOME=/build -e TMPDIR=/build -e CARGO_HOME=/build/cargo -e CARGO_TARGET_DIR=/build/target \
+            "$IMAGE" cargo --config /src/work/config.toml build --locked --offline --bin branchline
+          mkdir -p target/debug
+          cp "$RUNNER_TEMP/cli/target/debug/branchline" target/debug/branchline
+          target/debug/branchline --version
           code=0
           target/debug/branchline check examples/feature-loss/plan.json --share-features --audit --repair --out work/example || code=$?
           test "$code" = 1
