@@ -8,7 +8,7 @@ on:
         default: false
         required: true
   push:
-    branches: [studies/whole-crates]
+    branches: [studies/whole-crates, studies/verified-events]
     paths:
       - 'evaluation/projects/**'
       - 'evaluation/fetch.py'
@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           opts=()
           if [ "$FULL" != yes ]; then opts+=(--quick); fi
-          python3 -u evaluation/projects/study.py "$CASE" work/results --binary target/release/branchline "${opts[@]}"
+          python3 -u evaluation/projects/study.py "$CASE" work/results --binary target/release/branchline --cache "$RUNNER_TEMP/archives" "${opts[@]}"
           git rev-parse HEAD > work/results/commit.txt
       - name: Independently reconstruct every verdict from saved events
         run: |
@@ -58,6 +58,9 @@ jobs:
           if [ "$FULL" != yes ]; then opts+=(--quick); fi
           python3 -u evaluation/projects/study.py "$CASE" work/results "${opts[@]}"
           python3 evaluation/projects/test_controls.py "$CASE" work/results
+          if [ "$FULL" != yes ]; then
+            python3 evaluation/projects/study.py "$CASE" work/results --cache "$RUNNER_TEMP/archives" --quick --replay
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: project-${{ matrix.case }}

@@ -65,6 +65,29 @@ def check_arm(case, mapping, arm, rows):
 
         check(missing, "missing client failure")
 
+        def swap(g, r):
+            a, b = [build for call in r[1] for build in call["builds"]][:2]
+            a["compiler"] = b["compiler"]
+
+        check(swap, "failed client unit")
+
+        def repeat(g, r):
+            a, b = [build for call in r[1] for build in call["builds"]][:2]
+            b.update(a)
+
+        check(repeat, "failed client unit")
+
+        def duplicate_key(g, r):
+            a, b = [build for call in r[1] for build in call["builds"]][:2]
+            a["compiler"]["unit"] = b["compiler"]["unit"]
+
+        check(duplicate_key, "duplicate failed compiler unit")
+        check(lambda g, r: r[1][0]["builds"][0].pop("compiler"), "failed client unit")
+        check(
+            lambda g, r: r[1][0]["builds"][0]["compiler"].update(api="other.rmeta"),
+            "failed client unit",
+        )
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)

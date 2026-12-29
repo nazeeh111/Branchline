@@ -112,6 +112,7 @@ def prepare(work, case, cache, vendor):
         CARGO_HOME=str(home),
         CARGO_NET_OFFLINE="true",
         CARGO_TERM_COLOR="never",
+        CARGO_TERM_VERBOSE="true",
         CARGO_INCREMENTAL="0",
         CARGO_PROFILE_DEV_DEBUG="0",
         CARGO_BUILD_JOBS="2",
