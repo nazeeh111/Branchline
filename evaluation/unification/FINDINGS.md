@@ -60,6 +60,8 @@ These are compatible version selections in later resolved graphs, all checked on
 | `pavex_session_memory_store` 0.1.78 | `pavex` and `pavex_session` 0.1.78 → 0.1.79 | Client 0.1.79. The `session_config` field changes from `Option<Constructor>` to `Option<ConfigType>` |
 | `rasi-mio` 0.2.2 | `rasi` 0.2.2 → 0.2.3 | Client 0.2.3. The old `rasi::fs::FileSystemDriver` path disappears. The new probe uses `rasi::fs::syscall::Driver` |
 
+We [replayed all 22 baseline, upgrade, subset and withdrawal checks](https://github.com/nazeeh111/Branchline/actions/runs/52545931746) for the last four clients, including the failed builds. [Verbose Cargo commands](replay_edges.py) bind each actual client feature list to the target compiler invocation. The metadata file passed to rustc for the dependency must match Cargo's compiled artifact. For `ghapi` we also check the link from `ireq` to `reqwest` 0.13.1. [The saved records](compiler-edges.json) matched the original lockfiles and diagnostics. [The input verifier](control_inputs.py) checks the entire wrapper manifest, unchanged client checksum and blank source. [Tests](test_control_inputs.py) corrupt the inputs and evidence, including adding a client feature, and require rejection.
+
 The [one-line API checks](migrations.py) switch between both signatures or paths. The exported successor builds change other dependencies too. A passing successor is an upgrade option for that test. It cannot isolate every change required by the full client. Likewise, a lost shared feature is a useful lead even when the eventual explanation is a changed API. [Automatic repair](../../docs/feature-repairs.md) is deliberately narrower.
 
 ## What the search missed
@@ -80,11 +82,12 @@ A failure here means a passing baseline and a failing upgraded library check at 
 
 ## Check the evidence offline
 
-Run from the repository root with Python 3.12 or newer. The first two commands need neither Cargo nor network access.
+Run from the repository root with Python 3.12 or newer. The first three commands need neither Cargo nor network access.
 
 ```sh
 python3 -B evaluation/unification/audit.py
 python3 -B evaluation/unification/catalog.py
+python3 -B evaluation/unification/test_control_inputs.py
 cargo build --locked --bin branchline
 python3 -B evaluation/unification/export_check.py target/debug/branchline
 ```

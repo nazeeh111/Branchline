@@ -1,0 +1,379 @@
+{
+  "commit": "3f86124b8454e5264d69ebf2a3d868208eab0670",
+  "run": 52545931746,
+  "workflow": ".github/workflows/edge-controls.yml",
+  "jobs": {
+    "cairo-lang-casm": 162575515722,
+    "ghapi": 162575515716,
+    "pavex_session_memory_store": 162575515240,
+    "rasi-mio": 162575515702
+  },
+  "cases": {
+    "cairo-lang-casm": {
+      "after": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-e962a4ae68e88a42.rmeta",
+        "artifact": "libcairo_lang_utils-e962a4ae68e88a42.rmeta",
+        "status": "fail",
+        "lock": "b2efade7dcdddf06d4de529236ad6d8195960749cda6531b8de196e534155a50"
+      },
+      "before": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.4.4",
+        "features": [],
+        "api_features": [],
+        "extern": "libcairo_lang_utils-f0943a9c41ab98f2.rmeta",
+        "artifact": "libcairo_lang_utils-f0943a9c41ab98f2.rmeta",
+        "status": "pass",
+        "lock": "193e1f3e82ee21764628e084c995744deeb511b9fdfa0da2245fe6232e2efe0c"
+      },
+      "request-0": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-aec9d3fdf411670e.rmeta",
+        "artifact": "libcairo_lang_utils-aec9d3fdf411670e.rmeta",
+        "status": "fail",
+        "lock": "a1e24008b53a6e750ff795cb0685ef55bdeaf1b8a4849379e2f6c1a973b8a3bd"
+      },
+      "request-1": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "parity-scale-codec",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-ee366f49c5457bd3.rmeta",
+        "artifact": "libcairo_lang_utils-ee366f49c5457bd3.rmeta",
+        "status": "fail",
+        "lock": "b289ddd1ef84551eeccab3500897bc49da87babc71d86ed5fd15b40a5f1a1f3e"
+      },
+      "request-2": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "schemars",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-8b76ea79d9e61371.rmeta",
+        "artifact": "libcairo_lang_utils-8b76ea79d9e61371.rmeta",
+        "status": "fail",
+        "lock": "1637116c1f040e9326dda5e194d832437bd1b2d2e978de0481e2176654b37619"
+      },
+      "request-3": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "parity-scale-codec",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-7f7e94e954e96ac2.rmeta",
+        "artifact": "libcairo_lang_utils-7f7e94e954e96ac2.rmeta",
+        "status": "fail",
+        "lock": "c0727cdd7393267bea8ab1ea1542cdaf0b5400984ce672fad97d273bcd0635cc"
+      },
+      "request-4": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "schemars",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-8b76ea79d9e61371.rmeta",
+        "artifact": "libcairo_lang_utils-8b76ea79d9e61371.rmeta",
+        "status": "fail",
+        "lock": "1637116c1f040e9326dda5e194d832437bd1b2d2e978de0481e2176654b37619"
+      },
+      "request-5": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "parity-scale-codec",
+          "schemars",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-452ad5dc78e916df.rmeta",
+        "artifact": "libcairo_lang_utils-452ad5dc78e916df.rmeta",
+        "status": "pass",
+        "lock": "a797ec1a89edb89b2f685dee242f8784bfe210d98aa30d839e367a551718d4be"
+      },
+      "request-6": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "parity-scale-codec",
+          "schemars",
+          "serde",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-452ad5dc78e916df.rmeta",
+        "artifact": "libcairo_lang_utils-452ad5dc78e916df.rmeta",
+        "status": "pass",
+        "lock": "a797ec1a89edb89b2f685dee242f8784bfe210d98aa30d839e367a551718d4be"
+      },
+      "withdraw": {
+        "client": "cairo-lang-casm-2.1.2",
+        "api": "cairo-lang-utils-2.5.0",
+        "features": [],
+        "api_features": [
+          "default",
+          "std"
+        ],
+        "extern": "libcairo_lang_utils-e962a4ae68e88a42.rmeta",
+        "artifact": "libcairo_lang_utils-e962a4ae68e88a42.rmeta",
+        "status": "fail",
+        "lock": "b2efade7dcdddf06d4de529236ad6d8195960749cda6531b8de196e534155a50"
+      }
+    },
+    "ghapi": {
+      "after": {
+        "client": "ghapi-0.1.10",
+        "api": "ireq-0.1.33",
+        "features": [],
+        "api_features": [
+          "default"
+        ],
+        "extern": "libireq-59b3b2d7b37f9c07.rmeta",
+        "artifact": "libireq-59b3b2d7b37f9c07.rmeta",
+        "status": "fail",
+        "lock": "1f4b0ea7ee2b21b643a927455be569e7e420592caf9473d3cf6933384f274a6d",
+        "reexport": "libreqwest-ff2622de5fd9f589.rmeta",
+        "reqwest_artifact": "libreqwest-ff2622de5fd9f589.rmeta",
+        "reqwest_features": [
+          "rustls-native-certs",
+          "stream",
+          "zstd"
+        ]
+      },
+      "before": {
+        "client": "ghapi-0.1.10",
+        "api": "ireq-0.1.32",
+        "features": [],
+        "api_features": [
+          "default"
+        ],
+        "extern": "libireq-85db6c2d85ab954f.rmeta",
+        "artifact": "libireq-85db6c2d85ab954f.rmeta",
+        "status": "pass",
+        "lock": "fe1caa978491664a9af461e92e796837f35e1fc98fe47c9beeeab533f783cdcb"
+      },
+      "request-0": {
+        "client": "ghapi-0.1.10",
+        "api": "ireq-0.1.33",
+        "features": [],
+        "api_features": [
+          "default"
+        ],
+        "extern": "libireq-fffbf7ecf8e8e65e.rmeta",
+        "artifact": "libireq-fffbf7ecf8e8e65e.rmeta",
+        "status": "pass",
+        "lock": "eff288f56b586c998f8f339d77b190b0a1982e0a7ab59d7606c3e9e7942aee4b",
+        "reexport": "libreqwest-ebafe4afdf4534b3.rmeta",
+        "reqwest_artifact": "libreqwest-ebafe4afdf4534b3.rmeta",
+        "reqwest_features": [
+          "form",
+          "rustls-native-certs",
+          "stream",
+          "zstd"
+        ]
+      },
+      "withdraw": {
+        "client": "ghapi-0.1.10",
+        "api": "ireq-0.1.33",
+        "features": [],
+        "api_features": [
+          "default"
+        ],
+        "extern": "libireq-59b3b2d7b37f9c07.rmeta",
+        "artifact": "libireq-59b3b2d7b37f9c07.rmeta",
+        "status": "fail",
+        "lock": "1f4b0ea7ee2b21b643a927455be569e7e420592caf9473d3cf6933384f274a6d",
+        "reexport": "libreqwest-ff2622de5fd9f589.rmeta",
+        "reqwest_artifact": "libreqwest-ff2622de5fd9f589.rmeta",
+        "reqwest_features": [
+          "rustls-native-certs",
+          "stream",
+          "zstd"
+        ]
+      }
+    },
+    "pavex_session_memory_store": {
+      "after": {
+        "client": "pavex_session_memory_store-0.1.78",
+        "api": "pavex-0.1.79",
+        "features": [],
+        "api_features": [
+          "config",
+          "cookie",
+          "default",
+          "server",
+          "server_request_id",
+          "time"
+        ],
+        "extern": "libpavex-cec26f8ce0ec382f.rmeta",
+        "artifact": "libpavex-cec26f8ce0ec382f.rmeta",
+        "status": "fail",
+        "lock": "33ca4778ab1dbdfe85da6b50114a8d0cb050b1f5bd9d31327b7ed5b85ecc80b7"
+      },
+      "before": {
+        "client": "pavex_session_memory_store-0.1.78",
+        "api": "pavex-0.1.78",
+        "features": [],
+        "api_features": [
+          "cookie",
+          "default",
+          "server",
+          "server_request_id",
+          "time"
+        ],
+        "extern": "libpavex-495f6eca25c1a4af.rmeta",
+        "artifact": "libpavex-495f6eca25c1a4af.rmeta",
+        "status": "pass",
+        "lock": "60a2582c0365f3cd0f1a00ba7403bb15a3b843ce4a4f7c85c0900231f79ca357"
+      },
+      "request-0": {
+        "client": "pavex_session_memory_store-0.1.78",
+        "api": "pavex-0.1.79",
+        "features": [],
+        "api_features": [
+          "config",
+          "cookie",
+          "default",
+          "server",
+          "server_request_id",
+          "time"
+        ],
+        "extern": "libpavex-cec26f8ce0ec382f.rmeta",
+        "artifact": "libpavex-cec26f8ce0ec382f.rmeta",
+        "status": "fail",
+        "lock": "5a8a6eb262173bce4bd79d1de9839abeb3a448b15bcb117a9ba350fca83c426b"
+      },
+      "withdraw": {
+        "client": "pavex_session_memory_store-0.1.78",
+        "api": "pavex-0.1.79",
+        "features": [],
+        "api_features": [
+          "config",
+          "cookie",
+          "default",
+          "server",
+          "server_request_id",
+          "time"
+        ],
+        "extern": "libpavex-cec26f8ce0ec382f.rmeta",
+        "artifact": "libpavex-cec26f8ce0ec382f.rmeta",
+        "status": "fail",
+        "lock": "33ca4778ab1dbdfe85da6b50114a8d0cb050b1f5bd9d31327b7ed5b85ecc80b7"
+      }
+    },
+    "rasi-mio": {
+      "after": {
+        "client": "rasi-mio-0.2.2",
+        "api": "rasi-0.2.3",
+        "features": [
+          "default",
+          "windows_named_pipe"
+        ],
+        "api_features": [
+          "default",
+          "fs",
+          "ipc",
+          "net",
+          "rdbc",
+          "task",
+          "timer"
+        ],
+        "extern": "librasi-0648c5ad64d69830.rmeta",
+        "artifact": "librasi-0648c5ad64d69830.rmeta",
+        "status": "fail",
+        "lock": "57c1e80afbda56812675f11efa04bd167f5b7803d9b2656c1cf4a920568ea66c"
+      },
+      "before": {
+        "client": "rasi-mio-0.2.2",
+        "api": "rasi-0.2.2",
+        "features": [
+          "default",
+          "windows_named_pipe"
+        ],
+        "api_features": [
+          "default",
+          "futures-spawn"
+        ],
+        "extern": "librasi-3c300d457f695ace.rmeta",
+        "artifact": "librasi-3c300d457f695ace.rmeta",
+        "status": "pass",
+        "lock": "46cbb1773c9ca8672d262f853293e1f629a936930de7bf0fcc40a3878b60eee2"
+      },
+      "request-0": {
+        "client": "rasi-mio-0.2.2",
+        "api": "rasi-0.2.3",
+        "features": [
+          "default",
+          "windows_named_pipe"
+        ],
+        "api_features": [
+          "default",
+          "fs",
+          "ipc",
+          "net",
+          "rdbc",
+          "task",
+          "task-futures",
+          "timer"
+        ],
+        "extern": "librasi-feb0d9f46b6e977f.rmeta",
+        "artifact": "librasi-feb0d9f46b6e977f.rmeta",
+        "status": "fail",
+        "lock": "0243251f54f4f937be02b7d70ccbe49d86aa644e152ba3a583386c6f2d7ce895"
+      },
+      "withdraw": {
+        "client": "rasi-mio-0.2.2",
+        "api": "rasi-0.2.3",
+        "features": [
+          "default",
+          "windows_named_pipe"
+        ],
+        "api_features": [
+          "default",
+          "fs",
+          "ipc",
+          "net",
+          "rdbc",
+          "task",
+          "timer"
+        ],
+        "extern": "librasi-0648c5ad64d69830.rmeta",
+        "artifact": "librasi-0648c5ad64d69830.rmeta",
+        "status": "fail",
+        "lock": "57c1e80afbda56812675f11efa04bd167f5b7803d9b2656c1cf4a920568ea66c"
+      }
+    }
+  }
+}
