@@ -1,0 +1,88 @@
+{
+  "confirmation": {
+    "run": 52507384147,
+    "commit": "8ef3dc1e462acadd0fc805eaa820e516508c5815",
+    "workflow": ".github/workflows/union-confirm.yml",
+    "archives": [
+      {
+        "name": "verified-0",
+        "artifact": 18139900460,
+        "sha256": "432f467a52dcf9a5c1a351ce8fa3ef12f2323e1fa63f965e5610d25e03aa4c2c",
+        "bytes": 526480
+      },
+      {
+        "name": "verified-1",
+        "artifact": 18139272096,
+        "sha256": "dfe7266722da5855b556bc8fa8d3d2abc406d4c8b2fe4d494b5ffe893c83fbba",
+        "bytes": 518417
+      },
+      {
+        "name": "verified-2",
+        "artifact": 18139112205,
+        "sha256": "e777a44dee2977318ad19b70e808e44e290ef237384fd07f01c76ef38cb90c38",
+        "bytes": 297706
+      },
+      {
+        "name": "verified-3",
+        "artifact": 18138917991,
+        "sha256": "3a3a1c9fc15208f17cae9219e31ded9b921a4b6cb7c77efd5c4caa169873b631",
+        "bytes": 339163
+      }
+    ]
+  },
+  "follow": {
+    "run": 52507383973,
+    "commit": "8ef3dc1e462acadd0fc805eaa820e516508c5815",
+    "workflow": ".github/workflows/survey-follow.yml",
+    "archives": [
+      {
+        "name": "follow-0",
+        "artifact": 18138807698,
+        "sha256": "a085452cbc6f6c2f846afca5cbf43408b2a45f825d3ced4dbdfd4d439f822e51",
+        "bytes": 1151
+      },
+      {
+        "name": "follow-1",
+        "artifact": 18140455893,
+        "sha256": "1e6c89d2d3ae45d2d12c920bdca321542de3833e3262ada4b6cea8a52d2211db",
+        "bytes": 477916
+      },
+      {
+        "name": "follow-2",
+        "artifact": 18139685361,
+        "sha256": "ee797a7f9a350b429bb603c022a1882cad306f6f6d9c62fedf66797bdb5d9ba6",
+        "bytes": 2002
+      },
+      {
+        "name": "follow-3",
+        "artifact": 18137389208,
+        "sha256": "91d3579c748d88136a21ebe1b547cd99bd68deb20c1325b0b216dafdef868df3",
+        "bytes": 1152
+      },
+      {
+        "name": "follow-4",
+        "artifact": 18139357454,
+        "sha256": "a2ad5bb8c63ec27a3c752fda73193f76071b7bd2e9b2b1dcbeb1f43160ec874e",
+        "bytes": 122878
+      },
+      {
+        "name": "follow-5",
+        "artifact": 18139811444,
+        "sha256": "c706ec5aa4b835748c3224febdcd4206d2530f17b34d9e2e8821fca10a00389a",
+        "bytes": 115652
+      },
+      {
+        "name": "follow-6",
+        "artifact": 18137379893,
+        "sha256": "89426ff0c97886816639ef5ce44443d608a9d5e46da14dfd6854cf5223e2aef1",
+        "bytes": 1814
+      },
+      {
+        "name": "follow-7",
+        "artifact": 18140470026,
+        "sha256": "19f528f196927118bf71cd0228c2bd634140a685ba2f7aae68334c93060cafa9",
+        "bytes": 3367
+      }
+    ]
+  }
+}

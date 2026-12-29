@@ -21,7 +21,11 @@ HISTORY = {
     "graphs": json.loads((HERE / "survey-run.json").read_text()),
     "builds": json.loads((HERE / "comparisons.json").read_text()),
 }
-ARCHIVES = {"cargo": (FROZEN, STUDIES), "history": (HERE / "history-results.json.xz", HISTORY)}
+ARCHIVES = {
+    "checks": (HERE / "checks-results.json.xz", json.loads((HERE / "rechecks.json").read_text())),
+    "cargo": (FROZEN, STUDIES),
+    "history": (HERE / "history-results.json.xz", HISTORY),
+}
 
 
 def require(ok, text):
@@ -36,8 +40,8 @@ def sha(b):
 def check_name(key):
     require(
         re.fullmatch(
-            r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,5}"
-            r"(?:Cargo\.(?:toml|lock)|[a-z0-9_-]+\.json|[a-z]+\.lock|commit\.txt|lib\.rs)",
+            r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,10}"
+            r"(?:Cargo\.(?:toml|lock)|[a-z0-9_-]+\.json|[a-z]+\.lock|(?:exit|commit)\.txt|lib\.rs|(?:README|summary)\.md|branchline\.sarif)",
             key,
         ),
         f"unexpected member {key!r}",
@@ -103,7 +107,7 @@ def pack(output, *, source=None, studies=STUDIES):
             )
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 for item in archive.infolist():
-                    if item.is_dir():
+                    if item.is_dir() or item.filename.endswith("/report.html"):
                         continue
                     key = label + "/" + item.filename
                     check_name(key)
