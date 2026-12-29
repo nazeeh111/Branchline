@@ -11,6 +11,7 @@ from pathlib import Path
 import asof
 import build
 import catalog
+import control_inputs
 import interaction
 import registry
 import survey
@@ -317,10 +318,22 @@ def boundaries(history):
 
 
 def other_controls(controls):
+    path = HERE / "compiler-edges.json"
+    require(
+        sha(path.read_bytes())
+        == "6561f55c506e8ee856802509e4995da7b5e2ec1e99d6b5eb67b9abffb8c4a21d",
+        "different control replay",
+    )
+    replay = read(path)
+    require(replay["cases"].keys() == CASES.keys() == replay["jobs"].keys(), "missing control")
     table = {}
     for name, (_, _, flags) in CASES.items():
         folder = controls / ("explanation-" + name)
-        results = summary(folder)["checks"]
+        verified = control_inputs.inputs(folder, name)
+        control_inputs.validate_edges(
+            verified, control_inputs.expected(name), replay["cases"][name]
+        )
+        results = verified["checks"]
         require(
             results["before"]["status"] == "pass"
             and results["after"]["status"] == "fail"
