@@ -17,7 +17,7 @@ inputs:
     required: false
     default: 'false'
   repair:
-    description: Test a downstream trait disambiguation patch for eligible project witnesses
+    description: Test trait disambiguation and individual or joint dependency feature requests for project witnesses
     required: false
     default: 'false'
   family-cache:

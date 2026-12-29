@@ -97,6 +97,7 @@ jobs:
           python3 evaluation/separation.py target/debug/branchline
           python3 evaluation/paired_checks.py
           python3 evaluation/project_summary.py
+          python3 compiler/aggregate.py
           python3 evaluation/verify.py evaluation/typed-pulse --replay
           target/debug/branchline values evaluation/typed-pulse --json > "$RUNNER_TEMP/typed.json"
           python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))==json.load(open(sys.argv[2]))' evaluation/typed-pulse/values.json "$RUNNER_TEMP/typed.json"

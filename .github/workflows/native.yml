@@ -5,6 +5,11 @@ on:
       - 'compiler/**'
       - 'src/**'
       - 'examples/pulse/**'
+      - 'examples/feature-loss/**'
+      - 'scripts/test_project_driver.sh'
+      - 'evaluation/owner_events.py'
+      - 'evaluation/project_owners.py'
+      - 'evaluation/feature_repair.py'
       - 'evaluation/verify.py'
       - 'evaluation/plans/once_cell-observed.json'
       - 'evaluation/observations.py'
@@ -32,6 +37,8 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev --component llvm-tools-preview
           bash compiler/build.sh
           cargo build --locked --bin branchline
+      - name: Inspect library queries and a lost Serde feature together
+        run: bash scripts/test_project_driver.sh target/debug/branchline target/branchline-driver "$RUNNER_TEMP/project check"
       - name: Query real type-check and borrow-check results across two consumers
         run: |
           set -euo pipefail

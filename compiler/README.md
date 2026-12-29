@@ -4,7 +4,7 @@ The optional [driver](driver.rs) runs in the compiler process. It reads the [typ
 
 ## Run the prebuilt driver
 
-The v0.4 binary packages include `bin/branchline-driver` and `libexec/branchline-rustc`.
+The v0.5 binary packages include `bin/branchline-driver` and `libexec/branchline-rustc`.
 Keep these directories together. In the extracted directory use the
 [minimal Rust profile](https://rust-lang.github.io/rustup/concepts/components.html).
 This is the only toolchain download needed for the following example.
@@ -35,6 +35,24 @@ used separate build and runtime installations, a path with spaces and no
 compiler development packages in the runtime. This checks the tested Rust builds
 on those hosts. It does not make the [internal interfaces](https://rustc-dev-guide.rust-lang.org/rustc-driver/intro.html)
 stable or the two executables interchangeable with another nightly.
+
+## Follow a function across whole library builds
+
+Use a plan with a `project` consumer. From an extracted archive, keep the matching nightly active. To prime an empty cache, run `cargo fetch --manifest-path examples/feature-loss/original/Cargo.toml` on a connected machine first. [The queue example](../examples/feature-loss/README.md) works with the project's Serde dependencies cached and produces an intentional exit 1.
+
+```sh
+bin/branchline check examples/feature-loss/plan.json --out work/native-project \
+  --driver bin/branchline-driver --trace-projects --family-cache --share-features \
+  --locality --profile-queries --audit --repair
+bin/branchline owners work/native-project --html functions.html
+python3 evaluation/owner_events.py work/native-project --collect
+python3 evaluation/owner_events.py work/native-project
+python3 evaluation/verify.py work/native-project --replay-edits
+```
+
+Open `functions.html` to inspect the exact requests associated with each answer, including builds without an observed result. `branchline owners work/native-project --json` gives the machine-readable form. Read an existing report on stable Rust without the driver. Only invoke `--collect` once, with raw profiles present. Later checks read the compact evidence. Keep raw profiles private if they contain local paths.
+
+In this mode `--family-cache` keeps a compiler cache for the selected downstream library per consumer and target. `--locality` chooses the next pending request with the fewest changes to local flags. Replays and independent audits stay separate. Read [the protocol and four paired trials](SCHEDULING.md) for the effect on provider executions and end-to-end CPU time.
 
 ## Observe dependencies on the driver
 
@@ -100,4 +118,4 @@ When possible, Branchline inserts a type constraint at the call, runs ordinary C
 
 The self-profiler measures provider calls independently. Counting only exact generated owner names excludes nested constants and closures. Cache hits inside one compiler process also include rustc's own work. An absent provider event alone cannot prove reuse. Only explicit `IncrementalLoadResult` events count as loads here. Rustc decides whether a result can be reused across revisions. A repeated reference within a session and a validated disk load across sessions are different observations.
 
-The [archived data](../evaluation/results/native) contains receipts and selected profile counts. Raw self-profiles can include local paths and are excluded. To reproduce the Cargo witnesses as well, run the experiment in a fresh directory. The [throughput study](../evaluation/README.md) uses the default stable wrapper, with neither driver instrumentation nor profiling in the timed runs.
+The [archived data](../evaluation/results/native) contains receipts and selected profile counts. Raw self-profiles can include local paths and are excluded. To reproduce the Cargo witnesses as well, run the experiment in a fresh directory. The [generated-client throughput study](../evaluation/SCALING.md) uses the default stable wrapper, with neither driver instrumentation nor profiling in its timed runs.

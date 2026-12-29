@@ -4,6 +4,8 @@ Cargo can unify the features requested for a dependency by several libraries. A 
 
 [The Cargo resolver](https://doc.rust-lang.org/cargo/reference/resolver.html#features) separates some build, platform and development units. A feature name in a manifest alone is insufficient evidence. [Cargo’s compatibility guide](https://doc.rust-lang.org/cargo/reference/semver.html#cargo) also distinguishes changes to dependency features from removal of a named feature that a client requests.
 
+[Read the eleven failures and the negative results](FINDINGS.md) or [open the 43 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-cases.zip). The [five archived data sets](FINDINGS.md#check-the-evidence-offline) include failed baselines and unresolved cases.
+
 ## Search
 
 Use the [fixed crates.io index snapshot](https://github.com/rust-lang/crates.io-index/tree/4a70fd703b7f5ed3b6b5b1fa505f1cd9bc9be5a4). The complete index has 428,701 package entries and 4,277,704 version records, including versions outside the study window. Both passes hash the member names and file digests in archive order. The script reads the compressed stream with no path extraction. Use Python 3.12 or newer.

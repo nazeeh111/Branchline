@@ -105,6 +105,8 @@ jobs:
           rustup component list --installed > "$RUNNER_TEMP/components"
           if grep -E '^(rustc-dev|llvm-tools)' "$RUNNER_TEMP/components"; then exit 1; fi
           bash scripts/test_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/portable case"
+          bash scripts/test_project_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/project check"
+          python3 -B compiler/aggregate.py
       - name: Validate an offline demonstration after relocation
         if: matrix.host == 'x86_64-unknown-linux-gnu'
         run: |

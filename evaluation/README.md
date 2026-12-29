@@ -1,5 +1,7 @@
 # Reproduce a result
 
+Start with the [v0.5.0 registry study](unification/FINDINGS.md) for eleven failures and 43 stock Cargo projects. The [whole-library compiler study](../compiler/SCHEDULING.md) compares self-profile events, result fingerprints and CPU time under different cache schedules. [Download and audit the records](../releases/v0.5.0/README.md).
+
 The [v0.4.0 studies](../releases/v0.4.0/README.md#independent-measurements) separate [unmodified downstream libraries](projects/README.md) from generated programs. The [compiler value study](results/query-values/README.md) and [minimum test set](results/separation/README.md) have separate controls. Run `python3 evaluation/paired_checks.py` to validate their published tables and the [intervention results](intervals/impl-sets/README.md).
 
 The [v0.3.0 replication](../releases/v0.3.0/README.md#independent-measurements) includes all four comparison arms, [paired compiler cache experiments](results/cache/README.md) and an offline graph inspector. Code and archival commands for earlier trials remain linked below.

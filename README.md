@@ -2,9 +2,28 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-demo.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.4.0/README.md)
+[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-demo.zip) · [43 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.5.0/README.md#verify-the-downloads)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
+
+## Two upgrades that only break a client together
+
+Either dependency upgrade alone worked for `bombay` 0.0.4. Updating both removed the last request for Serde's derive macros. The compiler rejected `Playlist` at a serialization call. The input in each case is an empty Rust library with a single dependency on the published client. Only the lockfile changes.
+
+| Rust 1.92.0 on x86-64 Linux | `url` 2.5.7 | `url` 2.5.8 |
+|---|---|---|
+| `serde_with` 3.6.0 | Pass | Pass |
+| `serde_with` 3.6.1 | Pass | **Fail, E0277** |
+
+Open `index.html` in the [cases ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-cases.zip), or use the CLI. The last command intentionally fails. Use an isolated environment with the listed Rust version and access to registry packages.
+
+```sh
+branchline reproduce --html view.html
+branchline reproduce bombay-grid --out bombay-grid
+cargo +1.92.0 check --locked --lib --manifest-path bombay-grid/after-after/Cargo.toml
+```
+
+[Read the eleven published failures](evaluation/unification/FINDINGS.md), including the earlier date when Bombay still passed. The [automatic repair search](docs/feature-repairs.md) found working requests for seven of the clients. A Wayland client needed two features together, while its server needed only one. [Try a local repair](examples/feature-loss/README.md).
 
 ## A patch release that broke two published crates
 
@@ -26,7 +45,7 @@ Use these commands for hand-written or machine-generated candidates. Keep separa
 - [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
 - [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
 
-The v0.4 packages include the compiler extension. Both Linux archives require glibc 2.39 or later. On older systems, use the source build below. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
+The v0.5 packages include the compiler extension. Use glibc 2.36 or later for Linux. On older systems, use the source build below. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
 
 ## Start from your own crates
 
@@ -59,9 +78,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
 
-To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.4.0) include both commands and the same offline example. See `START.md` in the archive.
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.5.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
@@ -109,6 +128,8 @@ With syn defaults on, 256 requests reduced to eight builds and Branchline reache
 At ten flags every trial exceeded 10× against each control. The ratio against direct rustc ranged from 41.22× to 42.20×. The original compatible widths reached 6.08× by that comparison. These clients share many guarded Rust functions. The [protocol](evaluation/SCALING.md) uses the default stable wrapper. Compare the [prior study](evaluation/results/scaling-03/README.md), [all 51 paired timings](evaluation/results/scaling-04/README.md) and [whole-library timing records](evaluation/results/projects-04/README.md).
 
 ## What sharing looks like inside rustc
+
+Use `branchline owners REPORT --html functions.html` with a [whole-library trace](compiler/README.md#follow-a-function-across-whole-library-builds). In the [v0.5 scheduling study](compiler/SCHEDULING.md), changing the order of equivalent-group representatives raised type checks loaded from disk from 13,445 to 21,403 out of 48,480 observed functions across builds. The median throughput gain over the same cache in its original order was 4.1%. The traced path reached 52.2% of the throughput of Cargo with precomputed groups. Every borrow check still executed.
 
 In a [controlled study of 16 candidate revisions](evaluation/results/revisions/README.md), two clients made 216 guarded requests to 130 compiler owners across successful batches. The driver checked that all 86 repeated reads returned the same type-check and borrow-check objects within their sessions. Across revisions, rustc loaded 74 type-check results from its incremental cache and computed 56. Both modes agreed with the expected regression sets. The incremental run matched 544 separate ordinary builds. [Read how the driver works](compiler/README.md).
 

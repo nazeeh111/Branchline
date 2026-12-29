@@ -73,6 +73,8 @@ This assesses the package as a library dependency in a fresh resolution. It omit
 
 `--share-features` is an opt-in optimization for `project` consumers. It uses Cargo's local feature declarations to prove when two requests enable the same set of features. For example, if `std` is already included by default, adding it explicitly has no further effect. A representative build is checked with ordinary Cargo and its result can cover the entire group. With `--audit` the remaining members are checked separately. The [serde_json experiment](../evaluation/findings/feature-union/report.json) issued eight representative checks and verified all eight other assignments independently. See [the plan](../evaluation/plans/feature-union.json) and [the equivalence rule](design.md#equivalent-project-features).
 
+To inspect the compiler's own function results, add `--trace-projects --driver target/branchline-driver --family-cache --locality` with the pinned nightly. Add `--profile-queries` for independent event evidence. The [driver guide](../compiler/README.md#follow-a-function-across-whole-library-builds) explains collection and `branchline owners REPORT --html functions.html`.
+
 ### Single Rust source files
 
 If a consumer already lives in a Rust file, describe it with `"source": "client.rs"`. Use `api` to refer to the release under test. Compare the [module](../examples/pulse/client.rs) with its [plan](../examples/pulse/source.json).
@@ -130,7 +132,7 @@ After capturing with the pinned driver, `branchline values REPORT 0 --json` list
 
 ### Compare feature requests in one compiler cache
 
-For generated probe bodies, `--family-cache` implies `--incremental`. It lets rustc revalidate surviving items across different dependency requests and changes to the selected items. Only the target separates private cache directories. Whole downstream projects, witness replays and audit builds stay outside the cache.
+For generated probe bodies, `--family-cache` implies `--incremental`. It lets rustc revalidate surviving items across different dependency requests and changes to the selected items. Only the target separates private cache directories. Whole downstream projects use separate caches only when `--trace-projects` is active. Witness replays and audit builds stay outside both kinds of cache.
 
 ```sh
 status=0
@@ -167,6 +169,8 @@ git apply --check --directory=examples/dial/display work/dial/witnesses/0000/rep
 
 Nothing is applied to the input tree. A missing patch is inconclusive. The original regression still determines the release gate. Check intent, behavior and other supported combinations before adopting a patch. The independent Python replayer needs Git and Cargo. Review the diff for private code before sharing. [The Arrow study](../evaluation/arrow/README.md) shows the same operation on a published package.
 
+For whole downstream libraries, `--repair` also tests whether an explicit dependency feature request restores the build. A request can require several flags. Each recommendation has passing checks on both releases and a failing withdrawal. [Read the controls and limits](feature-repairs.md) or [try the queue example](../examples/feature-loss/README.md).
+
 ### Compare multiple revisions
 
 Use [`branchline frontier RESULT`](frontier.md) to compare exact regression sets across candidates. Add `--json` for structured results. This reads a completed report and returns a summary. Use the `check` exit code as the release gate.
@@ -196,15 +200,16 @@ steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
-  - uses: nazeeh111/Branchline@076a1c2e734190afd5ded6d0607cf027971b6e61 # Branchline 0.4 compiler and action
+  - uses: nazeeh111/Branchline@82380c87b5600c4d7cd9af98f5c0382e51917584 # Branchline 0.5 compiler and action
     with:
       plan: compatibility/plan.json
       output: branchline-results
       audit: 'true'
       share-features: 'true'
+      repair: 'true'
       suite: 'true'
 ```
 
-The pinned action includes `family-cache` and `suite`. Both default to false. With `suite: 'true'` and an original check status of 0 or 1, the action writes `selection/suite.json` and one plan per chosen case under the output directory. The original check exit code remains available as `exit-code`. A selected set never overrides a release regression or turns an unresolved report into a pass.
+The pinned action includes `family-cache`, `repair` and `suite`. All three default to false. With `suite: 'true'` and an original check status of 0 or 1, the action writes `selection/suite.json` and one plan per chosen case under the output directory. The original check exit code remains available as `exit-code`. A selected set never overrides a release regression or turns an unresolved report into a pass.
 
 Use the example inside a job on a runner with Rust and the project's dependencies already available. Keep write credentials and secrets away from untrusted builds.
