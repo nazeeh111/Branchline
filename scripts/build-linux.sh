@@ -13,7 +13,15 @@ stable=$(rustc --print sysroot)
 nightly=$(rustc +nightly-2026-03-05 --print sysroot)
 docker pull "$image"
 mkdir -p target/release-stage
-cargo vendor --locked target/release-stage/vendor > target/release-stage/config.toml
+cargo vendor --locked target/release-stage/vendor > /dev/null
+# Keep the absolute location inside the container independent of Cargo's
+# directory-relative resolution for --config files.
+cat >target/release-stage/config.toml <<'CARGO_CONFIG'
+[source.crates-io]
+replace-with = "frozen"
+[source.frozen]
+directory = "/src/target/release-stage/vendor"
+CARGO_CONFIG
 # Give Cargo its own empty output tree. Mount the source, registry and both
 # compilers read-only. All toolchain/network preparation has already finished.
 docker run --rm --pull=never --read-only --network=none --cap-drop=ALL \
