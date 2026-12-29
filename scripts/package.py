@@ -39,6 +39,7 @@ def resolve_links(path, doc, tracked, revision):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin-dir", type=Path, default=Path("target/release"))
+    parser.add_argument("--driver-dir", type=Path, default=Path("target/portable"))
     parser.add_argument("--out", type=Path, default=Path("dist"))
     args = parser.parse_args()
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
@@ -53,6 +54,11 @@ def main():
         path = args.bin_dir / binary
         assert read(path, "--version") == "branchline " + version
         payload["bin/" + binary] = path.read_bytes()
+    for name_in_archive in ("bin/branchline-driver", "libexec/branchline-rustc"):
+        path = args.driver_dir / name_in_archive
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("run bash compiler/portable.sh target/portable for this host")
+        payload[name_in_archive] = path.read_bytes()
     tracked = read(
         "git",
         "ls-files",
@@ -70,6 +76,10 @@ def main():
         "src/web/OFL.txt",
         "SECURITY.md",
         "compiler/build.sh",
+        "compiler/launcher.rs",
+        "compiler/portable.sh",
+        "compiler/probe.py",
+        "scripts/test_driver.sh",
         "compiler/driver.rs",
         "compiler/graph.rs",
         "compiler/README.md",
@@ -99,6 +109,7 @@ candidate breaks three supported configurations.
 export PATH="$PWD/bin:$PATH"
 branchline check examples/pulse/plan.json --out demo
 branchline frontier demo
+branchline suite demo --plans selected
 branchline history demo
 branchline explain demo narrow recorder host compact metrics
 cargo branchline --version
@@ -107,8 +118,8 @@ cargo branchline --version
 Open `demo/report.html` in a browser, or inspect `demo/summary.md`.
 Read [the input contract](docs/plans.md) before checking your own builds.
 Cargo can execute build scripts and procedural macros. Use trusted projects.
-The optional nightly driver is built separately with its pinned compiler.
-Run `bash compiler/build.sh` after installing the components in [the driver guide](compiler/README.md).
+The optional compiler extension is already built. Keep `bin` and `libexec`
+together. Use the pinned Rust nightly for that extension only.
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
 
@@ -122,6 +133,27 @@ branchline trace evaluation/results/dependencies 2 296 --html queries.html
 Open `queries.html` to navigate the recorded compiler dependencies. The example
 uses the same source as the demo and an earlier, instrumented run. Reading a
 saved trace works without nightly. Capturing new traces requires the pinned driver.
+
+## Capture new query results
+
+Install the minimal nightly runtime once. Set the toolchain for the subshell only.
+With `--audit`, Branchline also checks all 36 builds individually using ordinary Cargo.
+
+```sh
+rustup toolchain install nightly-2026-03-05 --profile minimal
+(
+  export RUSTUP_TOOLCHAIN=nightly-2026-03-05
+  branchline check examples/pulse/observed.json --driver bin/branchline-driver --family-cache \\
+    --observe-types --trace-queries --audit --out typed
+)
+branchline values typed 0
+branchline trace typed 0 --html results.html
+```
+
+All original builds pass. The slot expression changes from `u16` to `u8` on
+four demands. Review the extra examples under `typed/witnesses`. The driver
+checks the active compiler commit and host before loading its libraries.
+[Build from source](compiler/README.md) if the binary is unsuitable for your system.
 
 ## Discover a consumer and check a patch offline
 
@@ -142,7 +174,7 @@ The public historical data and experiment scripts live in the repository.
             for path, data in sorted(payload.items()):
                 info = tarfile.TarInfo(name + "/" + path)
                 info.size = len(data)
-                info.mode = 0o755 if path.startswith("bin/") else 0o644
+                info.mode = 0o755 if path.startswith(("bin/", "libexec/")) else 0o644
                 archive.addfile(info, io.BytesIO(data))
     print(dest)
 

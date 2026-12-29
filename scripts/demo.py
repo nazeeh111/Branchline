@@ -2,6 +2,8 @@
 """Build and replay an offline demonstration from repository-owned sources."""
 
 import argparse
+import json
+import os
 import shutil
 import subprocess
 import sys
@@ -15,7 +17,7 @@ sys.path.insert(0, str(ROOT / "evaluation"))
 from verify import validate  # noqa: E402
 
 
-def demo(cli, dest):
+def demo(cli, driver, dest):
     version = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
     name = f"branchline-{version}-demo"
     dest.mkdir(exist_ok=True, parents=True)
@@ -69,6 +71,41 @@ def demo(cli, dest):
         (stage / "frontier.json").write_bytes(
             subprocess.check_output([cli, "frontier", "report", "--json"], cwd=stage)
         )
+        selection = json.loads(
+            subprocess.check_output(
+                [cli, "suite", "report", "--plans", "selected", "--json"], cwd=stage
+            )
+        )
+        if not selection["minimum_proven"] or selection["tests"][0]["features"] != [
+            "compact",
+            "metrics",
+        ]:
+            raise ValueError("incorrect distinguishing test")
+        env = dict(os.environ, RUSTUP_TOOLCHAIN="nightly-2026-03-05", CARGO_NET_OFFLINE="true")
+        subprocess.run(
+            [
+                cli,
+                "check",
+                "examples/pulse/observed.json",
+                "--family-cache",
+                "--audit",
+                "--driver",
+                driver,
+                "--observe-types",
+                "--trace-queries",
+                "--out",
+                "typed",
+            ],
+            cwd=stage,
+            env=env,
+            check=True,
+        )
+        (stage / "typed/values.json").write_bytes(
+            subprocess.check_output([cli, "values", "typed", "--json"], cwd=stage)
+        )
+        subprocess.run(
+            [cli, "trace", "typed", "0", "--html", "typed/queries.html"], cwd=stage, check=True
+        )
         repaired = subprocess.run(
             [cli, "check", "examples/dial/plan.json", "--attribute", "--repair", "--out", "dial"],
             cwd=stage,
@@ -85,8 +122,21 @@ Open [the compiler graph](queries.html) to inspect a saved, instrumented Pulse r
 Select a type check and follow its incoming or outgoing edges. Run 2, node 296
 shows a disk load used by eight assignments for each of two clients. The ordinary
 report above and the instrumented example came from separate builds.
+[The smallest distinguishing test](selected/suite.json) enables `compact` and `metrics`.
+The [exported plan](selected/case-0000.json) checks that one assignment across all revisions.
 [History](history.json) records adjacent changes in the given revision order.
 [Candidate comparison](frontier.json) compares both proposals to the same baseline.
+
+## What changes when every original build passes?
+
+Open [the second compiler graph](typed/queries.html). The unannotated slot call
+has two observed type-check fingerprints. In four of its 24 requests, the method
+returns `u8`. The other 20 use `u16`. All 36 client builds pass. The
+[second report](typed/report.html) links to generated projects that explicitly
+ask for the old type and fail on the narrowed result. The [recorded values](typed/values.json)
+are scoped to this compiler. They do not certify equal runtime behavior.
+
+## Repair a different break
 
 The [display report](dial/report.html) has one broken feature combination. The optional
 [patch](dial/witnesses/0000/repair.patch) explicitly calls the display trait.
@@ -135,12 +185,27 @@ verifier, historical experiments and installation instructions.
         patched = validate(extracted / name / "dial", [], True, edits=True)
         if patched["comparisons"] != {"regressed": 1, "retained": 1}:
             raise ValueError("incorrect repair demo")
-        print(path, evidence, patched)
+        typed = validate(extracted / name / "typed", [], True)
+        if typed["builds"] != {"passed": 36} or typed["audits"] != 36:
+            raise ValueError("incorrect query result demo")
+        code = subprocess.run(
+            [cli, "check", "selected/case-0000.json", "--direct", "--out", "recheck"],
+            cwd=extracted / name,
+        ).returncode
+        if code != 1 or validate(extracted / name / "recheck", [], False)["comparisons"] != {
+            "regressed": 1,
+            "retained": 1,
+        }:
+            raise ValueError("relocated plan did not isolate the distinguishing build")
+        print(path, evidence, patched, typed)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, default=ROOT / "target/release/branchline")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument(
+        "--driver", type=Path, default=ROOT / "target/portable/bin/branchline-driver"
+    )
     args = parser.parse_args()
-    demo(args.binary.resolve(), args.out.resolve())
+    demo(args.binary.resolve(), args.driver.resolve(), args.out.resolve())
