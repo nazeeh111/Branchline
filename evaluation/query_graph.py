@@ -16,7 +16,9 @@ def read(path):
 
 def check_node_map(graph, run):
     require(
-        graph["run"] == run["id"] and graph["schema"] == "branchline-dependencies/1", "wrong graph"
+        graph["run"] == run["id"]
+        and graph["schema"] in ("branchline-dependencies/1", "branchline-dependencies/2"),
+        "wrong graph",
     )
     roots, nodes, groups = graph["roots"], graph["nodes"], graph["groups"]
     reads = run["compiler_reads"]
@@ -51,6 +53,14 @@ def check_node_map(graph, run):
         totals["edges"] += len(deps)
     keys = set()
     for root in roots:
+        for field in ("typeck_result", "borrowck_result"):
+            if graph["schema"] == "branchline-dependencies/2":
+                require(
+                    re.fullmatch("[0-9a-f]{1,16}-[0-9a-f]{1,16}", root[field]),
+                    "invalid result fingerprint",
+                )
+            else:
+                require(field not in root, "unexpected fingerprint on an old trace")
         stack = [root["typeck"], root["borrowck"]]
         require(all(type(j) is int and 0 <= j < len(nodes) for j in stack), "bad root index")
         t, b = [nodes[j] for j in stack]

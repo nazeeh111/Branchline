@@ -1,0 +1,56 @@
+name: Validate guarded rustc result fingerprints
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/query-values]
+    paths:
+      - 'compiler/**'
+      - 'evaluation/query*.py'
+      - 'src/**'
+      - '.github/workflows/query-values.yml'
+permissions:
+  contents: read
+jobs:
+  fingerprints:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Probe new and cached results with the pinned compiler
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          if ! bash compiler/build.sh > "$RUNNER_TEMP/build.txt" 2>&1; then
+            cat "$RUNNER_TEMP/build.txt"
+            echo "::error title=Driver build::$(head -c 2500 "$RUNNER_TEMP/build.txt" | tr '\n' ' ')"
+            exit 1
+          fi
+          if ! python3 -u compiler/probe.py target/branchline-driver > "$RUNNER_TEMP/probe.txt" 2>&1; then
+            cat "$RUNNER_TEMP/probe.txt"
+            echo "::error title=Probe::$(tail -c 2200 "$RUNNER_TEMP/probe.txt" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/probe.txt"
+      - name: Check the recorded graph and all independent Pulse controls
+        run: |
+          cargo test --lib --locked compiler::graph
+          cargo build --locked --bin branchline
+          python3 compiler/family_study.py work/pulse --case pulse --binary target/debug/branchline --driver target/branchline-driver
+          python3 compiler/family_study.py work/pulse --case pulse
+          python3 compiler/test_trace.py target/debug/branchline work/pulse/family
+          git rev-parse HEAD > work/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: guarded-values
+          path: |
+            work/
+            !work/**/profiles
+            !work/**/report.html
+          retention-days: 30
+          if-no-files-found: warn

@@ -34,6 +34,10 @@ pub struct Root {
     pub borrowck: usize,
     pub typeck_calls: usize,
     pub borrowck_calls: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub typeck_result: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub borrowck_result: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -111,21 +115,29 @@ fn key_ok(key: &str) -> bool {
 impl Graph {
     fn parse(run: usize, raw: &str) -> Result<Self> {
         let mut lines = raw.lines();
-        if lines.next() != Some("branchline-graph-v1") {
-            return Err("missing graph header".into());
-        }
+        let version = match lines.next() {
+            Some("branchline-graph-v1") => 1,
+            Some("branchline-graph-v2") => 2,
+            _ => return Err("missing graph header".into()),
+        };
         let mut nodes = Vec::new();
         let mut roots = Vec::new();
         for line in lines {
             let v: Vec<_> = line.split('\t').collect();
             match v.as_slice() {
-                ["O", item, t, b, tc, bc] if nodes.is_empty() => roots.push(Root {
-                    query: item.parse()?,
-                    typeck: t.parse()?,
-                    borrowck: b.parse()?,
-                    typeck_calls: tc.parse()?,
-                    borrowck_calls: bc.parse()?,
-                }),
+                ["O", item, t, b, tc, bc, hashes @ ..]
+                    if nodes.is_empty() && hashes.len() == 2 * (version - 1) =>
+                {
+                    roots.push(Root {
+                        query: item.parse()?,
+                        typeck: t.parse()?,
+                        borrowck: b.parse()?,
+                        typeck_calls: tc.parse()?,
+                        borrowck_calls: bc.parse()?,
+                        typeck_result: hashes.first().map(|s| s.to_string()),
+                        borrowck_result: hashes.get(1).map(|s| s.to_string()),
+                    })
+                }
                 ["N", index, kind, key, color, loaded, rest @ ..]
                     if index.parse::<usize>()? == nodes.len() =>
                 {
@@ -149,7 +161,7 @@ impl Graph {
             }
         }
         Ok(Self {
-            schema: "branchline-dependencies/1".into(),
+            schema: format!("branchline-dependencies/{version}"),
             run,
             roots,
             groups: vec![],
@@ -158,9 +170,11 @@ impl Graph {
     }
 
     pub fn propagate(&mut self, reads: &[Demand], verify: bool) -> Result<Summary> {
-        if self.schema != "branchline-dependencies/1" {
-            return Err("missing guarded graph roots".into());
-        }
+        let values = match self.schema.as_str() {
+            "branchline-dependencies/1" => false,
+            "branchline-dependencies/2" => true,
+            _ => return Err("unsupported compiler dependency format".into()),
+        };
         let mut seeds: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
         for (i, d) in reads.iter().enumerate() {
             seeds.entry(d.query).or_default().push(i);
@@ -183,6 +197,15 @@ impl Graph {
                 .nodes
                 .get(root.borrowck)
                 .ok_or("missing borrowck root")?;
+            if [&root.typeck_result, &root.borrowck_result]
+                .iter()
+                .any(|hash| match hash {
+                    Some(value) => !values || !key_ok(value),
+                    None => values,
+                })
+            {
+                return Err("missing or invalid compiler result fingerprint".into());
+            }
             if t.kind != "typeck"
                 || b.kind != "mir_borrowck"
                 || t.key != b.key
@@ -284,6 +307,21 @@ mod tests {
             guard: 3,
         },
     ];
+
+    #[test]
+    fn distinguish_result_fingerprints_from_owner_keys() {
+        let with_hashes = SAMPLE
+            .replacen("graph-v1", "graph-v2", 1)
+            .replace("\nO\t1", "\ta-b\tc-d\nO\t1")
+            .replace("\nN\t0", "\te-f\t0-1\nN\t0");
+        let mut g = Graph::parse(0, &with_hashes).unwrap();
+        g.propagate(&READS, false).unwrap();
+        assert_eq!(g.roots[0].typeck_result.as_deref(), Some("a-b"));
+        assert_eq!(g.nodes[1].key, "1-1");
+        g.roots[1].borrowck_result = None;
+        assert!(g.propagate(&READS, true).is_err());
+        assert!(Graph::parse(0, &SAMPLE.replace("graph-v1", "graph-v2")).is_err());
+    }
 
     #[test]
     fn dependency_diamond_preserves_demand_provenance() {

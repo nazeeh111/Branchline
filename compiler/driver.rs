@@ -78,6 +78,8 @@ impl Callbacks for Branchline {
 
         let mut output = String::from("branchline-queries-v1\n");
         let mut answers = BTreeMap::new();
+        let trace = root.join("trace-queries").is_file();
+        let mut fingerprints = BTreeMap::new();
         let observe = root.join("observe-types").is_file();
         let mut calls = String::from("branchline-methods-v1\n");
         for row in input.lines() {
@@ -91,10 +93,22 @@ impl Callbacks for Branchline {
             // Two requests for the same body MUST see the identical allocations
             // in this TyCtxt. Identical formatted results would not suffice.
             let types = tcx.typeck(owner);
-            let loans = tcx.mir_borrowck(owner).expect("successful analysis");
+            let checked = tcx.mir_borrowck(owner);
+            let loans = checked.expect("successful analysis");
             let shared = usize::from(answers.contains_key(&q));
             let (first_types, first_loans) = answers.entry(q).or_insert((types, loans));
             assert!(ptr::eq(types, *first_types) && ptr::eq(loans, *first_loans));
+            if trace && shared == 0 {
+                // Hash the return values here, not the dep-node key. No private
+                // table or borrowed reference is carried into another session.
+                let hash = tcx.with_stable_hashing_context(|mut hcx| {
+                    rustc_middle::dep_graph::hash_result(&mut hcx, &types)
+                });
+                let borrow = tcx.with_stable_hashing_context(|mut hcx| {
+                    rustc_middle::dep_graph::hash_result(&mut hcx, &checked)
+                });
+                fingerprints.insert(q, (hash.to_string(), borrow.to_string()));
+            }
             if observe && shared == 0 {
                 // Generated carriers put one LF immediately after the opening
                 // brace. Offsets in this side table refer to the query text.
@@ -136,8 +150,8 @@ impl Callbacks for Branchline {
             output.push('\n');
         }
         assert_eq!(answers.len(), owners.len(), "unclaimed compiler owner");
-        if root.join("trace-queries").is_file() {
-            graph::save(tcx, root, &owners).expect("write query graph");
+        if trace {
+            graph::save(tcx, root, &owners, &fingerprints).expect("write query graph");
         }
         if observe {
             fs::write(root.join("methods.tsv"), calls).expect("write method observations");

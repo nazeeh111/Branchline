@@ -13,13 +13,15 @@ DEMANDS = "0\t0\t1\n0\t1\t2\n1\t0\t3\n"
 def run(driver, root):
     source = root / "lib.rs"
     cache = root / "cache"
-    for i, value in enumerate(["1", "1", "2", "1", "false"]):
+    first = {}
+    for i, value in enumerate(["1", "1", "2", "1", "1", "false"]):
+        ty = "u64" if i == 3 else "u32"
         trace = root / f"run-{i}"
         trace.mkdir()
         (trace / "demands.tsv").write_text(DEMANDS)
         (trace / "trace-queries").touch()
         source.write_text(
-            f"pub fn __bl_q0() {{\nlet _:u32={value};\n}}\npub fn __bl_q1() {{\nlet _:u32=3;\n}}\n"
+            f"pub fn __bl_q0() {{\nlet _:{ty}={value};\n}}\npub fn __bl_q1() {{\nlet _:u32=3;\n}}\n"
         )
         status = subprocess.run(
             [
@@ -46,13 +48,13 @@ def run(driver, root):
             continue
         assert status.returncode == 0 and file.is_file()
         rows = [r.split("\t") for r in file.read_text().splitlines()]
-        assert rows[0] == ["branchline-graph-v1"]
+        assert rows[0] == ["branchline-graph-v2"]
         owners = rows[1:3]
         nodes = rows[3:]
         assert [r[:2] for r in owners] == [["O", "0"], ["O", "1"]]
         for n, r in enumerate(nodes):
             assert r[:2] == ["N", str(n)] and all(0 <= int(k) < n for k in r[6:])
-        for _, q, t, b, tc, bc in owners:
+        for _, q, t, b, tc, bc, result, borrow in owners:
             a, z = nodes[int(t)], nodes[int(b)]
             assert (a[2], z[2]) == ("typeck", "mir_borrowck") and a[3] == z[3]
             print(
@@ -70,8 +72,13 @@ def run(driver, root):
             expected_load = i > 0 and (q == "1" or i == 1)
             assert bc == "1" and z[5] == "0"
             assert tc == str(int(not expected_load)) and a[5] == str(int(expected_load))
+            initial = first.setdefault(q, (a[3], result, borrow))
+            changed = q == "0" and i == 3
+            assert initial[0] == a[3] and (initial[1] != result) == changed and initial[2] == borrow
             if i > 0:
-                assert a[4] == "green", "unchanged type result must be revalidated"
+                expected = "red" if q == "0" and i in (3, 4) else "green"
+                assert a[4] == expected, (i, q, a[4], expected)
+            print("::notice title=Result::", i, q, ty, a[3], result, borrow, a[4], a[5])
 
 
 if __name__ == "__main__":

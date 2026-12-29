@@ -27,6 +27,7 @@ pub fn configure(config: &mut interface::Config) {
         "another provider override is active"
     );
     config.opts.unstable_opts.query_dep_graph = true;
+    config.opts.unstable_opts.incremental_verify_ich = true;
     config.override_queries = Some(|_, providers| {
         assert!(
             ORIGINAL.set(providers.queries).is_ok(),
@@ -49,6 +50,7 @@ pub fn save(
     tcx: TyCtxt<'_>,
     path: &Path,
     owners: &BTreeMap<usize, LocalDefId>,
+    fingerprints: &BTreeMap<usize, (String, String)>,
 ) -> std::io::Result<()> {
     assert!(
         tcx.dep_graph.is_fully_enabled(),
@@ -100,9 +102,14 @@ pub fn save(
         .map(|(i, k)| (k, i))
         .collect();
     let mut out = BufWriter::new(std::fs::File::create_new(path.join("graph.tsv"))?);
-    writeln!(out, "branchline-graph-v1")?;
+    writeln!(out, "branchline-graph-v2")?;
     for (q, [types, loans], [t, b]) in starts {
-        writeln!(out, "O\t{q}\t{}\t{}\t{t}\t{b}", ids[&types], ids[&loans])?;
+        let (ty, borrow) = &fingerprints[&q];
+        writeln!(
+            out,
+            "O\t{q}\t{}\t{}\t{t}\t{b}\t{ty}\t{borrow}",
+            ids[&types], ids[&loans]
+        )?;
     }
     for (ix, (node, deps)) in nodes {
         let color = if tcx.dep_graph.is_green(&node) {
