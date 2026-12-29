@@ -64,7 +64,7 @@ def decode(blob, studies=STUDIES):
         require(
             type(v) is str
             and not any(x in v for x in ("\0", "/home/runner/", "/Users/", "/private/var/")),
-            "non-portable evidence",
+            f"non-portable evidence in {k}",
         )
         if k.endswith(".rs"):
             require(v == "", "expected empty library")
@@ -109,7 +109,15 @@ def pack(output, *, source=None, studies=STUDIES):
                     check_name(key)
                     total += item.file_size
                     require(key not in files and total < MAX, "ambiguous or too large")
-                    files[key] = archive.read(item).decode()
+                    text = archive.read(item).decode()
+                    # Cargo includes the runner's cache in some resolution errors.
+                    # Normalize that location in JSON diagnostics only. The input
+                    # archive digests are checked above, before this substitution.
+                    if key.endswith(".json") and "/home/runner/" in text:
+                        print("Normalized hosted cache prefix in", key, flush=True)
+                        text = text.replace("/home/runner/", "<runner-home>/")
+                        json.loads(text)
+                    files[key] = text
             print(label, spec["sha256"], flush=True)
     payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
     blob = lzma.compress(payload, preset=6)
