@@ -2,7 +2,41 @@
 
 The optional [driver](driver.rs) runs in the compiler process. It reads the [type-check and borrow-check queries](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/queries.rs#L1249-L1272) for the exact Rust functions selected by the wrapper. A guard is the Boolean condition under which a downstream consumer needs one of those functions. A single guard can cover many assignments.
 
-## Observe dependencies on the development driver
+## Run the prebuilt driver
+
+The v0.4 binary packages include `bin/branchline-driver` and `libexec/branchline-rustc`.
+Keep these directories together. In the extracted directory use the
+[minimal Rust profile](https://rust-lang.github.io/rustup/concepts/components.html).
+This is the only toolchain download needed for the following example.
+
+```sh
+rustup toolchain install nightly-2026-03-05 --profile minimal
+(
+  export RUSTUP_TOOLCHAIN=nightly-2026-03-05
+  bin/branchline check examples/pulse/observed.json --out typed --audit \
+    --driver bin/branchline-driver --trace-queries --family-cache --observe-types
+)
+bin/branchline values typed 0
+bin/branchline trace typed 0 --html values.html
+```
+
+All 36 original builds pass. Open `values.html` and select the slot expression.
+There are 20 requests with one type-check fingerprint and four with another.
+In the four, the method's inferred result changed from `u16` to `u8`. Extra
+Cargo projects under `typed/witnesses` make the old expectation explicit.
+
+The [launcher](launcher.rs) checks the active rustc commit and host before
+loading any compiler libraries. It locates the sysroot through the same compiler,
+sets the library path only in the driver process and passes the matching sysroot.
+An explicit `RUSTC` takes precedence over the `rustc` on PATH. Check `rustc -vV`
+and any `RUSTC` setting if the launcher refuses to run.
+The [four-host test](https://github.com/nazeeh111/Branchline/actions/runs/52423823816)
+used separate build and runtime installations, a path with spaces and no
+compiler development packages in the runtime. This checks the tested Rust builds
+on those hosts. It does not make the [internal interfaces](https://rustc-dev-guide.rust-lang.org/rustc-driver/intro.html)
+stable or the two executables interchangeable with another nightly.
+
+## Observe dependencies on the driver
 
 Use `--trace-queries` with `--driver` and `--incremental` to collect per-owner provider executions, disk-load markers and the actual retained dependency subgraphs. Include `--profile-queries` for the independent self-profile check. [Inspect recorded data](../evaluation/results/dependencies/README.md) or [read the evidence boundary](../docs/query-graph.md). This optional mode adds instrumentation. The earlier experiment below did not use this provider hook.
 
@@ -16,7 +50,7 @@ With this checkout and a matching driver, run `branchline values REPORT 0 --json
 
 ## Run the compiler experiment
 
-Use Linux x86-64 and rustup for the tested setup. Run from the repository root. The unstable interfaces and the compiled driver are tied to a particular compiler and sysroot. Rebuild the driver after moving the toolchain.
+The source build needs [the compiler and LLVM development components](https://doc.rust-lang.org/unstable-book/language-features/rustc-private.html). Run from the repository root. The local `compiler/build.sh` embeds this sysroot. Rebuild that version after moving the toolchain. The release variant uses `bash compiler/portable.sh target/portable` with the same components to build the relocatable launcher and driver.
 
 ```sh
 export RUSTUP_TOOLCHAIN=nightly-2026-03-05

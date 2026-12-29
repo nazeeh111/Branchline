@@ -1050,7 +1050,20 @@ pub fn version(command: &str) -> Result<String> {
     };
     let out = Command::new(executable).arg("-Vv").output()?;
     if !out.status.success() {
-        return Err(format!("cannot run {command} -Vv").into());
+        // The packaged driver checks the compiler ABI before loading rustc.
+        // Preserve its actionable error when the wrong toolchain is active.
+        let reason = String::from_utf8_lossy(&out.stderr)
+            .lines()
+            .find(|line| line.starts_with("branchline-driver: "))
+            .map(|line| {
+                line.chars()
+                    .filter(|c| !c.is_control())
+                    .take(320)
+                    .collect::<String>()
+            });
+        return Err(reason
+            .unwrap_or_else(|| format!("cannot run {command} -Vv"))
+            .into());
     }
     Ok(String::from_utf8(out.stdout)?.trim().to_owned())
 }
