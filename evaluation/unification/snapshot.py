@@ -15,7 +15,13 @@ HERE = Path(__file__).resolve().parent
 STUDIES = json.loads((HERE / "studies.json").read_text())
 FROZEN = HERE / "cargo-results.json.xz"
 REPOSITORY = "nazeeh111/Branchline"
-MAX = 24 * 1024 * 1024
+MAX = 64 * 1024 * 1024
+HISTORY = {
+    **json.loads((HERE / "time-runs.json").read_text()),
+    "graphs": json.loads((HERE / "survey-run.json").read_text()),
+    "builds": json.loads((HERE / "comparisons.json").read_text()),
+}
+ARCHIVES = {"cargo": (FROZEN, STUDIES), "history": (HERE / "history-results.json.xz", HISTORY)}
 
 
 def require(ok, text):
@@ -31,21 +37,21 @@ def check_name(key):
     require(
         re.fullmatch(
             r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,5}"
-            r"(?:Cargo\.(?:toml|lock)|[a-z_-]+\.json|[a-z]+\.lock|commit\.txt|lib\.rs)",
+            r"(?:Cargo\.(?:toml|lock)|[a-z0-9_-]+\.json|[a-z]+\.lock|commit\.txt|lib\.rs)",
             key,
         ),
         f"unexpected member {key!r}",
     )
 
 
-def decode(blob):
+def decode(blob, studies=STUDIES):
     decoder = lzma.LZMADecompressor(memlimit=64 * 1024 * 1024)
     plain = decoder.decompress(blob, max_length=MAX)
     require(decoder.eof and not decoder.unused_data, "invalid or excessive archive")
     files = json.loads(plain)
     require(isinstance(files, dict), "expected a flat data map")
     expected = set()
-    for group in STUDIES.values():
+    for group in studies.values():
         for item in group["archives"]:
             name = item["name"]
             if name == "registry-leads":
@@ -69,10 +75,10 @@ def gh(path):
     return subprocess.check_output(["gh", "api", f"repos/{REPOSITORY}/actions/{path}"], timeout=120)
 
 
-def pack(output, *, source=None):
+def pack(output, *, source=None, studies=STUDIES):
     files = {}
     total = 0
-    for group in STUDIES.values():
+    for group in studies.values():
         if not source:
             run = json.loads(gh(f"runs/{group['run']}"))
             require(
@@ -107,16 +113,16 @@ def pack(output, *, source=None):
             print(label, spec["sha256"], flush=True)
     payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
     blob = lzma.compress(payload, preset=6)
-    require(decode(blob) == files, "data drift")
+    require(decode(blob, studies) == files, "data drift")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("xb") as f:
         f.write(blob)
     print(f"Verified {len(files)} members, {len(blob)} compressed bytes, SHA-256 {sha(blob)}")
 
 
-def unpack(output, only=None, source=FROZEN):
+def unpack(output, only=None, source=FROZEN, studies=STUDIES):
     blob = source.read_bytes()
-    files = decode(blob)
+    files = decode(blob, studies)
     output.mkdir(parents=True)
     count = 0
     for k, v in files.items():
@@ -141,8 +147,11 @@ if __name__ == "__main__":
     restore = cmd.add_parser("unpack", help="Materialize the pinned Cargo data in a new directory")
     restore.add_argument("output", type=Path)
     restore.add_argument("--only")
+    for action in (get, restore):
+        action.add_argument("--dataset", choices=ARCHIVES, default="cargo")
     args = p.parse_args()
+    path, studies = ARCHIVES[args.dataset]
     if args.cmd == "pack":
-        pack(args.output, source=args.from_zips)
+        pack(args.output, source=args.from_zips, studies=studies)
     else:
-        unpack(args.output, only=args.only)
+        unpack(args.output, only=args.only, source=path, studies=studies)

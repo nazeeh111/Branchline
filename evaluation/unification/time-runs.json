@@ -1,0 +1,40 @@
+{
+  "publications": {
+    "run": 52503301583,
+    "commit": "f7b08f798afb57aab393e0898a82bfca82516aa4",
+    "workflow": ".github/workflows/union-asof.yml",
+    "archives": [
+      {
+        "name": "dated-config",
+        "artifact": 18136039958,
+        "sha256": "3531a70f4fd16683a7a8ba964c419bf1935c9d19b9c5855b6e3f4d6f84ea9d4c",
+        "bytes": 117647
+      },
+      {
+        "name": "dated-serde_with",
+        "artifact": 18135779486,
+        "sha256": "107b0bac9e788d02ff2f2e26ca7e30234145ce92e004f8c71fe1ce2ebaf48561",
+        "bytes": 82751
+      },
+      {
+        "name": "dated-url",
+        "artifact": 18137331869,
+        "sha256": "5bf88958a77f31c6279754c8c2d7c62e7db35865d52d6a1528babb1771f08d78",
+        "bytes": 50251
+      }
+    ]
+  },
+  "interaction": {
+    "run": 52504769314,
+    "commit": "372f41e957ff44bb66b9e57f5df03d11fb8cca97",
+    "workflow": ".github/workflows/interaction.yml",
+    "archives": [
+      {
+        "name": "interaction",
+        "artifact": 18137163405,
+        "sha256": "433591376c369f6b6f7be1407b642a578c8728b37c1004cc7d8ed4c1c468c9f2",
+        "bytes": 36284
+      }
+    ]
+  }
+}
