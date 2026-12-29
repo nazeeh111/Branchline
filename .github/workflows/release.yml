@@ -2,6 +2,17 @@ name: Build distribution archives
 on:
   workflow_dispatch:
     inputs:
+      apple_image:
+        description: GitHub-hosted Apple Silicon image
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
+      apple_only:
+        description: Check release packages on Apple Silicon alone without publishing
+        type: boolean
+        default: false
       attach:
         description: Attach verified archives to the existing v0.5.0 draft
         default: false
@@ -13,12 +24,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, host: x86_64-unknown-linux-gnu}
-          - {os: ubuntu-24.04-arm, host: aarch64-unknown-linux-gnu}
-          - {os: macos-26, host: aarch64-apple-darwin}
-          - {os: macos-26-intel, host: x86_64-apple-darwin}
-    runs-on: ${{ matrix.os }}
+        include: ${{ fromJSON(inputs.apple_only && '[{"os":"macos-15","host":"aarch64-apple-darwin"}]' || '[{"os":"ubuntu-24.04","host":"x86_64-unknown-linux-gnu"},{"os":"ubuntu-24.04-arm","host":"aarch64-unknown-linux-gnu"},{"os":"macos-15","host":"aarch64-apple-darwin"},{"os":"macos-26-intel","host":"x86_64-apple-darwin"}]') }}
+    runs-on: ${{ matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'macos-26' && 'macos-26' || matrix.os }}
     timeout-minutes: 55
     permissions:
       contents: read
@@ -136,7 +143,7 @@ jobs:
 
   attach:
     needs: build
-    if: inputs.attach && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: inputs.attach && !inputs.apple_only && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
