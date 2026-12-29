@@ -1,0 +1,21 @@
+{
+  "migrations": {
+    "run": 52527546806,
+    "commit": "542873202a193bf0275363a798bf8ac102b749fb",
+    "workflow": ".github/workflows/migrations.yml",
+    "archives": [
+      {
+        "name": "migration-pavex_session_memory_store",
+        "artifact": 18147717005,
+        "sha256": "9ad7dc748a9a7cf33a8c26765f3265e71d33f988821f1561be23573156d82390",
+        "bytes": 78160
+      },
+      {
+        "name": "migration-rasi-mio",
+        "artifact": 18146991922,
+        "sha256": "5985f1057408562bf3f723e12d762f5adad1c0b006ab9ff43819a396d0dd9dfd",
+        "bytes": 26177
+      }
+    ]
+  }
+}

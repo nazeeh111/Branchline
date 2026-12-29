@@ -22,6 +22,10 @@ HISTORY = {
     "builds": json.loads((HERE / "comparisons.json").read_text()),
 }
 ARCHIVES = {
+    "migrations": (
+        HERE / "migrations-results.json.xz",
+        json.loads((HERE / "migrations-run.json").read_text()),
+    ),
     "controls": (
         HERE / "controls-results.json.xz",
         json.loads((HERE / "controls.json").read_text()),
@@ -75,7 +79,14 @@ def decode(blob, studies=STUDIES):
             f"non-portable evidence in {k}",
         )
         if k.endswith(".rs"):
-            require(v == "", "expected empty library")
+            if k.startswith("migration-"):
+                from migrations import PROBES, SPECS
+
+                name, phase, rest = k.split("/", 2)
+                bodies = {p: SPECS[name.removeprefix("migration-")][b] for p, _, b in PROBES}
+                require(rest == "src/lib.rs" and v == bodies.get(phase, ""), "unexpected API probe")
+            else:
+                require(v == "", "expected empty library")
     return files
 
 
