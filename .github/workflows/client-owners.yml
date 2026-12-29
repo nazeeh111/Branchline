@@ -2,13 +2,14 @@ name: Observe real downstream compiler queries
 on:
   workflow_dispatch:
   push:
-    branches: [studies/client-owners]
+    branches: [studies/client-owners, studies/owner-proof]
     paths:
       - '.github/workflows/client-owners.yml'
       - 'compiler/**'
       - 'src/**'
       - 'tests/owners.cjs'
       - 'evaluation/project_owners.py'
+      - 'evaluation/owner_events.py'
       - 'evaluation/verify.py'
 permissions:
   contents: read

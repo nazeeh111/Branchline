@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation/projects"))
 from inputs import CASES, plan_for, prepare, require, source_hashes, write
+from owner_events import verify as check_profiles
 from project_owners import check, functions
 from verify import validate
 
@@ -51,6 +52,9 @@ def compare(root, case, execute):
             and not rpt["counts"]["unknown_builds"]
             and not rpt["counts"]["direct"],
             "incorrect query mode or audit coverage",
+        )
+        profiles = (
+            check_profiles(folder, rpt, collect=execute) if rpt["mode"]["profile_queries"] else {}
         )
         evidence = validate(folder, [], execute)
         owners = check(folder, rpt)
@@ -104,7 +108,7 @@ def compare(root, case, execute):
             seen[ri, mask] = row["status"]
         require(len(seen) == known, "incomplete per-mask evidence")
         result[mode] = dict(
-            **owners, requests=known, units=len(values), witnesses=evidence["witnesses"]
+            **owners, **profiles, requests=known, units=len(values), witnesses=evidence["witnesses"]
         )
         print(
             "::notice title="
@@ -133,6 +137,7 @@ def run(work, case, binary, driver):
             "--share-features",
             "--audit",
             "--trace-projects",
+            "--profile-queries",
             "--driver",
             driver,
         ]
@@ -167,6 +172,6 @@ if __name__ == "__main__":
         )
         with tempfile.TemporaryDirectory(prefix="branchline-projects-") as tmp:
             dest = run(Path(tmp).resolve(), args.case, args.binary.resolve(), args.driver.resolve())
-            shutil.copytree(dest, args.output)
+            shutil.copytree(dest, args.output, ignore=shutil.ignore_patterns("profiles"))
     checked = compare(args.output, args.case, False)
     require(checked == read(args.output / "summary.json"), "summary inconsistent after relocation")
