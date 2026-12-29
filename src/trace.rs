@@ -169,13 +169,14 @@ fn read_graph(base: &Path, i: usize, run: &Value, reads: &[Demand]) -> Result<Gr
     Ok(graph)
 }
 
-fn inspect(
+pub(crate) fn inspect(
     path: &Path,
+    v: &Value,
+    bdd: &mut Bdd,
     which: Option<usize>,
     selected: Option<usize>,
     embed: bool,
 ) -> Result<Value> {
-    let (v, _, mut bdd) = report::load(path)?;
     let limit = bdd.nodes.len() + 2;
     let family = &v["family"];
     if ["trace_queries", "native_driver", "incremental"]
@@ -190,7 +191,8 @@ fn inspect(
         path.parent().ok_or("no report directory")?
     };
     let runs = v["runs"].as_array().ok_or("missing runs")?;
-    let previous = predecessors(&v, runs)?;
+    crate::model::Family::check_bindings(family, bdd)?;
+    let previous = predecessors(v, runs)?;
     let filter = if embed { None } else { which };
     let needed = filter.and_then(|i| previous.get(i).copied().flatten());
     let mut batches = vec![];
@@ -200,12 +202,21 @@ fn inspect(
         if r.get("query_graph").is_none() || (filter.is_some_and(|n| i != n) && needed != Some(i)) {
             continue;
         }
-        let reads = demands(family, r, &mut bdd, limit)?;
+        let reads = demands(family, r, bdd, limit)?;
         let graph = read_graph(base, i, r, &reads)?;
         let roots: BTreeMap<_, _> = graph
             .roots
             .iter()
-            .map(|o| (o.query, (graph.nodes[o.typeck].key.clone(), o.typeck)))
+            .map(|o| {
+                (
+                    o.query,
+                    (
+                        graph.nodes[o.typeck].key.clone(),
+                        o.typeck,
+                        o.typeck_result.clone(),
+                    ),
+                )
+            })
             .collect();
         identities.insert(i, roots);
         if needed == Some(i) {
@@ -219,10 +230,13 @@ fn inspect(
             let mut loads = 0;
             for owner in &graph.roots {
                 let n = &graph.nodes[owner.typeck];
-                if let Some((_, prev)) = identities[&p]
+                if let Some((_, prev, previous_value)) = identities[&p]
                     .get(&owner.query)
-                    .filter(|(key, _)| *key == n.key)
+                    .filter(|(key, ..)| *key == n.key)
                 {
+                    if n.loaded && previous_value != &owner.typeck_result {
+                        return Err("disk load differs from previous type-check fingerprint".into());
+                    }
                     loads += usize::from(n.loaded);
                     pairs.push(
                         json!({"item":owner.query,"key":n.key,"previous_typeck":prev,
@@ -238,7 +252,12 @@ fn inspect(
                 "changed_resolution":r["resolved"]!=old["resolved"],"typeck_loads":loads,"matches":pairs});
             identities.remove(&p);
         }
-        let mut row = json!({"run":i,"revision":r["revision"],"target":r["target"],"lane":r["lane"],
+        let keys: Vec<_> = graph
+            .roots
+            .iter()
+            .map(|root| &graph.nodes[root.typeck].key)
+            .collect();
+        let mut row = json!({"owner_keys":keys,"run":i,"revision":r["revision"],"target":r["target"],"lane":r["lane"],
             "requested":r["requested"],"resolved":r["resolved"],"previous":adjacent,
             "summary":r["query_graph"],"roots":graph.roots});
         if embed {
@@ -247,7 +266,7 @@ fn inspect(
             let groups: Vec<_> = graph
                 .groups
                 .iter()
-                .map(|g| usage(family, &reads, g, &mut bdd))
+                .map(|g| usage(family, &reads, g, bdd))
                 .collect();
             row["groups"] = json!(groups);
             row["nodes"] = serde_json::to_value(&graph.nodes)?;
@@ -271,7 +290,7 @@ fn inspect(
                     None
                 }
             });
-            let users = usage(family, &reads, &graph.groups[node.group], &mut bdd);
+            let users = usage(family, &reads, &graph.groups[node.group], bdd);
             row["node"] = json!({"id":id,"kind":node.kind,"key":node.key,"color":node.color,
                 "loaded":node.loaded,"provider_calls":providers,"dependencies":node.dependencies,
                 "used_by":used_by,"demand":users});
@@ -311,7 +330,8 @@ pub fn run(path: &Path, rest: &[String]) -> Result<()> {
     }
     let id = indices.first().map(|s| s.parse()).transpose()?;
     let selected = indices.get(1).map(|s| s.parse()).transpose()?;
-    let data = inspect(path, id, selected, page.is_some())?;
+    let (report, _, mut bdd) = report::load(path)?;
+    let data = inspect(path, &report, &mut bdd, id, selected, page.is_some())?;
     if let Some(target) = page {
         return crate::web::trace(&data, target);
     }

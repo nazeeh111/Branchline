@@ -104,7 +104,7 @@ pub struct Client {
     pub project: Option<Project>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Query {
     pub id: usize,
     pub body: String,
@@ -202,10 +202,44 @@ impl Family {
         let base = path.parent().unwrap_or(Path::new("."));
         Self::compile(Plan::read(path)?, base)
     }
-    pub fn compile(mut plan: Plan, base: &Path) -> Result<Self> {
+    pub fn compile(plan: Plan, base: &Path) -> Result<Self> {
         plan.validate()?;
-        let paths = plan.resolve(base)?;
-        let mut bdd = Bdd::new(&plan.features);
+        let bdd = Bdd::new(&plan.features);
+        Self::bind(plan, Some(base), bdd)
+    }
+
+    /// Rebuild the declared probe, support and forwarding guards in the saved
+    /// BDD. Reading a trace must never follow a checkout path in the report.
+    pub(crate) fn check_bindings(family: &serde_json::Value, bdd: &mut Bdd) -> Result<()> {
+        let plan: Plan = serde_json::from_value(family["plan"].clone())?;
+        plan.validate()?;
+        let expected = Self::bind(plan, None, std::mem::take(bdd))?;
+        let clients = family["clients"].as_array().ok_or("missing clients")?;
+        if serde_json::to_value(&expected.queries)? != family["queries"]
+            || serde_json::to_value(&expected.forward)? != family["forward"]
+            || expected.clients.len() != clients.len()
+            || family["supported"]["root"] != expected.support
+        {
+            return Err("trace queries or feature conditions differ from the plan".into());
+        }
+        for (c, record) in expected.clients.iter().zip(clients) {
+            if record["id"] != c.id
+                || record["support"]["root"] != c.support
+                || record["needs_direct"]["root"] != c.unsafe_region
+                || record["demands"] != serde_json::to_value(&c.demands)?
+            {
+                return Err("trace consumer demands differ from the plan".into());
+            }
+        }
+        *bdd = expected.bdd;
+        Ok(())
+    }
+
+    fn bind(mut plan: Plan, base: Option<&Path>, mut bdd: Bdd) -> Result<Self> {
+        let paths = match base {
+            Some(dir) => plan.resolve(dir)?,
+            None => vec![],
+        };
         let global = bdd.parse(&plan.support)?;
         if global == NO {
             return Err("empty global support".into());
@@ -257,8 +291,10 @@ impl Family {
             all = bdd.or(all, support);
             let mut project = c.project.clone();
             if let Some(p) = &mut project {
-                p.path = base.join(&p.path).canonicalize()?;
-                if !p.path.join("Cargo.toml").is_file()
+                if let Some(dir) = base {
+                    p.path = dir.join(&p.path).canonicalize()?;
+                }
+                if base.is_some() && !p.path.join("Cargo.toml").is_file()
                     || !valid_name(&p.package)
                     || c.source.is_some()
                     || !c.probes.is_empty()
@@ -267,13 +303,12 @@ impl Family {
                     return Err("a project needs a Cargo package and excludes probes, source and explicit upstream forwarding".into());
                 }
             }
-            let source = c
-                .source
-                .as_ref()
-                .map(|s| base.join(s).canonicalize())
-                .transpose()?;
+            let source = match (&c.source, base) {
+                (Some(path), Some(dir)) => Some(dir.join(path).canonicalize()?),
+                _ => c.source.clone(),
+            };
             if let Some(s) = &source {
-                if !s.is_file() || !c.probes.is_empty() {
+                if (base.is_some() && !s.is_file()) || !c.probes.is_empty() {
                     return Err("source must be a file and excludes probes".into());
                 }
             }
@@ -295,8 +330,8 @@ impl Family {
                     unsafe_region = bdd.or(unsafe_region, region);
                 }
             }
-            let source_partition = source
-                .as_ref()
+            let source_partition = base
+                .and(source.as_ref())
                 .map(|path| crate::source::Partition::inspect(path, &plan.features, &mut bdd));
             clients.push(Client {
                 id: c.id.clone(),

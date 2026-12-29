@@ -18,6 +18,7 @@ pub mod report;
 pub mod source;
 mod suite;
 mod trace;
+mod values;
 pub use cli::entry;
 pub mod cause;
 pub mod discover;

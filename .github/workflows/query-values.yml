@@ -43,6 +43,11 @@ jobs:
           python3 compiler/family_study.py work/pulse --case pulse --binary target/debug/branchline --driver target/branchline-driver
           python3 compiler/family_study.py work/pulse --case pulse
           python3 compiler/test_trace.py target/debug/branchline work/pulse/family
+      - name: Compare each observed result against masks, compiler types and replays
+        run: |
+          python3 evaluation/fetch.py once_cell
+          python3 -u evaluation/query_values.py work --binary target/debug/branchline --driver target/branchline-driver
+          python3 -u evaluation/query_values.py work
           git rev-parse HEAD > work/commit.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
