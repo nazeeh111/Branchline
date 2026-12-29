@@ -1,0 +1,40 @@
+name: Resolve the remaining shared-feature candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/union-survey.yml'
+      - 'evaluation/unification/survey.py'
+      - 'evaluation/unification/hypotheses.json.xz'
+permissions:
+  contents: read
+jobs:
+  survey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Resolve the old and new graphs without compiling the packages
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 -Bu evaluation/unification/survey.py work/resolve --shard "$SHARD"
+          git rev-parse HEAD > work/resolve/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: survey-${{ matrix.shard }}
+          path: work/resolve
+          retention-days: 30
+          if-no-files-found: error
