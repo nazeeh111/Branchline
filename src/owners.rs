@@ -383,14 +383,18 @@ fn evidence(path: &Path, filter: Option<&str>) -> Result<Value> {
 }
 
 pub fn run(path: &Path, args: &[String]) -> Result<()> {
-    let (names, as_json) = match args {
-        [rest @ .., opt] if opt == "--json" => (rest, true),
-        _ => (args, false),
+    let (names, as_json, output) = match args {
+        [rest @ .., opt] if opt == "--json" => (rest, true, None),
+        [rest @ .., opt, file] if opt == "--html" => (rest, false, Some(Path::new(file))),
+        _ => (args, false, None),
     };
-    if names.len() > 1 {
-        return Err("usage: branchline owners REPORT [NAME|KEY] [--json]".into());
+    if names.len() > 1 || names.first().is_some_and(|s| s.starts_with("--")) {
+        return Err("usage: branchline owners REPORT [NAME|KEY] [--json | --html FILE]".into());
     }
     let data = evidence(path, names.first().map(String::as_str))?;
+    if let Some(out) = output {
+        return crate::web::owners(&data, out);
+    }
     if as_json {
         println!("{}", serde_json::to_string_pretty(&data)?);
         return Ok(());

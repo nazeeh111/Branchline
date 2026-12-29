@@ -26,7 +26,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline history REPORT [--json]
   branchline trace REPORT [RUN [NODE]] [--json | --html FILE]
   branchline values REPORT [ITEM] [--json]
-  branchline owners REPORT [NAME|KEY] [--json]
+  branchline owners REPORT [NAME|KEY] [--json | --html FILE]
 
   --direct              Check each assignment with ordinary Cargo
   --share-features      Group equivalent Cargo and single-file feature requests

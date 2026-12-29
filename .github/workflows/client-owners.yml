@@ -7,6 +7,7 @@ on:
       - '.github/workflows/client-owners.yml'
       - 'compiler/**'
       - 'src/**'
+      - 'tests/owners.cjs'
       - 'evaluation/project_owners.py'
       - 'evaluation/verify.py'
 permissions:
@@ -55,6 +56,17 @@ jobs:
             exit 1
           fi
           cat "$RUNNER_TEMP/index.log"
+      - name: Exercise the offline interactive function table
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          target/debug/branchline owners work/owners/shared --html work/functions.html
+          if ! NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/owners.cjs work/functions.html work/owners/preview > "$RUNNER_TEMP/view.log" 2>&1; then
+            cat "$RUNNER_TEMP/view.log"
+            echo "::error title=Owner viewer::$(head -c 1400 "$RUNNER_TEMP/view.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/view.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: observed-${{ matrix.case }}

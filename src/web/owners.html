@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · Function queries</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__STYLES__
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></g>
+    </svg>
+    Branchline
+  </div>
+  <div class="scope"><span>Project trace</span><span class="slash">/</span><strong id="crate"></strong></div>
+  <button type="button" id="download" class="utility">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg>
+    Save JSON
+  </button>
+</header>
+<main>
+  <div class="title">
+    <div><h1>Function queries</h1><p id="overview"></p></div>
+    <label id="workspace">Library and target <select id="context"></select></label>
+  </div>
+  <div class="workspace">
+    <section class="panel browse" aria-labelledby="matrix-title">
+      <div class="head">
+        <h2 id="matrix-title">Type checks by build</h2>
+        <p>Each column is one compiler run. Select a cell to inspect its features and results.</p>
+        <div class="filters">
+          <label class="query">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5"/><path d="M10 10l5 5"/></svg>
+            <input id="search" aria-label="Search functions, files or compiler keys" type="search" placeholder="Function, file or key" autocomplete="off" spellcheck="false">
+          </label>
+          <select id="scope" aria-label="Filter function rows">
+            <option value="all">All functions</option>
+            <option value="loaded">With a cache load</option>
+            <option value="changed">Different results</option>
+            <option value="absent">Gaps in coverage</option>
+          </select>
+        </div>
+      </div>
+      <div class="body">
+        <div class="legend">
+          <span><i class="cached"></i>Loaded</span>
+          <span><i class="same"></i>Recomputed, green</span>
+          <span><i class="fresh"></i>Computed</span>
+          <span><i class="gap"></i>Unobserved</span>
+        </div>
+        <div id="viewport" class="scroll" role="region" aria-label="Compiler observations" tabindex="0">
+          <table id="rows" aria-label="Functions by compiler run"></table>
+        </div>
+        <div id="empty" hidden>
+          <h3>No matching functions</h3>
+          <p id="emptyNote"></p><button type="button" id="clear">Clear filters</button>
+        </div>
+        <div id="page" class="paging">
+          <span id="range" aria-live="polite"></span>
+          <div><button id="prev" type="button">Previous</button><button id="more" type="button">Next</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="detail" class="panel" aria-label="Selected query" aria-live="polite" hidden>
+      <div class="head">
+        <div class="kicker" id="run"></div>
+        <h2 id="function" class="mono"></h2>
+        <p id="site"></p>
+      </div>
+      <div class="body">
+        <div>
+          <h3 id="state"></h3>
+          <p id="explain"></p><button id="jump" type="button" hidden></button>
+        </div>
+        <div class="block">
+          <h3>Build condition</h3>
+          <code id="guard"></code>
+          <p id="requests"></p>
+          <h3>Enabled in the library</h3><div id="enabled" class="tokens"></div>
+          <h3>Enabled in the dependency</h3><div id="upstream" class="tokens"></div>
+        </div>
+        <div class="block" id="results">
+          <h3>Compiler key</h3><code id="key"></code>
+          <div id="fingerprints">
+            <h3>Type-check result</h3><code id="typeck"></code>
+            <h3>Borrow-check result</h3><code id="borrowck"></code>
+          </div>
+          <p id="missing"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer id="limits"></footer>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!-- Embedded DM Sans subset. License follows.
+__LICENSE__
+-->
+</body>
+</html>
