@@ -22,8 +22,7 @@ from sweep import (
 from verify import require
 
 
-def check():
-    tree = HERE / "results/scaling"
+def recompute(tree):
     d = read(tree / "summary.json")
     require(
         d["spec"] == digest(HERE / "scaling.json")
@@ -67,7 +66,25 @@ def check():
         and markdown(d["groups"], 3) == (tree / "RESULTS.md").read_text(),
         "incorrect scaling aggregate",
     )
-    print("Recomputed the 51 paired timing records and 23 scaling rows")
+    print("Recomputed 51 paired timing records and 23 scaling rows from", tree.name)
+    return d
+
+
+def check():
+    recompute(HERE / "results/scaling")
+    directory = HERE / "results/scaling-03"
+    release = HERE.parent / "releases/v0.3.0"
+    manifest = read(release / "studies.json")["studies"]["sweep"]
+    require(
+        digest(directory / "summary.json") == manifest["summary_sha256"], "0.3.0 measurement drift"
+    )
+    latest = recompute(directory)
+    published = read(release / "throughput.json")
+    require(
+        set(published) == {"compatible", "primary", "width-4", "width-6", "width-8", "width-10"}
+        and all(latest["groups"][name] == result for name, result in published.items()),
+        "reported rates changed",
+    )
 
 
 if __name__ == "__main__":

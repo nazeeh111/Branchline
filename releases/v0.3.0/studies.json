@@ -1,0 +1,55 @@
+{
+  "commit": "3303c64787c50adc9d8c3bb76b2ce17066968168",
+  "studies": {
+    "cache-arrayvec": {
+      "run": 52396481172,
+      "artifact": 18092717248,
+      "name": "cache-arrayvec",
+      "bytes": 323589,
+      "sha256": "e1f642bbf372bfc9f3dab131acfc29bc2ff939873f4f2968c7c56775652bde0e"
+    },
+    "cache-bytes": {
+      "run": 52396481172,
+      "artifact": 18091659306,
+      "name": "cache-bytes",
+      "bytes": 294560,
+      "sha256": "f0fec8636ee439af931ad8fe04338664c8d23d9cfa6bea86c56ee865ee357bf4"
+    },
+    "cache-once_cell-clean": {
+      "run": 52396481172,
+      "artifact": 18091324547,
+      "name": "cache-once_cell-clean",
+      "bytes": 131615,
+      "sha256": "e3a4f8373c27dbf2d0ab94551c942bf0ba44c1015e901eba7f011bb5a47d48e5"
+    },
+    "cache-pulse": {
+      "run": 52396481172,
+      "artifact": 18092686129,
+      "name": "cache-pulse",
+      "bytes": 115484,
+      "sha256": "930d222eef980c265b327d4895271955f5d65a3fbff22bd74991acd709eb04cf"
+    },
+    "cache-series": {
+      "run": 52396481172,
+      "artifact": 18093250552,
+      "name": "cache-series",
+      "bytes": 867068,
+      "sha256": "1ccf9a9692b4a0d3f93fc4580fbd7a2ebb5f53542e77c4927991d7598d55913e"
+    },
+    "graph": {
+      "run": 52396464618,
+      "artifact": 18093365421,
+      "name": "guarded-dependencies",
+      "bytes": 939577,
+      "sha256": "e34b9866d9d7c0edd94bd8c5236362419132427b5dc455b607db7f1034f03bb7"
+    },
+    "sweep": {
+      "run": 52396446123,
+      "artifact": 18096205570,
+      "name": "exhaustive-scaling",
+      "bytes": 5771582,
+      "sha256": "c619c238825b1551b1f415608e117286c5be574c28b0d0d2363b08590633d1cc",
+      "summary_sha256": "110e01eb574d440c8047edb19c97538f2b1716920a79abbd1f909185df687236"
+    }
+  }
+}

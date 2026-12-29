@@ -17,9 +17,11 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evaluation"))
-import observed_cases  # noqa: E402
+sys.path.insert(0, str(ROOT / "compiler"))
+import cache_summary  # noqa: E402
+import family_study  # noqa: E402
 import sweep  # noqa: E402
-import wide  # noqa: E402
+import trace_study  # noqa: E402
 from replay import require  # noqa: E402
 from verify import validate  # noqa: E402
 
@@ -31,7 +33,7 @@ HOSTS = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
 ]
-KINDS = ["arrow", "wide", "native", "sweep", "history", "discovery", "revisions"]
+KINDS = ["graph", "sweep", *["cache-" + case for case in family_study.SCHEDULES]]
 ASSETS = sorted(
     [f"{PREFIX}-{k}.zip" for k in ["demo", *KINDS]]
     + [f"{PREFIX}-{target}.tar.gz" for target in HOSTS]
@@ -127,9 +129,9 @@ def evidence(kind, path, commit=None):
         # Mirror the original nesting. Relative plan and report references
         # resolve under one disposable tree even on a machine without Rust.
         base = Path(tmp).resolve() / "evaluation"
-        tree = base.parent / "work/wide" if kind == "wide" else base / "results/scale-ci"
+        tree = base / "results/scale-ci" if kind == "sweep" else base.parent / "work" / kind
         extract(path, tree)
-        stamp = tree / ("arrow/commit.txt" if kind == "arrow" else "commit.txt")
+        stamp = tree / "commit.txt"
         sha = source_commit(stamp, manifest["commit"])
         if kind == "sweep":
             shutil.copytree(ROOT / "evaluation/plans", base / "plans")
@@ -137,78 +139,38 @@ def evidence(kind, path, commit=None):
             with patch.object(sweep, "HERE", base):
                 sweep.process(tree, None, False)
             info = read(tree / "summary.json")
+            published = read(ROOT / "releases" / ("v" + VERSION) / "throughput.json")
             require(
-                info == read(ROOT / "evaluation/results/scaling/summary.json")
+                set(published)
+                == {"primary", "compatible", "width-4", "width-6", "width-8", "width-10"}
+                and all(info["groups"][name] == record for name, record in published.items())
+                and digest(tree / "summary.json") == expected["summary_sha256"]
                 and len(info["rows"]) == 51
                 and info["profile"] == "full"
                 and sum(r["builds"] for r in info["rows"]) == 30624,
                 "scaling archive differs from the published trial records",
             )
-        elif kind == "wide":
-            current = base / "plans" / "arrayvec-wide.json"
-            current.parent.mkdir(parents=True)
-            shutil.copyfile(wide.PLAN, current)
-            with (
-                patch.object(wide, "PLAN", current),
-                patch.object(sys, "argv", ["wide", str(tree)]),
-            ):
-                wide.main()
-            require(read(tree / "summary.json")["control"]["cargo_checks"] == 512, "missing sample")
+        elif kind == "graph":
+            trace_study.study(tree, None, None)
+            results = read(tree / "summary.json")
+            for key in ("forward", "reverse"):
+                require(
+                    results[key]["owners"] == 130
+                    and results[key]["reads"] == 216
+                    and results[key]["audits"] == 544,
+                    "incomplete compiler graph study",
+                )
         else:
-            results = verify_reports(tree)
-            if kind == "native":
-                for name in ("plain", "incremental"):
-                    require(results[name]["audits"] == 120, "missing native audit")
-                directory = tree / "observations"
-                for name in observed_cases.CASES:
-                    for mode in ("fresh", "incremental", "no-probes"):
-                        k = name + "-" + mode
-                        found = observed_cases.inspect(
-                            directory / k, name, False, mode != "no-probes"
-                        )
-                        require(
-                            found == read(directory / "summary.json")[k], "wrong native observation"
-                        )
-            elif kind == "history":
+            name = kind.removeprefix("cache-")
+            family_study.study(name, tree, None, None)
+            measurements = read(tree / "summary.json")
+            reference = read(ROOT / "evaluation/results/cache/summary.json")[name]
+            for mode in ("fixed", "family"):
                 require(
-                    results["inventory/comparison"]["comparisons"] == dict(regressed=9, retained=9)
-                    and results["prost-reflect"]["witnesses"] == 8
-                    and results["protoc-gen-prost"]["witnesses"] == 1,
-                    "wrong downstream count",
+                    cache_summary.measured(measurements[mode])
+                    == cache_summary.measured(reference[mode]),
+                    f"{name} {mode} owner statistics differ from the published measurements",
                 )
-            elif kind == "arrow":
-                require(
-                    results["arrow/54.2.0"]["witnesses"] == 1
-                    and results["arrow/54.2.1"]["comparisons"] == dict(unresolved=1)
-                    and results["arrow/54.3.0"]["comparisons"] == dict(unresolved=1)
-                    and results["investigate/54.2.0"]["witnesses"] == 1
-                    and results["investigate/discovery/check"]["witnesses"] == 5,
-                    "wrong Chrono evidence",
-                )
-                for root in ("arrow", "investigate"):
-                    for case in read(tree / root / "receipt.json")["results"]:
-                        require(
-                            digest(tree / root / case["arrow_arith"] / "report.json")
-                            == case["report_sha256"],
-                            "unexpected report digest",
-                        )
-                repaired = tree / "investigate/54.2.0/witnesses/0000/repair.patch"
-                require("ChronoDateExt::quarter(&d)" in repaired.read_text(), "wrong Arrow patch")
-            elif kind == "discovery":
-                require(
-                    read(tree / "ryu/discovery.json")["probes"] == 0
-                    and results["base64/legacy"]["witnesses"] == 1
-                    and read(tree / "api-lints.json")["tool"] == "cargo-semver-checks 0.52.0",
-                    "unexpected discovery controls",
-                )
-            elif kind == "revisions":
-                for name in ("plain", "incremental"):
-                    require(
-                        results[name]["comparisons"] == dict(regressed=246, retained=266)
-                        and results[name]["witnesses"] == 56,
-                        "revision comparison drift",
-                    )
-                require(results["incremental"]["audits"] == 544, "missing independent audit")
         print("Verified", kind, sha, digest(path))
         return sha
 
@@ -261,6 +223,14 @@ def binaries(path, host, commit):
             "evaluation/family_sets.py",
             "examples/pulse/plan.json",
             "examples/dial/plan.json",
+            "evaluation/results/dependencies/report.json",
+            "evaluation/results/dependencies/providers.json",
+            *(
+                p.relative_to(ROOT).as_posix()
+                for p in sorted(
+                    (ROOT / "evaluation/results/dependencies/query-graphs").glob("*.json")
+                )
+            ),
         ]:
             require(
                 archive.extractfile(prefix + f).read() == (ROOT / f).read_bytes(), f"stale file {f}"
@@ -274,6 +244,34 @@ def demo(path, commit):
         root = Path(tmp) / (PREFIX + "-demo")
         source_commit(root / "commit.txt", commit)
         runs = verify_reports(root)
+        require(
+            read(root / "history.json")["schema"] == "branchline-history/1",
+            "missing revision history",
+        )
+        html = (root / "queries.html").read_text()
+        require(
+            html.count("</script>") == 2
+            and ".innerHTML" not in html
+            and "default-src 'none'" in html,
+            "expected a self-contained trace viewer",
+        )
+        viewer = json.loads(html.split('id="data">', 1)[1].split("</script>", 1)[0])
+        fixture = ROOT / "evaluation/results/dependencies"
+        report = read(fixture / "report.json")
+        require(
+            viewer["schema"] == "branchline-trace/1"
+            and viewer["view"]["run"] == 2
+            and viewer["view"]["node"] == 296
+            and viewer["view"]["queries"] == report["family"]["queries"]
+            and [b["run"] for b in viewer["batches"]]
+            == [r["id"] for r in report["runs"] if r.get("query_graph")],
+            "missing or substituted trace example",
+        )
+        for b in viewer["batches"]:
+            graph = read(fixture / "query-graphs" / (str(b["run"]) + ".json"))
+            require(
+                b["nodes"] == graph["nodes"] and b["roots"] == graph["roots"], "altered demo graph"
+            )
         require(
             runs["report"]["audits"] == 120
             and runs["report"]["witnesses"] == 1
@@ -304,6 +302,10 @@ def inventory(folder, commit):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     classes = p.add_subparsers(dest="mode", required=True)
+    bundle = classes.add_parser("bundle")
+    bundle.add_argument("commit")
+    bundle.add_argument("folder", type=Path)
+    bundle.add_argument("host", choices=HOSTS)
     single = classes.add_parser("evidence")
     single.add_argument("kind", choices=KINDS)
     single.add_argument("commit")
@@ -313,7 +315,11 @@ if __name__ == "__main__":
     all_files.add_argument("folder", type=Path)
     all_files.add_argument("--write", action="store_true", help="create a new checksum file")
     args = p.parse_args()
-    if args.mode == "evidence":
+    if args.mode == "bundle":
+        binaries(args.folder / f"{PREFIX}-{args.host}.tar.gz", args.host, args.commit)
+        if args.host == "x86_64-unknown-linux-gnu":
+            demo(args.folder / f"{PREFIX}-demo.zip", args.commit)
+    elif args.mode == "evidence":
         evidence(args.kind, args.archive, args.commit)
     else:
         manifest = inventory(args.folder, args.commit)

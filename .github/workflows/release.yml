@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       attach:
-        description: Attach verified archives to the existing v0.2.0 draft
+        description: Attach verified archives to the existing v0.3.0 draft
         default: false
         required: true
         type: boolean
@@ -38,7 +38,7 @@ jobs:
           cargo build --release --locked --bins
           python3 scripts/package.py
           python3 scripts/package.py --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.2.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.3.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
         run: |
@@ -50,7 +50,7 @@ jobs:
           test "$(head -1 BUILD.txt)" = "$GITHUB_SHA"
           export PATH="$PWD/bin:$PATH"
           export CARGO_NET_OFFLINE=true
-          test "$(cargo branchline --version)" = "branchline 0.2.0"
+          test "$(cargo branchline --version)" = "branchline 0.3.0"
           code=0
           branchline check examples/pulse/plan.json --audit --attribute --out demo || code=$?
           test "$code" = 1
@@ -64,9 +64,23 @@ jobs:
           git apply --check --no-index --directory=examples/dial/display dial/witnesses/0000/repair.patch
           python3 evaluation/verify.py dial --replay-edits
           branchline frontier demo --json | grep '"avoided": 3'
+          branchline history demo --json > "$RUNNER_TEMP/history.json"
+          branchline trace evaluation/results/dependencies 2 296 --html queries.html
+          branchline trace evaluation/results/dependencies 2 296 --json > "$RUNNER_TEMP/owner.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          item = json.loads((tmp / "owner.json").read_text())["batches"][0]
+          assert item["previous"]["run"] == 0 and item["node"]["loaded"]
+          assert [r["count"] for r in item["node"]["demand"]]==[8,8]
+          assert json.loads((tmp / "history.json").read_text())["schema"].startswith("branchline-history/")
+          assert pathlib.Path("queries.html").stat().st_size > 100000
+          PY
       - name: Validate an offline demonstration after relocation
         if: matrix.host == 'x86_64-unknown-linux-gnu'
         run: python3 scripts/demo.py
+      - name: Inspect archive contents on the build host
+        run: python3 scripts/distribution.py bundle "$GITHUB_SHA" dist "$EXPECTED_HOST"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: build-${{ matrix.host }}
@@ -97,14 +111,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.3.0 --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh release view v0.2.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          test "$(gh release view v0.3.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
           test "$(find . -type f | wc -l)" -eq 5
-          test "$(unzip -p branchline-0.2.0-demo.zip branchline-0.2.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.3.0-demo.zip branchline-0.3.0-demo/commit.txt)" = "$GITHUB_SHA"
           for host in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
-            base="branchline-0.2.0-$host"
+            base="branchline-0.3.0-$host"
             test -f "$base.tar.gz"
             tar xOzf "$base.tar.gz" "$base/BUILD.txt" > "$RUNNER_TEMP/verified-build"
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
@@ -128,9 +142,9 @@ jobs:
               --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/release.yml" \
               --deny-self-hosted-runners
           done
-          test "$(gh release view v0.2.0 --json isDraft --jq .isDraft)" = true
-          gh release upload v0.2.0 ./*.tar.gz ./*.zip
-          gh release view v0.2.0 --json assets > "$RUNNER_TEMP/digests.json"
+          test "$(gh release view v0.3.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.3.0 ./*.tar.gz ./*.zip
+          gh release view v0.3.0 --json assets > "$RUNNER_TEMP/digests.json"
           for asset in *.tar.gz *.zip; do
             digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f 1)"
             jq -e --arg name "$asset" --arg digest "$digest" \

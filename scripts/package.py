@@ -59,6 +59,7 @@ def main():
         "--",
         "examples/pulse",
         "examples/dial",
+        "evaluation/results/dependencies",
         "LICENSE-APACHE",
         "LICENSE-MIT",
         "docs/plans.md",
@@ -98,6 +99,7 @@ candidate breaks three supported configurations.
 export PATH="$PWD/bin:$PATH"
 branchline check examples/pulse/plan.json --out demo
 branchline frontier demo
+branchline history demo
 branchline explain demo narrow recorder host compact metrics
 cargo branchline --version
 ```
@@ -109,6 +111,17 @@ The optional nightly driver is built separately with its pinned compiler.
 Run `bash compiler/build.sh` after installing the components in [the driver guide](compiler/README.md).
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
+
+## Follow a real Rust compiler query
+
+```sh
+branchline trace evaluation/results/dependencies 2 296
+branchline trace evaluation/results/dependencies 2 296 --html queries.html
+```
+
+Open `queries.html` to navigate the recorded compiler dependencies. The example
+uses the same source as the demo and an earlier, instrumented run. Reading a
+saved trace works without nightly. Capturing new traces requires the pinned driver.
 
 ## Discover a consumer and check a patch offline
 

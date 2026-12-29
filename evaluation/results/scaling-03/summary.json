@@ -1,0 +1,2811 @@
+{
+  "trials": 3,
+  "profile": "full",
+  "spec": "f8fcbf878ab189443d1f889a4361859dc99d64a8c3d776f82146580fa7ddd864",
+  "rows": [
+    {
+      "case": "fixed-arrayvec",
+      "trial": 1,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.665783,
+        "hack": 25.030901,
+        "workspace": 9.453405,
+        "rustc": 7.7627049999999995
+      },
+      "wall": {
+        "branchline": 0.7350403570000026,
+        "hack": 24.49141105400001,
+        "workspace": 5.099371871000002,
+        "rustc": 7.7629039149998675
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "dacf627c30920ab5da58546cfadd223d9e67af4cf944686946211db3af606682",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "64b7f871c317e884b7ed0ecdaf1616b923e44d9d2abcef052c7199821e52778e",
+      "controls": {
+        "hack": "5bc2cb7ffb67c8c6d6657d071a0510a78de6066d1fd97da6a2d43d2328c58a0c",
+        "workspace": "b20740b07172aa1aae93aa5f7879b23d3824ae8f26d63549114fc03ce267af68",
+        "rustc": "9668e21a7b6407b652a411b906e3426685a62a09a88fa63c9376cea0474850e0"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-bytes",
+      "trial": 1,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 1.253212,
+        "hack": 13.086866,
+        "workspace": 6.084265,
+        "rustc": 5.059892
+      },
+      "wall": {
+        "branchline": 1.3614692080000026,
+        "hack": 12.778514442999992,
+        "workspace": 3.392574389999993,
+        "rustc": 5.05565459799999
+      },
+      "builds": 256,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 64
+      },
+      "inputs": "cd673fa15450a5e1c5ca7cc578ba58f94b1b3f4480d8d5ccfabc1591fb67ef7c",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "1d3ec5be412e4667808d029a09535db257905b0c478be84633e30ebc051509c4",
+      "controls": {
+        "hack": "50594cb8abfd023f1eae36ae0c7ab16392f9a542771b1cb8a6dd58c9dea9bba6",
+        "workspace": "1b3aca12c82e451f64946e452da5ec1fc1e82202dfa6046e1ad690aef07ba0d7",
+        "rustc": "ad5f8bff95947301ea5eb67f1a3d1a38eab9c6513e8e99fad5ca2be18cec48b6"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "fixed-once_cell-clean",
+      "trial": 1,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.390144,
+        "hack": 6.440732000000001,
+        "workspace": 2.949817,
+        "rustc": 2.41663
+      },
+      "wall": {
+        "branchline": 0.43000248600000646,
+        "hack": 6.275768258999989,
+        "workspace": 1.563181037999982,
+        "rustc": 2.419272244000041
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3acc7c4957e11b3056a18dbe00c3db919c42b8b22fd45d2a9a7856203832057b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "130678dcc0fd76f328d5dcc9fb6ef0c0aa72180112ca6a1853b5f45af86e71a0",
+      "controls": {
+        "hack": "3d766d4b563f6afda7ba17a2252f50060a95dcd212b4094fe05f8c0f1644bded",
+        "workspace": "1fa2aa0a002ed9d240cd8604aac99ba39033bec6cd66d1ff29f8618f59e10d46",
+        "rustc": "8a8a3fdfb9d893ce5e245a9e717d4050421ba52b4aa9987670c937ce50be4aca"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-once_cell",
+      "trial": 1,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.51603,
+        "hack": 6.477863,
+        "workspace": 3.002011,
+        "rustc": 2.4929
+      },
+      "wall": {
+        "branchline": 0.5698986490000095,
+        "hack": 6.305913339,
+        "workspace": 1.5725701129999834,
+        "rustc": 2.49146022000005
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 16,
+        "regressed": 16,
+        "still_failing": 32
+      },
+      "inputs": "13ed8fca4d8685923d16444f978c29cd57564739c34b35fdb81d5c512cfab907",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "46183cad16389a5a041188e6918ad475399401840f50eb445076be33c8996d35",
+      "controls": {
+        "hack": "c7cd72a7b104baa280548febe913b106aaa1223bb1dec8294c3c37d1b29dbf80",
+        "workspace": "4692d62957ef168c8c4fa48d4a83ebb6bb24b7a07f187da010e3ec35ac9b4763",
+        "rustc": "1518e485d25e1f31216bf65586dcc6b152029ef27db3e20637895f63c4ae1c35"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 6
+    },
+    {
+      "case": "fixed-itoa",
+      "trial": 1,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.667006,
+        "hack": 50.917827,
+        "workspace": 23.881129,
+        "rustc": 18.138066000000002
+      },
+      "wall": {
+        "branchline": 0.7841142850000153,
+        "hack": 49.652669301,
+        "workspace": 12.07326931,
+        "rustc": 18.169371227999846
+      },
+      "builds": 1024,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 448
+      },
+      "inputs": "63763295b5afad746b3444a92dfa64b00d32aa42f578ff769d3a892338a24132",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "1bbbf7b0e71cbe58a30cb543a5eb4fdec6f5079e93485d03a9def510f6e76055",
+      "controls": {
+        "hack": "5b537e22a3b8a7c4583ab8a722c97844e39bd91b860f041fd90923dfd5be1d88",
+        "workspace": "1fec73cb7b8f473e2a8eef236a6761df090fb92cc5a7482ef948c2c5f3805534",
+        "rustc": "52a54c085ca4eb098c83f026884a4fec5df2c1d9c9bab4a52ce0334341827a6b"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 9
+    },
+    {
+      "case": "arrayvec-4",
+      "trial": 1,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.617339,
+        "hack": 1.7635969999999999,
+        "workspace": 0.906612,
+        "rustc": 0.8338209999999999
+      },
+      "wall": {
+        "branchline": 0.6738414900000009,
+        "hack": 1.7167855410000072,
+        "workspace": 0.656285975000003,
+        "rustc": 0.8272156400000199
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 12,
+        "regressed": 4
+      },
+      "inputs": "1d5887c2df560f1ae03d13a45ef0d331990f1960cd0f8c4a8ddc6a851f2331db",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "d045638dca623b2a0e320dbdee75ced008181d53a72f5c61f3f163effc977511",
+      "controls": {
+        "hack": "a1cd91b0bdf064e339be602aa945c90cdad018154ae51ecc89a11112eb2e7ac1",
+        "workspace": "d64478a205452b6ca005d8397a646327cd6fbb478c9f47a2d6598e578bc563d4",
+        "rustc": "fd7384b45edf9faa9c95b2d8b2821ccefdf6ce82e754d7fde206ea81fbe83e88"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-4",
+      "trial": 1,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 1.229146,
+        "hack": 2.099259,
+        "workspace": 1.20304,
+        "rustc": 1.14934
+      },
+      "wall": {
+        "branchline": 1.332869678999998,
+        "hack": 2.0597544480000067,
+        "workspace": 0.9114954339999883,
+        "rustc": 1.1414447599999562
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "2d50684bfc45368d89ce03ce533aadc2fa54c87bfb5b80905b910da1a5468107",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "6ed8680b0df8f2ae2b14a3f7d3ddb7af8665cc523a2ee0f0a256f5429f65c600",
+      "controls": {
+        "hack": "1ba09c5eb20991f43099a4f524b677399ebd6b3105f39b426da1b370b84387ba",
+        "workspace": "a585b8c3501ae29632f6b2cf477102250938e5b2ed6fcfbbf83267ef6a338fff",
+        "rustc": "43877cce2b93c355f7db35bd07df027e8c1a26510dcdb977d4ce49c6bcef3794"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-4",
+      "trial": 1,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.395567,
+        "hack": 1.8375439999999998,
+        "workspace": 0.802492,
+        "rustc": 0.725192
+      },
+      "wall": {
+        "branchline": 0.43047842000001424,
+        "hack": 1.7881784129999971,
+        "workspace": 0.4877718429999902,
+        "rustc": 0.7228275880000865
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "ec9a65c2ad4e1b1d9d57a530c5bc3a2813f734727a3ebfba5ec77d25076e5690",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "d9755ec18059fca0d595e3889f947210f399644de50c60015d3e53f87742ad5f",
+      "controls": {
+        "hack": "afcc940998bad750165109463dec588505a2c9ce72402ec7307def60922b4dd3",
+        "workspace": "f1800702929a004d05143d0cc6a1416cd8dd201c8266c9576ed252e52fc8b905",
+        "rustc": "2d267f3007fa0a1b2683d7e80d478e2de01d9807c646a18a933f64dbb62f3db4"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-6",
+      "trial": 1,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.637823,
+        "hack": 6.109685,
+        "workspace": 2.4963670000000002,
+        "rustc": 2.1568389999999997
+      },
+      "wall": {
+        "branchline": 0.694225992999975,
+        "hack": 5.954696195000025,
+        "workspace": 1.4595618890000424,
+        "rustc": 2.1489250259998585
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 48,
+        "regressed": 16
+      },
+      "inputs": "5b49b332e6ea6c80591aea2396ac4e5e34a6949f23f32eaf7cdd0d4f7ad80301",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "f86bcfc6739c578e0bb5a2451abfcbca0f70283ad07313fa00eae6177d33b44b",
+      "controls": {
+        "hack": "3c6180b67437e3e412e5a2a87c74a261bd0a6485a20d833c0460d4168e13cc50",
+        "workspace": "f7e274154c3065843395cc2512859de59dd746c6ff44664b189887fdf8414282",
+        "rustc": "ede6bd0b75e01e9c570d4414462052f60f8e4e2b3c2eacbd00753fab4da360bd"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-6",
+      "trial": 1,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 1.204483,
+        "hack": 6.633689,
+        "workspace": 3.119701,
+        "rustc": 2.7144899999999996
+      },
+      "wall": {
+        "branchline": 1.34540946300001,
+        "hack": 6.473596976999943,
+        "workspace": 1.8686046660000102,
+        "rustc": 2.7082432029997676
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3563bc51664c0285e204056c8f17041bd6894ea562ab2591cccbf7f5a2be7181",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "30c0d0956e259d6e4e0797d72d53911f26a4b69cd81a22e9fcc4294537c667f0",
+      "controls": {
+        "hack": "bebc71398d9410cb93f9bd4be275c7b641e58eb69a80842479d2b69a6a6b742c",
+        "workspace": "1ce43e0ecf07328e12429c547fd56fcd2aa6f8e55a062383c916ac597a8443a4",
+        "rustc": "00a26c06adbeb6e8832636aa19fb021db61b07eb0188349f4ee97e60ea188b8a"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-6",
+      "trial": 1,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.39999799999999996,
+        "hack": 6.282617999999999,
+        "workspace": 2.73341,
+        "rustc": 2.476384
+      },
+      "wall": {
+        "branchline": 0.44546829899996965,
+        "hack": 6.119692635000035,
+        "workspace": 1.4505443290000244,
+        "rustc": 2.4705775539997603
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "13798694c0bc2ff702f3860a5d9cb731b22b2b59f624104f54ab8b7d033c7b41",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "da48b5485194741596548d7d377c96f52258faebe253b6258c12909a431912a5",
+      "controls": {
+        "hack": "943d9dca870f1d9704547e7f530bbccb30f023ad40ee968474d0ea7c5504a277",
+        "workspace": "0ff1e90a811f9fdbe2c6f83f292f26f2e12963438aaf15734715ea890d97ef5b",
+        "rustc": "50d2c34391f8cb339db52c0bb64d4937adccbe295eda5e42fb8c31ba6aec78d3"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-8",
+      "trial": 1,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.6272530000000001,
+        "hack": 22.637029,
+        "workspace": 9.084029999999998,
+        "rustc": 7.223513
+      },
+      "wall": {
+        "branchline": 0.688737739999965,
+        "hack": 22.06849311100001,
+        "workspace": 4.782938212999966,
+        "rustc": 7.2140586770003665
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "09ffc6de56dd309598bb52e40ee8c22059c87697c48ab5d6359964e342813956",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a7122d42b9c698b375cf337a032c4f2dbd81b70e4ecc6f333cf4796a345a3b00",
+      "controls": {
+        "hack": "26b154fd7acf56999df2741b7006f61b06f88a1e38cb684dba444ee083ff7fc0",
+        "workspace": "d67aa672ff2a02aeaeef6c9a26d6fb7567cdccf78720bca11fbe08f4564f6f8f",
+        "rustc": "6f44c4c1500f8ca8b592a2f3a67c94729c4e6370093c93e9ca83c88e1197d64a"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-8",
+      "trial": 1,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 1.288043,
+        "hack": 24.87985,
+        "workspace": 11.014436,
+        "rustc": 9.440377999999999
+      },
+      "wall": {
+        "branchline": 1.393365394,
+        "hack": 24.280406088999996,
+        "workspace": 5.835787755000013,
+        "rustc": 9.445024111999771
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "3f2e0d38299c601c819649c6de27aa1426c0aa639652d82c83209f7c466e940b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "4f099b11d2926770a52cc673fdb575faae97bad76b75057882cff52d1d09d4d5",
+      "controls": {
+        "hack": "78518e894404770631342c50eb3c618831df982184b448764cae8a89e41aac7e",
+        "workspace": "d4579117ef534f9b0c89c0e35e2343adfa0d310913cac86a8092cd6ccdd61701",
+        "rustc": "7b1a1db737eb1b0e2bb4804500e8e25e5a5365f8943dd248093ca7a22b326a13"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-8",
+      "trial": 1,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.389961,
+        "hack": 24.339288,
+        "workspace": 11.547941999999999,
+        "rustc": 9.296953
+      },
+      "wall": {
+        "branchline": 0.4329770200000098,
+        "hack": 23.721806192999964,
+        "workspace": 5.803257335999945,
+        "rustc": 9.299902559999794
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "71a6c0c0ecd8d6c8121b903734efb45bb13084e716dd43aa72a59d8fb622a15e",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "cd71afef823e4390cbf826f45332426b9b150516628fb48c863ff00b5c926724",
+      "controls": {
+        "hack": "a7a5b6ccb857877209f68d8fe30f584b66ab054d3cf978a0f86beb00bb08ba41",
+        "workspace": "6075ba90a169dc343586bc467b0964d5f6451ecf781a58d43eedb5f86f1e1caf",
+        "rustc": "7a5155c9b27931582facbc4912ab53c72d2eadedc796edefd17552a30cab804e"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-10",
+      "trial": 1,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.630157,
+        "hack": 94.200088,
+        "workspace": 43.655750999999995,
+        "rustc": 28.150177
+      },
+      "wall": {
+        "branchline": 0.6881952150000075,
+        "hack": 91.89311501200001,
+        "workspace": 22.39207082200005,
+        "rustc": 28.13257669899872
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 768,
+        "regressed": 256
+      },
+      "inputs": "7240e859e1c42b998dba583d21325dde813184f88b56a7bb7866c79dd609dfae",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "223ead1619ef1c960675262924b88330a021f68a50a47b4b3954bace9f22881e",
+      "controls": {
+        "hack": "96109873a0ccee5c8006efbeef6a30f7fef8b66656b183407a40ba06abab2f61",
+        "workspace": "937db200906276e7dc8fef6b12b922afada0c8894d3e006af25e060260688713",
+        "rustc": "4131880ad318c57a13458069f58a046104d16c81eb33f3420c0c24997c716250"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-10",
+      "trial": 1,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 1.291236,
+        "hack": 112.188132,
+        "workspace": 49.009175,
+        "rustc": 38.776804
+      },
+      "wall": {
+        "branchline": 1.4089746770000602,
+        "hack": 109.45386277500006,
+        "workspace": 24.958579589999886,
+        "rustc": 38.93548486699865
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "e8bc5398acb1c90b7987781b8d7c203243eddfc0b8a1aaeeed9090d153c9e5ea",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "1b16350f8876c88d0cfda6dcd59fc6d05a4d7b1137463d7547a3591677da421e",
+      "controls": {
+        "hack": "8462a46d6d401e42b734e5857c7c02024730307e5b151a9c0af1fb669f7d2302",
+        "workspace": "fa00a80deff2b1f86df4c8b55e9adaef5dffcad076f29173c25f93b8740d5375",
+        "rustc": "e9e5d7c3aa06b64406a5e04cfa3a0c9078592a2b5901432a444de68c73d198c4"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-10",
+      "trial": 1,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.39854999999999996,
+        "hack": 109.8617,
+        "workspace": 50.966618,
+        "rustc": 36.506735
+      },
+      "wall": {
+        "branchline": 0.4304247090000217,
+        "hack": 107.07727905000002,
+        "workspace": 25.57179174999999,
+        "rustc": 36.563094381998894
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "28b2b4981cdf55c33e26ece224c46bb5ee94e98a187d901f314860ef6fe9a3e3",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a2fd84763dbb8744c13070ab10de56b955ad96905234465c0016130ac2bbe95d",
+      "controls": {
+        "hack": "6d4f74c548334f91e56fef5dd060e73492814df42df3ef653fa489bd930a552e",
+        "workspace": "72a43e2aec4b89c4182beb80ab9b77dd3b8e9de63e29ccb8aeb851d2fe639113",
+        "rustc": "7ec339fead1f2d45d7f24c378cb8eff7ca12acc45c679a17ffe77f3e718b4154"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-4",
+      "trial": 2,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.59983,
+        "hack": 1.791318,
+        "workspace": 0.910644,
+        "rustc": 0.8189869999999999
+      },
+      "wall": {
+        "branchline": 0.6267704460000232,
+        "hack": 1.7452994439998974,
+        "workspace": 0.6530931940000073,
+        "rustc": 0.8122483610003428
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 12,
+        "regressed": 4
+      },
+      "inputs": "1d5887c2df560f1ae03d13a45ef0d331990f1960cd0f8c4a8ddc6a851f2331db",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "f4aed8180ae72a4d6b6cc08243a59198963285eb6a6671b2e54637cc2949c2b1",
+      "controls": {
+        "hack": "e19343a94424f3294f0e3fd6022e4f4267d59ecd6d98919aa9266a2282f826f1",
+        "workspace": "c69e06a76f73036b1df9bd5573ceb83ed521573f8e68270e6e72903d7f7d4b2a",
+        "rustc": "91167b8be29253b265351f5effaa730d74b361731d6699e607546e50169df2c0"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-4",
+      "trial": 2,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 1.233993,
+        "hack": 2.166214,
+        "workspace": 1.279728,
+        "rustc": 1.153408
+      },
+      "wall": {
+        "branchline": 1.3457169939999858,
+        "hack": 2.118402512999978,
+        "workspace": 0.9677942979999443,
+        "rustc": 1.146539090000033
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "2d50684bfc45368d89ce03ce533aadc2fa54c87bfb5b80905b910da1a5468107",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "ec39935dec7a8eada6f4187d47aadb3dd035dc68a0ea9ab6cb89f8cdc7177547",
+      "controls": {
+        "hack": "e1d30bdadf3ad94689cacd66e54c2e0e2aae05fea5d92d78123f191dbc120764",
+        "workspace": "99b2d667d24fc41fd31c8a17edf0c472ad2895c76d8a1981cbd2cdf4dead61b9",
+        "rustc": "1bebfba4bb218ee59b882db412c770e08e20ab98d6723702185e949e9a1bffe8"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-4",
+      "trial": 2,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.39433599999999996,
+        "hack": 1.7628209999999997,
+        "workspace": 0.81433,
+        "rustc": 0.7326199999999999
+      },
+      "wall": {
+        "branchline": 0.42948124800000187,
+        "hack": 1.716194901000108,
+        "workspace": 0.5049131289999877,
+        "rustc": 0.7299627139997256
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "ec9a65c2ad4e1b1d9d57a530c5bc3a2813f734727a3ebfba5ec77d25076e5690",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "d9755ec18059fca0d595e3889f947210f399644de50c60015d3e53f87742ad5f",
+      "controls": {
+        "hack": "a2c54b820c5510254d72342e53ffc3f9161118ce022eac99e9b055ba0fa95171",
+        "workspace": "4d2106aa83f75bac3c77bceff8ee845041bd41f7c0ad28d0ddab2ac8f481a71e",
+        "rustc": "55227a7ccb5c4fe6bfacf14f31464aaacbc5397850a7a8590d5cf4042f07c002"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-6",
+      "trial": 2,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.6192409999999999,
+        "hack": 6.024234,
+        "workspace": 2.553401,
+        "rustc": 2.098379
+      },
+      "wall": {
+        "branchline": 0.6730316740000717,
+        "hack": 5.872487508999939,
+        "workspace": 1.5038065850001203,
+        "rustc": 2.0902482849998023
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 48,
+        "regressed": 16
+      },
+      "inputs": "5b49b332e6ea6c80591aea2396ac4e5e34a6949f23f32eaf7cdd0d4f7ad80301",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "be67fed85ea973194e1104dd4704d733f900526f85c24389c53d979d6142041f",
+      "controls": {
+        "hack": "eca39427a360c9cb7d40d788f22da93c50cce73172c4eae88c294afd3bb47724",
+        "workspace": "0de0a15548e5d81f53ac39df5c9e6a2a1304e61bda9f58bd7d856505a1258ef3",
+        "rustc": "14e8934ebdcf2245a7ed03232375a04501a2820a4aa224edd68220ff08292bda"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-6",
+      "trial": 2,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 1.20218,
+        "hack": 6.855075,
+        "workspace": 3.1216899999999996,
+        "rustc": 2.728433
+      },
+      "wall": {
+        "branchline": 1.3153181729999233,
+        "hack": 6.686853483999926,
+        "workspace": 1.8941827080001303,
+        "rustc": 2.7194728470002474
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3563bc51664c0285e204056c8f17041bd6894ea562ab2591cccbf7f5a2be7181",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "02edf385eb9ac4679b78673819bca373c152f857443cd988986fda82307011e1",
+      "controls": {
+        "hack": "852535f290a07f8bda4df46495ebdfdefe51834e42f4031ee02a4e52212895d7",
+        "workspace": "b80608af1c7c228b21262e4c2384b02245f449b89462f16393e550fd4bce0b9c",
+        "rustc": "348d3a47b23eab697528dfd07b81cc4df7698c747ea851d309b3fe50d5df0b5a"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-6",
+      "trial": 2,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.38976999999999995,
+        "hack": 6.235567,
+        "workspace": 2.699915,
+        "rustc": 2.380757
+      },
+      "wall": {
+        "branchline": 0.4309646879999036,
+        "hack": 6.076261037999984,
+        "workspace": 1.4145669800000178,
+        "rustc": 2.378582204000395
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "13798694c0bc2ff702f3860a5d9cb731b22b2b59f624104f54ab8b7d033c7b41",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "78ea8b753afde2d3dc8f3d05e03bdaaeaae97a19c7402d098e402093435c9a0c",
+      "controls": {
+        "hack": "2205f4573c7119831e6b19a5896de98fdc04353a87a8c1a1c27ab9f05e9f1cba",
+        "workspace": "978386989abf94e3e9d89a9cce8c718085ff10d85691624433a4b6731f91bf25",
+        "rustc": "a691d74d35c9cb744229440c1a06179a3b0398aeb6af1e2e93756a8ab131d07a"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-8",
+      "trial": 2,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.6286149999999999,
+        "hack": 22.671557,
+        "workspace": 9.212937,
+        "rustc": 7.540441
+      },
+      "wall": {
+        "branchline": 0.6881862989999945,
+        "hack": 22.09637443700001,
+        "workspace": 4.833272497000053,
+        "rustc": 7.528191778999826
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "09ffc6de56dd309598bb52e40ee8c22059c87697c48ab5d6359964e342813956",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a7122d42b9c698b375cf337a032c4f2dbd81b70e4ecc6f333cf4796a345a3b00",
+      "controls": {
+        "hack": "290b26b4c5c82fa9083addad2558801795962acd99544f8d5f09e8a55e20669a",
+        "workspace": "f780f8ffd5f663133d47bd2aa4540a15579df9d1f64ac3528aa36e98c01ed896",
+        "rustc": "9d9ef4ef728a6887996b87fa7b47d9bdc1ad215b30e0bf7cccae001c782126f5"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-8",
+      "trial": 2,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 1.248611,
+        "hack": 24.654399,
+        "workspace": 10.795579,
+        "rustc": 9.153081
+      },
+      "wall": {
+        "branchline": 1.381672674000015,
+        "hack": 24.051867719000143,
+        "workspace": 5.6852985760000365,
+        "rustc": 9.143413988000134
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "3f2e0d38299c601c819649c6de27aa1426c0aa639652d82c83209f7c466e940b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "83550e74382ae5f679028db4c4a9eb3f9b4d4bf4b2e3f18f38b01c5bfcbc2ca5",
+      "controls": {
+        "hack": "e6b3f4735f702f1c260cd502bbf978aa783b3183c8202753a751daaf3509d481",
+        "workspace": "d32414164519f409d1187c0b14cdee788cac1b6bc24a25e675a91a5000d0db99",
+        "rustc": "55450d474e239c433699efb375ce1e48e9e8712e331103b288a31d778a9a9e14"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-8",
+      "trial": 2,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.40577699999999994,
+        "hack": 25.37331,
+        "workspace": 11.072358999999999,
+        "rustc": 9.021467
+      },
+      "wall": {
+        "branchline": 0.4457335389997752,
+        "hack": 24.726034432999995,
+        "workspace": 5.556435538999949,
+        "rustc": 9.02020229300092
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "71a6c0c0ecd8d6c8121b903734efb45bb13084e716dd43aa72a59d8fb622a15e",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "27431cd91f2cc17b1d843853b9f2e004843b68a3c5f6f601e80e7f4030fe5a35",
+      "controls": {
+        "hack": "2f616a1ac9501a68c1b22d14cda654fdbe70d911b17e084e718eb9191d455848",
+        "workspace": "83475e36d30229b712ba8d94ba36cea0c56d5b033064ebdd246d87691e7d7cd5",
+        "rustc": "a269801292b3d9e658944d1613e695fda016bf5470532305314a0ce54c134143"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-10",
+      "trial": 2,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.625623,
+        "hack": 93.793352,
+        "workspace": 40.575628,
+        "rustc": 28.821908999999998
+      },
+      "wall": {
+        "branchline": 0.6728406709999035,
+        "hack": 91.48613550699997,
+        "workspace": 20.724765580000167,
+        "rustc": 28.785528336998823
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 768,
+        "regressed": 256
+      },
+      "inputs": "7240e859e1c42b998dba583d21325dde813184f88b56a7bb7866c79dd609dfae",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "f1f3cdf00458a49dbb50129e3ee0c9e596a4315a70371d7f9b7e31c588f338b1",
+      "controls": {
+        "hack": "cf40914b3f6ea76be2f43d5984f16da053a554738b77d29f1848bb0adc580c06",
+        "workspace": "298d1ad434ed6f5c61fb3d9cf6b727b493d1a0b0ac29f643553f7313cade9007",
+        "rustc": "3b53aefc50668abb99ca3b2dada43f0a319405e5ad35813fbb1c26e70a1d686d"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-10",
+      "trial": 2,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 1.234697,
+        "hack": 100.340948,
+        "workspace": 46.230284999999995,
+        "rustc": 35.497648
+      },
+      "wall": {
+        "branchline": 1.3457093290001012,
+        "hack": 97.92321730000003,
+        "workspace": 23.54064997400019,
+        "rustc": 35.541378939997685
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "e8bc5398acb1c90b7987781b8d7c203243eddfc0b8a1aaeeed9090d153c9e5ea",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "7b6ddf234ff310db9cbe9297ced1e657ad8650de222c83a876f6f34bdb8ad4a7",
+      "controls": {
+        "hack": "894423b542bd62e0ba4e7ca84c156b26bfd8469748080d1e3bc84792e6d9f774",
+        "workspace": "09697c30c3364a755b904027a145c45330ba90bb76acb65e4589d393060588f1",
+        "rustc": "8aadf4318e3af48dcce883de0275e585f5d29d61d302bc97873434ba628ff23f"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-10",
+      "trial": 2,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.40297399999999994,
+        "hack": 102.393923,
+        "workspace": 50.963843999999995,
+        "rustc": 36.764231
+      },
+      "wall": {
+        "branchline": 0.431962361999922,
+        "hack": 99.85329790000014,
+        "workspace": 25.61075151,
+        "rustc": 36.77482183899451
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "28b2b4981cdf55c33e26ece224c46bb5ee94e98a187d901f314860ef6fe9a3e3",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a2fd84763dbb8744c13070ab10de56b955ad96905234465c0016130ac2bbe95d",
+      "controls": {
+        "hack": "223bd5157b5039099bedbfe7812baed7836b120ecebf9e9b83d5b406ed8ca07e",
+        "workspace": "2adb17ee963b675c11c7f552dbd49787f7484048a4314ad24ecfe7f6ecc22fb5",
+        "rustc": "3d463e5ccb1f9ad096916957871562fe5d02e015f89ae78f59ec6fc8bcea2084"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-arrayvec",
+      "trial": 2,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.635296,
+        "hack": 24.598567,
+        "workspace": 9.336647,
+        "rustc": 7.278596
+      },
+      "wall": {
+        "branchline": 0.6724421439998878,
+        "hack": 23.984018014999947,
+        "workspace": 4.911992910000208,
+        "rustc": 7.265999853003677
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "dacf627c30920ab5da58546cfadd223d9e67af4cf944686946211db3af606682",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "eeed3c0ca6492f8073d5c2e66a1207d4738f179d4c8b3d2e7b2f4ad2d8bdf795",
+      "controls": {
+        "hack": "d98d3386e3f2e6271508c8c341492585ed10e825b2b38b3c4a3983b0be4286df",
+        "workspace": "fdcc9e409f8b3512c69324d1648ffc6736ea39a6e6803cecf386ca74229f1c26",
+        "rustc": "da5dfa2fae1f5ae1eb77be90609811552f1b5397ff5aacc001699e3ce30a69cf"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-bytes",
+      "trial": 2,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 1.35255,
+        "hack": 13.447475,
+        "workspace": 5.683294999999999,
+        "rustc": 5.1530190000000005
+      },
+      "wall": {
+        "branchline": 1.4394668350000757,
+        "hack": 13.125413262000166,
+        "workspace": 3.149044618999824,
+        "rustc": 5.15396340500115
+      },
+      "builds": 256,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 64
+      },
+      "inputs": "cd673fa15450a5e1c5ca7cc578ba58f94b1b3f4480d8d5ccfabc1591fb67ef7c",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "8c13af55296c2828b7217ba5e5844c2c6bce76a85b94d0f497641e911bded1c5",
+      "controls": {
+        "hack": "e0d68f72e54d944729c583ad9b4b21c535b25218962f658ef6309d8706fa38f3",
+        "workspace": "78657410d34bd25b721a58b4056c52a40956da13f938e5669eeeb4b8bc5667f0",
+        "rustc": "2e2c7b212b2b4045369d767cc0913edd7c4178ac030c22e20121db0728c0df21"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "fixed-once_cell-clean",
+      "trial": 2,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.5840529999999999,
+        "hack": 6.831795,
+        "workspace": 2.9821169999999997,
+        "rustc": 2.6807489999999996
+      },
+      "wall": {
+        "branchline": 0.6313345330001994,
+        "hack": 6.651137127000084,
+        "workspace": 1.5696202080000603,
+        "rustc": 2.686199811998904
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3acc7c4957e11b3056a18dbe00c3db919c42b8b22fd45d2a9a7856203832057b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "8805ea895ff61e3a83c97c12cb8f6214fcbd012212eac7f0f628e9614e0ee2b3",
+      "controls": {
+        "hack": "20eb5332cc9b801b6fc7e852f80be9c8d0cd46e974a188a0c5ae2d06f64c635c",
+        "workspace": "6311c09b67fcd4b5d24f96da8e45b90b94e6223ef6910b94e74f67a8e0dafda9",
+        "rustc": "6c24270163a0adde8b633ae3dd4186a82b2c5e157bc1f2840476bcd89b3d5609"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-once_cell",
+      "trial": 2,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.582491,
+        "hack": 7.110474,
+        "workspace": 3.217162,
+        "rustc": 2.780779
+      },
+      "wall": {
+        "branchline": 0.6335576800001945,
+        "hack": 6.914648664999959,
+        "workspace": 1.6902194940000754,
+        "rustc": 2.7839427899998554
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 16,
+        "regressed": 16,
+        "still_failing": 32
+      },
+      "inputs": "13ed8fca4d8685923d16444f978c29cd57564739c34b35fdb81d5c512cfab907",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "c13339852e92af59bb8461434d85a805c8d45f52997e5b974945d653e1c74e37",
+      "controls": {
+        "hack": "f0bbce123da4bbec2ebefeab3cf3b13529aca40374a24f71496f8d4e38d8f754",
+        "workspace": "70f137d535e6b58a25001123aa07f1c279bc24ea86de17715a86dca96e70a3b2",
+        "rustc": "fcd86081d0c42419e0b4760f5453790fdfd16c12d7e86e87cf800159cc37bc2b"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 6
+    },
+    {
+      "case": "fixed-itoa",
+      "trial": 2,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.750389,
+        "hack": 54.751596,
+        "workspace": 24.165721,
+        "rustc": 19.889159
+      },
+      "wall": {
+        "branchline": 0.8496139559999847,
+        "hack": 53.31951690599999,
+        "workspace": 12.123587613999916,
+        "rustc": 19.958682717001466
+      },
+      "builds": 1024,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 448
+      },
+      "inputs": "63763295b5afad746b3444a92dfa64b00d32aa42f578ff769d3a892338a24132",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "7e3bcf13fb841e88466aa2ce470f51b84d18b0a72e6fbd4ffb3ba7ee237d5d81",
+      "controls": {
+        "hack": "fe61bbf9ba51e96f7c47425e2ad6e4b5b25f7ecf43e02b1ab7674ff87e33e988",
+        "workspace": "60cf716971a0338ecd26cd10703d038f0fdee5a861429cdd88fb01c1051daafe",
+        "rustc": "a4de26fe4860c2546e44c97d58b967ad396574a546ecdba5f7699547d9ad116f"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 9
+    },
+    {
+      "case": "once_cell-clean-6",
+      "trial": 3,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.419996,
+        "hack": 6.853028,
+        "workspace": 2.8974830000000003,
+        "rustc": 2.609911
+      },
+      "wall": {
+        "branchline": 0.4313853249998374,
+        "hack": 6.676954561000002,
+        "workspace": 1.5257850860000417,
+        "rustc": 2.6123400450023837
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "13798694c0bc2ff702f3860a5d9cb731b22b2b59f624104f54ab8b7d033c7b41",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "78ea8b753afde2d3dc8f3d05e03bdaaeaae97a19c7402d098e402093435c9a0c",
+      "controls": {
+        "hack": "341657d374b1930222aca9da4469305aae278d0471f81298251bbec4d90bd51c",
+        "workspace": "49f5d11ae4e145f0141af71a32a3131ce5b72338c49f141e65b13559e1165998",
+        "rustc": "4db94483355044bb6acbc9324de2af5b9f92887b1a4103dbe0e8a174cf2a63f9"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-8",
+      "trial": 3,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.669172,
+        "hack": 25.160764999999998,
+        "workspace": 9.687275,
+        "rustc": 8.371590000000001
+      },
+      "wall": {
+        "branchline": 0.7206142170000476,
+        "hack": 24.529831549999926,
+        "workspace": 5.111362982999935,
+        "rustc": 8.39988740300032
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "09ffc6de56dd309598bb52e40ee8c22059c87697c48ab5d6359964e342813956",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "da3307dae64ac1062dd304bd00e27705c18d358f8109d097370e38414d53aa78",
+      "controls": {
+        "hack": "f93d8c13df8fc4cbfc2d8baebcf7d28c9a7ecad34db815cb18fab6c02ea0c238",
+        "workspace": "0fcf7e985b58c300ea63f9c88d041189d0c729ce37a64707fa731fcf8772b799",
+        "rustc": "c616baff71fa7192a9a88695fefe0333578c88443b4c19bc2d5666f06be2b82a"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-8",
+      "trial": 3,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 1.287869,
+        "hack": 26.540343,
+        "workspace": 11.452007,
+        "rustc": 9.646491000000001
+      },
+      "wall": {
+        "branchline": 1.4088792250001916,
+        "hack": 25.895838313000013,
+        "workspace": 6.0847318130001895,
+        "rustc": 9.661001227997076
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "3f2e0d38299c601c819649c6de27aa1426c0aa639652d82c83209f7c466e940b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "2d7de0e3da7a64ced9afd67998912a7d5fbfb787cbcf23adbf7f9d12613af7c1",
+      "controls": {
+        "hack": "4c6e55e5373b38fedf95b732d3b8f8ceed866dcccb3b3acb5be166d9cf3e0475",
+        "workspace": "6f2a9b80d7e71be354dbf8063d7f6c8c0c1c6cf354e98f6fb68d839562d84de0",
+        "rustc": "3c772fec8614533a310b387aeafb02a786f7b28c5362114440b1fca301e10fd8"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-8",
+      "trial": 3,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.425527,
+        "hack": 26.565614,
+        "workspace": 11.663384,
+        "rustc": 9.900801999999999
+      },
+      "wall": {
+        "branchline": 0.4468544960000145,
+        "hack": 25.88035420999995,
+        "workspace": 5.872340706999921,
+        "rustc": 9.931326419002744
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 128,
+        "regressed": 128
+      },
+      "inputs": "71a6c0c0ecd8d6c8121b903734efb45bb13084e716dd43aa72a59d8fb622a15e",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "735833a85281463d56ee0e76263a4e24dad7d2c1fb2f17bd580915c20249647e",
+      "controls": {
+        "hack": "cf177c13e9253738828f10abd19212f481746fbe9c625d50b68dac468b71492e",
+        "workspace": "81b4c110d97e84a1ee3054d18993af61241e3fa17f668cc60d91a3f2103ff280",
+        "rustc": "bf487945331593b3f37712d436c4624fb8e7e9dd8dbddbf1ca408cb46d942e65"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-10",
+      "trial": 3,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.6520199999999999,
+        "hack": 104.356617,
+        "workspace": 42.720312,
+        "rustc": 33.066428
+      },
+      "wall": {
+        "branchline": 0.7192906159998529,
+        "hack": 101.77051625499985,
+        "workspace": 21.837967469000432,
+        "rustc": 33.20749909800179
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 768,
+        "regressed": 256
+      },
+      "inputs": "7240e859e1c42b998dba583d21325dde813184f88b56a7bb7866c79dd609dfae",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "52404be0b870e60a3cbd1f46ab3be2fc15be1a2a3bfe0b20fc267396d7a5d9b0",
+      "controls": {
+        "hack": "b1a074a328faf15742dfe2c736b34b8f7e8871d681279b52ee39b083ea5d398d",
+        "workspace": "e6ead0c4ef3a14e3ef0fef6b2a9590433c91f4291f4f34f3aa0a367b5a4882c6",
+        "rustc": "4cc3c27a8f7c8098878099dba5ad3e71f976f099f805978512a0e1982a5a42bd"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-10",
+      "trial": 3,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 1.366482,
+        "hack": 109.942264,
+        "workspace": 48.963683,
+        "rustc": 38.831799000000004
+      },
+      "wall": {
+        "branchline": 1.4727048220001961,
+        "hack": 107.25509864300011,
+        "workspace": 24.935188551999545,
+        "rustc": 38.99104597500991
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "e8bc5398acb1c90b7987781b8d7c203243eddfc0b8a1aaeeed9090d153c9e5ea",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "3b36dd42d60e64f9f94476a839306a0801369d862513e61eaf6689bfea3c4ecd",
+      "controls": {
+        "hack": "61f782ce606df0dc2924ed9d777c792d435ed241aa52251318d03aa6259e6c02",
+        "workspace": "217661be550ece84c042583e463bbe28b3d2b708b07dfb10b82427bc4af91b8e",
+        "rustc": "1e01dee6d37d99a6521fe216e5186c9c1c1ff58ef1ec564d1a3e94fc49e1ace9"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-10",
+      "trial": 3,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.42991499999999994,
+        "hack": 111.497218,
+        "workspace": 54.895168,
+        "rustc": 41.952827
+      },
+      "wall": {
+        "branchline": 0.45353558400029215,
+        "hack": 108.64189237799974,
+        "workspace": 27.572040786000343,
+        "rustc": 42.11712768698544
+      },
+      "builds": 2048,
+      "comparisons": {
+        "retained": 512,
+        "regressed": 512
+      },
+      "inputs": "28b2b4981cdf55c33e26ece224c46bb5ee94e98a187d901f314860ef6fe9a3e3",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "0f3b76e6764c9f0dd5d0ca3d1b9cd919f8ec096fc4be4e79ffe2f53de4cb8f5b",
+      "controls": {
+        "hack": "ae822b241615440154fcec11e5bcbb5e521601947ef21b12c49eb9afa50bc57e",
+        "workspace": "da1b0b54b2d58039ca06c3dadeddf161e2b89edf6dfbc5316bf4581c467e362c",
+        "rustc": "c7648b52f52c2f77cb77c81e5c92a17a291adee3a0fd7695fb79fd548437d103"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-arrayvec",
+      "trial": 3,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.6577339999999999,
+        "hack": 25.121214000000002,
+        "workspace": 9.944411,
+        "rustc": 8.344994
+      },
+      "wall": {
+        "branchline": 0.7056390160000774,
+        "hack": 24.506795535000037,
+        "workspace": 5.262462439000046,
+        "rustc": 8.366675834000034
+      },
+      "builds": 512,
+      "comparisons": {
+        "retained": 192,
+        "regressed": 64
+      },
+      "inputs": "dacf627c30920ab5da58546cfadd223d9e67af4cf944686946211db3af606682",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "9bb63e60ca2880d97ebd34d085076c696707cdf0b01764a70f4b70324266147c",
+      "controls": {
+        "hack": "914ca830be3bc0aa35056460ca63b51a7e960bb6d5f446d50642bc426072686c",
+        "workspace": "f62ff255e17a38981b3706b849a17e4262f59dc8b3a7101c48bb5adac72fab02",
+        "rustc": "f11147ee023589fd90385c99cf9c63ca52631ff83ff4ac290aed6e4479c42d34"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-bytes",
+      "trial": 3,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 1.3621210000000001,
+        "hack": 14.081776,
+        "workspace": 6.163227,
+        "rustc": 5.421984
+      },
+      "wall": {
+        "branchline": 1.4548346550000133,
+        "hack": 13.732244916000127,
+        "workspace": 3.45188199300037,
+        "rustc": 5.430880049002553
+      },
+      "builds": 256,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 64
+      },
+      "inputs": "cd673fa15450a5e1c5ca7cc578ba58f94b1b3f4480d8d5ccfabc1591fb67ef7c",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a3a6072ab0ee7e1ae289831186e3cbf0b84955da122dd2d9abb8066af011d276",
+      "controls": {
+        "hack": "72656aa1970865f6856c595352f35d35153c6f0e62d7c8b8765fb6de25e33648",
+        "workspace": "0433c57567a6c3fcad3d0b54bdd754d20cc4b8a2cc48257e2100e852e5fc63ea",
+        "rustc": "4ab09fc18ebe4944b69939fd4b3c5f59882ab2e4a7984d1919dc451843f3ebed"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "fixed-once_cell-clean",
+      "trial": 3,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 0.425265,
+        "hack": 6.802744,
+        "workspace": 3.122412,
+        "rustc": 2.690189
+      },
+      "wall": {
+        "branchline": 0.43165790700004436,
+        "hack": 6.622956374999831,
+        "workspace": 1.6386625169998297,
+        "rustc": 2.6962291009999717
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3acc7c4957e11b3056a18dbe00c3db919c42b8b22fd45d2a9a7856203832057b",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "130678dcc0fd76f328d5dcc9fb6ef0c0aa72180112ca6a1853b5f45af86e71a0",
+      "controls": {
+        "hack": "00a311892361b1bbe093338577e9ac9565515afc8947b352b97fa9f76eadfd15",
+        "workspace": "47b4556e8d83aeb230f49ededd3939a214fe90cad1ef1a78625aa93c53ad85e1",
+        "rustc": "65a4cb0472a353540bdc0f74a8129cb9127ebf348d828e3eafbfeeda3215a3fc"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "fixed-once_cell",
+      "trial": 3,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.513802,
+        "hack": 7.196653,
+        "workspace": 3.0729170000000003,
+        "rustc": 2.7921769999999997
+      },
+      "wall": {
+        "branchline": 0.5554082759999801,
+        "hack": 6.995816169000136,
+        "workspace": 1.6153355629994621,
+        "rustc": 2.797902773002079
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 16,
+        "regressed": 16,
+        "still_failing": 32
+      },
+      "inputs": "13ed8fca4d8685923d16444f978c29cd57564739c34b35fdb81d5c512cfab907",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "55228ee56e4bd9b1e73555ff6660383ec5e96a0d04677910817c453197e9b029",
+      "controls": {
+        "hack": "59318646509e686d4e0e3487837f85729d66651d77021ff24861135eeebe7a2c",
+        "workspace": "11ef9cb675ee1943a38c31df5a4ed23658ceaba0c963d177a9c2b3856736a715",
+        "rustc": "8712cf52f6a3cab57f298187523dd156d399956c376c9f68064651d3452b6a22"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 6
+    },
+    {
+      "case": "fixed-itoa",
+      "trial": 3,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.757751,
+        "hack": 55.563454,
+        "workspace": 24.356683,
+        "rustc": 19.880867000000002
+      },
+      "wall": {
+        "branchline": 0.8645805329997529,
+        "hack": 54.10817051600043,
+        "workspace": 12.198548495000068,
+        "rustc": 19.95404870100765
+      },
+      "builds": 1024,
+      "comparisons": {
+        "retained": 64,
+        "regressed": 448
+      },
+      "inputs": "63763295b5afad746b3444a92dfa64b00d32aa42f578ff769d3a892338a24132",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "8e194a45596f9eed4ee453566a2cac28a7c6e3bcf52ecb98ed87778712d9a9be",
+      "controls": {
+        "hack": "38e58cf0dfb475066170611afc38e77273125931249ec1bef04bbc00843635a9",
+        "workspace": "da85a439d3f4967c0395fc109c769a59fce826c71ccff0e577dc8d01e0b08f03",
+        "rustc": "7b1b8a7387b74104bb4c30d076c5d7af85bc13b24c904a38a4e27f91eb4435b5"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 9
+    },
+    {
+      "case": "arrayvec-4",
+      "trial": 3,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 0.684728,
+        "hack": 1.977851,
+        "workspace": 1.111268,
+        "rustc": 0.9543900000000001
+      },
+      "wall": {
+        "branchline": 0.7362143519999336,
+        "hack": 1.9254821449999326,
+        "workspace": 0.7994079369996143,
+        "rustc": 0.9488977960013472
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 12,
+        "regressed": 4
+      },
+      "inputs": "1d5887c2df560f1ae03d13a45ef0d331990f1960cd0f8c4a8ddc6a851f2331db",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "441c044ddb034977f1a5071ae9301e20390dd01c22b8092b54193de3d1ae5343",
+      "controls": {
+        "hack": "7a27c7c5aba8f15e42efffaf863c66aeeddc05976da8c472f467b6da5f8931ba",
+        "workspace": "992b8b50d0271e2265fa02d65abfa58abf3e006590771543908d73c092f7974f",
+        "rustc": "65f52881f3ea638adb95e932187073db1bc5e760dfd1cd2b506f9f90835a7cee"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-4",
+      "trial": 3,
+      "order": [
+        "hack",
+        "workspace",
+        "rustc",
+        "branchline"
+      ],
+      "cpu": {
+        "branchline": 1.421813,
+        "hack": 2.3774949999999997,
+        "workspace": 1.340751,
+        "rustc": 1.301327
+      },
+      "wall": {
+        "branchline": 1.516478392999943,
+        "hack": 2.324107427999934,
+        "workspace": 1.0040823459999046,
+        "rustc": 1.294402780000837
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "2d50684bfc45368d89ce03ce533aadc2fa54c87bfb5b80905b910da1a5468107",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "7883ed4a5129864249c6d901d7c5751809dade7a2d54be4f8cb281c0f3808878",
+      "controls": {
+        "hack": "f5b6d2eac54c19664fb993797809d6825ec53b2fed44e090dd21d48897403aa8",
+        "workspace": "61fabe1d184f6c784d2a5f0e62e88ad11b0f5a2a32f22cbb356411e4106db608",
+        "rustc": "7a57effdc87da8bd72ad4f10c21ce913be9e21f34cf889514b5875ab0485eece"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    },
+    {
+      "case": "once_cell-clean-4",
+      "trial": 3,
+      "order": [
+        "workspace",
+        "rustc",
+        "branchline",
+        "hack"
+      ],
+      "cpu": {
+        "branchline": 0.433813,
+        "hack": 2.067511,
+        "workspace": 0.96495,
+        "rustc": 0.804754
+      },
+      "wall": {
+        "branchline": 0.44725796900002024,
+        "hack": 2.0114433429998826,
+        "workspace": 0.5911729849999574,
+        "rustc": 0.8050039500008097
+      },
+      "builds": 32,
+      "comparisons": {
+        "retained": 8,
+        "regressed": 8
+      },
+      "inputs": "ec9a65c2ad4e1b1d9d57a530c5bc3a2813f734727a3ebfba5ec77d25076e5690",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "7745df9018059e463fa9b624c4c82294fe581c642cf57e12522c20474df1d76b",
+      "controls": {
+        "hack": "3a7ef3a05329a34a776a8fa9802fffb723165dd42fe383d18e4bb213eec64328",
+        "workspace": "2a046acadd87dac5e3ddc2ead7db5cd08e13d1812b547e31262b4a8e2c025ac9",
+        "rustc": "bb4f6b2412291d0696e209c91a372c2de5afc84e249548f3fbe5cbcbcbed8977"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 4,
+      "refinements": 2
+    },
+    {
+      "case": "arrayvec-6",
+      "trial": 3,
+      "order": [
+        "rustc",
+        "branchline",
+        "hack",
+        "workspace"
+      ],
+      "cpu": {
+        "branchline": 0.7062809999999999,
+        "hack": 6.726747,
+        "workspace": 2.74431,
+        "rustc": 2.4813469999999995
+      },
+      "wall": {
+        "branchline": 0.7876445910001166,
+        "hack": 6.552486836000298,
+        "workspace": 1.6104585330003829,
+        "rustc": 2.4844003749990407
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 48,
+        "regressed": 16
+      },
+      "inputs": "5b49b332e6ea6c80591aea2396ac4e5e34a6949f23f32eaf7cdd0d4f7ad80301",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "a338be095edcab0727d3d2e512c167e1a269ea4431f3e2c53efc141a1340d33b",
+      "controls": {
+        "hack": "cb8599fd76c2f0760fc46ada7d5a19e5046d1ed4cf645d0e52cf215853a0d2fb",
+        "workspace": "4c894337e6007da95f04094b153394da3c4741c61c7e50af871c3892f47281bd",
+        "rustc": "0cb7d4f28e1a18836d8f7aa1e6b328f5617034ece9ddfe48669ec01d2eba0c4b"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 6,
+      "refinements": 2
+    },
+    {
+      "case": "bytes-6",
+      "trial": 3,
+      "order": [
+        "branchline",
+        "hack",
+        "workspace",
+        "rustc"
+      ],
+      "cpu": {
+        "branchline": 1.463695,
+        "hack": 7.408558,
+        "workspace": 3.469463,
+        "rustc": 3.138162
+      },
+      "wall": {
+        "branchline": 1.5532303840000168,
+        "hack": 7.224072857999545,
+        "workspace": 2.1078012460002356,
+        "rustc": 3.1395935560003636
+      },
+      "builds": 128,
+      "comparisons": {
+        "retained": 32,
+        "regressed": 32
+      },
+      "inputs": "3563bc51664c0285e204056c8f17041bd6894ea562ab2591cccbf7f5a2be7181",
+      "binary": "d4bfd4c0db01157c6505b00a6dbfac8c91ebb9b950cd9238605312653932b89c",
+      "report": "724cb77151bbf67e84083b51b1e84e2ef560c3c871c4bf015b3472bc0022e713",
+      "controls": {
+        "hack": "016c2633953d675b7bc7a8fcd03de58f50f21176d397797015ef8e2631f34d3b",
+        "workspace": "1f8043d5d52f22f39f606b1b94762ea9d2a7d5b6823b857deba208e805d0fff6",
+        "rustc": "3fce6d2c47214c16209d728a47b9b96ee69d6a23cc43d319e2aff1f810f9dab1"
+      },
+      "host": "Linux-x86_64",
+      "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+      "cargo": "cargo 1.94.0 (85eff7c80 2026-01-15)",
+      "cargo_checks": 8,
+      "refinements": 12
+    }
+  ],
+  "groups": {
+    "fixed-arrayvec": {
+      "builds": 512,
+      "regressed": 64,
+      "cpu_seconds": {
+        "hack": 25.030901,
+        "workspace": 9.453405,
+        "rustc": 7.7627049999999995,
+        "branchline": 0.6577339999999999
+      },
+      "per_cpu_hour": {
+        "hack": 73636.9817450838,
+        "workspace": 194977.3652985353,
+        "rustc": 237443.00472580115,
+        "branchline": 2802348.6698270123
+      },
+      "speedup": {
+        "hack": {
+          "median": 38.19357673466782,
+          "minimum": 37.59618524354031,
+          "maximum": 38.71985184858712
+        },
+        "workspace": {
+          "median": 14.696530436206114,
+          "minimum": 14.198928179301664,
+          "maximum": 15.119198642612366
+        },
+        "rustc": {
+          "median": 11.659512183399094,
+          "minimum": 11.457015312547224,
+          "maximum": 12.687490687724827
+        }
+      }
+    },
+    "fixed-bytes": {
+      "builds": 256,
+      "regressed": 64,
+      "cpu_seconds": {
+        "hack": 13.447475,
+        "workspace": 6.084265,
+        "rustc": 5.1530190000000005,
+        "branchline": 1.35255
+      },
+      "per_cpu_hour": {
+        "hack": 68533.31201582453,
+        "workspace": 151472.69226439018,
+        "rustc": 178846.6139946311,
+        "branchline": 681379.6162803593
+      },
+      "speedup": {
+        "hack": {
+          "median": 10.338124146092747,
+          "minimum": 9.942312668662897,
+          "maximum": 10.442659342553375
+        },
+        "workspace": {
+          "median": 4.524727979379218,
+          "minimum": 4.201911204761377,
+          "maximum": 4.854936754515597
+        },
+        "rustc": {
+          "median": 3.9805450470259247,
+          "minimum": 3.8098547188643677,
+          "maximum": 4.037538740452533
+        }
+      }
+    },
+    "fixed-once_cell-clean": {
+      "builds": 128,
+      "regressed": 32,
+      "cpu_seconds": {
+        "hack": 6.802744,
+        "workspace": 2.9821169999999997,
+        "rustc": 2.6807489999999996,
+        "branchline": 0.425265
+      },
+      "per_cpu_hour": {
+        "hack": 67737.37186053158,
+        "workspace": 154521.1002787617,
+        "rustc": 171892.25846955462,
+        "branchline": 1083559.6627984904
+      },
+      "speedup": {
+        "hack": {
+          "median": 15.996482193455844,
+          "minimum": 11.697217547037685,
+          "maximum": 16.50860195209974
+        },
+        "workspace": {
+          "median": 7.342273641141406,
+          "minimum": 5.105901347994103,
+          "maximum": 7.560841637959317
+        },
+        "rustc": {
+          "median": 6.194200090223098,
+          "minimum": 4.589907080350584,
+          "maximum": 6.325912078351146
+        }
+      }
+    },
+    "fixed-once_cell": {
+      "builds": 128,
+      "regressed": 16,
+      "cpu_seconds": {
+        "hack": 7.110474,
+        "workspace": 3.0729170000000003,
+        "rustc": 2.780779,
+        "branchline": 0.51603
+      },
+      "per_cpu_hour": {
+        "hack": 64805.8061951988,
+        "workspace": 149955.2379709572,
+        "rustc": 165708.96140973447,
+        "branchline": 892971.3388756468
+      },
+      "speedup": {
+        "hack": {
+          "median": 12.553268220839874,
+          "minimum": 12.20701092377393,
+          "maximum": 14.006665991957993
+        },
+        "workspace": {
+          "median": 5.817512547720094,
+          "minimum": 5.52311022831254,
+          "maximum": 5.980741608635234
+        },
+        "rustc": {
+          "median": 4.830920682906033,
+          "minimum": 4.773943288394156,
+          "maximum": 5.434344358332587
+        }
+      }
+    },
+    "fixed-itoa": {
+      "builds": 1024,
+      "regressed": 448,
+      "cpu_seconds": {
+        "hack": 54.751596,
+        "workspace": 24.165721,
+        "rustc": 19.880867000000002,
+        "branchline": 0.750389
+      },
+      "per_cpu_hour": {
+        "hack": 67329.54414698706,
+        "workspace": 152546.65896374456,
+        "rustc": 185424.50890094478,
+        "branchline": 4912651.971177616
+      },
+      "speedup": {
+        "hack": {
+          "median": 73.32679732524272,
+          "minimum": 72.9642838581056,
+          "maximum": 76.33788451678096
+        },
+        "workspace": {
+          "median": 32.20425805815384,
+          "minimum": 32.143386151915344,
+          "maximum": 35.80346953400719
+        },
+        "rustc": {
+          "median": 26.50513133854574,
+          "minimum": 26.236675372252893,
+          "maximum": 27.193257631865386
+        }
+      }
+    },
+    "arrayvec-4": {
+      "builds": 32,
+      "regressed": 4,
+      "cpu_seconds": {
+        "hack": 1.791318,
+        "workspace": 0.910644,
+        "rustc": 0.8338209999999999,
+        "branchline": 0.617339
+      },
+      "per_cpu_hour": {
+        "hack": 64310.18948059474,
+        "workspace": 126503.88077009238,
+        "rustc": 138159.14926584964,
+        "branchline": 186607.35835578185
+      },
+      "speedup": {
+        "hack": {
+          "median": 2.888520697269573,
+          "minimum": 2.8567723730397723,
+          "maximum": 2.986376139906307
+        },
+        "workspace": {
+          "median": 1.5181701482086591,
+          "minimum": 1.4685804719935076,
+          "maximum": 1.6229334859973594
+        },
+        "rustc": {
+          "median": 1.3653651868029275,
+          "minimum": 1.3506695672879891,
+          "maximum": 1.39382353284808
+        }
+      }
+    },
+    "bytes-4": {
+      "builds": 32,
+      "regressed": 8,
+      "cpu_seconds": {
+        "hack": 2.166214,
+        "workspace": 1.279728,
+        "rustc": 1.153408,
+        "branchline": 1.233993
+      },
+      "per_cpu_hour": {
+        "hack": 53180.34136978156,
+        "workspace": 90019.1290649263,
+        "rustc": 99877.92697813784,
+        "branchline": 93355.47284303882
+      },
+      "speedup": {
+        "hack": {
+          "median": 1.7079004446990023,
+          "minimum": 1.6721573090132105,
+          "maximum": 1.7554508007743967
+        },
+        "workspace": {
+          "median": 0.9787608632334971,
+          "minimum": 0.9429868766145759,
+          "maximum": 1.0370626089451076
+        },
+        "rustc": {
+          "median": 0.9346957397651365,
+          "minimum": 0.9152588983220719,
+          "maximum": 0.9350719930748665
+        }
+      }
+    },
+    "once_cell-clean-4": {
+      "builds": 32,
+      "regressed": 8,
+      "cpu_seconds": {
+        "hack": 1.8375439999999998,
+        "workspace": 0.81433,
+        "rustc": 0.7326199999999999,
+        "branchline": 0.395567
+      },
+      "per_cpu_hour": {
+        "hack": 62692.37634581812,
+        "workspace": 141465.99044613363,
+        "rustc": 157243.864486364,
+        "branchline": 291227.5290911527
+      },
+      "speedup": {
+        "hack": {
+          "median": 4.6453420027454255,
+          "minimum": 4.470352694149152,
+          "maximum": 4.765903741934889
+        },
+        "workspace": {
+          "median": 2.0650663393654143,
+          "minimum": 2.0287132141963307,
+          "maximum": 2.2243455129283816
+        },
+        "rustc": {
+          "median": 1.8550711942703422,
+          "minimum": 1.8332975197627708,
+          "maximum": 1.857857258784387
+        }
+      }
+    },
+    "arrayvec-6": {
+      "builds": 128,
+      "regressed": 16,
+      "cpu_seconds": {
+        "hack": 6.109685,
+        "workspace": 2.553401,
+        "rustc": 2.1568389999999997,
+        "branchline": 0.637823
+      },
+      "per_cpu_hour": {
+        "hack": 75421.2369377472,
+        "workspace": 180465.191327175,
+        "rustc": 213645.98841174517,
+        "branchline": 722457.4842863929
+      },
+      "speedup": {
+        "hack": {
+          "median": 9.57896626493557,
+          "minimum": 9.524179469644519,
+          "maximum": 9.728415915612823
+        },
+        "workspace": {
+          "median": 3.913886767959136,
+          "minimum": 3.8855781197568677,
+          "maximum": 4.123436594153166
+        },
+        "rustc": {
+          "median": 3.3886305977801863,
+          "minimum": 3.3815635372195727,
+          "maximum": 3.513257471176486
+        }
+      }
+    },
+    "bytes-6": {
+      "builds": 128,
+      "regressed": 32,
+      "cpu_seconds": {
+        "hack": 6.855075,
+        "workspace": 3.1216899999999996,
+        "rustc": 2.728433,
+        "branchline": 1.204483
+      },
+      "per_cpu_hour": {
+        "hack": 67220.27111300752,
+        "workspace": 147612.35100218153,
+        "rustc": 168888.14935166083,
+        "branchline": 382570.77933021885
+      },
+      "speedup": {
+        "hack": {
+          "median": 5.507499068064888,
+          "minimum": 5.061544925684655,
+          "maximum": 5.702203496980485
+        },
+        "workspace": {
+          "median": 2.5900747457622897,
+          "minimum": 2.3703455979558585,
+          "maximum": 2.5966910113294177
+        },
+        "rustc": {
+          "median": 2.253655717847408,
+          "minimum": 2.1439999453438046,
+          "maximum": 2.2695711124789963
+        }
+      }
+    },
+    "once_cell-clean-6": {
+      "builds": 128,
+      "regressed": 32,
+      "cpu_seconds": {
+        "hack": 6.282617999999999,
+        "workspace": 2.73341,
+        "rustc": 2.476384,
+        "branchline": 0.39999799999999996
+      },
+      "per_cpu_hour": {
+        "hack": 73345.22009773634,
+        "workspace": 168580.6373723664,
+        "rustc": 186077.7649992893,
+        "branchline": 1152005.7600288002
+      },
+      "speedup": {
+        "hack": {
+          "median": 15.998068091438542,
+          "minimum": 15.706623533117666,
+          "maximum": 16.316888732273643
+        },
+        "workspace": {
+          "median": 6.8988347508071515,
+          "minimum": 6.83355916779584,
+          "maximum": 6.926944095235652
+        },
+        "rustc": {
+          "median": 6.190990954954775,
+          "minimum": 6.108107345357519,
+          "maximum": 6.214132991742779
+        }
+      }
+    },
+    "arrayvec-8": {
+      "builds": 512,
+      "regressed": 64,
+      "cpu_seconds": {
+        "hack": 22.671557,
+        "workspace": 9.212937,
+        "rustc": 7.540441,
+        "branchline": 0.6286149999999999
+      },
+      "per_cpu_hour": {
+        "hack": 81300.10656083302,
+        "workspace": 200066.49345371622,
+        "rustc": 244441.93648620814,
+        "branchline": 2932160.384336995
+      },
+      "speedup": {
+        "hack": {
+          "median": 36.089152224062694,
+          "minimum": 36.065886114712505,
+          "maximum": 37.59984727394451
+        },
+        "workspace": {
+          "median": 14.482242412551232,
+          "minimum": 14.476509776260812,
+          "maximum": 14.655929304900457
+        },
+        "rustc": {
+          "median": 11.995324642269118,
+          "minimum": 11.516107535555827,
+          "maximum": 12.510371025685476
+        }
+      }
+    },
+    "bytes-8": {
+      "builds": 512,
+      "regressed": 128,
+      "cpu_seconds": {
+        "hack": 24.87985,
+        "workspace": 11.014436,
+        "rustc": 9.440377999999999,
+        "branchline": 1.287869
+      },
+      "per_cpu_hour": {
+        "hack": 74084.04793437259,
+        "workspace": 167344.02015681966,
+        "rustc": 195246.41915821593,
+        "branchline": 1431201.465366431
+      },
+      "speedup": {
+        "hack": {
+          "median": 19.74546035554709,
+          "minimum": 19.316008859952657,
+          "maximum": 20.60795236161442
+        },
+        "workspace": {
+          "median": 8.64607071377715,
+          "minimum": 8.55129525955267,
+          "maximum": 8.89221419259257
+        },
+        "rustc": {
+          "median": 7.330610574470352,
+          "minimum": 7.329241337439821,
+          "maximum": 7.490273467254823
+        }
+      }
+    },
+    "once_cell-clean-8": {
+      "builds": 512,
+      "regressed": 128,
+      "cpu_seconds": {
+        "hack": 25.37331,
+        "workspace": 11.547941999999999,
+        "rustc": 9.296953,
+        "branchline": 0.40577699999999994
+      },
+      "per_cpu_hour": {
+        "hack": 72643.261758123,
+        "workspace": 159612.85569324822,
+        "rustc": 198258.50469503287,
+        "branchline": 4542396.439423625
+      },
+      "speedup": {
+        "hack": {
+          "median": 62.4299139655063,
+          "minimum": 62.414672236454415,
+          "maximum": 62.530182834413985
+        },
+        "workspace": {
+          "median": 27.409268977056687,
+          "minimum": 27.28680777865675,
+          "maximum": 29.61306899920761
+        },
+        "rustc": {
+          "median": 23.26715343562218,
+          "minimum": 22.232573556411527,
+          "maximum": 23.84072509815084
+        }
+      }
+    },
+    "arrayvec-10": {
+      "builds": 2048,
+      "regressed": 256,
+      "cpu_seconds": {
+        "hack": 94.200088,
+        "workspace": 42.720312,
+        "rustc": 28.821908999999998,
+        "branchline": 0.630157
+      },
+      "per_cpu_hour": {
+        "hack": 78267.44280748443,
+        "workspace": 172583.00922521352,
+        "rustc": 255805.40137018685,
+        "branchline": 11699941.443164164
+      },
+      "speedup": {
+        "hack": {
+          "median": 149.9199230207329,
+          "minimum": 149.48669617254112,
+          "maximum": 160.05125149535291
+        },
+        "workspace": {
+          "median": 65.51994110610104,
+          "minimum": 64.85635598435479,
+          "maximum": 69.27757844473679
+        },
+        "rustc": {
+          "median": 46.06913268853606,
+          "minimum": 44.67168816659975,
+          "maximum": 50.71382472930279
+        }
+      }
+    },
+    "bytes-10": {
+      "builds": 2048,
+      "regressed": 512,
+      "cpu_seconds": {
+        "hack": 109.942264,
+        "workspace": 48.963683,
+        "rustc": 38.776804,
+        "branchline": 1.291236
+      },
+      "per_cpu_hour": {
+        "hack": 67060.6528532103,
+        "workspace": 150576.90819540678,
+        "rustc": 190134.2874982683,
+        "branchline": 5709877.977379813
+      },
+      "speedup": {
+        "hack": {
+          "median": 81.2676697197774,
+          "minimum": 80.45643045426138,
+          "maximum": 86.88429690622009
+        },
+        "workspace": {
+          "median": 37.442615475699704,
+          "minimum": 35.831926801816635,
+          "maximum": 37.955242109110955
+        },
+        "rustc": {
+          "median": 28.750088483247307,
+          "minimum": 28.417351271366915,
+          "maximum": 30.0307643219365
+        }
+      }
+    },
+    "once_cell-clean-10": {
+      "builds": 2048,
+      "regressed": 512,
+      "cpu_seconds": {
+        "hack": 109.8617,
+        "workspace": 50.966618,
+        "rustc": 36.764231,
+        "branchline": 0.40297399999999994
+      },
+      "per_cpu_hour": {
+        "hack": 67109.82990432516,
+        "workspace": 144659.39254592094,
+        "rustc": 200542.75037059796,
+        "branchline": 18295969.467012763
+      },
+      "speedup": {
+        "hack": {
+          "median": 259.34712210553255,
+          "minimum": 254.09560666444986,
+          "maximum": 275.6534939154435
+        },
+        "workspace": {
+          "median": 127.68842212995594,
+          "minimum": 126.46931067513042,
+          "maximum": 127.88011040020073
+        },
+        "rustc": {
+          "median": 91.59888345251538,
+          "minimum": 91.23226560522517,
+          "maximum": 97.58400381470757
+        }
+      }
+    },
+    "compatible": {
+      "builds": 896,
+      "regressed": 160,
+      "cpu_seconds": {
+        "hack": 44.877837,
+        "workspace": 18.487487,
+        "rustc": 15.239227,
+        "branchline": 2.44512
+      },
+      "per_cpu_hour": {
+        "hack": 71875.12178895788,
+        "workspace": 174474.76771721325,
+        "rustc": 211664.27929710608,
+        "branchline": 1319199.0577149587
+      },
+      "speedup": {
+        "hack": {
+          "median": 18.81532767307944,
+          "minimum": 17.44929991418792,
+          "maximum": 19.296585870317895
+        },
+        "workspace": {
+          "median": 7.864665128909829,
+          "minimum": 6.999520198888059,
+          "maximum": 8.006225264048634
+        },
+        "rustc": {
+          "median": 6.599527789362182,
+          "minimum": 5.875955471035216,
+          "maximum": 6.730617311215808
+        }
+      }
+    },
+    "primary": {
+      "builds": 1920,
+      "regressed": 608,
+      "cpu_seconds": {
+        "hack": 99.629433,
+        "workspace": 42.368616,
+        "rustc": 35.001523,
+        "branchline": 3.202871
+      },
+      "per_cpu_hour": {
+        "hack": 69377.08859589715,
+        "workspace": 163139.6220258882,
+        "rustc": 197477.12120983994,
+        "branchline": 2158063.8121235603
+      },
+      "speedup": {
+        "hack": {
+          "median": 31.71191971203336,
+          "minimum": 29.988198795528866,
+          "maximum": 32.08053572658591
+        },
+        "workspace": {
+          "median": 13.608644556711775,
+          "minimum": 12.692391508502574,
+          "maximum": 14.23607250318785
+        },
+        "rustc": {
+          "median": 11.214941812310894,
+          "minimum": 10.535366891732444,
+          "maximum": 11.34545662313593
+        }
+      }
+    },
+    "width-4": {
+      "builds": 96,
+      "regressed": 20,
+      "cpu_seconds": {
+        "hack": 5.720352999999999,
+        "workspace": 3.004702,
+        "rustc": 2.708353,
+        "branchline": 2.242052
+      },
+      "per_cpu_hour": {
+        "hack": 60415.851958786465,
+        "workspace": 115019.72574984141,
+        "rustc": 127605.2272358884,
+        "branchline": 154144.5069070655
+      },
+      "speedup": {
+        "hack": {
+          "median": 2.5424923239960533,
+          "minimum": 2.528331484509639,
+          "maximum": 2.5673001792062413
+        },
+        "workspace": {
+          "median": 1.3450759224895428,
+          "minimum": 1.298874423965189,
+          "maximum": 1.3485132793485566
+        },
+        "rustc": {
+          "median": 1.207979565148355,
+          "minimum": 1.2047419375409885,
+          "maximum": 1.2140134523613442
+        }
+      }
+    },
+    "width-6": {
+      "builds": 384,
+      "regressed": 80,
+      "cpu_seconds": {
+        "hack": 19.114876,
+        "workspace": 8.375005999999999,
+        "rustc": 7.347712999999999,
+        "branchline": 2.242304
+      },
+      "per_cpu_hour": {
+        "hack": 72320.63655552879,
+        "workspace": 165062.5683133839,
+        "rustc": 188140.1736839749,
+        "branchline": 616508.73387373
+      },
+      "speedup": {
+        "hack": {
+          "median": 8.485018980477223,
+          "minimum": 8.103691082374636,
+          "maximum": 8.644606458691266
+        },
+        "workspace": {
+          "median": 3.723615531167942,
+          "minimum": 3.5178974907836844,
+          "maximum": 3.7875543089674295
+        },
+        "rustc": {
+          "median": 3.259586801863792,
+          "minimum": 3.177416589831859,
+          "maximum": 3.276858534792784
+        }
+      }
+    },
+    "width-8": {
+      "builds": 1536,
+      "regressed": 320,
+      "cpu_seconds": {
+        "hack": 72.699266,
+        "workspace": 31.646407999999997,
+        "rustc": 25.960843999999998,
+        "branchline": 2.305257
+      },
+      "per_cpu_hour": {
+        "hack": 76061.29063256293,
+        "workspace": 174730.73089369258,
+        "rustc": 212997.69760952302,
+        "branchline": 2398691.338970015
+      },
+      "speedup": {
+        "hack": {
+          "median": 31.84370147564414,
+          "minimum": 31.170566665668947,
+          "maximum": 32.84973272536188
+        },
+        "workspace": {
+          "median": 13.727930551777956,
+          "minimum": 13.614031606616374,
+          "maximum": 13.767777456928828
+        },
+        "rustc": {
+          "median": 11.263668510291051,
+          "minimum": 11.261583415645196,
+          "maximum": 11.71797950782517
+        }
+      }
+    },
+    "width-10": {
+      "builds": 6144,
+      "regressed": 1280,
+      "cpu_seconds": {
+        "hack": 316.24992,
+        "workspace": 143.631544,
+        "rustc": 103.433716,
+        "branchline": 2.319943
+      },
+      "per_cpu_hour": {
+        "hack": 69939.62243531951,
+        "workspace": 153994.02794138313,
+        "rustc": 213841.29716464988,
+        "branchline": 9534027.344637347
+      },
+      "speedup": {
+        "hack": {
+          "median": 133.06397521337257,
+          "minimum": 131.01621928039398,
+          "maximum": 136.31796988115656
+        },
+        "workspace": {
+          "median": 60.87134813241231,
+          "minimum": 59.866911151164196,
+          "maximum": 61.91166938153222
+        },
+        "rustc": {
+          "median": 44.662243614837486,
+          "minimum": 44.58459367320663,
+          "maximum": 46.49986256426091
+        }
+      }
+    }
+  }
+}
