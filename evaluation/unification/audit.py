@@ -21,6 +21,7 @@ from snapshot import ARCHIVES, sha, unpack
 from verify import validate
 
 DIGESTS = {
+    "migrations": "9562eb85a7724294774e1aa4eb4f5687bd9cb92da15416fb617c477f405297d8",
     "cargo": "52bfa194a84fd9edc4935ed1fb4785592618d703a56df0319a1699b33846f938",
     "history": "91f6aad6d4e0eecf30b8ccc8f5725c3b216211541564f2f3a3a0b80f8d21da3f",
     "checks": "9aea3df896080a99560b30511641ccc4e0d6e60b40abc002f4abbcf6993f4bdf",
@@ -374,6 +375,15 @@ def exported(controls):
     expected = {}
     for case in library["cases"]:
         for p in case["projects"]:
+            # The original export trial predates six additional recovery projects.
+            # Their exact inputs and outcomes are checked by the control trials.
+            if case["id"] in (
+                "cairo-lang-casm",
+                "ghapi",
+                "rasi-mio",
+                "pavex_session_memory_store",
+            ) and p["name"] not in ("before", "after"):
+                continue
             lock = "[[package]]".join(library["blocks"][i] for i in p["lock"]).encode()
             key = (case["compiler"], case["client"] + "-" + case["version"], p["name"], sha(lock))
             require(key not in expected, "duplicate export identity")
@@ -396,12 +406,52 @@ def exported(controls):
     require(not expected, "unverified built-in reproducer")
 
 
+def migrations(folder):
+    from migrations import PROBES, SPECS
+
+    for name, spec in SPECS.items():
+        p = folder / ("migration-" + name)
+        d = summary(p)
+        runs = d["records"]
+        require(
+            d["name"] == name
+            and [runs[k]["status"] for k in ("before", "after", "successor", "withdraw")]
+            == ["pass", "fail", "pass", "fail"]
+            and runs["after"] == runs["withdraw"],
+            "incorrect successor control",
+        )
+        require(
+            packages(p / "successor/Cargo.lock")[name, spec["version"]] == spec["checksum"],
+            "different published successor",
+        )
+        require(
+            runs["broken"] == runs["reverted"]
+            and {build.digest(p / key / "Cargo.lock") for key in ("broken", "adapted", "reverted")}
+            == {runs["broken"]["lock"]},
+            "changed probe dependencies",
+        )
+        for key, record in runs.items():
+            require(build.digest(p / key / "Cargo.lock") == record["lock"], "probe lock drift")
+        for key, side, body in PROBES:
+            probe = runs[key]
+            fail = key in ("broken", "reverted")
+            require(
+                (p / key / "src/lib.rs").read_text() == spec[body]
+                and probe["exit"] == (101 if fail else 0)
+                and [e[0] for e in probe["errors"]] == ([spec["code"]] if fail else [])
+                and packages(p / key / "Cargo.lock").items()
+                <= packages(p / side / "Cargo.lock").items(),
+                "incorrect migration probe",
+            )
+
+
 def audit(work):
     for name, (file, studies) in ARCHIVES.items():
         require(sha(file.read_bytes()) == DIGESTS[name], "evidence archive digest drift")
         unpack(work / name, source=file, studies=studies)
     require(read(catalog.DATA) == catalog.build(), "changed project catalog")
     exported(work / "controls")
+    migrations(work / "migrations")
     return dict(
         first=exploratory(work / "cargo", work / "checks"),
         registry=registry_checks(work / "cargo"),

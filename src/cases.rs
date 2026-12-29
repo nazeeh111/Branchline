@@ -63,6 +63,23 @@ impl Case {
             "indexed"=>writeln!(text,"This pair uses the study's later locked dependencies. It tests compatibility of the selected versions. It does not establish what Cargo selected on release day.\n")?,
             _=>return Err("unknown case category".into()),
         }
+        if let Some(p) = self.projects.iter().find(|p| p.name == "successor") {
+            let version = p
+                .manifest
+                .lines()
+                .find_map(|s| s.strip_prefix(&format!("{}=", self.client)))
+                .ok_or("missing upgraded client")?
+                .trim_matches('"')
+                .trim_start_matches('=');
+            writeln!(text,"The `successor` project adopts {} {} with the upgraded dependency. It checks the published migration.\n",self.client,version)?;
+        } else if let Some(p) = self.projects.iter().find(|p| p.name == "restored") {
+            let request = p
+                .manifest
+                .lines()
+                .find(|s| s.contains("features") && s.contains('='))
+                .ok_or("missing feature request")?;
+            writeln!(text,"The `restored` project adds the following request. Each `without-` project omits one necessary feature.\n\n```toml\n{request}\n```\n")?;
+        }
         writeln!(
             text,
             "Compared {}.\n",
@@ -192,6 +209,6 @@ mod tests {
                 projects += 1;
             }
         }
-        assert_eq!(projects, 37)
+        assert_eq!(projects, 43)
     }
 }

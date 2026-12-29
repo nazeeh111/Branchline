@@ -46,7 +46,7 @@ def registry_lock(text, client, api):
     return text
 
 
-def cases(history, checks):
+def cases(history, checks, controls, migrations):
     # Five reproductions at verified publication boundaries. Keep the 2024
     # negative control and the four-version cross separate from affected clients.
     for api, indices, toolchain in (
@@ -163,6 +163,32 @@ publish=false
                     omitted = fix["request"]["features"][int(k.split("-")[-1])]
                     label = "without-" + omitted
             project["projects"][label] = (manifest, text, record["diagnostics"])
+        if name in ("cairo-lang-casm", "ghapi"):
+            evidence = controls / ("explanation-" + name)
+            data = read(evidence / "summary.json")["checks"]
+            requests = (
+                {"restored": "request-0"}
+                if name == "ghapi"
+                else {
+                    "restored": "request-5",
+                    "without-schemars": "request-1",
+                    "without-parity-scale-codec": "request-2",
+                }
+            )
+            for label, probe in requests.items():
+                dest = evidence / probe
+                project["projects"][label] = (
+                    (dest / "Cargo.toml").read_text(),
+                    (dest / "Cargo.lock").read_text(),
+                    data[probe]["errors"],
+                )
+        if name in ("rasi-mio", "pavex_session_memory_store"):
+            dest = migrations / ("migration-" + name) / "successor"
+            project["projects"]["successor"] = (
+                (dest / "Cargo.toml").read_text(),
+                (dest / "Cargo.lock").read_text(),
+                [],
+            )
         yield project
 
 
@@ -171,19 +197,29 @@ def build():
     catalog = []
     with tempfile.TemporaryDirectory(prefix="bl-catalog-") as path:
         folder = Path(path)
-        for dataset in ("history", "checks"):
+        for dataset in ("history", "checks", "controls", "migrations"):
             file, studies = ARCHIVES[dataset]
             unpack(folder / dataset, source=file, studies=studies)
-        for case in cases(folder / "history", folder / "checks"):
+        for case in cases(
+            folder / "history", folder / "checks", folder / "controls", folder / "migrations"
+        ):
             observations = []
             for name, (manifest, lock, errors) in case.pop("projects").items():
                 doc = tomllib.loads(manifest)
                 require(
                     set(doc) == {"workspace", "package", "dependencies"}
-                    and doc["dependencies"][case["client"]] == "=" + case["version"],
+                    and doc["dependencies"][case["client"]]
+                    == "="
+                    + (
+                        case["version"]
+                        if name != "successor"
+                        else {"rasi-mio": "0.2.3", "pavex_session_memory_store": "0.1.79"}[
+                            case["id"]
+                        ]
+                    ),
                     "unexpected witness form",
                 )
-                if name not in ("restored", "without-fs", "without-poll"):
+                if name != "restored" and not name.startswith("without-"):
                     require(len(doc["dependencies"]) == 1, "nonminimal base project")
                 # Deduplicate complete literal package records, never individual
                 # lines. Reconstruct each original lockfile byte for byte.

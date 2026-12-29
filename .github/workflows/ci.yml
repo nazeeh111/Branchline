@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 50
     env:
       RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+      CARGO_NET_RETRY: '5'
+      CARGO_HTTP_MULTIPLEXING: 'false'
+      CARGO_HTTP_TIMEOUT: '120'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -80,6 +83,8 @@ jobs:
       - name: Verify archived observations and benchmark denominators
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |
+          python3 -B evaluation/unification/audit.py
+          python3 -B evaluation/unification/export_check.py target/debug/branchline
           python3 evaluation/qualify.py
           python3 evaluation/cache_summary.py
           python3 evaluation/holdout/summary.py

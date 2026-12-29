@@ -17,6 +17,12 @@ from resolve import HOST, require, write
 GROUPS = {"1.76.0": 1, "1.89.0": 1, "1.92.0": 1, "1.94.0": 3}
 
 
+def client_name(entry, item):
+    version = tomllib.loads(item["manifest"])["dependencies"][entry["client"]]
+    require(version.startswith("="), "unpinned client")
+    return entry["client"] + "-" + version[1:]
+
+
 def compare(entry, root, blocks):
     expected = dict(
         entry, projects=[{k: p[k] for k in ("name", "diagnostic")} for p in entry["projects"]]
@@ -40,8 +46,7 @@ def compare(entry, root, blocks):
             f"{r['name']}-{r['version']}" for r in lock["package"] if r.get("source") == CRATES
         }
         require(
-            len(coords) == len(lock["package"]) - 1
-            and entry["client"] + "-" + entry["version"] in coords,
+            len(coords) == len(lock["package"]) - 1 and client_name(entry, item) in coords,
             "unexpected package sources",
         )
         fields = item["name"].split("-")
@@ -76,7 +81,7 @@ def compile_one(base, entry, item, runtime):
     ]
     p = subprocess.run(cmd, timeout=1000, text=True, capture_output=True)
     expected = item["diagnostic"]
-    client = entry["client"] + "-" + entry["version"]
+    client = client_name(entry, item)
     manifest = "/input/vendor/" + client + "/Cargo.toml"
     statuses = []
     errors = []
