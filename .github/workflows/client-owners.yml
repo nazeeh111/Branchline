@@ -1,0 +1,51 @@
+name: Observe real downstream compiler queries
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/client-owners]
+    paths:
+      - '.github/workflows/client-owners.yml'
+      - 'compiler/**'
+permissions:
+  contents: read
+jobs:
+  query:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [syn-defaults, syn-explicit, serde-json, prost-reflect]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile the provider observer
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          if ! bash compiler/build.sh > "$RUNNER_TEMP/build.log" 2>&1; then
+            cat "$RUNNER_TEMP/build.log"
+            echo "::error title=Driver::$(head -c 1700 "$RUNNER_TEMP/build.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "$(dirname "$(rustup which rustc)")" >> "$GITHUB_PATH"
+      - name: Recheck the same sources with fresh, shared and unmodified compilers
+        run: |
+          set -euo pipefail
+          if ! python3 -B -u compiler/owner_study.py "$CASE" target/branchline-driver work/owners > "$RUNNER_TEMP/check.log" 2>&1; then
+            cat "$RUNNER_TEMP/check.log"
+            echo "::error title=Observation::$(tail -c 1600 "$RUNNER_TEMP/check.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/check.log"
+          git rev-parse HEAD > work/owners/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: observed-${{ matrix.case }}
+          path: work/owners
+          if-no-files-found: error
+          retention-days: 30

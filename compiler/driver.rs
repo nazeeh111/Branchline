@@ -19,6 +19,7 @@ use std::process::ExitCode;
 use std::{env, fs, ptr};
 
 mod graph;
+mod owners;
 
 struct Branchline;
 
@@ -60,6 +61,10 @@ impl Callbacks for Branchline {
             return Compilation::Continue;
         };
         let root = Path::new(&directory);
+        if root.join("project-owners").is_file() {
+            owners::save(tcx, root).expect("record downstream function queries");
+            return Compilation::Continue;
+        }
         let input = fs::read_to_string(root.join("demands.tsv")).expect("read guarded demands");
         let mut owners = BTreeMap::new();
         for owner in tcx.hir_body_owners() {
