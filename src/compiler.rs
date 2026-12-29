@@ -498,7 +498,17 @@ pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
 }
 
 pub fn execute(cmd: &mut Command, dir: &Path, timeout: u64) -> Result<Option<i32>> {
-    cmd.current_dir(dir)
+    execute_at(cmd, dir, dir, timeout)
+}
+
+/// Run in a workspace while keeping even transient logs outside its checkout.
+pub(crate) fn execute_at(
+    cmd: &mut Command,
+    cwd: &Path,
+    dir: &Path,
+    timeout: u64,
+) -> Result<Option<i32>> {
+    cmd.current_dir(cwd)
         .stdin(Stdio::null())
         .stdout(fs::File::create(dir.join("stdout"))?)
         .stderr(fs::File::create(dir.join("stderr"))?);

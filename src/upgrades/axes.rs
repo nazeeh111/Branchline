@@ -125,6 +125,76 @@ impl Graph {
         })
     }
 
+    // Treat all path packages in a Cargo workspace as a single starting vertex.
+    // Only crates.io package coordinates can be switched by the search.
+    pub fn workspace(data: &Value, lock: Lock, origin: &Package) -> Result<Self> {
+        let mut identities = Map::new();
+        let mut locals = Set::new();
+        let by_name = lock
+            .packages
+            .keys()
+            .map(|p| ((p.name.as_str(), p.version.as_str()), p))
+            .collect::<Map<_, _>>();
+        let mut declared = Set::new();
+        for pkg in data["packages"].as_array().ok_or("no workspace metadata")? {
+            let id = field(pkg, "id")?.to_string();
+            let key = (field(pkg, "name")?, field(pkg, "version")?);
+            if pkg["source"].is_null() {
+                locals.insert(id);
+            } else {
+                ensure(
+                    pkg["source"] == REGISTRY,
+                    "unsupported package source in workspace",
+                )?;
+                let found = *by_name
+                    .get(&key)
+                    .ok_or("workspace package is not in selected Cargo.lock")?;
+                ensure(
+                    declared.insert(found.clone()),
+                    "duplicate registry coordinate",
+                )?;
+                identities.insert(id, found.clone());
+            }
+        }
+        ensure(
+            !locals.is_empty() && declared.len() == lock.packages.len(),
+            "workspace graph disagrees with its lockfile",
+        )?;
+        let mut links = Map::<Package, Set<Package>>::new();
+        for node in data["resolve"]["nodes"]
+            .as_array()
+            .ok_or("no workspace dependency edges")?
+        {
+            let id = field(node, "id")?;
+            let key = if locals.contains(id) {
+                origin
+            } else {
+                identities.get(id).ok_or("unknown source node")?
+            };
+            let edges = links.entry(key.clone()).or_default();
+            for dep in node["dependencies"]
+                .as_array()
+                .ok_or("missing workspace links")?
+            {
+                let to = dep.as_str().ok_or("bad dependency")?;
+                if !locals.contains(to) {
+                    edges.insert(identities.get(to).ok_or("missing registry node")?.clone());
+                }
+            }
+        }
+        Ok(Self {
+            lock,
+            client_id: String::new(),
+            root_id: String::new(),
+            identities,
+            declared: Map::new(),
+            links: links
+                .into_iter()
+                .map(|(k, v)| (k, v.into_iter().collect()))
+                .collect(),
+        })
+    }
+
     fn entries(
         &self,
         start: &Package,

@@ -17,6 +17,9 @@ Branchline  ·  compare downstream Rust builds across release candidates
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
+  branchline diagnose [--workspace DIR] [--from GIT_REF | --base-lock FILE]
+    [--all-targets] [--all-features] [--client NAME[@VERSION]] [--out DIR]
+    Check the workspace using the lockfile in HEAD and the current Cargo.lock.
   branchline diagnose BEFORE AFTER [--client NAME[@VERSION]] [--out DIR]
     [--features A,B] [--no-default-features] [--target TRIPLE] [--budget N]
     [--repair-budget N] [--timeout SECONDS] [--online] [--audit]

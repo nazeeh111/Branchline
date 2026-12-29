@@ -15,7 +15,28 @@
    return b;
  }
  const {client,coverage:cov,groups,trials}=doc;
- const name=client.name+' '+client.version;
+ const workspace=!!doc.workspace;
+ const name=workspace?client.name+' · workspace':client.name+' '+client.version;
+ // Reconstruct a safe local command instead of evaluating saved command text.
+ function workspaceCommand(row){
+   if(!/^cases\/[0-9a-f]{4,16}$/.test(row?.project??''))return '';
+   const args=doc.workspace.args;
+   if(!Array.isArray(args)||!Array.isArray(doc.features))return '';
+   const check=['check','--workspace','--locked','--message-format=json','--keep-going'];
+   if(args.includes('--all-targets'))check.push('--all-targets');
+   if(args.includes('--all-features'))check.push('--all-features');
+   if(!doc.defaults)check.push('--no-default-features');
+   if(doc.features.length){
+     if(!doc.features.every(x=>/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(x)))return '';
+     check.push('--features',doc.features.join(','));
+   }
+   if(doc.target)check.push('--target',doc.target);
+   if(JSON.stringify(check)!==JSON.stringify(args))return '';
+   const dir=doc.workspace.output;
+   if(typeof dir!=='string'||!dir.startsWith('/')||/[\x00-\x1f\x7f]/.test(dir))return '';
+   const config='resolver.lockfile-path='+JSON.stringify(dir+'/'+row.project+'/Cargo.lock');
+   return "cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
+ }
  const compiler=doc.toolchain.rustc.split('\n')[0].split(' (')[0];
  $('client').textContent=name;
  $('compiler').textContent=compiler;
@@ -119,6 +140,20 @@
  $('bound').textContent='The diagnosis covers compilation of the selected library. It excludes application code, test targets, linking and runtime behavior. A passing request need not be the only fix.';
  const untried=full+1n-BigInt(trials.length);
  $('missing').textContent=untried>0n?untried.toLocaleString('en-US')+' combinations were not run. Increase the budget to investigate them.':'Every combination was attempted. Unresolved results are excluded from minimality proofs.';
+ if(workspace){
+   $('clientFlags').textContent='Baseline · '+doc.workspace.base+'. Both selections use the current sources and manifests.';
+   $('inputs').querySelector('p:nth-of-type(3)').textContent='Checks cover the recorded workspace targets and feature requests. Only the lockfile changes. Minimality is relative to the release groups displayed above.';
+   $('bound').textContent='Commands need Cargo 1.97 or later. Run in the original workspace. Check selectors point to the original output folder. Replays use Cargo and can execute build scripts.';
+   if(doc.isolated?.matched){
+     const section=node('section');
+     section.append(node('h2','Reduced to one registry client'));
+     section.append(node('p','The same diagnostic occurred with '+doc.isolated.client+' in an empty library. The isolated report checks possible fixes on that library separately.'));
+     const link=node('a','Open the reduced reproduction →');
+     link.href='isolated/index.html';
+     section.append(link);
+     $('records').before(section);
+   }
+ }
  const size=10;
  const goPage=n=>{offset=Math.max(0,n); table();};
  $('filter').onchange=()=>goPage(0);
@@ -164,7 +199,7 @@
      output.append(node('p','The baseline passed and the complete update failed.'));
    }
    if(row?.errors?.length){
-     const location=d=>d.code+' · '+d.file+':'+d.line+':'+d.column;
+     const location=d=>(workspace?d.package+' '+d.version+' · ':'')+d.code+' · '+d.file+':'+d.line+':'+d.column;
      const [first,...rest]=row.errors;
      output.append(node('p',location(first),'location'),node('p',first.message));
      if(rest.length){
@@ -178,7 +213,12 @@
    const safeTarget=!doc.target||/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(doc.target);
    $('project').hidden=!safeProject||!safeTarget;
    $('command').textContent=$('project').hidden?'':'cargo check --locked --lib'+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
-   $('feedback').textContent='Run from the diagnosis directory with the indicated Rust version.';
+   if(workspace){
+     const command=safeTarget?workspaceCommand(row):'';
+     $('command').textContent=command;
+     $('project').hidden=!command;
+   }
+   $('feedback').textContent=workspace?'Run from the original workspace root. This uses the saved lockfile without replacing your own.':'Run from the diagnosis directory with the indicated Rust version.';
    $('copy').textContent='Copy command';
    table();
  }

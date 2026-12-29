@@ -1,0 +1,44 @@
+name: Diagnose a real workspace against its Git lockfile
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/locked-upgrades, main]
+    paths:
+      - '.github/workflows/workspace.yml'
+      - 'evaluation/diagnose/workspace.py'
+      - 'tests/workspace.cjs'
+      - 'src/upgrades*'
+      - 'src/upgrades/**'
+      - 'src/web/diagnose.*'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: [1.94.0, 1.97.0, stable]
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the CLI
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+      - name: Check failure on ignored lockfile override
+        if: matrix.rust == '1.94.0'
+        run: python3 -Bu evaluation/diagnose/workspace.py target/debug/branchline --old-cargo
+      - name: Check both non-monotonic failures, rollbacks and repeated results
+        if: matrix.rust != '1.94.0'
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/diagnose/workspace.py target/debug/branchline --preview work/pages
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/workspace.cjs work/pages

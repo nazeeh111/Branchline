@@ -6,6 +6,7 @@ mod lock;
 mod repair;
 mod search;
 mod units;
+mod workspace;
 
 use crate::{
     compiler::{version, Scratch, Status},
@@ -33,8 +34,14 @@ fn ensure(condition: bool, details: &str) -> Result<()> {
     }
 }
 
+#[derive(Clone)]
 struct Options {
     input: [PathBuf; 2],
+    workspace: Option<PathBuf>,
+    from: Option<String>,
+    base_lock: Option<PathBuf>,
+    all_targets: bool,
+    all_features: bool,
     out: PathBuf,
     client: Option<String>,
     defaults: bool,
@@ -59,6 +66,11 @@ fn path(s: &str) -> PathBuf {
 impl Options {
     fn parse(args: impl Iterator<Item = String>) -> Result<Self> {
         let mut paths = vec![];
+        let mut workspace = None;
+        let mut from = None;
+        let mut base_lock = None;
+        let mut all_targets = false;
+        let mut all_features = false;
         let mut out = None;
         let mut client = None;
         let mut defaults = true;
@@ -85,6 +97,11 @@ impl Options {
             match s.as_str() {
                 "--out" => out = Some(PathBuf::from(value()?)),
                 "--client" => client = Some(value()?),
+                "--workspace" => workspace = Some(PathBuf::from(value()?)),
+                "--base-lock" => base_lock = Some(path(&value()?)),
+                "--from" => from = Some(value()?),
+                "--all-targets" => all_targets = true,
+                "--all-features" => all_features = true,
                 "--no-default-features" => defaults = false,
                 "--features" => {
                     for name in value()?.split(',') {
@@ -115,9 +132,32 @@ impl Options {
         )?;
         features.sort();
         features.dedup();
-        let input = paths.try_into().map_err(|_| {
-            "diagnose expects two Cargo.lock files or project directories in version order"
-        })?;
+        ensure(
+            from.is_none() || base_lock.is_none(),
+            "choose --from or --base-lock",
+        )?;
+        ensure(
+            !all_features || (defaults && features.is_empty()),
+            "use --all-features by itself",
+        )?;
+        let input = if paths.is_empty() {
+            if workspace.is_none() {
+                workspace = Some(std::env::current_dir()?);
+            }
+            Default::default()
+        } else {
+            ensure(
+                workspace.is_none() && from.is_none() && base_lock.is_none(),
+                "use either the current workspace or two explicit lockfiles",
+            )?;
+            paths
+                .try_into()
+                .map_err(|_| "diagnose expects a workspace or a pair of lockfiles")?
+        };
+        ensure(
+            workspace.is_some() && client.is_none() || (!all_targets && !all_features),
+            "--all-targets and --all-features require a workspace check",
+        )?;
         let out = out.unwrap_or_else(|| {
             PathBuf::from(format!(
                 ".branchline/diagnose-{}",
@@ -129,6 +169,11 @@ impl Options {
         });
         Ok(Self {
             input,
+            workspace,
+            from,
+            base_lock,
+            all_targets,
+            all_features,
             out,
             client,
             defaults,
@@ -367,8 +412,15 @@ fn describe(
 
 pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     let options = Options::parse(args)?;
+    if options.workspace.is_some() {
+        return workspace::run(options);
+    }
     let a = Lock::read(&options.input[0])?;
     let b = Lock::read(&options.input[1])?;
+    isolate(options, a, b)
+}
+
+fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
     let package = options.select(&a, &b)?;
     let hold = Lease::acquire(&options.out)?;
     let builder = Builder::new(&options, package.clone())?;
