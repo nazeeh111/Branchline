@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Pack pinned public run outputs as data. Never execute files from a result archive."""
+
+import argparse
+import hashlib
+import io
+import json
+import lzma
+import re
+import subprocess
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STUDIES = json.loads((HERE / "studies.json").read_text())
+FROZEN = HERE / "cargo-results.json.xz"
+REPOSITORY = "nazeeh111/Branchline"
+MAX = 24 * 1024 * 1024
+
+
+def require(ok, text):
+    if not ok:
+        raise ValueError(text)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def check_name(key):
+    require(
+        re.fullmatch(
+            r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,5}"
+            r"(?:Cargo\.(?:toml|lock)|[a-z_-]+\.json|[a-z]+\.lock|commit\.txt|lib\.rs)",
+            key,
+        ),
+        f"unexpected member {key!r}",
+    )
+
+
+def decode(blob):
+    decoder = lzma.LZMADecompressor(memlimit=64 * 1024 * 1024)
+    plain = decoder.decompress(blob, max_length=MAX)
+    require(decoder.eof and not decoder.unused_data, "invalid or excessive archive")
+    files = json.loads(plain)
+    require(isinstance(files, dict), "expected a flat data map")
+    expected = set()
+    for group in STUDIES.values():
+        for item in group["archives"]:
+            name = item["name"]
+            if name == "registry-leads":
+                continue  # reconstructed from the registry and its own pinned digest
+            expected.add(name)
+            require(files[name + "/commit.txt"].strip() == group["commit"], "commit mismatch")
+    require({p.split("/")[0] for p in files} == expected, "incomplete cohort")
+    for k, v in files.items():
+        check_name(k)
+        require(
+            type(v) is str
+            and not any(x in v for x in ("\0", "/home/runner/", "/Users/", "/private/var/")),
+            "non-portable evidence",
+        )
+        if k.endswith(".rs"):
+            require(v == "", "expected empty library")
+    return files
+
+
+def gh(path):
+    return subprocess.check_output(["gh", "api", f"repos/{REPOSITORY}/actions/{path}"], timeout=120)
+
+
+def pack(output, *, source=None):
+    files = {}
+    total = 0
+    for group in STUDIES.values():
+        if not source:
+            run = json.loads(gh(f"runs/{group['run']}"))
+            require(
+                run["head_repository"]["full_name"] == REPOSITORY
+                and run["path"] == group["workflow"]
+                and run["head_sha"] == group["commit"]
+                and run["conclusion"] == "success",
+                "unexpected workflow identity",
+            )
+        for spec in group["archives"]:
+            label = spec["name"]
+            if label == "registry-leads":
+                continue
+            data = (
+                (source / (label + ".zip")).read_bytes()
+                if source
+                else gh(f"artifacts/{spec['artifact']}/zip")
+            )
+            require(
+                len(data) == spec["bytes"] and sha(data) == spec["sha256"],
+                f"{label} artifact drift",
+            )
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                for item in archive.infolist():
+                    if item.is_dir():
+                        continue
+                    key = label + "/" + item.filename
+                    check_name(key)
+                    total += item.file_size
+                    require(key not in files and total < MAX, "ambiguous or too large")
+                    files[key] = archive.read(item).decode()
+            print(label, spec["sha256"], flush=True)
+    payload = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+    blob = lzma.compress(payload, preset=6)
+    require(decode(blob) == files, "data drift")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as f:
+        f.write(blob)
+    print(f"Verified {len(files)} members, {len(blob)} compressed bytes, SHA-256 {sha(blob)}")
+
+
+def unpack(output, only=None, source=FROZEN):
+    blob = source.read_bytes()
+    files = decode(blob)
+    output.mkdir(parents=True)
+    count = 0
+    for k, v in files.items():
+        group, rel = k.split("/", 1)
+        if only is not None and only != group:
+            continue
+        p = output / (rel if only else k)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("xb") as dest:
+            dest.write(v.encode())
+        count += 1
+    require(count > 0, "empty selection")
+    print("Verified and unpacked", count, "members from", sha(blob))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    cmd = p.add_subparsers(required=True, dest="cmd")
+    get = cmd.add_parser("pack", help="Rebuild from the original action ZIPs")
+    get.add_argument("output", type=Path)
+    get.add_argument("--from-zips", type=Path)
+    restore = cmd.add_parser("unpack", help="Materialize the pinned Cargo data in a new directory")
+    restore.add_argument("output", type=Path)
+    restore.add_argument("--only")
+    args = p.parse_args()
+    if args.cmd == "pack":
+        pack(args.output, source=args.from_zips)
+    else:
+        unpack(args.output, only=args.only)

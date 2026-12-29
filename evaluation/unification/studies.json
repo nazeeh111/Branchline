@@ -1,0 +1,107 @@
+{
+  "resolve": {
+    "run": 52479541042,
+    "commit": "a2ea0a3279f345ccfc4fbb3d29891703ae39acf9",
+    "workflow": ".github/workflows/unification.yml",
+    "archives": [
+      {
+        "name": "registry-leads",
+        "artifact": 18126543941,
+        "sha256": "4944293bf04fbd41c18bca0d54095a9970a52ef179628798f910c11dbad3a0a4",
+        "bytes": 348925
+      },
+      {
+        "name": "resolved-0",
+        "artifact": 18126906920,
+        "sha256": "12904b52617b33338328d3a242a69690411b6214686b9bc471c19b85406ada97",
+        "bytes": 118845
+      },
+      {
+        "name": "resolved-1",
+        "artifact": 18126753152,
+        "sha256": "d2c35bad1deeb08d9dab6695fd6f315aa0200cd6c0034e7f0f87361b1f73db3d",
+        "bytes": 126005
+      },
+      {
+        "name": "resolved-2",
+        "artifact": 18126846954,
+        "sha256": "09558f882b7d5dd0c9da69094d16916002948a8fe08038e6173410b022bc9dde",
+        "bytes": 93165
+      },
+      {
+        "name": "resolved-3",
+        "artifact": 18126333798,
+        "sha256": "091f1e1a744813d5bb6df3bc1e89b9057aebfcb1c37aaf1133255361531953ca",
+        "bytes": 93531
+      }
+    ]
+  },
+  "compile": {
+    "run": 52481661943,
+    "commit": "b6288de09cde757f3459f6dfcd3a64a144ce27f4",
+    "workflow": ".github/workflows/union-builds.yml",
+    "archives": [
+      {
+        "name": "shared-feature-0",
+        "artifact": 18127338453,
+        "sha256": "764b944a5915bb281f251b4426e7cb3e91056f2a5d06bf46c742ed20a9ca3965",
+        "bytes": 124538
+      },
+      {
+        "name": "shared-feature-1",
+        "artifact": 18127904209,
+        "sha256": "aefead0f628975360255cbb94e2718c36940be0fbda339ccc8cc0939799c4d04",
+        "bytes": 115923
+      },
+      {
+        "name": "shared-feature-2",
+        "artifact": 18128591904,
+        "sha256": "cb914c74d0fc7c1a57028ed3b9581e8b8cb285ac81831cb2eb673d32f9cf6757",
+        "bytes": 87346
+      },
+      {
+        "name": "shared-feature-3",
+        "artifact": 18128231835,
+        "sha256": "7219e46f5aad4c2087db9d7c21678a886f9036637eef601bed3420d148f1425a",
+        "bytes": 101853
+      }
+    ]
+  },
+  "registry": {
+    "run": 52486331422,
+    "commit": "55ce823085f1439b04aa1a61046d5ebb1ba9cc74",
+    "workflow": ".github/workflows/union-registry.yml",
+    "archives": [
+      {
+        "name": "registry-1",
+        "artifact": 18129673767,
+        "sha256": "5227fc36c3f48a5f8dca2b4227cadec86322efd09ec0ca18fc431979ff5754a3",
+        "bytes": 41746
+      },
+      {
+        "name": "registry-23",
+        "artifact": 18129214568,
+        "sha256": "b10f473eec24ab94285edf45a0c571baecf0ef6809cd8d27250f517159a0940b",
+        "bytes": 41490
+      },
+      {
+        "name": "registry-29",
+        "artifact": 18129303111,
+        "sha256": "14a7a885a3bde7e6950cf78e1f790573cbb5374736474d6bcf70d8912531bece",
+        "bytes": 70258
+      },
+      {
+        "name": "registry-4",
+        "artifact": 18129452585,
+        "sha256": "e5353c2de3044019b066ee80d05157b4cee0e431830f0b26b02824ec8db43f54",
+        "bytes": 39469
+      },
+      {
+        "name": "registry-5",
+        "artifact": 18130830327,
+        "sha256": "c9a20452e59186a3cb178b1dd861c9261f85f73764d63e29e7e89472f34d2fed",
+        "bytes": 54863
+      }
+    ]
+  }
+}
