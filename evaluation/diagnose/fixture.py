@@ -62,12 +62,20 @@ pub fn read() {}
 pub fn write() {}
 """,
     )
+    # Both requests below would make gate::read compile, but they merely
+    # mask the lost flag by depending on a separate package's behavior.
+    publish(
+        root,
+        "accidental",
+        extra='[features]\nread=["gate/left"]\ngate=["gate/right"]\n[dependencies]\ngate="1"\n',
+    )
     publish(
         root,
         "reader",
         extra="""[features]
 pin=["gate/left"]
 [dependencies]
+accidental="1"
 alpha="1"
 beta="1"
 gamma="1"
@@ -183,6 +191,12 @@ def check(binary, root, env):
         return json.loads((out / "diagnosis.json").read_text())
 
     controlled = subset("repair")
+    require(
+        all(
+            a["request"]["package"] != "accidental" for a in controlled["investigation"]["attempts"]
+        ),
+        "bare name match nominated an incidental dependency",
+    )
     proof = controlled["investigation"]["repair"]
     require(
         proof["request"]["package"] == "gate"

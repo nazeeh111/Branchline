@@ -204,15 +204,6 @@ pub fn candidates(before: &Trial, after: &Trial) -> Vec<Candidate> {
                 }
             }
         }
-        for f in &names {
-            if eligible(new, f) {
-                hints.insert(Hint {
-                    feature: f.clone(),
-                    basis: "diagnostic",
-                    evidence: f.clone(),
-                });
-            }
-        }
         // Inspect only changed direct libraries or crates named in a diagnostic.
         if old.is_none()
             && remaining > 0
@@ -226,14 +217,17 @@ pub fn candidates(before: &Trial, after: &Trial) -> Vec<Candidate> {
         if hints.is_empty() {
             continue;
         }
+        // A token in a compiler message can refer to a crate, type, method,
+        // or feature. It may prioritize an observed loss or an actual source
+        // gate, but it can never nominate an unrelated feature by itself.
         let rank = |h: &Hint| {
             let tier = match h.basis {
-                "source" => 0,
-                "diagnostic" => 1,
-                "lost" if new.direct => 2,
+                "lost" if new.direct => 0,
+                "source" if names.contains(&p.name.replace('-', "_")) => 1,
+                "source" => 2,
                 _ => 3,
             };
-            (h.feature == "default", tier)
+            (h.feature == "default", tier, !names.contains(&h.feature))
         };
         let mut sorted: Vec<_> = hints.iter().collect();
         sorted.sort_by_key(|h| rank(h));
