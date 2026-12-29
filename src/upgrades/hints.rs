@@ -221,11 +221,16 @@ pub fn candidates(before: &Trial, after: &Trial) -> Vec<Candidate> {
         // or feature. It may prioritize an observed loss or an actual source
         // gate, but it can never nominate an unrelated feature by itself.
         let rank = |h: &Hint| {
+            // When the compiler names a specific operation and the new
+            // library has a matching source gate, prefer that exact match
+            // over unrelated losses on a different release of the same crate.
             let tier = match h.basis {
-                "lost" if new.direct => 0,
-                "source" if names.contains(&p.name.replace('-', "_")) => 1,
-                "source" => 2,
-                _ => 3,
+                "source" if names.contains(&h.feature) => 0,
+                "lost" if new.direct && names.contains(&p.name.replace('-', "_")) => 1,
+                "source" if names.contains(&p.name.replace('-', "_")) => 2,
+                "lost" if new.direct => 3,
+                "source" => 4,
+                _ => 5,
             };
             (h.feature == "default", tier, !names.contains(&h.feature))
         };

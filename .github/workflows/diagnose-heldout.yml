@@ -7,6 +7,8 @@ on:
       - '.github/workflows/diagnose-heldout.yml'
       - 'evaluation/diagnose/heldout.py'
       - 'evaluation/diagnose/cohort.json'
+      - 'src/upgrades/hints.rs'
+      - 'src/upgrades/repair.rs'
 permissions:
   contents: read
   actions: read
