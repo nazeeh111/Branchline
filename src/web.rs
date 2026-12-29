@@ -54,6 +54,19 @@ pub fn trace(data: &Value, out: &Path) -> Result<()> {
     save(&trace_page(data)?, out)
 }
 
+pub fn owners(data: &Value, out: &Path) -> Result<()> {
+    if data["schema"] != "branchline-owners/1" {
+        return Err("expected complete project observations".into());
+    }
+    let html = page(
+        data,
+        include_str!("web/owners.html"),
+        include_str!("web/owners.css"),
+        include_str!("web/owners.js"),
+    )?;
+    save(&html, out)
+}
+
 fn save(html: &str, out: &Path) -> Result<()> {
     let mut output = fs::OpenOptions::new()
         .create_new(true)

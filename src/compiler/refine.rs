@@ -201,6 +201,7 @@ impl Runner {
             wrapper: false,
             compiler_reads: None,
             query_graph: None,
+            project_unit: None,
             lane: None,
             compiler_parent: Some(parent.id),
             elapsed_ms: begin.elapsed().as_millis(),

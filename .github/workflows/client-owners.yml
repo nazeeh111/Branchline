@@ -1,0 +1,77 @@
+name: Observe real downstream compiler queries
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/client-owners]
+    paths:
+      - '.github/workflows/client-owners.yml'
+      - 'compiler/**'
+      - 'src/**'
+      - 'tests/owners.cjs'
+      - 'evaluation/project_owners.py'
+      - 'evaluation/verify.py'
+permissions:
+  contents: read
+jobs:
+  query:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [syn-defaults, syn-explicit, serde-json, prost-reflect]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile the provider observer
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          if ! bash compiler/build.sh > "$RUNNER_TEMP/build.log" 2>&1; then
+            cat "$RUNNER_TEMP/build.log"
+            echo "::error title=Driver::$(head -c 1700 "$RUNNER_TEMP/build.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cargo build --locked --bin branchline
+          echo "$(dirname "$(rustup which rustc)")" >> "$GITHUB_PATH"
+      - name: Recheck the same sources with fresh, shared and unmodified compilers
+        run: |
+          set -euo pipefail
+          if ! python3 -B -u compiler/client_study.py "$CASE" work/owners --binary target/debug/branchline --driver target/branchline-driver > "$RUNNER_TEMP/check.log" 2>&1; then
+            cat "$RUNNER_TEMP/check.log"
+            echo "::error title=Observation::$(tail -c 1600 "$RUNNER_TEMP/check.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/check.log"
+          git rev-parse HEAD > work/owners/commit.txt
+      - name: Verify every guarded compiler value, missing assignment and adjacent load
+        run: |
+          if ! python3 -B -u compiler/test_owners.py target/debug/branchline work/owners/shared > "$RUNNER_TEMP/index.log" 2>&1; then
+            cat "$RUNNER_TEMP/index.log"
+            echo "::error title=Owner index::$(tail -c 1600 "$RUNNER_TEMP/index.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/index.log"
+      - name: Exercise the offline interactive function table
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          target/debug/branchline owners work/owners/shared --html work/functions.html
+          if ! NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/owners.cjs work/functions.html work/owners/preview > "$RUNNER_TEMP/view.log" 2>&1; then
+            cat "$RUNNER_TEMP/view.log"
+            echo "::error title=Owner viewer::$(head -c 1400 "$RUNNER_TEMP/view.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/view.log"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: observed-${{ matrix.case }}
+          path: |
+            work/owners
+            !work/owners/**/report.html
+          if-no-files-found: error
+          retention-days: 30

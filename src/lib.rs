@@ -13,6 +13,7 @@ mod frontier;
 mod history;
 mod observe;
 mod output;
+mod owners;
 mod repair;
 pub mod report;
 pub mod source;

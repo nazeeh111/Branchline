@@ -17,6 +17,15 @@ static ORIGINAL: OnceLock<Providers> = OnceLock::new();
 static CALLS: LazyLock<Mutex<HashMap<LocalDefId, [usize; 2]>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
+pub fn counts(owner: LocalDefId) -> [usize; 2] {
+    CALLS
+        .lock()
+        .unwrap()
+        .get(&owner)
+        .copied()
+        .unwrap_or_default()
+}
+
 fn completed(owner: LocalDefId, kind: usize) {
     CALLS.lock().unwrap().entry(owner).or_default()[kind] += 1;
 }

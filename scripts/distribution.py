@@ -207,6 +207,7 @@ def binaries(path, host, commit):
         for f in [
             "compiler/driver.rs",
             "compiler/graph.rs",
+            "compiler/owners.rs",
             "compiler/build.sh",
             "compiler/launcher.rs",
             "compiler/portable.sh",
@@ -216,6 +217,7 @@ def binaries(path, host, commit):
             "LICENSE-APACHE",
             "src/web/OFL.txt",
             "evaluation/verify.py",
+            "evaluation/project_owners.py",
             "evaluation/query_graph.py",
             "evaluation/check_records.py",
             "evaluation/observations.py",
