@@ -1,0 +1,43 @@
+name: Verify diagnostic proofs and the offline explorer
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/locked-upgrades, main]
+    paths:
+      - 'evaluation/diagnose/verify_locked.py'
+      - 'evaluation/diagnose/preview.py'
+      - 'evaluation/diagnose/*.xz'
+      - 'src/web/diagnose.*'
+      - 'src/web.rs'
+      - 'tests/diagnose.cjs'
+      - '.github/workflows/diagnosis-view.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Independently check recorded comparisons and repair controls
+        run: |
+          python3 -B evaluation/diagnose/verify_locked.py
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+          python3 -B evaluation/diagnose/preview.py target/debug/branchline work/view
+      - name: Exercise real results on desktop and mobile
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/diagnose.cjs work/view work/preview
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: verified-explorer
+          path: work/preview
+          retention-days: 30
+          if-no-files-found: warn

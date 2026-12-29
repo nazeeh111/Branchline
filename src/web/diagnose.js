@@ -1,0 +1,201 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const doc=JSON.parse($('data').textContent);
+ function node(tag,text,cls){
+   const el=document.createElement(tag);
+   if (text!=null) el.textContent=text;
+   if (cls) el.className=cls;
+   return el;
+ }
+ function button(label,action){
+   const b=node('button',label);
+   b.type='button';
+   b.addEventListener('click',action);
+   return b;
+ }
+ const {client,coverage:cov,groups,trials}=doc;
+ const name=client.name+' '+client.version;
+ const compiler=doc.toolchain.rustc.split('\n')[0].split(' (')[0];
+ $('client').textContent=name;
+ $('compiler').textContent=compiler;
+ document.title=name+' · Branchline';
+ if (!cov || !groups?.length) {
+   $('overview').textContent='The recorded lockfiles could not be compared.';
+   $('unavailable').hidden=false;
+   $('cause').textContent=doc.unresolved||'Missing build data.';
+   return;
+ }
+ const labels={pass:'Passed',fail:'Failed',unknown:'Unresolved'};
+ const full=(1n<<BigInt(groups.length))-1n;
+ const flag=i=>1n<<BigInt(i);
+ const includes=(m,i)=>(m&flag(i))!==0n;
+ const names=mask=>groups.filter((g,i)=>includes(mask,i)).map(g=>g.name);
+ const join=mask=>names(mask).join(' + ')||'Baseline';
+ const all=new Map(trials.map(row=>[BigInt(row.mask),row]));
+ const repair=doc.investigation?.repair;
+ const original=all.get(0n),last=all.get(full);
+ const broken=original?.status==='pass'&&last?.status==='fail';
+ const minimal=cov.minimal_failures.map(BigInt);
+ const rollbacks=cov.minimal_rollbacks.map(BigInt);
+ const many=(value,singular,plural)=>value+' '+(value===1?singular:plural);
+ let current=full,control=null,offset=0,version=0;
+ $('dashboard').hidden=false;
+ let intro;
+ if(original?.status!=='pass') intro='The baseline did not pass. No regression or rollback is certified.';
+ else if(last?.status==='pass') intro=BigInt(cov.failed.count)>0n?'The full update passes, but some smaller combinations fail.':'The full update passes for this client.';
+ else if(!broken) intro='The outcome of the full update is unresolved.';
+ else if(minimal.includes(full)&&groups.length>1) intro=groups.length===2?'Either update works alone. Applying both breaks this client.':'Only applying all '+groups.length+' groups together breaks this client.';
+ else if(!minimal.length) intro='The update breaks this client. Smaller changes still need verification.';
+ else intro='The full update fails. '+many(minimal.length,'minimal failing set is','minimal failing sets are')+' verified.';
+ $('overview').textContent=intro;
+ for(const [key,v] of [['pass',cov.passed],['fail',cov.failed],['unknown',cov.unresolved]]){
+   const tile=node('div',null,'stat '+key);
+   tile.append(node('strong',BigInt(v.count).toLocaleString('en-US')),node('span',labels[key]));
+   $('coverage').append(tile);
+ }
+ $('scope').textContent='Select a version to inspect its recorded result. '+many(doc.fixed.length,'package stays','packages stay')+' fixed.';
+ const switches=[],shortcuts=[];
+ function choose(mask,intervention=null){
+   current=mask; control=intervention; render();
+ }
+ function shortcut(parent,text,mask,intervention=null){
+   const b=button(text,()=>choose(mask,intervention));
+   shortcuts.push({b,mask,intervention});
+   parent.append(b);
+ }
+ groups.forEach((group,i)=>{
+   const line=node('div',null,'switch');
+   const pair=node('div',null,'segments');
+   pair.setAttribute('role','group');
+   pair.setAttribute('aria-label',group.name);
+   const releases=[group.before,group.after];
+   const head=group.heads.length===1?group.heads[0]:null;
+   line.append(node('h3',group.name==='all_updates'?'All changes':group.name),pair);
+   releases.forEach((list,n)=>{
+     const ver=head&&list.find(r=>r.name===head)?.version;
+     const text=ver||(n?'After':'Before');
+     const b=button(text,()=>choose(n?current|flag(i):current&~flag(i)));
+     b.setAttribute('aria-label',group.name+' '+text);
+     b.dataset.axis=String(i); b.dataset.side=String(n);
+     switches.push({b,i,n}); pair.append(b);
+   });
+   if(!head||group.before.length>1||group.after.length>1){
+     const details=node('details');
+     details.append(node('summary','Packages moving together'));
+     releases.forEach((list,n)=>{
+       details.append(node('p',(n?'After · ':'Before · ')+(list.map(p=>p.name+' '+p.version).join(', ')||'none')));
+     });
+     line.append(details);
+   }
+   $('switches').append(line);
+ });
+ function groupLinks(title,entries,action){
+   if(!entries.length)return;
+   const box=node('div',null,'choices');
+   $('paths').append(node('h3',title),box);
+   for(const mask of entries)shortcut(box,action(mask),mask);
+ }
+ groupLinks('Minimal failing changes',minimal,m=>'Update '+join(m));
+ groupLinks('Minimal rollbacks',rollbacks,m=>'Revert '+join(full^m));
+ groupLinks('Passing rollback · minimality unresolved',cov.possible_rollbacks.map(BigInt),m=>'Revert '+join(full^m));
+ $('reset').onclick=()=>choose(full);
+ if(repair){
+   $('repair').hidden=false;
+   const {request:r}=repair;
+   $('scopeTag').textContent=repair.baseline?'Both releases checked':'Update only';
+   $('why').textContent='Request '+r.features.join(' and ')+' on '+r.package+' '+r.version+'. Withdrawing the request reproduced the failure.';
+   $('request').textContent='branchline_restore = { package = '+JSON.stringify(r.package)+', version = '+JSON.stringify('='+r.version)+', default-features = false, features = '+JSON.stringify(r.features)+' }';
+   const origins=repair.hints.filter(h=>h.basis==='source').map(h=>h.evidence);
+   $('basis').textContent=(origins.length?'Matching source gates · '+[...new Set(origins)].join(', ')+'. ':'The earlier build had the requested features. ')+
+     'Tested in the empty reproduction project. Review the right dependency edge before adopting it.';
+   shortcut($('controls'),'With request',full,repair.updated);
+   shortcut($('controls'),'Withdraw request',full);
+   if(repair.baseline) shortcut($('controls'),'Baseline with request',0n,repair.baseline);
+   repair.omissions.forEach((o,i)=>shortcut($('controls'),'Without '+r.features[i],full,o));
+ }
+ $('machine').textContent=compiler+' · '+(doc.target||doc.toolchain.rustc.match(/host: ([^\n]+)/)?.[1]||'host');
+ $('clientFlags').textContent='Default client features '+(doc.defaults?'on':'off')+'. Additional requests · '+(doc.features.join(', ')||'none')+'.';
+ $('bound').textContent='The diagnosis covers compilation of the selected library. It excludes application code, test targets, linking and runtime behavior. A passing request need not be the only fix.';
+ const untried=full+1n-BigInt(trials.length);
+ $('missing').textContent=untried>0n?untried.toLocaleString('en-US')+' combinations were not run. Increase the budget to investigate them.':'Every combination was attempted. Unresolved results are excluded from minimality proofs.';
+ const size=10;
+ const goPage=n=>{offset=Math.max(0,n); table();};
+ $('filter').onchange=()=>goPage(0);
+ $('back').onclick=()=>goPage(offset-size);
+ $('more').onclick=()=>goPage(offset+size);
+ function table(){
+   const list=trials.filter(t=>$('filter').value==='all'||$('filter').value===t.status);
+   $('trials').replaceChildren();
+   if(!list.length)$('trials').append(node('p','No recorded builds in this view.'));
+   for(const row of list.slice(offset,offset+size)){
+     const mask=BigInt(row.mask);
+     const b=button('',()=>{choose(mask); $('outcome').scrollIntoView({block:'nearest'});});
+     b.className='row';
+     b.setAttribute('aria-current',String(mask===current&&!control));
+     b.append(node('span',mask===full?'Full update · '+join(mask):join(mask)),
+               node('span',labels[row.status],'badge '+row.status));
+     $('trials').append(b);
+   }
+   $('pager').hidden=list.length<=size;
+   $('back').disabled=offset===0;
+   $('more').disabled=offset+size>=list.length;
+   $('count').textContent=(offset+1)+'–'+Math.min(list.length,offset+size)+' of '+list.length;
+ }
+ function render(){
+   version++;
+   switches.forEach(({b,i,n})=>b.setAttribute('aria-pressed',String(includes(current,i)===!!n)));
+   shortcuts.forEach(({b,mask,intervention})=>b.setAttribute('aria-pressed',String(current===mask&&control===intervention)));
+   const row=control||all.get(current);
+   const state=row?.status||'unknown';
+   $('status').className=state;
+   $('status').textContent=labels[state];
+   const output=$('reading');
+   output.replaceChildren(node('h3',control?(control===repair.baseline?'Baseline with request':control===repair.updated?'Full update with request':'Omission check'):(current===full?'Full update':join(current))));
+   if(control){
+     output.append(node('p','Active '+repair.request.package+' features · '+(control.enabled.join(', ')||'none')));
+   } else if(state==='unknown'){
+     output.append(node('p',row?.reason||'This exact combination was not checked. No result is inferred from its neighbors.'));
+   } else if(state==='pass'){
+     output.append(node('p',current===0n?'The original versions compiled.':rollbacks.includes(current)?'This rollback works. No smaller subset of these reversions restored the build.':'This combination compiled.'));
+   } else if(minimal.includes(current)){
+     output.append(node('p','Every proper subset of these changes passed.'));
+   } else if(current===full&&original?.status==='pass'){
+     output.append(node('p','The baseline passed and the complete update failed.'));
+   }
+   if(row?.errors?.length){
+     const location=d=>d.code+' · '+d.file+':'+d.line+':'+d.column;
+     const [first,...rest]=row.errors;
+     output.append(node('p',location(first),'location'),node('p',first.message));
+     if(rest.length){
+       const d=node('details');
+       d.append(node('summary',many(rest.length,'more diagnostic','more diagnostics')));
+       for(const e of rest)d.append(node('p',location(e)+' — '+e.message));
+       output.append(d);
+     }
+   }
+   const safeProject=/^(cases\/[0-9a-f]{4,16}|repair\/(?:baseline|updated|without-\d+))$/.test(row?.project??'');
+   const safeTarget=!doc.target||/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(doc.target);
+   $('project').hidden=!safeProject||!safeTarget;
+   $('command').textContent=$('project').hidden?'':'cargo check --locked --lib'+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
+   $('feedback').textContent='Run from the diagnosis directory with the indicated Rust version.';
+   $('copy').textContent='Copy command';
+   table();
+ }
+ $('copy').onclick=async()=>{
+   const turn=version;
+   const text=$('command').textContent;
+   if(!text)return;
+   try{
+     await navigator.clipboard.writeText(text);
+     if(version===turn){$('copy').textContent='Copied';$('feedback').textContent='Copied the command for this build.';}
+   }catch{
+     if(version!==turn)return;
+     const range=document.createRange();
+     range.selectNodeContents($('command'));
+     window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+     $('feedback').textContent='Command selected. Use your keyboard to copy it.';
+   }
+ };
+ render();
+})();

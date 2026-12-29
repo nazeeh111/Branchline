@@ -4,7 +4,33 @@ use crate::Result;
 use serde_json::Value;
 use std::{fs, io::Write, path::Path};
 
+fn diagnosis(report: &Value) -> Result<String> {
+    // JS numbers lose low-order bits above 2^53. Keep large masks and
+    // cardinalities exact in the viewer without changing the JSON API.
+    fn exact(v: &mut Value) {
+        match v {
+            Value::Number(n) if n.as_u64().is_some_and(|x| x > 9_007_199_254_740_991) => {
+                *v = Value::String(n.to_string())
+            }
+            Value::Object(m) => m.values_mut().for_each(exact),
+            Value::Array(vs) => vs.iter_mut().for_each(exact),
+            _ => {}
+        }
+    }
+    let mut data = report.clone();
+    exact(&mut data);
+    page(
+        &data,
+        include_str!("web/diagnose.html"),
+        include_str!("web/diagnose.css"),
+        include_str!("web/diagnose.js"),
+    )
+}
+
 pub fn render(report: &Value) -> Result<String> {
+    if report["schema"] == "branchline-diagnose/1" {
+        return diagnosis(report);
+    }
     if report["schema"] != "branchline/1" {
         return Err("unsupported report format".into());
     }
@@ -33,7 +59,12 @@ fn page(report: &Value, template: &str, styles: &str, script: &str) -> Result<St
 
 pub fn from_saved(path: &Path, out: &Path) -> Result<()> {
     let file = if path.is_dir() {
-        path.join("report.json")
+        let primary = path.join("report.json");
+        if !primary.exists() && path.join("diagnosis.json").is_file() {
+            path.join("diagnosis.json")
+        } else {
+            primary
+        }
     } else {
         path.to_path_buf()
     };

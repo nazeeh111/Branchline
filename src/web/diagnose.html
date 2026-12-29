@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · Dependency updates</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></g></svg>Branchline</div>
+    <span class="kind">Dependency updates</span><span id="compiler"></span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1 id="client"></h1><p id="overview"></p></div>
+    <div id="coverage"></div>
+  </section>
+  <section id="unavailable" hidden><h2>Comparison unresolved</h2><p id="cause"></p></section>
+  <div id="dashboard" hidden>
+    <div class="columns">
+      <section aria-labelledby="versions">
+        <div class="heading"><h2 id="versions">Choose versions</h2><button id="reset">Full update</button></div>
+        <p id="scope"></p>
+        <div id="switches"></div>
+        <div id="paths"></div>
+      </section>
+      <section class="outcome" aria-labelledby="outcome">
+        <div class="heading"><h2 id="outcome">Selected build</h2><span id="status" role="status"></span></div>
+        <div id="reading" aria-live="polite"></div>
+        <div id="project">
+          <div class="line"><h3>Reproduce with Cargo</h3><button id="copy">Copy command</button></div>
+          <pre id="command"></pre>
+          <p id="feedback" role="status">Run from the diagnosis directory with the indicated Rust version.</p>
+        </div>
+      </section>
+    </div>
+    <section id="repair" hidden>
+      <div class="heading"><h2>Keep the full update</h2><span id="scopeTag"></span></div>
+      <p id="why"></p>
+      <pre id="request"></pre>
+      <p id="basis"></p>
+      <div id="controls" class="choices"></div>
+    </section>
+    <section id="records">
+      <div class="heading"><h2>Recorded builds</h2>
+        <label>Show <select id="filter"><option value="all">All results</option><option value="fail">Failed</option><option value="pass">Passed</option><option value="unknown">Unresolved</option></select></label>
+      </div>
+      <p id="missing"></p>
+      <div id="trials"></div>
+      <div class="line" id="pager"><button id="back">Previous</button><span id="count"></span><button id="more">Next</button></div>
+    </section>
+    <details id="inputs"><summary>What was checked</summary><p id="machine"></p><p id="clientFlags"></p>
+      <p>Each checked project is an empty library with a locked dependency on the selected client. A release group may include packages that moved together. Minimality applies to the listed groups. Unknown combinations stay unresolved. Review dependencies before executing build scripts.</p>
+      <p id="bound"></p>
+    </details>
+  </div>
+  <footer>Offline report · Changing a selection only reads saved results. No command runs in this page.</footer>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!--
+__LICENSE__
+-->
+</body>
+</html>

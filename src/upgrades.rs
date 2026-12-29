@@ -390,6 +390,10 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
                 options.out.join("diagnosis.json"),
                 serde_json::to_vec_pretty(&unknown)?,
             )?;
+            fs::write(
+                options.out.join("index.html"),
+                crate::web::render(&unknown)?,
+            )?;
             eprintln!("{} · unresolved. {e}", package.label());
             return Ok(3);
         }
@@ -490,6 +494,7 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     });
     let bytes = serde_json::to_vec_pretty(&export)?;
     fs::write(options.out.join("diagnosis.json"), &bytes)?;
+    fs::write(options.out.join("index.html"), crate::web::render(&export)?)?;
     for mask in &map.minimal_failures {
         println!(
             "Minimal failing update · {}",
@@ -507,7 +512,7 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         map.passed.count,
         map.failed.count,
         map.unresolved.count,
-        options.out.join("README.md").display()
+        options.out.join("index.html").display()
     );
     drop(hold);
     Ok(status)
