@@ -1,0 +1,13 @@
+{
+  "repo": "nazeeh111/Branchline",
+  "workflow": ".github/workflows/release.yml",
+  "commit": "82380c87b5600c4d7cd9af98f5c0382e51917584",
+  "run": 52540331362,
+  "job": 162556191471,
+  "artifact": {
+    "id": 18154125098,
+    "name": "build-aarch64-apple-darwin",
+    "size_in_bytes": 4463193,
+    "digest": "sha256:29947d662ade4d1c11b2127c9709ec4c85ea53bf9889968c35a78019d3367bc7"
+  }
+}

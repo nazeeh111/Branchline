@@ -1,0 +1,14 @@
+623f498aa00ad57971c642ff511ac3b02e1e9f8ffa7fec4b739ef250e3cd4c2b  branchline-0.5.0-aarch64-apple-darwin.tar.gz
+c06d5edaeac0cae5b5e53f2f654ec05fb54cfa92888bbda1ab848202444a606f  branchline-0.5.0-aarch64-unknown-linux-gnu.tar.gz
+36c7c60f3ffa065b57d7967f7b9ce1f018cd32c95d9ca8ea97e99bc8c414f171  branchline-0.5.0-cases.zip
+8a068582c8b54fec5a6f02d79aae876e5a33fcf678d3cccccd11514d43e3eacf  branchline-0.5.0-demo.zip
+136cdabb816784a14962bfe98c72b871566e69de93a303f9639fa873f71d6699  branchline-0.5.0-observed-prost-reflect.zip
+181c5f7bcfb9b96e5adb81dc3fc6a07e246cf973dd175dae1ef7f453dbf27cf5  branchline-0.5.0-observed-serde-json.zip
+2bc2d0b0153c2d2882f6f97f1dee90535c7ac8b10363bd88db6f8c68c2053d2c  branchline-0.5.0-observed-syn-defaults.zip
+b43d3114d82e547a0a68e8b882eb9b1b5e6dbfff3dab8db5e20028681a673d01  branchline-0.5.0-observed-syn-explicit.zip
+5e6616e800b9ded9f1655aab20164309db2f7f715c8f9a40337d036ce5240821  branchline-0.5.0-scheduling-prost-reflect.zip
+8c3dd2d70d8853e8a88a9cc7dad836cd82c0c3ad7c06dac5039e46fb954e7ad6  branchline-0.5.0-scheduling-serde-json.zip
+044e848cf1390d3ab0bff8c3cfb60d237cdf75b03e84c1a52911c292cf277a8d  branchline-0.5.0-scheduling-syn-defaults.zip
+a67c968c8cfb1d60c67c0aca9af75bcc5edb36c2b0b79f588b1a9210fb2b682a  branchline-0.5.0-scheduling-syn-explicit.zip
+6945e5ca2f82e8fb7adeb46d57e9f6279a696e7bfcccac7d80e2d1e84244785e  branchline-0.5.0-x86_64-apple-darwin.tar.gz
+cf5fe1476ddc4db1ed4eb54d527105d8ca44d9bd03b9d74d4148b5c9314a4cb9  branchline-0.5.0-x86_64-unknown-linux-gnu.tar.gz

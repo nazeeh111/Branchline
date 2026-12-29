@@ -2,6 +2,18 @@ name: Build distribution archives
 on:
   workflow_dispatch:
     inputs:
+      apple_image:
+        description: Apple Silicon build source
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+          - tested-native
+        default: macos-15
+      apple_only:
+        description: Check release packages on Apple Silicon alone without publishing
+        type: boolean
+        default: false
       attach:
         description: Attach verified archives to the existing v0.5.0 draft
         default: false
@@ -13,15 +25,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-24.04, host: x86_64-unknown-linux-gnu}
-          - {os: ubuntu-24.04-arm, host: aarch64-unknown-linux-gnu}
-          - {os: macos-26, host: aarch64-apple-darwin}
-          - {os: macos-26-intel, host: x86_64-apple-darwin}
-    runs-on: ${{ matrix.os }}
+        include: ${{ fromJSON(inputs.apple_only && '[{"os":"macos-15","host":"aarch64-apple-darwin"}]' || '[{"os":"ubuntu-24.04","host":"x86_64-unknown-linux-gnu"},{"os":"ubuntu-24.04-arm","host":"aarch64-unknown-linux-gnu"},{"os":"macos-15","host":"aarch64-apple-darwin"},{"os":"macos-26-intel","host":"x86_64-apple-darwin"}]') }}
+    runs-on: ${{ matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'tested-native' && 'ubuntu-24.04' || matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'macos-26' && 'macos-26' || matrix.os }}
     timeout-minutes: 55
     permissions:
       contents: read
+      actions: read
     env:
       RUSTUP_TOOLCHAIN: 1.94.0
       CARGO_HTTP_MULTIPLEXING: "false"
@@ -32,7 +41,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify and package unchanged Apple Silicon executables from the native preflight
+        if: matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'tested-native'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/tested-native.zip"
+          python3 -B scripts/native_package.py "$source"
+          python3 -B scripts/package.py --tested-native "$source"
+          python3 -B scripts/package.py --tested-native "$source" --out "$RUNNER_TEMP/repacked"
+          file=branchline-0.5.0-$EXPECTED_HOST.tar.gz
+          cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Test, compile and package binaries
+        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'tested-native'
         run: |
           set -euo pipefail
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -50,6 +73,7 @@ jobs:
           file=branchline-0.5.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
+        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'tested-native'
         run: |
           set -euo pipefail
           folder="$RUNNER_TEMP/extracted distribution"
@@ -91,6 +115,7 @@ jobs:
           assert pathlib.Path("queries.html").stat().st_size > 100000
           PY
       - name: Test the installed compiler extension against a fresh minimal runtime
+        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'tested-native'
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/extracted distribution"/branchline-*
@@ -136,7 +161,7 @@ jobs:
 
   attach:
     needs: build
-    if: inputs.attach && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: inputs.attach && !inputs.apple_only && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

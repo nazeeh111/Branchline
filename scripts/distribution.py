@@ -182,6 +182,22 @@ def binaries(path, host, commit):
                     symbols and max(tuple(map(int, s.split(b"."))) for s in symbols) <= (2, 36),
                     "unexpected Linux runtime baseline",
                 )
+        if prefix + "NATIVE-SOURCE.json" in {i.name for i in entries}:
+            import native_package
+
+            proof = json.loads(archive.extractfile(prefix + "NATIVE-SOURCE.json").read())
+            require(
+                host == native_package.HOST
+                and all(proof[k] == v for k, v in native_package.PIN.items())
+                and proof["original_build"].splitlines()[0] == proof["commit"]
+                and proof["original_build"].splitlines()[1:] == build.splitlines()[1:]
+                and proof["sha256"]
+                == {
+                    f: hashlib.sha256(archive.extractfile(prefix + f).read()).hexdigest()
+                    for f in native_package.EXES
+                },
+                "native archive differs from source receipt",
+            )
         for f in [
             "compiler/driver.rs",
             "compiler/graph.rs",
