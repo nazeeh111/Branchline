@@ -12,7 +12,7 @@ async function test() {
   const expected=JSON.parse(fs.readFileSync('src/cases.json','utf8')).cases;
   for(const c of expected) for(const p of c.projects) delete p.lock;
   assert.deepEqual(cases,expected);
-  assert.equal(cases.length,13);
+  assert.equal(cases.length,14);
   const server=http.createServer((req,res)=>{
     if(req.url!=='/cases')return res.writeHead(404).end();
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
@@ -75,10 +75,10 @@ async function test() {
           }
         }
       }
-      assert.equal(count,43);
+      assert.equal(count,46);
     }
     assert.deepEqual(errors,[]);
-    console.log('Verified every date, version and command for 43 selected projects at three widths.');
+    console.log('Verified every date, version and command for 46 selected projects at three widths.');
   } finally {
     if(browser)await browser.close();
     server.close();

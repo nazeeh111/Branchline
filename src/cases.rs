@@ -207,7 +207,7 @@ mod tests {
     fn minimal_root_and_rejected_overwrite() {
         let scratch = crate::compiler::Scratch::new().unwrap();
         let data = library().unwrap();
-        assert_eq!(data.cases.len(), 13);
+        assert_eq!(data.cases.len(), 14);
         let mut projects = 0;
         for c in &data.cases {
             let dir = scratch.0.join(&c.id);
@@ -229,6 +229,6 @@ mod tests {
                 projects += 1;
             }
         }
-        assert_eq!(projects, 43)
+        assert_eq!(projects, 46)
     }
 }

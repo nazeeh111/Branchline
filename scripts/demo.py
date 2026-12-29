@@ -119,7 +119,7 @@ Open [the report](report/report.html) in a browser. Everything it displays is in
 Select a square to change the requested build. Compare the same build across candidates.
 The recorder loses three supported configurations when the channel slot type narrows.
 
-Open [the Cargo cases](cases.html) to inspect 43 projects. The commands there
+Open [the Cargo cases](cases.html) to inspect 46 projects. The commands there
 expect the separate cases archive, or a case exported by the installed CLI.
 
 Open [the compiler graph](queries.html) to inspect a saved, instrumented Pulse run.

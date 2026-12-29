@@ -15,6 +15,7 @@
    bombay:'The last derive request disappeared'
  };
  const specific={
+   'duo-auth':'In February 2024, serde_with stopped requesting Serde’s derive macros. The same duo-auth release compiles when the root requests derive explicitly.',
    'bombay-grid':'Bombay 0.0.4 compiled with either dependency upgrade on its own. Combining them removed the last request for serde/derive.',
    'bombay-2024':'In February 2024, serde_with 3.6.1 stopped requesting serde/derive. The same manifest still compiled because url 2.5.0 requested it.',
    bombay:'In January 2026, upgrading url from 2.5.7 to 2.5.8 broke Bombay 0.0.4. Both registry snapshots used the same client-only manifest.',

@@ -47,20 +47,20 @@ def registry_lock(text, client, api):
 
 
 def cases(history, checks, controls, migrations):
-    # Five reproductions at verified publication boundaries. Keep the 2024
+    # Six reproductions at verified publication boundaries. Keep the 2024
     # negative control and the four-version cross separate from affected clients.
     for api, indices, toolchain in (
         ("config", [1, 4, 5], "1.89.0"),
-        ("serde_with", [23, 29], "1.76.0"),
+        ("serde_with", [23, 29, 2976], "1.76.0"),
         ("url", [23], "1.92.0"),
     ):
         for i in indices:
-            row = candidates()[i]
+            row = inventory()[0][i] if i == 2976 else candidates()[i]
             if api == "url":
                 for side in ("before", "after"):
                     row[side] = PINS[api][side]["crate"]
             client = row["client"]
-            root = history / ("dated-" + api) / identity(client)
+            root = history / ("dated-2976" if i == 2976 else "dated-" + api) / identity(client)
             data = read(root / "record.json")
             affected = data["state"] == "reproduced"
             require(
@@ -200,6 +200,33 @@ def build():
         for dataset in ("history", "checks", "controls", "migrations"):
             file, studies = ARCHIVES[dataset]
             unpack(folder / dataset, source=file, studies=studies)
+        # Select only fixed known data paths, with a content pin. Never
+        # execute or extract arbitrary archive members.
+        import hashlib
+        import lzma
+
+        frozen = (HERE.parent / "diagnose/archive.json.xz").read_bytes()
+        require(
+            hashlib.sha256(frozen).hexdigest()
+            == "654a23fde96ba8cd6dda1ad447f308230947c957d5d1ffadc611e2b70f834184",
+            "different extended client archive",
+        )
+        data = json.loads(lzma.decompress(frozen, memlimit=64 * 1024 * 1024))
+        root = folder / "history/dated-2976/duo-auth-0.0.1"
+        root.mkdir(parents=True)
+        start = "historical/dated-2976/duo-auth-0.0.1/"
+        (root / "record.json").write_text(data[start + "record.json"])
+        for phase, variant in [("before", "before"), ("after", "after"), ("request", "restored")]:
+            dest = root / phase
+            (dest / "src").mkdir(parents=True)
+            for source in ("Cargo.toml", "Cargo.lock", "src/lib.rs"):
+                contents = data[start + phase + "/" + source]
+                require(
+                    contents
+                    == (HERE.parents[1] / "examples/duo-auth" / variant / source).read_text(),
+                    "changed historical project",
+                )
+                (dest / source).write_text(contents)
         for case in cases(
             folder / "history", folder / "checks", folder / "controls", folder / "migrations"
         ):
@@ -244,7 +271,7 @@ def build():
                     dict(name=name, manifest=manifest, lock=ids, diagnostic=diagnostic)
                 )
             catalog.append(dict(**case, projects=observations))
-    require(len(catalog) == len(set(r["id"] for r in catalog)) == 13, "unexpected case inventory")
+    require(len(catalog) == len(set(r["id"] for r in catalog)) == 14, "unexpected case inventory")
     return dict(
         schema="branchline-examples/1",
         cases=sorted(catalog, key=lambda x: x["id"]),

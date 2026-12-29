@@ -387,6 +387,9 @@ def exported(controls):
     library = read(catalog.DATA)
     expected = {}
     for case in library["cases"]:
+        if case["id"] == "duo-auth":
+            # Archived later than this trial and checked in the larger-client study.
+            continue
         for p in case["projects"]:
             # The original export trial predates six additional recovery projects.
             # Their exact inputs and outcomes are checked by the control trials.

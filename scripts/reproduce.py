@@ -14,11 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
 DIRECTORY = "branchline-" + VERSION + "-cases"
 
-GUIDE = """# Eleven observed release failures and their controls
+GUIDE = """# Twelve observed release failures and their controls
 
-Open [the offline explorer](index.html) to choose any of the 43 builds and copy its command.
+Open [the offline explorer](index.html) to choose any of the 46 builds and copy its command.
 Each directory contains an independent README with the compiler version and
-ordinary Cargo commands. There are 43 projects, all with empty Rust library
+ordinary Cargo commands. There are 46 projects, all with empty Rust library
 sources and dependencies from crates.io. Neither Branchline nor a patched
 compiler is needed. Fetching packages requires a registry connection or a
 populated Cargo cache. Check these historical releases only in a trusted
@@ -34,7 +34,7 @@ observations where neither dependency requested Serde's derive feature.
 ## Reproduced with publication-day lockfiles
 
 The [rate limiter](axum_rate_limiter/README.md), [Fireblocks configuration](fireblocks-config/README.md),
-[Optify](optify/README.md), [utapi](utapi-rs/README.md) and [Bombay](bombay/README.md)
+[Optify](optify/README.md), [utapi](utapi-rs/README.md), [Duo](duo-auth/README.md) and [Bombay](bombay/README.md)
 use dependencies resolved from the original consecutive registry commits.
 The restored examples add a single dependency feature request.
 
@@ -122,7 +122,7 @@ def verify(root, commit):
             )
             total += 1
             broken += p["diagnostic"] is not None
-    require(total == 43 and broken == 16, "unexpected project or failure count")
+    require(total == 46 and broken == 17, "unexpected project or failure count")
     require(
         files == {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()},
         "incorrect archive file inventory",

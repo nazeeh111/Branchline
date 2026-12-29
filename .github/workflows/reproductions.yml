@@ -2,7 +2,7 @@ name: Run locked reproductions with ordinary Cargo
 on:
   workflow_dispatch:
   push:
-    branches: [studies/feature-unification]
+    branches: [studies/feature-unification, studies/locked-upgrades]
     paths:
       - '.github/workflows/reproductions.yml'
       - 'evaluation/unification/catalog.py'
