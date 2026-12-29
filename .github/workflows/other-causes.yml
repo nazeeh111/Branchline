@@ -1,0 +1,48 @@
+name: Separate shared-feature failures from other upstream changes
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/other-causes.yml'
+      - 'evaluation/unification/other_causes.py'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [cairo-lang-casm, ghapi, pavex_session_memory_store, rasi-mio]
+    env:
+      CASE: ${{ matrix.case }}
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare a Rust runtime for the isolated builds
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          if ! docker pull "$image" > "$RUNNER_TEMP/image.log" 2>&1; then
+            cat "$RUNNER_TEMP/image.log"
+            echo "::error title=Image::$(tail -c 500 "$RUNNER_TEMP/image.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Runtime::$image"
+      - name: Build each subset on the published graph and repeat the unchanged control
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/unification/other_causes.py "$CASE" work/registry
+          git rev-parse HEAD > work/registry/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: explanation-${{ matrix.case }}
+          path: work/registry
+          retention-days: 30
+          if-no-files-found: warn
