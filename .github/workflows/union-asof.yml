@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/union-asof.yml'
       - 'evaluation/unification/asof.py'
+      - 'evaluation/unification/historical_index.py'
+      - 'evaluation/unification/publications.json'
 permissions:
   contents: read
 jobs:
@@ -39,7 +41,9 @@ jobs:
       - name: Resolve from dated local registries and compile with the contemporary toolchain
         run: |
           set -euo pipefail
-          curl -fsSL --max-time 900 --retry 2 https://codeload.github.com/rust-lang/crates.io-index/tar.gz/4a70fd703b7f5ed3b6b5b1fa505f1cd9bc9be5a4 -o "$RUNNER_TEMP/registry.tgz"
+          sha=$(jq -er --arg api "$CASE" '.[$api].after.commit' evaluation/unification/publications.json)
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          curl -fsSL --max-time 900 --retry 2 "https://codeload.github.com/rust-lang/crates.io-index-archive/tar.gz/$sha" -o "$RUNNER_TEMP/registry.tgz"
           python3 -Bu evaluation/unification/asof.py "$RUNNER_TEMP/registry.tgz" work/date --api "$CASE"
           git rev-parse HEAD > work/date/commit.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

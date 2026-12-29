@@ -2,7 +2,6 @@
 """Let unpinned transitive dependencies resolve on both sides of publication."""
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
@@ -12,70 +11,11 @@ import tomllib
 from pathlib import Path
 
 from build import cargo, container, digest, parse
-from index_scan import scan
+from historical_index import advance, restore
 from registry import IMAGE, PHASES, compare, lockfile, notice, tree
 from resolve import HOST, candidates, identity, require, write
 
 CASES = {"config": ("1.89.0", [1, 4, 5]), "serde_with": ("1.76.0", [23, 29])}
-
-
-def key_path(key):
-    if len(key) < 3:
-        prefix = str(len(key))
-    elif len(key) == 3:
-        prefix = "3/" + key[0]
-    else:
-        prefix = key[:2] + "/" + key[2:4]
-    return Path(prefix) / key
-
-
-def partition(data, cutoff):
-    earlier, instant = [], []
-    for line in data.splitlines():
-        when = json.loads(line).get("pubtime")
-        require(when and len(when) == 20 and when.endswith("Z"), "unexpected publication time")
-        if when < cutoff:
-            earlier.append(line + b"\n")
-        elif when == cutoff:
-            instant.append(line + b"\n")
-    return earlier, instant
-
-
-def materialize(archive, dest, instant):
-    versions = packages = 0
-    additions = {}
-    digest = hashlib.sha256()
-    for key, data in scan(archive):
-        previous, exact = partition(data, instant)
-        if previous:
-            target = dest / "index" / key_path(key)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            raw = b"".join(previous)
-            target.write_bytes(raw)
-            digest.update(key.encode() + b"\0" + hashlib.sha256(raw).digest())
-            versions += len(previous)
-            packages += 1
-        if exact:
-            additions[key] = exact
-    summary = dict(
-        instant=instant,
-        packages_before=packages,
-        versions_before=versions,
-        earlier_sha256=digest.hexdigest(),
-        additions={
-            k: [json.loads(line)["vers"] for line in lines] for k, lines in additions.items()
-        },
-    )
-    notice("Index", summary)
-    return additions, summary
-
-
-def advance(registry, added):
-    for key, lines in added.items():
-        target = registry / "index" / key_path(key)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("ab") as f:
-            f.writelines(lines)
 
 
 def manifest(row, serde=None):
@@ -128,7 +68,7 @@ def solve(row, base, phase, registry):
                 capture_output=True,
                 timeout=180,
             )
-            require(proc.returncode == 0, f"historical {name} resolution: {proc.stderr[-520:]}")
+            require(proc.returncode == 0, f"historical {name} resolution: {proc.stderr[:620]}")
             doc = tomllib.loads((path / "Cargo.lock").read_text())
             chosen = [p["version"] for p in doc["package"] if p["name"] == row[phase]["package"]]
             notice("Resolved", [identity(row["client"]), name, chosen, len(doc["package"])])
@@ -258,14 +198,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix="branchline-asof-") as t:
         root = Path(t).resolve()
         reg = root / "registry"
-        added, counts = materialize(args.archive, reg, after["published"])
-        require(after["version"] in counts["additions"][args.api], "missing historical release")
+        added, counts = restore(args.archive, reg, rows[cohort[0]]["before"], after)
+        notice("Index", counts)
         write(args.output / "index.json", counts)
         for phase in ("before", "after"):
             for i in cohort:
                 solve(rows[i], root / str(i), phase, reg)
             if phase == "before":
-                advance(reg, added)
+                advance(reg, added, counts)
         shutil.rmtree(reg)
         table = []
         for i in cohort:

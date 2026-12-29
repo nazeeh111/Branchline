@@ -1,0 +1,32 @@
+{
+  "config": {
+    "path": "co/nf/config",
+    "before": {
+      "commit": "72a9c1890706cf29a1ae6a2eb15f413658eab7b4",
+      "time": "2025-08-12T18:12:43Z",
+      "tree": "b47ea3082f81cf50609722d7b8d42a70fa05758c",
+      "file_sha256": "22f8f1e9cefb8d56be4f5e2b1c9dd97151d72f4a83b30079ea6fe798adefbc8f"
+    },
+    "after": {
+      "commit": "8fb9f472b2f85d784b01b63d87dec180712f2d8f",
+      "time": "2025-08-12T18:13:32Z",
+      "tree": "329e52d0c3c2a0dc2572137f68f396bda514318a",
+      "file_sha256": "d8d7cdb5e2844215b2b1e4b01d97abcee591034895d116591cf13a7f1f5109e0"
+    }
+  },
+  "serde_with": {
+    "path": "se/rd/serde_with",
+    "before": {
+      "commit": "eb5a82f43a06bcfeea8c0c36538d031aded39125",
+      "time": "2024-02-08T23:45:40Z",
+      "tree": "a5e879eb7efcc50302b188055a816d344ed5a84d",
+      "file_sha256": "ff66bd047b2a16381f1f5c76f92ed98f6a2f0d4c159b815e4832ff6a856843e5"
+    },
+    "after": {
+      "commit": "c07505cadd338a635a8e8fb8ea23252d37bf4abc",
+      "time": "2024-02-08T23:45:48Z",
+      "tree": "a694674da8afef0a6d3187c4c8de0be1c97dff1d",
+      "file_sha256": "222320b0f87789f675ec6ea7c4877ba0b3899da87c7870411373fca8ad81feb3"
+    }
+  }
+}
