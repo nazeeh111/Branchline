@@ -42,12 +42,12 @@ jobs:
         run: |
           set -euo pipefail
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-          if ! docker pull rust:1.94.0-bookworm > "$RUNNER_TEMP/image.log" 2>&1; then
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          if ! docker pull "$image" > "$RUNNER_TEMP/image.log" 2>&1; then
             cat "$RUNNER_TEMP/image.log"
             echo "::error title=Image::$(tail -c 500 "$RUNNER_TEMP/image.log" | tr '\n' ' ')"
             exit 1
           fi
-          image=$(docker image inspect rust:1.94.0-bookworm --format='{{index .RepoDigests 0}}')
           echo "::notice title=Runtime::$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Test each resolution in a new read-only container and countercheck each feature

@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -100,6 +101,9 @@ def prepare(base, entry, d, locks, cache):
 
 
 def run(image, base, phase):
+    # Some published source files are owner-readable only. Give the isolated process
+    # read access under the unprivileged UID that prepared its read-only inputs.
+    require(os.getuid() != 0 and os.getgid() != 0, "use an unprivileged account")
     cmd = [
         "docker",
         "run",
@@ -109,7 +113,7 @@ def run(image, base, phase):
         "--network=none",
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
-        "--user=65534:65534",
+        f"--user={os.getuid()}:{os.getgid()}",
         "--pids-limit=512",
         "--cpus=2",
         "--memory=5g",
@@ -220,7 +224,7 @@ def parse(p, entry, phase, version):
         exit=p.returncode,
         events=completed,
         artifacts=artifacts,
-        diagnostics=messages,
+        diagnostics=sorted(messages, key=lambda e: json.dumps(e, sort_keys=True)),
         upstream=external,
         client_warnings=warnings,
         verdict=verdict,
@@ -261,7 +265,6 @@ def build(n, entry, d, locks, root, cache, image):
     with tempfile.TemporaryDirectory(prefix="bl-unification-") as temp:
         base = Path(temp).resolve()
         version = prepare(base, entry, d, locks, cache)
-        base.chmod(0o755)
         records = {}
         for phase in PHASES:
             print(n, phase, flush=True)
@@ -282,6 +285,11 @@ def build(n, entry, d, locks, root, cache, image):
         result = dict(index=n, client=identity(entry["client"]), state=status, results=records)
         write(dest / "record.json", result)
         errors = records["after"]["diagnostics"]
+        if errors:
+            print(
+                "::notice title=Diagnostic::"
+                + json.dumps([n, errors[0]], separators=(",", ":")).replace("%", "%25")[:650]
+            )
         return [n, status, len(errors), sorted({e["code"] or "uncoded" for e in errors})]
 
 
