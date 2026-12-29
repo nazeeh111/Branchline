@@ -1,0 +1,2340 @@
+{
+  "run": 52551034301,
+  "workflow": ".github/workflows/lock-cohort.yml",
+  "commit": "beb1b300cc7c32403fbb816ec0a040519272eb00",
+  "artifacts": [
+    {
+      "id": 18157870402,
+      "name": "larger-graphs-0",
+      "size_in_bytes": 306446,
+      "digest": "sha256:ee4a1f2ae2114de0052e760d81611abff9e7292185d8296bdda317076af2176d"
+    },
+    {
+      "id": 18155769031,
+      "name": "larger-graphs-1",
+      "size_in_bytes": 181039,
+      "digest": "sha256:4735c7fd24813509f48b215a7013068a21d2ca27c9f7623ee8278c4fa62dbd84"
+    },
+    {
+      "id": 18158035185,
+      "name": "larger-graphs-2",
+      "size_in_bytes": 194663,
+      "digest": "sha256:255ea11d11c2fb71a91dcea9f10cc68cc00458c16fe6345d1840ca63158c56f4"
+    },
+    {
+      "id": 18156988669,
+      "name": "larger-graphs-3",
+      "size_in_bytes": 131288,
+      "digest": "sha256:268243f2f6bec98ae82c712ca4548fe31a889795dc4f8f2a656da138d0ac7441"
+    },
+    {
+      "id": 18156292955,
+      "name": "larger-graphs-4",
+      "size_in_bytes": 185107,
+      "digest": "sha256:374a4b7458515e420786c74ec2daebce599900538328c3f94390aff2cee94632"
+    },
+    {
+      "id": 18157292545,
+      "name": "larger-graphs-5",
+      "size_in_bytes": 255966,
+      "digest": "sha256:311d2d4de4f80ac400e7276900524299e25f6fde8d5236b34ffb2011ff97fe22"
+    }
+  ],
+  "records": {
+    "1850": {
+      "client": "agp-gw-0.3.11",
+      "old": "agp-config-0.1.6",
+      "new": "agp-config-0.1.7",
+      "before": {
+        "lock": "68fe46a9d651eed1dc6f4d8bce20c7c4916437112184ab868c616051d9fd9f1b",
+        "client": [
+          "default",
+          "multicore",
+          "num_cpus"
+        ],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 271
+      },
+      "after": {
+        "lock": "368a04466c01b468e291eb2498203ff9b9ac9f1e0f84990e58cbb16ba218b3b4",
+        "client": [
+          "default",
+          "multicore",
+          "num_cpus"
+        ],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 276
+      },
+      "state": "still-enabled"
+    },
+    "1851": {
+      "client": "agp-service-0.3.0",
+      "old": "agp-config-0.1.6",
+      "new": "agp-config-0.1.7",
+      "before": {
+        "lock": "fcb9cacbc07f97c4c40e1dfb4aa85cc4c12294dcb993b18c545fb7a18a0178e6",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 250
+      },
+      "after": {
+        "lock": "3340c77326d1dfa4c5ee694dac6853f911834d085d7f37eee5ed1766a6eb9436",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 255
+      },
+      "state": "still-enabled"
+    },
+    "2090": {
+      "client": "atp-caip-0.1.1",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "c3b5a2529c74b6f09cea102f2f023c468f254903fb4b86a6f508c284b0b0e6b1",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 207
+      },
+      "after": {
+        "lock": "7d3ea4163dda8529f72be553f2b23981ea3fb89da1c95161fcb2d861ca0f5c56",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 210
+      },
+      "state": "still-enabled"
+    },
+    "2093": {
+      "client": "caltemps-0.3.1",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "a18ff99b4e340add08cfa1d68a0c052eb4c9f072c6e2019bb3b48aed26480800",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 133
+      },
+      "after": {
+        "lock": "8177c24da2b3fa464bff2c0a5eb3b66c5ebb42defab5579ac000ba76e60043f0",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 136
+      },
+      "state": "still-enabled"
+    },
+    "2095": {
+      "client": "caryatid_process-0.12.0",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "281b5883114a7b4a6450cf44596b8fb082c4422d3ed1edb1970b49524db82ae9",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 308
+      },
+      "after": {
+        "lock": "24a858e81d807fd80b6df00770d000d6ff0ca12c664fb2891201b7045120c407",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 311
+      },
+      "state": "still-enabled"
+    },
+    "2101": {
+      "client": "greenboot-0.0.1",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "476f76c47b7a6c48bec77e006c6c025d9ae882fd3904dbb0b6ea0211db2d3570",
+        "client": [
+          "default"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 109
+      },
+      "after": {
+        "lock": "f4171694b6c89f62ea81000b9b758eff68e98cdd5d17b0407405f93a0633958f",
+        "client": [
+          "default"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "std"
+        ],
+        "packages": 112
+      },
+      "state": "lost"
+    },
+    "2102": {
+      "client": "jetkvm_control-0.1.3",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "94b597ff6d65a231223ef8bc819b079579d546108126aed28a0aa8b2ef4d1497",
+        "client": [
+          "default",
+          "lua",
+          "mlua"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 379
+      },
+      "after": {
+        "lock": "02af405e5b7e48ef1e937918f6e1bc5ddbb315af5677444dfd8693c1c6a55596",
+        "client": [
+          "default",
+          "lua",
+          "mlua"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 380
+      },
+      "state": "still-enabled"
+    },
+    "2114": {
+      "client": "rmk-config-0.5.6",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "ed032430649843ef1511c8f48884491b91ff3530ea29eb97db4099fe3168afe0",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 79
+      },
+      "after": {
+        "lock": "c31f3d7ae627b593a7bed724420b2e194bff59a74e048bdec149c9f603946d14",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 82
+      },
+      "state": "still-enabled"
+    },
+    "2115": {
+      "client": "rngo-cli-0.11.0",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "reason": "no library",
+      "state": "no-library"
+    },
+    "2119": {
+      "client": "springtime-web-axum-3.0.0",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "928981b2aad6bc1bb805be65abcc9ff864c7d915e349f27c9bf1804501bfce6d",
+        "client": [
+          "default",
+          "derive",
+          "springtime-web-axum-derive"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 170
+      },
+      "after": {
+        "lock": "75840f5a037c15d1ed9abf19112e8da6a6f78b00be2d9bbce96c6f1071d12581",
+        "client": [
+          "default",
+          "derive",
+          "springtime-web-axum-derive"
+        ],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 173
+      },
+      "state": "still-enabled"
+    },
+    "2122": {
+      "client": "sword-0.1.5",
+      "old": "config-0.15.13",
+      "new": "config-0.15.14",
+      "before": {
+        "lock": "c7b760ca6092f345b486e81aaca7621eab790fddcce2b067164df3939cc7ec4a",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 181
+      },
+      "after": {
+        "lock": "115eeb34b89c570eb5fd1c456bc769a5ca9b2d90c137b1ccce4346df6d5ecc7f",
+        "client": [],
+        "api": [
+          "async",
+          "async-trait",
+          "convert-case",
+          "convert_case",
+          "default",
+          "ini",
+          "json",
+          "json5",
+          "json5_rs",
+          "ron",
+          "rust-ini",
+          "serde_json",
+          "toml",
+          "yaml",
+          "yaml-rust2"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 184
+      },
+      "state": "still-enabled"
+    },
+    "2161": {
+      "client": "dioxus-webview-0.0.0",
+      "old": "dioxus-core-0.1.3",
+      "new": "dioxus-core-0.1.4",
+      "before": {
+        "lock": "6c9f6cbf736b541d7b311d49a9830ab6d3416f9fcbac02f99573d17346892fec",
+        "client": [],
+        "api": [
+          "default",
+          "serde",
+          "serialize"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 119
+      },
+      "after": {
+        "lock": "1cab96c1570528646fc8b068ac33b3fbd5aee554d975818bd13922863134a3cf",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 125
+      },
+      "state": "still-enabled"
+    },
+    "2189": {
+      "client": "ic_scalable_misc-1.0.2",
+      "old": "email_address-0.2.5",
+      "new": "email_address-0.2.6",
+      "before": {
+        "lock": "56021d04a76b3c5d5d4adea0db2a19131d9399fa1894651b1a818b869b8d2ec6",
+        "client": [],
+        "api": [
+          "default",
+          "serde",
+          "serde_support"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 135
+      },
+      "after": {
+        "lock": "c2ec5a8663856eaef7f7cdf04d9a442fbcd438692b923b45ea4b6aee4d5cd7f9",
+        "client": [],
+        "api": [
+          "default",
+          "serde",
+          "serde_support"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 135
+      },
+      "state": "still-enabled"
+    },
+    "2190": {
+      "client": "reference-browser-gnome-0.1.0",
+      "old": "email_address-0.2.5",
+      "new": "email_address-0.2.6",
+      "reason": "no library",
+      "state": "no-library"
+    },
+    "2248": {
+      "client": "clia-rustorm-dao-0.18.0",
+      "old": "geo-types-0.7.10",
+      "new": "geo-types-0.7.11",
+      "before": {
+        "lock": "d1587465ba07d281b8e4f0635afac6a7c219b682b4a9036f3845860914d1aa37",
+        "client": [],
+        "api": [
+          "approx",
+          "default",
+          "serde",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 62
+      },
+      "after": {
+        "lock": "3830fd3f79bdc8128139aebf07b711fdeb64c0506e903c29914e4661fa6ad6b7",
+        "client": [],
+        "api": [
+          "default",
+          "serde",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 62
+      },
+      "state": "still-enabled"
+    },
+    "2254": {
+      "client": "osm_transit_extractor-0.9.0",
+      "old": "geo-types-0.7.10",
+      "new": "geo-types-0.7.11",
+      "before": {
+        "lock": "55cd37a92ee97174c106ac2e23f959a143b627e26363207b8be7b30ddc5a5a30",
+        "client": [],
+        "api": [
+          "approx",
+          "default",
+          "serde",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 102
+      },
+      "after": {
+        "lock": "dd2922c5c86fe2fda282c95633f5da7601b892b8ed94f452c620d9a7c2dd940f",
+        "client": [],
+        "api": [
+          "default",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 102
+      },
+      "state": "still-enabled"
+    },
+    "2264": {
+      "client": "yew-websocket-0.1.1",
+      "old": "gloo-net-0.2.4",
+      "new": "gloo-net-0.2.5",
+      "before": {
+        "lock": "18dc11375f24cf0cc0f556a1e0da10fed64f8162ef3df61ff30758936b72be30",
+        "client": [],
+        "api": [
+          "default",
+          "futures-channel",
+          "futures-core",
+          "futures-sink",
+          "http",
+          "json",
+          "pin-project",
+          "serde",
+          "serde_json",
+          "websocket"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 66
+      },
+      "after": {
+        "lock": "29f39575f4956350801a94a4e3cf9e978a7967f9ebd92d2a6936afe0f5e5b86c",
+        "client": [],
+        "api": [
+          "default",
+          "eventsource",
+          "futures-channel",
+          "futures-core",
+          "futures-sink",
+          "http",
+          "json",
+          "pin-project",
+          "serde",
+          "serde_json",
+          "websocket"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 66
+      },
+      "state": "still-enabled"
+    },
+    "2281": {
+      "client": "holochain_client-0.4.8",
+      "old": "holochain_websocket-0.2.6",
+      "new": "holochain_websocket-0.2.7",
+      "before": {
+        "lock": "4b26f84e07f759f9aea542962a99c80059f1bac811ece5105bbb4228f375c49b",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.166",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 770
+      },
+      "after": {
+        "lock": "6873bd41c952b3ec9fc5d4a8e0cee1161148e4b354033250c053d5dab750a903",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.166",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 764
+      },
+      "state": "still-enabled"
+    },
+    "2444": {
+      "client": "aiken-lsp-1.1.9",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "a0c501b82d1473ec4f441fd22594ab45367947a4f348f183d7668356354429a4",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 402
+      },
+      "after": {
+        "lock": "b8770b9af3ee7db66a46258133fb1cf2a4b52e90ede6b3b9d83e56824dc273c9",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 402
+      },
+      "state": "still-enabled"
+    },
+    "2451": {
+      "client": "gitlab-ci-ls-parser-0.6.2",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "d54a61c5767957eb5355b244d3c24fc8206220dde7a7b6cea4faf46ead0df3a0",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 112
+      },
+      "after": {
+        "lock": "bea3734816769e999f4e0262dc5cb763a35d191709a1e642d7d859ec1d1e548d",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 112
+      },
+      "state": "still-enabled"
+    },
+    "2453": {
+      "client": "ink-lsp-server-0.3.0",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "406e0378db277e68c15aa90bebb89ef0b3881e617aa88f775f0992e7ad39f926",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 141
+      },
+      "after": {
+        "lock": "ce8fb09da53131fa4edea0de3df907067c3474cef0a0e4468dbb47c3a5feeaad",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 141
+      },
+      "state": "still-enabled"
+    },
+    "2454": {
+      "client": "ion_shell_lsp_server-0.2.0",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "664b873272fc6b069eabdc14c49f5257016da6affa8a51f3094d263976038d21",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 138
+      },
+      "after": {
+        "lock": "dad23ff12a649d51d272be63cfbcc21f1cc7f167ccf161f41db81944e1be8501",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 138
+      },
+      "state": "still-enabled"
+    },
+    "2457": {
+      "client": "mastrust-ls-lib-0.1.0",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "211f1b9b3f3a382e530bd9353de22e4038049415db56de1168566110345b4b29",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 66
+      },
+      "after": {
+        "lock": "f25c37831464bdaf53837cd8e5d31188b52b758bce8e2b39ebe589386b494041",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 66
+      },
+      "state": "still-enabled"
+    },
+    "2459": {
+      "client": "neorg-language-server-0.1.0",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "reason": "no library",
+      "state": "no-library"
+    },
+    "2460": {
+      "client": "nu-lsp-0.100.0",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "before": {
+        "lock": "0cbb6ff3db1e4bf527b1adeef4553e1d5eb4e21a32caec8931d8a2e4a01344a8",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 300
+      },
+      "after": {
+        "lock": "b553e8c9ceffe1ca3d1d66a2a8b80b5a1e0191360fd18c11c842cc566d327fc6",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 300
+      },
+      "state": "still-enabled"
+    },
+    "2461": {
+      "client": "openscad-lsp-1.2.5",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "reason": "no library",
+      "state": "no-library"
+    },
+    "2465": {
+      "client": "sus_compiler-0.1.1",
+      "old": "lsp-server-0.7.7",
+      "new": "lsp-server-0.7.8",
+      "reason": "no library",
+      "state": "no-library"
+    },
+    "2627": {
+      "client": "postcard-bindgen-derive-0.1.1",
+      "old": "postcard-bindgen-core-0.1.1",
+      "new": "postcard-bindgen-core-0.1.2",
+      "reason": "selected client or dependency release drift",
+      "state": "unresolved"
+    },
+    "2923": {
+      "client": "rusnap-ethers-0.1.0",
+      "old": "rusnap-0.1.5",
+      "new": "rusnap-0.1.6",
+      "before": {
+        "lock": "f69810f39cbfdf035b72ba6f765e8214afed19ccf08a6135119aea54ccc3ed50",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 284
+      },
+      "reason": "error: cyclic package dependency: package `rusnap-ethers v0.1.0` depends on itself. Cycle:",
+      "state": "unresolved"
+    },
+    "2935": {
+      "client": "senax-actix-session-0.4.2",
+      "old": "senax-common-0.3.0",
+      "new": "senax-common-0.3.1",
+      "before": {
+        "lock": "507a27c2d1a6cc096eea21c0f20c144710440a8e951e3ea91d804be3c0db152c",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 332
+      },
+      "after": {
+        "lock": "4aa5c328eba0fc66079d459310f21fa6e107d3351f19a4869d6d6faa6f23d977",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 317
+      },
+      "state": "still-enabled"
+    },
+    "2963": {
+      "client": "alchemy-api-0.1.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "bbac7be654bff65dd50fdb810e046a4c323abeae8c5a6666fc9bc6fde89d6dae",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 289
+      },
+      "after": {
+        "lock": "8daeec960713152c1157dbe3e0e30bdae6e35c307ad58319b08690e40c865fde",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 289
+      },
+      "state": "still-enabled"
+    },
+    "2966": {
+      "client": "aws_lambda_events-0.9.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "1de05a2dba7fea55be8ec8cc0346816214182f6224f1c3c1b5b5fac893db8a7d",
+        "client": [
+          "activemq",
+          "alb",
+          "apigw",
+          "appsync",
+          "autoscaling",
+          "chime_bot",
+          "clientvpn",
+          "cloudwatch_events",
+          "cloudwatch_logs",
+          "code_commit",
+          "codebuild",
+          "codedeploy",
+          "codepipeline_cloudwatch",
+          "codepipeline_job",
+          "cognito",
+          "config",
+          "connect",
+          "default",
+          "dynamodb",
+          "ecr_scan",
+          "firehose",
+          "flate2",
+          "iam",
+          "iot",
+          "iot_1_click",
+          "iot_button",
+          "iot_deprecated",
+          "kafka",
+          "kinesis",
+          "kinesis_analytics",
+          "lambda_function_urls",
+          "lex",
+          "rabbitmq",
+          "s3",
+          "s3_batch_job",
+          "serde_dynamo",
+          "serde_with",
+          "ses",
+          "sns",
+          "sqs",
+          "streams"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "json",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 82
+      },
+      "after": {
+        "lock": "2e541a72ff373382c982518676d50139ed7a57ad1bdf98256951e9f600b2798f",
+        "client": [
+          "activemq",
+          "alb",
+          "apigw",
+          "appsync",
+          "autoscaling",
+          "chime_bot",
+          "clientvpn",
+          "cloudwatch_events",
+          "cloudwatch_logs",
+          "code_commit",
+          "codebuild",
+          "codedeploy",
+          "codepipeline_cloudwatch",
+          "codepipeline_job",
+          "cognito",
+          "config",
+          "connect",
+          "default",
+          "dynamodb",
+          "ecr_scan",
+          "firehose",
+          "flate2",
+          "iam",
+          "iot",
+          "iot_1_click",
+          "iot_button",
+          "iot_deprecated",
+          "kafka",
+          "kinesis",
+          "kinesis_analytics",
+          "lambda_function_urls",
+          "lex",
+          "rabbitmq",
+          "s3",
+          "s3_batch_job",
+          "serde_dynamo",
+          "serde_with",
+          "ses",
+          "sns",
+          "sqs",
+          "streams"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "json",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 82
+      },
+      "state": "still-enabled"
+    },
+    "2969": {
+      "client": "bevy_simplenet_events-0.2.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "ca0a49cc8b62e441bebcc049f3c2fe812986d89aff8754a6e73d5ab76a3fa416",
+        "client": [
+          "client",
+          "default",
+          "server"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 285
+      },
+      "after": {
+        "lock": "b0f5973d698ab8d07273a997dd6d0bdcd7a9a749fbde23ff60e3324fee679c08",
+        "client": [
+          "client",
+          "default",
+          "server"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 285
+      },
+      "state": "still-enabled"
+    },
+    "2972": {
+      "client": "cdoc-parser-0.1.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "760f8196da049e1ce06b0bf9b82b4675acf67618ec8a452866789187753e70c7",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 109
+      },
+      "after": {
+        "lock": "b3b116129288f3927a7ffb724149d900e69006b492d1089f0b3027baccb44f24",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 109
+      },
+      "state": "still-enabled"
+    },
+    "2975": {
+      "client": "dlsite-0.1.8",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "14fb3d716061fb6f247bab0e430855673985fa387ab3ed530276c5204fecc699",
+        "client": [
+          "default"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 229
+      },
+      "after": {
+        "lock": "5658e8867bd471e332772a2a8bceae946d446bcc3c3b9f9a9cb81729d08818a7",
+        "client": [
+          "default"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 229
+      },
+      "state": "still-enabled"
+    },
+    "2976": {
+      "client": "duo-auth-0.0.1",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "71141dbe0e9c2a9b6140e801b900850ff41edbe4d5500b2e9155dec5fb612fea",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 195
+      },
+      "after": {
+        "lock": "2596b0b6ce84a7eab9c96253024421973d60ef566525edbc1d03bc512501bb9d",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "packages": 195
+      },
+      "state": "lost"
+    },
+    "2977": {
+      "client": "emjudge-judgecore-0.1.12",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "f6de6caaebfdab3e91c445035be8c17dc57f510e97727a713b051f25fb90a9b0",
+        "client": [
+          "default",
+          "program",
+          "quantity",
+          "result",
+          "settings"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 148
+      },
+      "after": {
+        "lock": "163b12e84ece21fb5bf2cbaacbae7ba75bc5c6e3506f4492fb5a3c4b6ffccdcc",
+        "client": [
+          "default",
+          "program",
+          "quantity",
+          "result",
+          "settings"
+        ],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 148
+      },
+      "state": "lost"
+    },
+    "2985": {
+      "client": "libre-cli-0.1.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "541775d9cd6dbaf862bd566a51261562c234d3da675190ed66f85fb64e7f5bb5",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 541
+      },
+      "after": {
+        "lock": "6dd251612b4ec57ef6760d65dbdfd2e190b14c3662c9852633cbb6e47b225882",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 541
+      },
+      "state": "still-enabled"
+    },
+    "2986": {
+      "client": "llm-chain-sagemaker-endpoint-0.13.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "b606bb4bbaff8db92cc21cb6547ccc5cdd8a4488f8e1d087bc5ca4ce06f6b798",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 315
+      },
+      "after": {
+        "lock": "a8d8ebbe4227adea70c9bed483f2c7f3d949e38fac315a03df3ed7109bffca36",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 315
+      },
+      "state": "still-enabled"
+    },
+    "2990": {
+      "client": "manas_specs-0.1.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "72e940c9eff6d5d9451d20984e3d8f80b3bfa38fd91ba208e8e31670f5558b0e",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 100
+      },
+      "after": {
+        "lock": "c828b6c68b2d5e6f4784c0021abb6e48832dd997ff213e74907071e619228e64",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 100
+      },
+      "state": "still-enabled"
+    },
+    "2991": {
+      "client": "mq-0.9.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "7add5393980f264cd3a5cd1eec02a18da688d6c5be342a537f28f7579f245718",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 106
+      },
+      "after": {
+        "lock": "08a502fcde201c9a4d37ec77a99cdba13af2c75c7555bf9f0ef9f0b79ad03a37",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 106
+      },
+      "state": "lost"
+    },
+    "3012": {
+      "client": "stellar-horizon-0.7.1",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "e633f3b4ce0b2ac74ad5b45b5afed96386dc5d716938d6c2e120fd7af6cf4458",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 283
+      },
+      "after": {
+        "lock": "1aafbebf866661f935de42d39c253cc4f9e5b871c8d08e8789e59d5abb751aaf",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 283
+      },
+      "state": "still-enabled"
+    },
+    "3014": {
+      "client": "symbiosis-api-1.0.0",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "167604e8e5ff347362f060f91cde13b1632a84d7fd6685f1a106df82690d8736",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 289
+      },
+      "after": {
+        "lock": "3e927eb00e07f61dd375a38704f2e5c6b45e94c91503265689e34ef94a9c14c2",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 289
+      },
+      "state": "still-enabled"
+    },
+    "3015": {
+      "client": "talk-loco-client-0.6.1",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "e3918673553d712e51a1a381f89d053d011404066b7f73409005b58a5d08473a",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 154
+      },
+      "after": {
+        "lock": "353be04d3c4152308a5f983acc59bec3b05138858216f74c131a3c1a58f6cf8d",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 154
+      },
+      "state": "still-enabled"
+    },
+    "3017": {
+      "client": "trading212-0.1.1",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "ece45b5aa40113bf1d4e043586ad6fc2a082a180b6178d4d77dd9a9d52a7e8fb",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std",
+          "time_0_3"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 184
+      },
+      "after": {
+        "lock": "80954079bfdca64ade37a4294e7146a3d9bcfe13f0aa4b5c2018c0cd6786350f",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std",
+          "time_0_3"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "packages": 184
+      },
+      "state": "lost"
+    },
+    "3023": {
+      "client": "xrpl-0.1.2",
+      "old": "serde_with-3.6.0",
+      "new": "serde_with-3.6.1",
+      "before": {
+        "lock": "6ea68f22b4f09bf3e0b795112b8114195d925f89aaa8ed99c288d84a27815377",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 156
+      },
+      "after": {
+        "lock": "a7ab1d87b732e97abe79eec69c323eb5d0c586556489b888df7c3dd384b052a0",
+        "client": [],
+        "api": [
+          "alloc",
+          "default",
+          "macros",
+          "std"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "alloc",
+          "default",
+          "std"
+        ],
+        "packages": 156
+      },
+      "state": "lost"
+    },
+    "3073": {
+      "client": "solana-stake-program-1.5.14",
+      "old": "solana-frozen-abi-1.11.10",
+      "new": "solana-frozen-abi-1.13.0",
+      "before": {
+        "lock": "adabfdb5948c54b4ceef6ebb5d691fb79afdd782e06edde5555438d8aa8e0584",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 310
+      },
+      "reason": "error: failed to select a version for the requirement `solana-frozen-abi = \"=1.11.10\"`",
+      "state": "unresolved"
+    },
+    "3075": {
+      "client": "solana-vote-program-1.5.14",
+      "old": "solana-frozen-abi-1.11.10",
+      "new": "solana-frozen-abi-1.13.0",
+      "before": {
+        "lock": "d5b859d60458503dc281cceffeeaec60707a3b21ba09cb0f34bda86b1ecdd755",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 294
+      },
+      "reason": "error: failed to select a version for the requirement `solana-frozen-abi = \"=1.11.10\"`",
+      "state": "unresolved"
+    },
+    "3092": {
+      "client": "rcc-solana-0.1.1",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "034f85d672dc5a0429a4ed2995c010ed04b488c4be5190daac93f86c120266c3",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 332
+      },
+      "reason": "error: failed to select a version for `solana-frozen-abi`.",
+      "state": "unresolved"
+    },
+    "3097": {
+      "client": "spl-governance-2.2.4",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "d12d10faedef767dcf3cebfe97a16079c9423466303413992146ac8e8d30adc7",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 161
+      },
+      "after": {
+        "lock": "20c6e22594714185e48f785b6e86389fcbdbdfa0804ac8c9c857ba426841bea8",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 145
+      },
+      "state": "still-enabled"
+    },
+    "3098": {
+      "client": "spl-governance-addin-mock-0.1.2",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "a9277298a12193755cf43c09f39ff72d181360fcf1c9e79630c05c09985b3352",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 161
+      },
+      "after": {
+        "lock": "ea67d5974cf9bcc3476b97459feebdc5fcfc8edea17dae6be421f07898cf9c80",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 145
+      },
+      "state": "still-enabled"
+    },
+    "3099": {
+      "client": "spl-governance-chat-0.2.5",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "8036084dd182827a853ebd8bee3b5e8d32bff2600fd064173e7f304af3b0da43",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 162
+      },
+      "after": {
+        "lock": "4bab6c9182204bdbe852d34287ea45962a07cac0eaf30ab7453130462569a913",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 146
+      },
+      "state": "still-enabled"
+    },
+    "3100": {
+      "client": "spl-governance-test-sdk-0.1.2",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "13362ba71fac66994e87fff965abebf00faab22b8fbe2d2fb637344ca4866942",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 511
+      },
+      "reason": "error: failed to select a version for the requirement `solana-program = \"=1.11.10\"`",
+      "state": "unresolved"
+    },
+    "3101": {
+      "client": "spl-governance-tools-0.1.2",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "811d6e4c0d4538dd2de476850560e1ddf218bea6125d534c7ace6f110da21ec9",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 159
+      },
+      "after": {
+        "lock": "59cbbf93613c10a61d1ab665a65304fa231f8ac057d6ea0a8adb34ba97a12b9f",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 143
+      },
+      "state": "still-enabled"
+    },
+    "3102": {
+      "client": "spl-stake-pool-0.6.4",
+      "old": "solana-program-1.11.10",
+      "new": "solana-program-1.13.0",
+      "before": {
+        "lock": "2aa35bb633e10b58c2df733399843853a742fc040de0dc81ead2a1855af04b11",
+        "client": [],
+        "api": [
+          "default"
+        ],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "rc",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 170
+      },
+      "after": {
+        "lock": "fb9e93ef040362a6907a38bdb392b954ec436562a6014e7520ba16e76ccd7b18",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 154
+      },
+      "state": "still-enabled"
+    },
+    "3228": {
+      "client": "vbsp-0.9.1",
+      "old": "vdf-reader-0.3.1",
+      "new": "vdf-reader-0.3.2",
+      "before": {
+        "lock": "5c496e73f19a4379ae2a1eff5a6db5843573ad2b47302ca41fd40a6abaec8581",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 88
+      },
+      "after": {
+        "lock": "94e62f6c8460c259bf7b39114880154b87a55c80736983a28ab719068f703f20",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 88
+      },
+      "state": "still-enabled"
+    },
+    "3265": {
+      "client": "msc_citypage-0.2.0",
+      "old": "xsd-parser-1.3.0",
+      "new": "xsd-parser-1.4.0",
+      "before": {
+        "lock": "de5bd9a726d979a4015dcba11ee3240ae3c3807730a46c0c243aa755917e3dc6",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 254
+      },
+      "after": {
+        "lock": "4f701f3ef6905104699f666ebe183f74c8efb26535d8f6b70845adb2b9dbbe2f",
+        "client": [],
+        "api": [],
+        "shared": "serde v1.0.230",
+        "active": [
+          "default",
+          "derive",
+          "serde_derive",
+          "std"
+        ],
+        "packages": 253
+      },
+      "state": "still-enabled"
+    }
+  }
+}
