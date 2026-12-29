@@ -216,6 +216,7 @@ def main():
     p.add_argument("output", type=Path)
     p.add_argument("--api", choices=CASES, required=True)
     p.add_argument("--parent-file", type=Path)
+    p.add_argument("--hypothesis", type=int, help="a frozen registry screen index")
     args = p.parse_args()
     toolchain, cohort = CASES[args.api]
     require(
@@ -232,6 +233,12 @@ def main():
     )
     os.environ.update(CARGO_TERM_COLOR="never", RUSTC_WRAPPER="", RUSTC_WORKSPACE_WRAPPER="")
     rows = candidates()
+    if args.hypothesis is not None:
+        from survey import inventory
+
+        rows, _ = inventory()
+        require(0 <= args.hypothesis < len(rows) and args.api != "url", "unexpected index")
+        cohort = [args.hypothesis]
     if args.api == "url":
         for phase in ("before", "after"):
             rows[23][phase] = PINS["url"][phase]["crate"]
