@@ -1,0 +1,54 @@
+name: Run locked reproductions with ordinary Cargo
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/reproductions.yml'
+      - 'evaluation/unification/catalog.py'
+      - 'evaluation/unification/export_check.py'
+      - 'src/cases.*'
+permissions:
+  contents: read
+jobs:
+  exported:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {rust: 1.76.0, shard: 0}
+          - {rust: 1.89.0, shard: 0}
+          - {rust: 1.92.0, shard: 0}
+          - {rust: 1.94.0, shard: 0}
+          - {rust: 1.94.0, shard: 1}
+          - {rust: 1.94.0, shard: 2}
+    env:
+      TOOLCHAIN: ${{ matrix.rust }}
+      SHARD: ${{ matrix.shard }}
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Rebuild the catalog from the archived experiments
+        run: |
+          set -euo pipefail
+          python3 -B evaluation/unification/catalog.py
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --locked --bin branchline
+          rustup toolchain install "$TOOLCHAIN" --profile minimal
+          docker pull rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+      - name: Run registry-only empty projects with their original Rust versions
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/unification/export_check.py target/debug/branchline --toolchain "$TOOLCHAIN" --shard "$SHARD" --output work/exports
+          git rev-parse HEAD > work/exports/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: exported-${{ matrix.rust }}-${{ matrix.shard }}
+          path: work/exports
+          retention-days: 30
+          if-no-files-found: error

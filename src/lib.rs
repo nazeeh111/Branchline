@@ -7,6 +7,7 @@ pub mod compiler;
 pub mod engine;
 pub mod evidence;
 
+mod cases;
 mod cli;
 pub mod closure;
 pub mod feature_repair;
