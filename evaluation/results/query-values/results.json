@@ -1,0 +1,189 @@
+{
+  "cases": {
+    "once_cell": {
+      "groups": [
+        [
+          2,
+          2
+        ],
+        [
+          4
+        ]
+      ],
+      "loaded": 0,
+      "mir_borrowck": 2,
+      "missing": 0,
+      "name": "once_cell",
+      "observed": 8,
+      "output": "6ad1875aa1adb903664859c2c4e9c1ae6a3501b61e4dcbd033b1ca75e7f3286e",
+      "owners": 4,
+      "typeck": 3
+    },
+    "pulse": {
+      "groups": [
+        [
+          4,
+          20
+        ],
+        [
+          12
+        ]
+      ],
+      "loaded": 4,
+      "mir_borrowck": 2,
+      "missing": 0,
+      "name": "pulse",
+      "observed": 36,
+      "output": "8a9ad9d89e147d1fcb77c53e6861bb4c4504dd0cfcede348fbe00ff4220239dd",
+      "owners": 12,
+      "typeck": 3
+    },
+    "pulse-broken": {
+      "groups": [
+        [
+          15
+        ],
+        [
+          24
+        ],
+        [
+          96
+        ],
+        [
+          36
+        ],
+        [
+          120
+        ]
+      ],
+      "loaded": 15,
+      "mir_borrowck": 5,
+      "missing": 3,
+      "name": "pulse-broken",
+      "observed": 291,
+      "output": "36879434e338418484a8c2dde7059ef9207ac5061b635f565e949897e724f772",
+      "owners": 29,
+      "typeck": 5
+    }
+  },
+  "control": [
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "unmarked",
+      "item": 0,
+      "key": "3b52f27d09be936b-d0439a9198946e45",
+      "loaded": false,
+      "step": 0,
+      "type": "u32",
+      "typeck": "a1c4dba888da2c8e-790b800e6598e375"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "unmarked",
+      "item": 1,
+      "key": "3b52f27d09be936b-6e897b54806745cc",
+      "loaded": false,
+      "step": 0,
+      "type": "u32",
+      "typeck": "7dcf337b9e960c50-c925dcd8b2ccbe1"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 0,
+      "key": "3b52f27d09be936b-d0439a9198946e45",
+      "loaded": true,
+      "step": 1,
+      "type": "u32",
+      "typeck": "a1c4dba888da2c8e-790b800e6598e375"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 1,
+      "key": "3b52f27d09be936b-6e897b54806745cc",
+      "loaded": true,
+      "step": 1,
+      "type": "u32",
+      "typeck": "7dcf337b9e960c50-c925dcd8b2ccbe1"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 0,
+      "key": "3b52f27d09be936b-d0439a9198946e45",
+      "loaded": false,
+      "step": 2,
+      "type": "u32",
+      "typeck": "a1c4dba888da2c8e-790b800e6598e375"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 1,
+      "key": "3b52f27d09be936b-6e897b54806745cc",
+      "loaded": true,
+      "step": 2,
+      "type": "u32",
+      "typeck": "7dcf337b9e960c50-c925dcd8b2ccbe1"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "red",
+      "item": 0,
+      "key": "3b52f27d09be936b-d0439a9198946e45",
+      "loaded": false,
+      "step": 3,
+      "type": "u64",
+      "typeck": "78122bdd781628-28544fc113ca75bc"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 1,
+      "key": "3b52f27d09be936b-6e897b54806745cc",
+      "loaded": true,
+      "step": 3,
+      "type": "u32",
+      "typeck": "7dcf337b9e960c50-c925dcd8b2ccbe1"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "red",
+      "item": 0,
+      "key": "3b52f27d09be936b-d0439a9198946e45",
+      "loaded": false,
+      "step": 4,
+      "type": "u32",
+      "typeck": "a1c4dba888da2c8e-790b800e6598e375"
+    },
+    {
+      "borrowck": "43022d8470b3852b-f5b3b8ffe70fd8f2",
+      "color": "green",
+      "item": 1,
+      "key": "3b52f27d09be936b-6e897b54806745cc",
+      "loaded": true,
+      "step": 4,
+      "type": "u32",
+      "typeck": "7dcf337b9e960c50-c925dcd8b2ccbe1"
+    }
+  ],
+  "trials": [
+    {
+      "artifact": 18100207822,
+      "bytes": 214455,
+      "commit": "abc7b97c7a4b0b0c5bb581338b0ce7e97e980b61",
+      "job": 162142422626,
+      "run": 52416822822,
+      "sha256": "029b17caaea3f58ac60f9f401a0f2d5e323e48d3ea8626e97298fe0ea88028cf"
+    },
+    {
+      "artifact": 18100379211,
+      "bytes": 627868,
+      "commit": "6767c004aa74c1666dce4cae95555d0ad85b647a",
+      "job": 162146916667,
+      "run": 52418147101,
+      "sha256": "c325138e05ba4e8cf29742985eab5c8730749571eebea99cd8dc6c2880ada110"
+    }
+  ]
+}

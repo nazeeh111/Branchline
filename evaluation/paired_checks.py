@@ -127,6 +127,55 @@ def check_interventions():
     print("Verified six single edits and five group records with ten individual reproductions.")
 
 
+def check_values():
+    records = read(HERE / "results/query-values/results.json")
+    samples = records["control"]
+    require(
+        [(r["step"], r["item"]) for r in samples] == [(i, j) for i in range(5) for j in range(2)],
+        "incomplete control",
+    )
+    for q in range(2):
+        control = samples[q::2]
+        require(
+            len({r["key"] for r in control}) == 1
+            and len({r["borrowck"] for r in control}) == 1
+            and [r["loaded"] for r in control]
+            == ([False, True, False, False, False] if q == 0 else [False] + [True] * 4)
+            and [r["typeck"] == control[0]["typeck"] for r in control]
+            == [not (q == 0 and i == 3) for i in range(5)]
+            and [r["color"] for r in control]
+            == (
+                ["unmarked", "green", "green", "red", "red"]
+                if q == 0
+                else ["unmarked"] + ["green"] * 4
+            ),
+            "result fingerprints or detector changed",
+        )
+    expected = {
+        "pulse": (36, 0, [[4, 20], [12]]),
+        "once_cell": (8, 0, [[2, 2], [4]]),
+        "pulse-broken": (291, 3, [[15], [24], [96], [36], [120]]),
+    }
+    require(
+        records["cases"].keys() == expected.keys() and len(records["trials"]) == 2,
+        "missing result trial",
+    )
+    for name, (observed, missing, groups) in expected.items():
+        row = records["cases"][name]
+        require(
+            row["observed"] == observed
+            and row["missing"] == missing
+            and row["groups"] == groups
+            and sum(map(sum, groups)) == observed
+            and row["typeck"] == sum(map(len, groups))
+            and row["mir_borrowck"] == len(groups)
+            and re.fullmatch("[0-9a-f]{64}", row["output"]),
+            "altered result groups",
+        )
+    print("Verified the recorded conditional fingerprint counts and ten native control events.")
+
+
 if __name__ == "__main__":
+    check_values()
     check_selection()
     check_interventions()

@@ -126,6 +126,8 @@ The trace can also be saved as a self-contained HTML file. Supply an optional ru
 branchline trace evaluation/results/dependencies 2 296 --html queries.html
 ```
 
+After capturing with the development driver, `branchline values REPORT 0 --json` lists the type-check and borrow-check result classes of item zero. Omit the item to see all active queries. The [offline viewer and CLI](../evaluation/results/query-values/README.md) also report where no answer was observed.
+
 ### Compare feature requests in one compiler cache
 
 For generated probe bodies, `--family-cache` implies `--incremental`. It lets rustc revalidate surviving items across different dependency requests and changes to the selected items. Only the target separates private cache directories. Whole downstream projects, witness replays and audit builds stay outside the cache.

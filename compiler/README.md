@@ -6,6 +6,10 @@ The optional [driver](driver.rs) runs in the compiler process. It reads the [typ
 
 Use `--trace-queries` with `--driver` and `--incremental` to collect per-owner provider executions, disk-load markers and the actual retained dependency subgraphs. Include `--profile-queries` for the independent self-profile check. [Inspect recorded data](../evaluation/results/dependencies/README.md) or [read the evidence boundary](../docs/query-graph.md). This optional mode adds instrumentation. The earlier experiment below did not use this provider hook.
 
+## Trace result changes
+
+With this checkout and a matching driver, run `branchline values REPORT 0 --json` after a traced check. New graphs record return-value fingerprints as well as key fingerprints for the selected roots. [The result study](../evaluation/results/query-values/README.md) separates a type change, a recomputed but unchanged type result, an incremental load and a missing observation. [Read the format and its limits](../docs/query-graph.md#result-fingerprints).
+
 ## Across dependency feature requests
 
 `--family-cache` changes the partition of generated compiler work to one cache per target. The compiler checks the current input in each session. Compare the [five paired workloads](../evaluation/results/cache/README.md) or use `branchline trace REPORT RUN NODE --html trace.html` to inspect both endpoints of a matching type check. Failed builds break the observed chain. [Definitions and caveats](../docs/query-graph.md#comparing-adjacent-batches).

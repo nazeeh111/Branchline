@@ -20,8 +20,9 @@ A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono m
 
 ## Comparing proposed patches
 
-The development version adds two operations beyond the v0.3.0 downloads.
+The development version adds three operations beyond the v0.3.0 downloads.
 
+- [Inspect result fingerprints](evaluation/results/query-values/README.md). `branchline values` shows exactly where the recorded type-check and borrow-check results occurred. Missing observations stay separate. This needs a newly recorded trace.
 - [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
 - [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
 
