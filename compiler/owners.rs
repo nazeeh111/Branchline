@@ -27,6 +27,13 @@ pub fn save(tcx: TyCtxt<'_>, root: &Path) -> std::io::Result<()> {
     );
     let mut output = BufWriter::new(std::fs::File::create_new(root.join("owners.tsv"))?);
     writeln!(output, "branchline-owners-v1")?;
+    let mut keys = if root.join("owner-profile").is_file() {
+        Some(BufWriter::new(std::fs::File::create_new(
+            root.join("owner-profile.tsv"),
+        )?))
+    } else {
+        None
+    };
     let (mut non_fn, mut expanded, mut limit, mut count) = (0, 0, 0, 0);
     for id in tcx.hir_body_owners() {
         let kind = match tcx.def_kind(id) {
@@ -52,6 +59,21 @@ pub fn save(tcx: TyCtxt<'_>, root: &Path) -> std::io::Result<()> {
         let [ty, bc] = [DepKind::typeck, DepKind::mir_borrowck]
             .map(|k| DepNode::from_def_path_hash(tcx, key, k));
         assert_eq!(ty.key_fingerprint, bc.key_fingerprint);
+        if let Some(dest) = &mut keys {
+            // Match the pinned rustc_query_impl profiling_support.rs path,
+            // including nonzero disambiguators of unnamed impls.
+            let def = id.to_def_id();
+            let mut path = tcx.crate_name(def.krate).to_string();
+            for segment in tcx.def_path(def).data {
+                path.push_str("::");
+                path.push_str(&segment.data.to_string());
+                if segment.disambiguator != 0 {
+                    path.push_str(&format!("[{}]", segment.disambiguator));
+                }
+            }
+            assert!(!path.contains(['\t', '\r', '\n']));
+            writeln!(dest, "{}\t{path}", ty.key_fingerprint)?;
+        }
         let types = tcx.typeck(id);
         let borrow = tcx.mir_borrowck(id);
         assert!(borrow.is_ok());
@@ -81,5 +103,8 @@ pub fn save(tcx: TyCtxt<'_>, root: &Path) -> std::io::Result<()> {
         count += 1;
     }
     writeln!(output, "T\t{count}\t{expanded}\t{non_fn}\t{limit}")?;
+    if let Some(dest) = &mut keys {
+        dest.flush()?;
+    }
     output.flush()
 }

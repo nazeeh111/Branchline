@@ -249,9 +249,21 @@ fn pointwise(
     w: &mut World,
     mut remaining: Id,
     limit: &mut usize,
+    previous: &mut Option<u64>,
 ) -> Result<()> {
+    let nearby = runner.settings.locality && f.clients[w.client].project.is_some();
     while remaining != NO && *limit > 0 && runner.left() > 0 {
-        let mask = f.bdd.minimum(remaining).unwrap();
+        // Choose the nearest pending mask symbolically, without expanding
+        // the powerset. The proof of coverage below is unchanged. Ordering
+        // is never a reason to reuse a query or assume a result.
+        let mask = match previous.filter(|_| nearby) {
+            Some(last) => f.bdd.closest(remaining, last),
+            None => f.bdd.minimum(remaining),
+        }
+        .expect("satisfiable pending region");
+        if nearby {
+            *previous = Some(mask);
+        }
         let point = f.bdd.point(mask);
         let id = point_check(f, runner, w, mask, "direct")?;
         let proof = Proof::new(runner, id);
@@ -355,6 +367,7 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
         // Distinct immutable paths are different compiler environments. The
         // same revision selected by several proposals is evaluated only once.
         let mut seen = BTreeMap::new();
+        let mut last_request = vec![None; f.clients.len()];
         for r in 0..f.paths.len() {
             let declared = f.plan.revisions[r].path.as_os_str();
             if let Some(&first) = seen.get(declared) {
@@ -391,7 +404,8 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
                 let overflow = f.bdd.and(pending, w.support);
                 let overflow = f.bdd.minus(overflow, direct);
                 w.issue(overflow, "dependency context limit reached");
-                pointwise(f, runner, w, direct, &mut limit)?;
+                let previous = &mut last_request[w.client];
+                pointwise(f, runner, w, direct, &mut limit, previous)?;
                 w.finish(&mut f.bdd);
             }
             study.worlds.extend(worlds);

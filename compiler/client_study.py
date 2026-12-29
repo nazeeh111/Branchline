@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation/projects"))
 from inputs import CASES, plan_for, prepare, require, source_hashes, write
+from owner_events import verify as check_profiles
 from project_owners import check, functions
 from verify import validate
 
@@ -29,12 +30,47 @@ def stamp(root, run):
     }
 
 
+def travel(report):
+    from query_values import masks
+
+    family = report["family"]
+    features = family["plan"]["features"]
+    diagram = dict(features=features, decision_nodes=family["decision_nodes"])
+    previous = None
+    distance = effective = 0
+    last_flags = set()
+    for w in report["study"]["worlds"]:
+        remaining = set(masks(diagram, w["support"]))
+        facts = sorted(w["facts"], key=lambda f: f["run"])
+        for fact in facts:
+            r = report["runs"][fact["run"]]
+            chosen = sum(1 << features.index(flag) for flag in r["local"])
+            key = previous if previous is not None and report["mode"]["locality"] else 0
+            expected = min(remaining, key=lambda mask: ((key ^ mask).bit_count(), key ^ mask))
+            active = set(masks(diagram, fact["guard"]))
+            require(
+                chosen == expected and chosen in active and active <= remaining,
+                f"wrong request order for run {r['id']}",
+            )
+            flags = set(r["project_unit"]["features"])
+            if previous is not None:
+                distance += (chosen ^ previous).bit_count()
+                effective += len(flags ^ last_flags)
+            previous = chosen
+            last_flags = flags
+            remaining -= active
+        require(not remaining, "incomplete study order")
+    return dict(request_flips=distance, effective_flips=effective)
+
+
 def compare(root, case, execute):
     plan = plan_for(CASES[case])
     require(read(root / "plan.json") == plan, "changed workload")
     reference = {}
     result = {}
-    for mode in ("fresh", "shared"):
+    modes = ("fresh", "shared", "locality") if (root / "locality").is_dir() else ("fresh", "shared")
+    require(not execute or len(modes) == 3, "missing locality comparison")
+    for mode in modes:
         folder = root / mode
         rpt = read(folder / "report.json")
         expected = 1 if case == "prost-reflect" else 0
@@ -43,7 +79,9 @@ def compare(root, case, execute):
             rpt["family"]["plan"] == plan
             and rpt["exit"] == expected
             and rpt["mode"]["trace_projects"]
-            and rpt["mode"]["family_cache"] == (mode == "shared")
+            and rpt["mode"]["family_cache"] == (mode != "fresh")
+            and rpt["mode"].get("locality", False) == (mode == "locality")
+            and (len(modes) == 2 or rpt["mode"]["profile_queries"])
             and rpt["mode"]["share_features"]
             and rpt["mode"]["audit"]
             and rpt["counts"]["audit_checks"] == known
@@ -52,13 +90,16 @@ def compare(root, case, execute):
             and not rpt["counts"]["direct"],
             "incorrect query mode or audit coverage",
         )
+        profiles = (
+            check_profiles(folder, rpt, collect=execute) if rpt["mode"]["profile_queries"] else {}
+        )
         evidence = validate(folder, [], execute)
         owners = check(folder, rpt)
         require(
             owners["functions"]
             == owners["loaded"] + owners["computed"]
             == owners["borrowck_computed"]
-            and bool(owners["loaded"]) == (mode == "shared"),
+            and bool(owners["loaded"]) == (mode != "fresh"),
             "unexpected provider accounting",
         )
         values = {}
@@ -103,8 +144,10 @@ def compare(root, case, execute):
             )
             seen[ri, mask] = row["status"]
         require(len(seen) == known, "incomplete per-mask evidence")
+        if len(modes) == 3:
+            profiles.update(travel(rpt))
         result[mode] = dict(
-            **owners, requests=known, units=len(values), witnesses=evidence["witnesses"]
+            **owners, **profiles, requests=known, units=len(values), witnesses=evidence["witnesses"]
         )
         print(
             "::notice title="
@@ -123,7 +166,7 @@ def run(work, case, binary, driver):
     study = work / "receipts"
     study.mkdir()
     write(study / "plan.json", plan_for(CASES[case]))
-    for mode in ("fresh", "shared"):
+    for mode in ("fresh", "shared", "locality"):
         cmd = [
             binary,
             "check",
@@ -133,11 +176,14 @@ def run(work, case, binary, driver):
             "--share-features",
             "--audit",
             "--trace-projects",
+            "--profile-queries",
             "--driver",
             driver,
         ]
-        if mode == "shared":
+        if mode != "fresh":
             cmd.append("--family-cache")
+        if mode == "locality":
+            cmd.append("--locality")
         status = subprocess.run(cmd, capture_output=True, text=True)
         if status.returncode != (1 if case == "prost-reflect" else 0):
             path = study / mode / "report.json"
@@ -167,6 +213,6 @@ if __name__ == "__main__":
         )
         with tempfile.TemporaryDirectory(prefix="branchline-projects-") as tmp:
             dest = run(Path(tmp).resolve(), args.case, args.binary.resolve(), args.driver.resolve())
-            shutil.copytree(dest, args.output)
+            shutil.copytree(dest, args.output, ignore=shutil.ignore_patterns("profiles"))
     checked = compare(args.output, args.case, False)
     require(checked == read(args.output / "summary.json"), "summary inconsistent after relocation")

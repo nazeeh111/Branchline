@@ -63,6 +63,7 @@ impl Request {
         fs::create_dir_all(&self.cache)?;
         if let Some(p) = &self.profile {
             fs::create_dir_all(p)?;
+            fs::write(self.destination.join("owner-profile"), b"1")?;
         }
         fs::write(self.destination.join("project-owners"), b"1")?;
         fs::write(self.destination.join("trace-queries"), b"1")?;
@@ -334,6 +335,17 @@ pub(super) fn capture(
             &mut fs::File::create_new(folder.join(format!("{}.tsv", run.id)))?,
             raw.as_bytes(),
         )?;
+        if dir.join("owner-profile").is_file() {
+            let profile = output.join("profiles").join(run.id.to_string());
+            let map = fs::read_to_string(dir.join("owner-profile.tsv"))?;
+            if map.len() > 32 * 1024 * 1024 || map.lines().count() != stats.functions {
+                return Err("incomplete self-profile key index".into());
+            }
+            std::io::Write::write_all(
+                &mut fs::File::create_new(profile.join("owner-keys.tsv"))?,
+                map.as_bytes(),
+            )?;
+        }
         Some(stats)
     } else {
         if source.exists() {
