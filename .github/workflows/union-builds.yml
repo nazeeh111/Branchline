@@ -36,6 +36,7 @@ jobs:
           [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/inputs.zip"
           echo "$digest  $RUNNER_TEMP/inputs.zip" | sha256sum --check
+          mkdir -p work/selected
           unzip -q "$RUNNER_TEMP/inputs.zip" -d work/selected
       - name: Prepare a Rust runtime for the isolated builds
         run: |
