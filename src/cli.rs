@@ -36,6 +36,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --family-cache        Share a private rustc cache across feature requests per target
   --driver PATH         Use the pinned nightly driver for guarded rustc queries
   --trace-queries       Map guards onto rustc dependencies (--driver and --incremental)
+  --trace-projects      Record actual library function queries using --driver
   --profile-queries     Record rustc query events (requires nightly)
   --observe-types       Compare method result categories and test stronger clients (--driver)
   --online              Allow Cargo network access (offline by default)
@@ -172,6 +173,7 @@ fn run() -> Result<i32> {
                     "--share-features" => s.share_features = true,
                     "--profile-queries" => s.query_profile = true,
                     "--trace-queries" => s.trace_queries = true,
+                    "--trace-projects" => s.trace_projects = true,
                     "--observe-types" => s.observe_types = true,
                     "--driver" => s.driver = Some(PathBuf::from(next()?).canonicalize()?),
                     "--incremental" => s.incremental = true,
@@ -203,6 +205,11 @@ fn run() -> Result<i32> {
                     "--direct excludes --share-features, --audit, --driver, --incremental, --family-cache and --profile-queries"
                         .into(),
                 );
+            }
+            if s.trace_projects
+                && (s.driver.is_none() || !f.clients.iter().any(|c| c.project.is_some()))
+            {
+                return Err("--trace-projects requires --driver and a downstream project".into());
             }
             if s.trace_queries && (s.driver.is_none() || !s.incremental) {
                 return Err(

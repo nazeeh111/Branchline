@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/client-owners.yml'
       - 'compiler/**'
+      - 'src/**'
+      - 'evaluation/project_owners.py'
+      - 'evaluation/verify.py'
 permissions:
   contents: read
 jobs:
@@ -32,11 +35,12 @@ jobs:
             echo "::error title=Driver::$(head -c 1700 "$RUNNER_TEMP/build.log" | tr '\n' ' ')"
             exit 1
           fi
+          cargo build --locked --bin branchline
           echo "$(dirname "$(rustup which rustc)")" >> "$GITHUB_PATH"
       - name: Recheck the same sources with fresh, shared and unmodified compilers
         run: |
           set -euo pipefail
-          if ! python3 -B -u compiler/owner_study.py "$CASE" target/branchline-driver work/owners > "$RUNNER_TEMP/check.log" 2>&1; then
+          if ! python3 -B -u compiler/client_study.py "$CASE" work/owners --binary target/debug/branchline --driver target/branchline-driver > "$RUNNER_TEMP/check.log" 2>&1; then
             cat "$RUNNER_TEMP/check.log"
             echo "::error title=Observation::$(tail -c 1600 "$RUNNER_TEMP/check.log" | tr '\n' ' ')"
             exit 1
@@ -46,6 +50,8 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: observed-${{ matrix.case }}
-          path: work/owners
+          path: |
+            work/owners
+            !work/owners/**/report.html
           if-no-files-found: error
           retention-days: 30

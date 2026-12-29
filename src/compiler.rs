@@ -2,6 +2,7 @@
 //! Probes such as rustc -vV are passed through without instrumentation.
 pub mod graph;
 pub mod native;
+pub mod owners;
 mod refine;
 use crate::{model::Family, Result};
 use serde::{Deserialize, Serialize};
@@ -30,6 +31,9 @@ struct Request {
 }
 
 pub fn wrapper() -> Result<Option<i32>> {
+    if let Some(path) = env::var_os(owners::REQUEST) {
+        return owners::wrapper(path.into());
+    }
     let Some(path) = env::var_os(REQUEST) else {
         return Ok(None);
     };
@@ -240,6 +244,8 @@ pub struct Run {
     pub compiler_reads: Option<Vec<native::Read>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub query_graph: Option<graph::Summary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub project_unit: Option<owners::Unit>,
     pub compiler_parent: Option<usize>,
     pub lane: Option<usize>,
     pub elapsed_ms: u128,
@@ -296,6 +302,7 @@ pub struct Settings {
     pub timeout: u64,
     pub query_profile: bool,
     pub trace_queries: bool,
+    pub trace_projects: bool,
     pub observe_types: bool,
     pub driver: Option<PathBuf>,
     pub incremental: bool,
@@ -319,6 +326,7 @@ impl Default for Settings {
             timeout: 600,
             query_profile: false,
             trace_queries: false,
+            trace_projects: false,
             observe_types: false,
             driver: None,
             incremental: false,
@@ -338,6 +346,7 @@ impl Default for Settings {
 enum Lane {
     Fixed(usize, Vec<String>, Vec<usize>),
     Family(usize),
+    Project(usize, usize, Option<usize>),
 }
 
 pub struct Runner {
@@ -468,6 +477,7 @@ pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
         .env("RUSTC_WORKSPACE_WRAPPER", "")
         .env("RUSTC_WRAPPER", "")
         .env_remove(REQUEST)
+        .env_remove(owners::REQUEST)
         .env("CARGO_TERM_COLOR", "never")
         .env("CARGO_NET_OFFLINE", if online { "false" } else { "true" })
         .env("CARGO_ENCODED_RUSTFLAGS", "")
@@ -948,6 +958,7 @@ impl Runner {
         let mut edge = None;
         let mut feature_closure = None;
         let mut unavailable = None;
+        let mut project_lane = None;
         if let Some(project) = b.project {
             let selection = crate::project::Selection {
                 dir: &dir,
@@ -960,7 +971,50 @@ impl Runner {
             match selection.verify(project, dep, &f.plan.package) {
                 Ok(selected) => {
                     edge = Some(selected.edge);
-                    if self.settings.share_features && b.role == "direct" {
+                    if self.settings.trace_projects && b.role == "direct" {
+                        let client = b.client.ok_or("missing project client")?;
+                        let key = Lane::Project(
+                            client,
+                            b.target,
+                            (!self.settings.family_cache).then_some(id),
+                        );
+                        let next = self.lanes.len();
+                        let slot = *self.lanes.entry(key).or_insert(next);
+                        if let Some(unit) = selected.library {
+                            let request = owners::Request {
+                                unit,
+                                manifest: project.path.clone(),
+                                destination: dir.clone(),
+                                cache: self.scratch.0.join(format!("project-cache-{slot}")),
+                                driver: self
+                                    .settings
+                                    .driver
+                                    .clone()
+                                    .ok_or("missing compiler driver")?,
+                                profile: self
+                                    .settings
+                                    .query_profile
+                                    .then(|| self.out.join("profiles").join(id.to_string())),
+                            };
+                            // The experimental metadata is never visible to audits,
+                            // interventions, witnesses or the user's own target tree.
+                            let dest = if self.settings.share_features {
+                                self.scratch
+                                    .0
+                                    .join(format!("project-target-{client}-{}", b.target))
+                            } else {
+                                dir.join("project-target")
+                            };
+                            request.install(&mut cmd, dest)?;
+                            project_lane = Some(slot);
+                        } else {
+                            unavailable =
+                                Some("project tracing requires a single lib or rlib target".into());
+                        }
+                    }
+                    if (self.settings.share_features || self.settings.trace_projects)
+                        && b.role == "direct"
+                    {
                         feature_closure = selected.closure;
                     }
                     cmd.arg("--locked");
@@ -996,6 +1050,7 @@ impl Runner {
             wrapper,
             compiler_reads: None,
             query_graph: None,
+            project_unit: None,
             compiler_parent: None,
             lane: lane_id,
             elapsed_ms: start.elapsed().as_millis(),
@@ -1003,6 +1058,18 @@ impl Runner {
         if run.detail.is_none() {
             let client = b.project.map(|p| p.path.as_path()).unwrap_or(&dir);
             classify(&mut run, &dir, dep, client, exit, &lines)?;
+        }
+        if let Some(slot) = project_lane.filter(|_| run.status != Status::Unknown) {
+            match owners::capture(&dir, &self.out, dep, &run, slot) {
+                Ok(unit) => {
+                    run.wrapper = true;
+                    run.project_unit = Some(unit);
+                }
+                Err(error) => {
+                    run.status = Status::Unknown;
+                    run.detail = Some(format!("project compiler evidence incomplete: {error}"));
+                }
+            }
         }
         if self.settings.driver.is_some() && b.role == "batch" && run.status == Status::Pass {
             let evidence =

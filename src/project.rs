@@ -93,6 +93,7 @@ fn metadata(
 
 pub struct Selected {
     pub edge: String,
+    pub(crate) library: Option<crate::compiler::owners::Library>,
     pub closure: Option<crate::closure::Closure>,
     normal_client: String,
     normal_api: String,
@@ -131,6 +132,7 @@ fn direct_edge(data: &Value, project: &Project, dep: &Path) -> Option<Selected> 
         ))
     };
     Some(Selected {
+        library: crate::compiler::owners::library(client, edge),
         normal_client: package_line(client, &project.path)?,
         normal_api: package_line(actual, dep)?,
         closure: crate::closure::Closure::new(client, node, project.default_features),

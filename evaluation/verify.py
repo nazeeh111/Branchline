@@ -15,6 +15,7 @@ from pathlib import Path
 
 from check_records import check_records
 from observations import verify_observations
+from project_owners import check as check_projects
 from query_graph import check_all
 from replay import intervene, replay, signature, verify_repair
 
@@ -319,6 +320,7 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             "query alias mismatch",
         )
     check_all(root, d)
+    check_projects(root, d)
     read_set = set()
     native = d["mode"].get("native_driver", False)
     for i, r in enumerate(runs):
@@ -427,7 +429,15 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
             require(len(states) == 1 and facts, "missing or overlapping verdict")
             present = set()
             for fact in facts:
-                if fact["kind"] in ("direct", "features", "source") and fact["run"] is not None:
+                if (
+                    fact["kind"] in ("direct", "features", "source", "project")
+                    and fact["run"] is not None
+                ):
+                    require(
+                        (fact["kind"] == "project")
+                        == bool(d["mode"].get("trace_projects") and c.get("project")),
+                        "incorrect project instrumentation mode",
+                    )
                     owner(runs[fact["run"]], ci)
                 if fact["status"] == "unknown":
                     require(fact.get("reason"), "unexplained unknown")
@@ -468,9 +478,14 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                             == expression(guard, r["local"]),
                             "projected source reads different cfg decisions",
                         )
-                elif fact["kind"] == "features":
+                elif fact["kind"] in ("features", "project"):
+                    if fact["kind"] == "project":
+                        require(r["project_unit"] and r["wrapper"], "missing project invocation")
                     require(
-                        d["mode"].get("share_features")
+                        (
+                            d["mode"].get("share_features")
+                            or (fact["kind"] == "project" and sorted(r["local"]) == names[mask])
+                        )
                         and c.get("project")
                         and r["role"] == "direct"
                         and r.get("dependency_edge")

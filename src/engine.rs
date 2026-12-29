@@ -256,7 +256,7 @@ fn pointwise(
         let id = point_check(f, runner, w, mask, "direct")?;
         let proof = Proof::new(runner, id);
         let mut region = point;
-        if proof.status != Status::Unknown {
+        if runner.settings.share_features && proof.status != Status::Unknown {
             if let Some(closure) = id.and_then(|i| runner.runs[i].feature_closure.as_ref()) {
                 if let Some(class) = closure.class(&mut f.bdd, &f.plan.features, mask) {
                     region = f.bdd.and(remaining, class);
@@ -276,7 +276,10 @@ fn pointwise(
                 }
             }
         }
-        let kind = if region == point {
+        let traced = runner.settings.trace_projects && f.clients[w.client].project.is_some();
+        let kind = if traced {
+            "project"
+        } else if region == point {
             "direct"
         } else if f.clients[w.client].source.is_some() {
             "source"
@@ -284,7 +287,10 @@ fn pointwise(
             "features"
         };
         w.facts.push(proof.fact(region, None, kind));
-        w.direct = f.bdd.or(w.direct, point);
+        // Include every instrumented library unit in the ordinary audit.
+        if !traced {
+            w.direct = f.bdd.or(w.direct, point);
+        }
         remaining = f.bdd.minus(remaining, region);
         *limit -= 1;
     }
