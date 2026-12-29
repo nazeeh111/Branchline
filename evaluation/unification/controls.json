@@ -1,0 +1,76 @@
+{
+  "causes": {
+    "run": 52520639123,
+    "commit": "b19ea75a2f80cb80e998f37669d6d85ddaf90369",
+    "workflow": ".github/workflows/other-causes.yml",
+    "archives": [
+      {
+        "name": "explanation-cairo-lang-casm",
+        "artifact": 18144861738,
+        "sha256": "9484aa9edd3d1dd122876741ac636881475a070ddc1eeb416820fe74a1fd660a",
+        "bytes": 50825
+      },
+      {
+        "name": "explanation-ghapi",
+        "artifact": 18144337281,
+        "sha256": "4c5bc7702251fb3a429a0cf8c707728048d7e2c5569a385195388ce1830a91a6",
+        "bytes": 54339
+      },
+      {
+        "name": "explanation-pavex_session_memory_store",
+        "artifact": 18143954338,
+        "sha256": "7ab8e158eb1f0d04b7eb980658f76c983fa7b2a419e16fe79054519b4fa9d1b7",
+        "bytes": 41203
+      },
+      {
+        "name": "explanation-rasi-mio",
+        "artifact": 18143314089,
+        "sha256": "0b5d9d22f1b7e0a99d898511400fcef07451ea54d0fb932d9fb15dc7ddd78911",
+        "bytes": 17662
+      }
+    ]
+  },
+  "exports": {
+    "run": 52518459156,
+    "commit": "c5b8fa0b4d091edf025fce2d51056a7c2163d5fc",
+    "workflow": ".github/workflows/reproductions.yml",
+    "archives": [
+      {
+        "name": "exported-1.76.0-0",
+        "artifact": 18143467079,
+        "sha256": "8d6178dd9b5b853ffdee41db75237c83000cde497936fc22c653e7cdca1823d8",
+        "bytes": 899
+      },
+      {
+        "name": "exported-1.89.0-0",
+        "artifact": 18144235754,
+        "sha256": "44c6ff462d55c7b8cb66dfcd2830d1f081fabb3125c7bc78a484638f47c85e2d",
+        "bytes": 1141
+      },
+      {
+        "name": "exported-1.92.0-0",
+        "artifact": 18143012469,
+        "sha256": "a217730e51ec0651db2e7b5f5358ac0a03573e4ce2d3b9223a5c97ab87a98631",
+        "bytes": 994
+      },
+      {
+        "name": "exported-1.94.0-0",
+        "artifact": 18142698439,
+        "sha256": "220c4741033c765907dd73cb4581aadf1ba381948198708234d26992c90429b1",
+        "bytes": 875
+      },
+      {
+        "name": "exported-1.94.0-1",
+        "artifact": 18143422197,
+        "sha256": "217b497c6e167032d4ceef614fed0a5c4997f464c63fec7c294c37a5a13f27f7",
+        "bytes": 953
+      },
+      {
+        "name": "exported-1.94.0-2",
+        "artifact": 18144585454,
+        "sha256": "4daa5b52ef64b4a316885d405896aae9bdeb30547e9dde49c3cbe82bdb921118",
+        "bytes": 939
+      }
+    ]
+  }
+}

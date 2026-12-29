@@ -2,14 +2,13 @@ name: Compile historical downstream crates without network
 on:
   workflow_dispatch:
   push:
-    branches: [studies/feature-unification]
+    branches: [studies/feature-unification, studies/registry-replication]
     paths:
       - '.github/workflows/union-builds.yml'
-      - 'evaluation/unification/build.py'
       - 'evaluation/unification/resolutions.json'
+      - 'evaluation/unification/build.py'
 permissions:
   contents: read
-  actions: read
 jobs:
   library:
     runs-on: ubuntu-24.04
@@ -26,18 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Restore the exact resolved manifests and lockfiles
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          pin=evaluation/unification/resolutions.json
-          id=$(jq -r --argjson n "$SHARD" '.archives[$n].artifact' "$pin")
-          digest=$(jq -r --argjson n "$SHARD" '.archives[$n].sha256' "$pin")
-          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/inputs.zip"
-          echo "$digest  $RUNNER_TEMP/inputs.zip" | sha256sum --check
-          mkdir -p work/selected
-          unzip -q "$RUNNER_TEMP/inputs.zip" -d work/selected
+        run: python3 -B evaluation/unification/snapshot.py unpack work/selected --dataset cargo --only "resolved-$SHARD"
       - name: Prepare a Rust runtime for the isolated builds
         run: |
           set -euo pipefail

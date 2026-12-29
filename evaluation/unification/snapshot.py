@@ -22,6 +22,10 @@ HISTORY = {
     "builds": json.loads((HERE / "comparisons.json").read_text()),
 }
 ARCHIVES = {
+    "controls": (
+        HERE / "controls-results.json.xz",
+        json.loads((HERE / "controls.json").read_text()),
+    ),
     "checks": (HERE / "checks-results.json.xz", json.loads((HERE / "rechecks.json").read_text())),
     "cargo": (FROZEN, STUDIES),
     "history": (HERE / "history-results.json.xz", HISTORY),
@@ -41,7 +45,7 @@ def check_name(key):
     require(
         re.fullmatch(
             r"(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/){1,10}"
-            r"(?:Cargo\.(?:toml|lock)|[a-z0-9_-]+\.json|[a-z]+\.lock|(?:exit|commit)\.txt|lib\.rs|(?:README|summary)\.md|branchline\.sarif)",
+            r"(?:Cargo\.(?:toml|lock)|[a-z0-9_][a-z0-9_.-]*\.json|[a-z]+\.lock|(?:exit|commit)\.txt|lib\.rs|(?:README|summary)\.md|branchline\.sarif)",
             key,
         ),
         f"unexpected member {key!r}",
@@ -117,6 +121,13 @@ def pack(output, *, source=None, studies=STUDIES):
                     # Cargo includes the runner's cache in some resolution errors.
                     # Normalize that location in JSON diagnostics only. The input
                     # archive digests are checked above, before this substitution.
+                    if label.startswith("explanation-") and key.endswith(".json"):
+                        # Store only source locations and hashes, with URLs to the
+                        # original upstream lines. Omit source text from the archive.
+                        record = json.loads(text)
+                        if "sites" in record:
+                            record["sites"] = [entry[:2] for entry in record["sites"]]
+                            text = json.dumps(record, indent=2, sort_keys=True) + "\n"
                     if key.endswith(".json") and "/home/runner/" in text:
                         print("Normalized hosted cache prefix in", key, flush=True)
                         text = text.replace("/home/runner/", "<runner-home>/")
