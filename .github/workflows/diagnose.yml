@@ -7,7 +7,8 @@ on:
       - '.github/workflows/diagnose.yml'
       - 'src/upgrades*.rs'
       - 'src/upgrades/**'
-      - 'evaluation/diagnose/**'
+      - 'evaluation/diagnose/fixture.py'
+      - 'evaluation/diagnose/study.py'
 permissions:
   contents: read
 jobs:

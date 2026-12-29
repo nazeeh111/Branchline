@@ -382,9 +382,10 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     let mut search = Search::new(space.axes.iter().map(|a| a.name.clone()).collect());
     let mut rows = vec![];
     println!(
-        "{} · {} release groups · {} combinations",
+        "{} · {} release group{} · {} combinations",
         package.label(),
         space.axes.len(),
+        if space.axes.len() == 1 { "" } else { "s" },
         space.full() + 1
     );
     while rows.len() < options.budget {

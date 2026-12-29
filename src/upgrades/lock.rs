@@ -123,7 +123,7 @@ impl Lock {
         let mut candidates = self
             .packages
             .keys()
-            .filter(|p| p.name == name && version.map_or(true, |v| p.version == v));
+            .filter(|p| p.name == name && version.is_none_or(|v| p.version == v));
         let first = candidates.next()?;
         candidates.next().is_none().then_some(first)
     }
