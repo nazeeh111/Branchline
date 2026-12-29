@@ -7,7 +7,7 @@ The [controlled family](../revisions/README.md) has a baseline and sixteen alter
 | `borrow` | Token loses Copy | E0382, use after move |
 | `window` | Array length changes | E0308, mismatched types |
 | `compact,metrics` | Count returns a different integer type | E0308, mismatched types |
-| `compact,window,archive` | Function becomes private to the configuration | E0425, missing function |
+| `compact,window,archive` | Function is absent under this configuration | E0425, missing function |
 
 The last build includes `window` because the support policy requires it whenever `archive` is on. The four flags defining changes in the generator vary independently. The tests give every distinct revision outcome vector its own four-bit pattern. Three binary results can encode at most eight distinct vectors.
 

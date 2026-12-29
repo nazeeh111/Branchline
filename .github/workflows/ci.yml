@@ -19,7 +19,7 @@ jobs:
           - {os: ubuntu-24.04, rust: 1.82.0}
           - {os: macos-26-intel, rust: stable}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     env:
       RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
     steps:
@@ -139,6 +139,7 @@ jobs:
           output: module-report
           audit: 'true'
           share-features: 'true'
+          suite: 'true'
       - name: Check the expected CI failure and replay it
         env:
           OUTCOME: ${{ steps.gate.outcome }}
@@ -151,6 +152,10 @@ jobs:
           c=d['counts']
           assert d['exit']==1 and c['regressions']==3 and c['builds']==72
           assert c['projected']==c['audit_checks']==48 and c['direct']==24
+          selected=json.load(open('module-report/selection/suite.json'))
+          assert len(selected['tests'])==1 and selected['minimum_proven']
+          plan=json.load(open('module-report/selection/case-0000.json'))
+          assert len(plan['consumers'])==1 and plan['consumers'][0]['source']
           assert not d['study']['disagreements']
           PY
       - uses: ./
@@ -161,6 +166,7 @@ jobs:
           output: patch-report
           attribute: 'true'
           repair: 'true'
+          suite: 'true'
       - name: Verify that generating a patch preserves the failing gate and the original source
         env:
           OUTCOME: ${{ steps.repair.outcome }}
@@ -170,4 +176,33 @@ jobs:
           test "$CODE" = 1
           git apply --check --directory=examples/dial/display patch-report/witnesses/0000/repair.patch
           python3 evaluation/verify.py patch-report --replay-edits
+          python3 - <<'PY'
+          import json, pathlib
+          folder=pathlib.Path("patch-report/selection")
+          emitted=json.loads((folder/"case-0000.json").read_text())
+          assert (folder/emitted["consumers"][0]["project"]["path"]).resolve() == pathlib.Path("examples/dial/display").resolve()
+          PY
           git diff --exit-code -- examples/dial
+      - uses: ./
+        id: generated
+        continue-on-error: true
+        with:
+          plan: examples/pulse/plan.json
+          output: shared-report
+          family-cache: 'true'
+          audit: 'true'
+          suite: 'true'
+      - name: Reproduce feature cache and selection on the published example
+        env:
+          CODE: ${{ steps.generated.outputs.exit-code }}
+        run: |
+          test "$CODE" = 1
+          python3 evaluation/verify.py shared-report --replay
+          python3 - <<'PY'
+          import json
+          d=json.load(open("shared-report/report.json"))
+          assert d["mode"]["family_cache"] and d["counts"]["audit_checks"]==120
+          s=json.load(open("shared-report/selection/suite.json"))
+          assert s["minimum_proven"] and len(s["tests"])==1
+          assert s["tests"][0]["features"]==["compact","metrics"]
+          PY

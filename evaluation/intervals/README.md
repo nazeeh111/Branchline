@@ -12,6 +12,8 @@ The [inference trial](../inference/FINDINGS.md) found ten generated expressions 
 
 All **466** classifications agreed with independent Cargo audits. One client on each side of the feature switch could not be classified. The explicit alternatives provide compiling examples. This study does not establish equivalence at runtime.
 
+[A second attribution pass](impl-sets/README.md) held all eleven clients and release boundaries fixed. Grouped source edits with individual restorations explained the five programs that did not respond to a single deletion.
+
 ## Why the map lookup failed
 
 A map keyed by `TinyAsciiStr<16>` accepts borrowed keys. On tinystr 0.8.0 the parsed type in `table.get(&text.parse().ok()?)` was determined by the only relevant borrow. In [0.8.1 the library implemented Borrow for str](https://github.com/unicode-org/icu4x/pull/6179). The unchanged program fails with E0277 on the tested compiler. Giving `parse` an explicit key type worked on 0.8.0, 0.8.1 and 0.8.2. [The recorded intervention](results/tinystr/first/d001-infer-lookup/witnesses/0000/replay.json) removes one implementation from 0.8.1, observes a passing client and restores the same error. The [independent example](../../examples/tinystr-lookup/README.md) uses registry dependencies and no compiler extension.

@@ -171,6 +171,10 @@ Use [`branchline frontier RESULT`](frontier.md) to compare exact regression sets
 
 A fresh output directory is reserved for each run. Completed reports are never overwritten. An interrupted run can leave a reservation in its directory. Choose a fresh location and keep the old directory for diagnosis.
 
+### Recheck a distinguishing suite
+
+The development CLI offers `branchline suite REPORT --plans DIR`. It chooses one consumer, target and exact assignment for each selected check. A pair is distinguished only when the very same input is known to pass one revision and fail the other. The [selection algorithm and limits](frontier.md#choose-a-small-set-of-checks) explain when a minimum is proved. [The study](../evaluation/results/separation/README.md) enumerated every smaller set for a controlled family.
+
 ## CI
 
 | Exit | Meaning |
@@ -190,12 +194,14 @@ steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
-  - uses: nazeeh111/Branchline@v0.2.0
+  - uses: nazeeh111/Branchline@6fc6a0c092bc63b0d13834431bcbb920f9295553 # v0.3.0
     with:
       plan: compatibility/plan.json
       output: branchline-results
       audit: 'true'
       share-features: 'true'
 ```
+
+The source action additionally accepts `family-cache` and `suite`. Use a commit containing those inputs. Both default to false. With `suite: 'true'` and an original check status of 0 or 1, the action writes `selection/suite.json` and one plan per chosen case under the output directory. The original check exit code remains available as `exit-code`. A selected set never overrides a release regression or turns an unresolved report into a pass.
 
 Use the example inside a job on a runner with Rust and the project's dependencies already available. Keep write credentials and secrets away from untrusted builds.

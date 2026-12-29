@@ -20,6 +20,14 @@ inputs:
     description: Test a downstream trait disambiguation patch for eligible project witnesses
     required: false
     default: 'false'
+  family-cache:
+    description: Let rustc revalidate across different generated feature requests for each target
+    required: false
+    default: 'false'
+  suite:
+    description: Save plans that distinguish observed revisions when the release check finishes
+    required: false
+    default: 'false'
   share-features:
     description: Reuse equivalent Cargo feature requests or source cfg decisions
     required: false
@@ -39,6 +47,8 @@ runs:
         OUTPUT_DIR: ${{ inputs.output }}
         AUDIT_MODE: ${{ inputs.audit }}
         SHARE_FEATURES: ${{ inputs.share-features }}
+        FAMILY_CACHE: ${{ inputs.family-cache }}
+        SELECT_TESTS: ${{ inputs.suite }}
         ATTRIBUTE_MODE: ${{ inputs.attribute }}
         REPAIR_MODE: ${{ inputs.repair }}
       run: |
@@ -66,10 +76,22 @@ runs:
           false) ;;
           *) echo "repair must be true or false" >&2; exit 2 ;;
         esac
+        case "$FAMILY_CACHE" in
+          true) flags+=(--family-cache) ;;
+          false) ;;
+          *) echo "family-cache must be true or false" >&2; exit 2 ;;
+        esac
+        case "$SELECT_TESTS" in
+          true|false) ;;
+          *) echo "suite must be true or false" >&2; exit 2 ;;
+        esac
         code=0
         "$cache/release/branchline" check "$PLAN_FILE" --out "$OUTPUT_DIR" "${flags[@]}" || code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         if [[ -f "$OUTPUT_DIR/summary.md" && $code != 2 ]]; then
           cat "$OUTPUT_DIR/summary.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        if [[ "$SELECT_TESTS" == true && ( "$code" == 0 || "$code" == 1 ) ]]; then
+          "$cache/release/branchline" suite "$OUTPUT_DIR" --plans "$OUTPUT_DIR/selection"
         fi
         exit "$code"

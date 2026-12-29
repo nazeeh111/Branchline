@@ -18,6 +18,15 @@ Discovery also generated [two less obvious failures](evaluation/FINDINGS.md#two-
 
 A [test on Apache Arrow](evaluation/arrow/README.md) reproduced a known Chrono method conflict and correctly left two excluded version pairs unresolved. The follow-up source experiment found the collision directly from Chrono’s API and verified the cause on the original Arrow library. It also [generated a one-line downstream repair](evaluation/arrow/README.md#downstream-patch) that compiled with both Chrono versions. [Try repair locally](docs/plans.md#test-a-downstream-repair) with the CLI.
 
+## Comparing proposed patches
+
+The development version adds two operations beyond the v0.3.0 downloads.
+
+- [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
+- [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
+
+Use `cargo build --locked --bins` from this checkout for these commands.
+
 ## Start from your own crates
 
 [Generate a plan from Cargo manifests](docs/plans.md#start-from-cargo-manifests). Repeat `--candidate` for more revisions or `--downstream` for additional clients.
