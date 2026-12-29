@@ -31,6 +31,10 @@ branchline trace evaluation/results/dependencies 2 296
 
 For new analyses use Cargo and Rust. The default wrapper runs on stable. The [in-process driver](../../compiler/README.md#run-the-prebuilt-driver) needs the matching minimal nightly runtime. From source, use `cargo build --locked --release --bins` and the [local compiler instructions](../../compiler/README.md#run-the-compiler-experiment).
 
+### Apple Silicon provenance
+
+The [native Apple Silicon job](https://github.com/nazeeh111/Branchline/actions/runs/52540331362/job/162556191471) built all four executables, ran the installed commands and exercised the driver in a clean minimal nightly. The later distribution can use those exact executables with revised documentation and verification scripts. The package job [checks the source commit, native job, immutable artifact digest and compiler inputs](../../scripts/native_package.py) before it copies any executable. The GitHub attestation covers the final packaging step. For a repackaged native archive, `BUILD.txt` identifies that step and `NATIVE-SOURCE.json` records the original native build and executable hashes. [The pinned artifact](apple.json) binds the original workflow and digest.
+
 ## What changed
 
 - `branchline reproduce` exports a selected case into a fresh directory. It writes source, manifests, lockfiles and commands without running the downloaded dependencies.

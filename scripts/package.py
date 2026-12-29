@@ -41,24 +41,33 @@ def main():
     parser.add_argument("--bin-dir", type=Path, default=Path("target/release"))
     parser.add_argument("--driver-dir", type=Path, default=Path("target/portable"))
     parser.add_argument("--out", type=Path, default=Path("dist"))
+    parser.add_argument("--tested-native", type=Path)
     args = parser.parse_args()
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-    rustc = read("rustc", "-vV")
+    if args.tested_native:
+        from native_package import native
+
+        payload, tools = native(args.tested_native)
+        rustc = tools.split("\ncargo ", 1)[0]
+    else:
+        payload = {}
+        rustc = read("rustc", "-vV")
+        tools = rustc + "\n" + read("cargo", "-Vv")
     triple = next(line.split(": ")[1] for line in rustc.splitlines() if line.startswith("host: "))
     revision = read("git", "rev-parse", "HEAD")
     name = f"branchline-{version}-{triple}"
     args.out.mkdir(exist_ok=True, parents=True)
     dest = args.out / (name + ".tar.gz")
-    payload = {}
-    for binary in ["branchline", "cargo-branchline"]:
-        path = args.bin_dir / binary
-        assert read(path, "--version") == "branchline " + version
-        payload["bin/" + binary] = path.read_bytes()
-    for name_in_archive in ("bin/branchline-driver", "libexec/branchline-rustc"):
-        path = args.driver_dir / name_in_archive
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("run bash compiler/portable.sh target/portable for this host")
-        payload[name_in_archive] = path.read_bytes()
+    if not args.tested_native:
+        for binary in ["branchline", "cargo-branchline"]:
+            path = args.bin_dir / binary
+            assert read(path, "--version") == "branchline " + version
+            payload["bin/" + binary] = path.read_bytes()
+        for name_in_archive in ("bin/branchline-driver", "libexec/branchline-rustc"):
+            path = args.driver_dir / name_in_archive
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("run bash compiler/portable.sh target/portable for this host")
+            payload[name_in_archive] = path.read_bytes()
     tracked = read(
         "git",
         "ls-files",
@@ -110,7 +119,7 @@ def main():
         if path.endswith(".md"):
             data = resolve_links(path, data.decode(), tracked, revision).encode()
         payload[path] = data
-    payload["BUILD.txt"] = (revision + "\n" + rustc + "\n" + read("cargo", "-Vv") + "\n").encode()
+    payload["BUILD.txt"] = (revision + "\n" + tools + "\n").encode()
     payload["START.md"] = f"""# Branchline {version}
 
 You need Rust and Cargo on your PATH. Start inside this extracted directory.
@@ -195,6 +204,12 @@ The public historical data and experiment scripts live in the repository.
 
 [Source, evaluation and full documentation](https://github.com/nazeeh111/Branchline/tree/{revision})
 """.encode()
+    if args.tested_native:
+        payload["START.md"] += (
+            "\nThe four Apple Silicon executables were compiled and tested in the native workflow recorded "
+            "in `NATIVE-SOURCE.json`. The distribution commit in `BUILD.txt` repackages them with "
+            "the current documentation and verification scripts. The binary inputs are unchanged.\n"
+        ).encode()
     with dest.open("xb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
         with tarfile.open(mode="w", fileobj=gz, format=tarfile.PAX_FORMAT) as archive:
             for path, data in sorted(payload.items()):
