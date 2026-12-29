@@ -75,6 +75,15 @@ def verdict(case, mask, resolution, build):
             build["success"] is False and codes and set(artifacts) == {"api"},
             "missing client failure",
         )
+        compiler = build.get("compiler") or {}
+        (dependency,) = [e["file"] for e in build["events"] if e["role"] == "api"]
+        require(
+            compiler.get("name") == case["client"].replace("-", "_")
+            and compiler.get("features") == list(client)
+            and compiler.get("api") == dependency
+            and re.fullmatch(r"[0-9a-f]{16}", compiler.get("unit", "")),
+            "failed client unit differs from scheduled resolution",
+        )
     return sorted(codes)
 
 
@@ -86,6 +95,7 @@ def control(case, arm, mapping, records):
         expected = set(range(len(owners))) if arm == "hack" else set(owners)
         require(len(calls) == (1 if arm == "hack" else len(expected)), "unexpected control calls")
         indexed = {}
+        failed_units = set()
         for call in calls:
             require(
                 len(call["schedule"]) == len(call["builds"]) > 0
@@ -97,7 +107,11 @@ def control(case, arm, mapping, records):
                 m = request(case, cmd)
                 require(m in expected and m not in indexed, "duplicate or unexpected control build")
                 indexed[m] = verdict(case, m, resolutions[m], event)
-                failed |= bool(indexed[m])
+                if indexed[m]:
+                    unit = event["compiler"]["unit"]
+                    require(unit not in failed_units, "duplicate failed compiler unit")
+                    failed_units.add(unit)
+                    failed = True
             require(call["exit"] in ((1, 101) if failed else (0,)), "control exit mismatch")
         require(set(indexed) == expected, "missing builds")
         rows.append([indexed[m if arm == "hack" else owner] for m, owner in enumerate(owners)])
@@ -181,6 +195,13 @@ def trial(root, case, i, mapping, metadata, execute=False):
     for arm in ("hack", "grouped"):
         answers, costs[arm] = control(case, arm, mapping, evidence[arm])
         require(builds == answers, "different per-mask diagnostics or pass/fail for " + arm)
+    failures = [sum(bool(codes) for codes in row) for row in builds]
+    expected = [0, 8, 0] if case["client"] == "prost-reflect" else [0, 0]
+    require(
+        failures == expected
+        and all(codes == ["E0603"] for row in builds for codes in row if codes),
+        "wrong failure history or diagnostic",
+    )
     requested = sum(map(len, builds))
     effective = sum(len(set(groups(case, ri, record)[1])) for ri, record in enumerate(mapping))
     regressed = sum(
@@ -197,6 +218,7 @@ def trial(root, case, i, mapping, metadata, execute=False):
     )
     return dict(
         requests=requested,
+        failures_per_revision=failures,
         effective=effective,
         regressions=regressed,
         representatives=representatives,

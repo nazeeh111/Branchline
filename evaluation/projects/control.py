@@ -158,10 +158,54 @@ def groups(case, ri, record):
     return resolutions, assignments
 
 
+SCHEDULE = re.compile(r"running `(.*?)` on branchline_subject \((\d+)/(\d+)\)")
+
+
+def bind_commands(case, stderr, builds, arm, client):
+    """Cargo has no successful client artifact on failure. Keep its actual compiler inputs."""
+    if all(b["success"] for b in builds):
+        return
+    n = -1 if arm == "hack" else 0
+    for line in stderr.splitlines():
+        if SCHEDULE.search(line):
+            n += 1
+            continue
+        cmd = re.fullmatch(r"\s*Running `(.*)`", line)
+        if not cmd or "--crate-name " not in line:
+            continue
+        require(0 <= n < len(builds), "compiler outside scheduled job")
+        if builds[n]["success"]:
+            continue
+        args = shlex.split(cmd[1])
+        name = case["client"].replace("-", "_")
+        if "--crate-name" not in args or args[args.index("--crate-name") + 1] != name:
+            continue
+        require(
+            "compiler" not in builds[n] and str(client / "src/lib.rs") in args,
+            "ambiguous failed client compiler or source",
+        )
+
+        def after(label):
+            return [value for key, value in zip(args, args[1:]) if key == label]
+
+        cfg = [
+            json.loads(v.removeprefix("feature="))
+            for v in after("--cfg")
+            if v.startswith("feature=")
+        ]
+        (identity,) = [a[9:] for a in after("-C") if a.startswith("metadata=")]
+        api = case["api"].replace("-", "_")
+        (dependency,) = [v.split("=", 1)[1] for v in after("--extern") if v.startswith(api + "=")]
+        builds[n]["compiler"] = dict(
+            name=name, features=sorted(cfg), unit=identity, api=Path(dependency).name
+        )
+    require(all(b["success"] or "compiler" in b for b in builds), "missing failed rustc command")
+
+
 def commands(stderr):
     jobs = []
     for line in stderr.splitlines():
-        match = re.search(r"running `(.*?)` on branchline_subject \((\d+)/(\d+)\)", line)
+        match = SCHEDULE.search(line)
         if match:
             args = shlex.split(match[1])
             require(int(match[2]) == len(jobs) + 1, "out of order cargo-hack invocation")
@@ -193,7 +237,12 @@ def events(stdout, paths):
                 )
                 pending.append(dict(role=label, error=msg["code"]["code"]))
             elif reason == "compiler-artifact" and label and "lib" in item["target"]["kind"]:
-                pending.append(dict(role=label, features=sorted(item["features"])))
+                event = dict(role=label, features=sorted(item["features"]))
+                if label == "api":
+                    (event["file"],) = [
+                        Path(f).name for f in item["filenames"] if f.endswith(".rmeta")
+                    ]
+                pending.append(event)
     require(not pending and result, "unfinished Cargo event stream")
     return result
 
@@ -219,6 +268,7 @@ def measure(arm, target, paths, case, mapping):
             schedule = commands(p.stderr) if arm == "hack" else [command[1:]]
             try:
                 observed = events(p.stdout, project_paths)
+                bind_commands(case, p.stderr, observed, arm, project_paths[1])
             except (ValueError, KeyError) as e:
                 raise ValueError(f"{e} {p.stderr[-460:]}") from e
             calls.append(dict(schedule=schedule, builds=observed, exit=p.returncode, **cost))
