@@ -1,0 +1,349 @@
+{
+  "run": 52496661547,
+  "commit": "d3ffc79c0dfb7bd43185d7afab14d406ebed02c6",
+  "workflow": ".github/workflows/survey-builds.yml",
+  "archives": [
+    {
+      "name": "comparison-0",
+      "artifact": 18133374473,
+      "sha256": "2443f408419887474ec3feb950e1d5e7cefedcb353b9572384b499f499161270",
+      "bytes": 3610
+    },
+    {
+      "name": "comparison-1",
+      "artifact": 18134781935,
+      "sha256": "4de37c744ac95f949ec2463530d21b7de7a982f79a17db543e366b4fb0a9c582",
+      "bytes": 6535
+    },
+    {
+      "name": "comparison-2",
+      "artifact": 18134022518,
+      "sha256": "980597572af034f318b2c8a33adf59a195eebd655579830cef4db1ec5edb20a2",
+      "bytes": 5401
+    },
+    {
+      "name": "comparison-3",
+      "artifact": 18135490477,
+      "sha256": "3c73c3e9efd09744afb164563d031295ab5af7e08cef187887364f9c669017ae",
+      "bytes": 5887
+    },
+    {
+      "name": "comparison-4",
+      "artifact": 18134857063,
+      "sha256": "1c32ba02d03df90c4b4f9b7469926d30753891fb7b944cddded696e2db7fc888",
+      "bytes": 6459
+    },
+    {
+      "name": "comparison-5",
+      "artifact": 18134853253,
+      "sha256": "e32013803b1ec4c91072ff0a5dca8141a8bb824dbaddbc0660ab4a6afc8b9157",
+      "bytes": 5752
+    },
+    {
+      "name": "comparison-6",
+      "artifact": 18134751905,
+      "sha256": "cb23bc06c4fc3e7d2075ef2ad1326eb0821ebc0ade7777e9b87b58f3aab2422a",
+      "bytes": 4688
+    },
+    {
+      "name": "comparison-7",
+      "artifact": 18133869514,
+      "sha256": "8d570330a57cb0c6b31f71c29df548b8c5ff0c29c4f83a13b1cf2cf71096fc51",
+      "bytes": 4516
+    }
+  ],
+  "states": [
+    [
+      1,
+      "unknown"
+    ],
+    [
+      12,
+      "retained"
+    ],
+    [
+      13,
+      "retained"
+    ],
+    [
+      17,
+      "candidate"
+    ],
+    [
+      19,
+      "incomplete"
+    ],
+    [
+      20,
+      "incomplete"
+    ],
+    [
+      21,
+      "incomplete"
+    ],
+    [
+      22,
+      "incomplete"
+    ],
+    [
+      23,
+      "retained"
+    ],
+    [
+      24,
+      "retained"
+    ],
+    [
+      28,
+      "incomplete"
+    ],
+    [
+      29,
+      "retained"
+    ],
+    [
+      30,
+      "retained"
+    ],
+    [
+      31,
+      "incomplete"
+    ],
+    [
+      32,
+      "retained"
+    ],
+    [
+      33,
+      "incomplete"
+    ],
+    [
+      34,
+      "incomplete"
+    ],
+    [
+      35,
+      "retained"
+    ],
+    [
+      39,
+      "retained"
+    ],
+    [
+      43,
+      "baseline-failed"
+    ],
+    [
+      44,
+      "retained"
+    ],
+    [
+      46,
+      "baseline-failed"
+    ],
+    [
+      49,
+      "unknown"
+    ],
+    [
+      50,
+      "baseline-failed"
+    ],
+    [
+      51,
+      "baseline-failed"
+    ],
+    [
+      52,
+      "baseline-failed"
+    ],
+    [
+      53,
+      "baseline-failed"
+    ],
+    [
+      54,
+      "baseline-failed"
+    ],
+    [
+      55,
+      "unknown"
+    ],
+    [
+      56,
+      "retained"
+    ],
+    [
+      57,
+      "retained"
+    ],
+    [
+      58,
+      "retained"
+    ],
+    [
+      59,
+      "incomplete"
+    ],
+    [
+      60,
+      "retained"
+    ],
+    [
+      61,
+      "baseline-failed"
+    ],
+    [
+      66,
+      "incomplete"
+    ],
+    [
+      67,
+      "retained"
+    ],
+    [
+      69,
+      "incomplete"
+    ],
+    [
+      70,
+      "retained"
+    ],
+    [
+      71,
+      "retained"
+    ],
+    [
+      72,
+      "retained"
+    ],
+    [
+      73,
+      "candidate"
+    ],
+    [
+      74,
+      "retained"
+    ],
+    [
+      76,
+      "retained"
+    ],
+    [
+      77,
+      "unknown"
+    ],
+    [
+      82,
+      "retained"
+    ],
+    [
+      83,
+      "retained"
+    ],
+    [
+      84,
+      "unknown"
+    ],
+    [
+      87,
+      "unknown"
+    ],
+    [
+      89,
+      "retained"
+    ],
+    [
+      94,
+      "unknown"
+    ],
+    [
+      96,
+      "retained"
+    ],
+    [
+      97,
+      "candidate"
+    ],
+    [
+      98,
+      "incomplete"
+    ],
+    [
+      99,
+      "retained"
+    ],
+    [
+      100,
+      "retained"
+    ],
+    [
+      132,
+      "retained"
+    ],
+    [
+      133,
+      "retained"
+    ],
+    [
+      134,
+      "retained"
+    ],
+    [
+      135,
+      "unknown"
+    ],
+    [
+      137,
+      "candidate"
+    ],
+    [
+      138,
+      "baseline-failed"
+    ],
+    [
+      139,
+      "baseline-failed"
+    ],
+    [
+      145,
+      "unknown"
+    ],
+    [
+      146,
+      "retained"
+    ],
+    [
+      178,
+      "incomplete"
+    ],
+    [
+      183,
+      "retained"
+    ],
+    [
+      184,
+      "retained"
+    ],
+    [
+      190,
+      "unknown"
+    ],
+    [
+      192,
+      "unknown"
+    ],
+    [
+      197,
+      "retained"
+    ],
+    [
+      204,
+      "candidate"
+    ],
+    [
+      205,
+      "candidate"
+    ]
+  ]
+}

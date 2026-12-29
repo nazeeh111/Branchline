@@ -1,0 +1,80 @@
+name: Confirm independent feature losses and separate build-host units
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/survey-follow.yml'
+      - 'evaluation/unification/follow.py'
+      - 'evaluation/unification/comparisons.json'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  library:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      SHARD: ${{ matrix.shard }}
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Restore the exact resolved manifests and lockfiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pin=evaluation/unification/survey-run.json
+          id=$(jq -r --argjson n "$SHARD" '.archives[$n].artifact' "$pin")
+          digest=$(jq -r --argjson n "$SHARD" '.archives[$n].sha256' "$pin")
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/inputs.zip"
+          echo "$digest  $RUNNER_TEMP/inputs.zip" | sha256sum --check
+          mkdir -p work/selected
+          unzip -q "$RUNNER_TEMP/inputs.zip" -d work/selected
+      - name: Prepare a Rust runtime for the isolated builds
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          if ! docker pull "$image" > "$RUNNER_TEMP/image.log" 2>&1; then
+            cat "$RUNNER_TEMP/image.log"
+            echo "::error title=Image::$(tail -c 500 "$RUNNER_TEMP/image.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Runtime::$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Build the CLI against the isolated runtime
+        run: |
+          set -euo pipefail
+          # The runner's libc can be newer than the isolated compiler image.
+          # Build the tool against the exact libc used for the historical trials.
+          mkdir -p work "$RUNNER_TEMP/cli"
+          cargo vendor --locked work/vendor-cli > work/config.toml
+          docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+            --user "$(id -u):$(id -g)" --security-opt=no-new-privileges \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/cli:/build" -w /src \
+            -e HOME=/build -e TMPDIR=/build -e CARGO_HOME=/build/cargo -e CARGO_TARGET_DIR=/build/target \
+            "$IMAGE" cargo --config /src/work/config.toml build --locked --offline --bin branchline
+          mkdir -p target/debug
+          cp "$RUNNER_TEMP/cli/target/debug/branchline" target/debug/branchline
+          target/debug/branchline --version
+      - name: Recheck the candidates and incomplete trials
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/unification/follow.py work/selected work/trial --binary target/debug/branchline --shard "$SHARD"
+          git rev-parse HEAD > work/trial/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: follow-${{ matrix.shard }}
+          path: work/trial
+          retention-days: 30
+          if-no-files-found: warn

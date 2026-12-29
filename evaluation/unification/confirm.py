@@ -138,57 +138,59 @@ def compare(folder, n, record, version):
     )
 
 
-def test(item, binary, dest, cache, control):
-    n, entry, d, locks = item
-    output = dest / f"{n:03d}"
+def analyze(n, base, binary, output, family):
     (output / "input").mkdir(parents=True)
     observed = output / "reports/observed"
     observed.parent.mkdir()
+    write(base / "plan.json", family)
+    shutil.copyfile(base / "plan.json", output / "input/plan.json")
+    shutil.copy(binary, base / "branchline")
+    # The resolver's implementation and comparison records stay outside
+    # the container. The wrapper manifests may have disclosed the request.
+    for phase in ("before", "after", "request", "withdraw"):
+        if (base / phase).exists():
+            shutil.rmtree(base / phase)
+    (base / "cargo-config").write_text(
+        (base / ".cargo/config.toml")
+        .read_text()
+        .replace('directory="vendor"', 'directory="/input/vendor"')
+    )
+    p = subprocess.run(
+        [*container(base, ""), IMAGE, "sh", "-c", CHECK], timeout=1500, capture_output=True
+    )
+    require(p.returncode == 0, f"analysis failed on {n} with {p.returncode}: {p.stderr[-550:]!r}")
+    collect(p.stdout, observed)
+    # New container, read-only receipts and no Branchline executable.
+    # Each replay gets its own clean target directory in the tmpfs.
+    (base / "branchline").unlink()
+    replay = subprocess.run(
+        [
+            *container(base, ""),
+            "--mount",
+            f"type=bind,src={observed.resolve()},dst=/tmp/observed,readonly",
+            "--mount",
+            f"type=bind,src={HERE.parent},dst=/verifier,readonly",
+            IMAGE,
+            "sh",
+            "-ec",
+            "mkdir /tmp/cargo; cp /input/cargo-config /tmp/cargo/config.toml; "
+            "exec python3 -B /verifier/verify.py /tmp/observed --replay-edits",
+        ],
+        timeout=1800,
+        capture_output=True,
+    )
+    require(replay.returncode == 0, f"independent replay failed for {n}: {replay.stderr[-680:]!r}")
+    write(output / "replayed.json", json.loads(replay.stdout))
+    return observed
+
+
+def test(item, binary, dest, cache, control):
+    n, entry, d, locks = item
+    output = dest / f"{n:03d}"
     with tempfile.TemporaryDirectory(prefix="branchline-test-") as tmp:
         base = Path(tmp).resolve()
         version = prepare(base, entry, d, locks, cache)
-        write(base / "plan.json", plan(entry))
-        shutil.copyfile(base / "plan.json", output / "input/plan.json")
-        shutil.copy(binary, base / "branchline")
-        # The resolver's implementation and comparison records stay outside
-        # the container. The wrapper manifests may have disclosed the request.
-        for phase in ("before", "after", "request", "withdraw"):
-            shutil.rmtree(base / phase)
-        (base / "cargo-config").write_text(
-            (base / ".cargo/config.toml")
-            .read_text()
-            .replace('directory="vendor"', 'directory="/input/vendor"')
-        )
-        p = subprocess.run(
-            [*container(base, ""), IMAGE, "sh", "-c", CHECK], timeout=1500, capture_output=True
-        )
-        require(
-            p.returncode == 0, f"analysis failed on {n} with {p.returncode}: {p.stderr[-550:]!r}"
-        )
-        collect(p.stdout, observed)
-        # New container, read-only receipts and no Branchline executable.
-        # Each replay gets its own clean target directory in the tmpfs.
-        (base / "branchline").unlink()
-        replay = subprocess.run(
-            [
-                *container(base, ""),
-                "--mount",
-                f"type=bind,src={observed.resolve()},dst=/tmp/observed,readonly",
-                "--mount",
-                f"type=bind,src={HERE.parent},dst=/verifier,readonly",
-                IMAGE,
-                "sh",
-                "-ec",
-                "mkdir /tmp/cargo; cp /input/cargo-config /tmp/cargo/config.toml; "
-                "exec python3 -B /verifier/verify.py /tmp/observed --replay-edits",
-            ],
-            timeout=1800,
-            capture_output=True,
-        )
-        require(
-            replay.returncode == 0, f"independent replay failed for {n}: {replay.stderr[-680:]!r}"
-        )
-        write(output / "replayed.json", json.loads(replay.stdout))
+        observed = analyze(n, base, binary, output, plan(entry))
     record = json.loads((control / f"{n:03d}" / "record.json").read_text())
     trial = compare(observed, n, record, version)
     notice("Confirmed", trial)
