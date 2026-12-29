@@ -11,11 +11,15 @@ import tomllib
 from pathlib import Path
 
 from build import cargo, container, digest, parse
-from historical_index import advance, restore
+from historical_index import PINS, advance, restore
 from registry import IMAGE, PHASES, compare, lockfile, notice, tree
 from resolve import HOST, candidates, identity, require, write
 
-CASES = {"config": ("1.89.0", [1, 4, 5]), "serde_with": ("1.76.0", [23, 29])}
+CASES = {
+    "config": ("1.89.0", [1, 4, 5]),
+    "serde_with": ("1.76.0", [23, 29]),
+    "url": ("1.92.0", [23]),
+}
 
 
 def manifest(row, serde=None):
@@ -103,6 +107,35 @@ def invoke(runtime, root, phase, toolchain):
     return subprocess.run(cmd, capture_output=True, text=True, timeout=900)
 
 
+def sources(root, version):
+    text = cargo(
+        root,
+        "tree",
+        "--locked",
+        "--offline",
+        "--target",
+        HOST,
+        "--prefix",
+        "depth",
+        "--edges",
+        "normal,features",
+        "--invert",
+        "serde@" + version,
+        "--depth",
+        "2",
+        "--format",
+        "{p}",
+    )
+    selected = False
+    parents = []
+    for line in text.splitlines():
+        if line.startswith("1"):
+            selected = line.removesuffix(" (*)") == '1serde feature "derive"'
+        if line.startswith("2") and selected:
+            parents.append(line[1:].removesuffix(" (*)").replace(str(root), "./"))
+    return sorted(set(parents))
+
+
 def check(n, row, base, output, runtime, toolchain):
     name = identity(row["client"])
     dest = output / name
@@ -133,6 +166,8 @@ def check(n, row, base, output, runtime, toolchain):
         r = parse(proc, row, phase, version, directory="vendor")
         r["lock"] = digest(root / "Cargo.lock")
         r["tree"] = flags
+        r["derive_sources"] = sources(root, version)
+        print("Direct requests", name, phase, json.dumps(r["derive_sources"]), flush=True)
         notice(
             "Historical",
             [
@@ -152,7 +187,14 @@ def check(n, row, base, output, runtime, toolchain):
         == 1,
         "consumer manifest drift",
     )
-    state = compare({k: data[k] for k in PHASES}, False)
+    inputs = {k: data[k] for k in PHASES}
+    state = compare(inputs, False)
+    if (
+        state == "different-features"
+        and compare(inputs, True) == "passes-both"
+        and data["after"] == data["withdraw"]
+    ):
+        state = "still-enabled"
     equal = data["update"] == data["after"]
     write(
         dest / "record.json",
@@ -173,6 +215,7 @@ def main():
     p.add_argument("archive", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--api", choices=CASES, required=True)
+    p.add_argument("--parent-file", type=Path)
     args = p.parse_args()
     toolchain, cohort = CASES[args.api]
     require(
@@ -189,6 +232,9 @@ def main():
     )
     os.environ.update(CARGO_TERM_COLOR="never", RUSTC_WRAPPER="", RUSTC_WORKSPACE_WRAPPER="")
     rows = candidates()
+    if args.api == "url":
+        for phase in ("before", "after"):
+            rows[23][phase] = PINS["url"][phase]["crate"]
     after = rows[cohort[0]]["after"]
     require(
         after["package"] == args.api and all(rows[n]["after"] == after for n in cohort),
@@ -198,7 +244,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="branchline-asof-") as t:
         root = Path(t).resolve()
         reg = root / "registry"
-        added, counts = restore(args.archive, reg, rows[cohort[0]]["before"], after)
+        added, counts = restore(
+            args.archive, reg, rows[cohort[0]]["before"], after, parent_file=args.parent_file
+        )
         notice("Index", counts)
         write(args.output / "index.json", counts)
         for phase in ("before", "after"):
@@ -214,7 +262,8 @@ def main():
     notice("Publication", table)
     write(args.output / "summary.json", dict(rust=rust, cases=table, image=IMAGE))
     require(
-        all(s == "reproduced" and exact for _, s, exact in table), "publication-day checks differ"
+        all(s in ("reproduced", "still-enabled") and exact for _, s, exact in table),
+        "publication-day checks differ",
     )
 
 

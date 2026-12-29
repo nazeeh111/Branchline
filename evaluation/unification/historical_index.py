@@ -40,7 +40,7 @@ def tree_id(nodes):
     return object_id(b"tree", b"".join(v for _, v in sorted(entries)))
 
 
-def restore(archive, dest, before, after, pin=None):
+def restore(archive, dest, before, after, pin=None, *, parent_file=None):
     # The tarball is streamed. Only canonical index entries become files.
     api = after["package"]
     if pin is None:
@@ -81,8 +81,20 @@ def restore(archive, dest, before, after, pin=None):
             if rel == path:
                 require(key == api and pending is None, "ambiguous upstream entry")
                 lines = data.splitlines(keepends=True)
-                added = lines.pop()
-                previous = b"".join(lines)
+                lines.pop()
+                previous = parent_file.read_bytes() if parent_file else b"".join(lines)
+
+                # Some index updates added a publication timestamp to all earlier
+                # lines. Require the exact old bytes as well as unchanged records.
+                def clean(line):
+                    r = json.loads(line)
+                    r.pop("pubtime", None)
+                    return r
+
+                require(
+                    list(map(clean, previous.splitlines())) == list(map(clean, lines)),
+                    "publication also changed other versions",
+                )
                 for side, file, expected in (("before", previous, before), ("after", data, after)):
                     record = json.loads(file.splitlines()[-1])
                     require(
@@ -93,7 +105,7 @@ def restore(archive, dest, before, after, pin=None):
                         and hashlib.sha256(file).hexdigest() == pin[side]["file_sha256"],
                         "historical release metadata drift",
                     )
-                pending = (branch, mode, previous, added)
+                pending = (branch, mode, previous, data)
                 data = previous
             target = dest / "index" / rel
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -113,8 +125,7 @@ def restore(archive, dest, before, after, pin=None):
 
 def advance(registry, added, proof):
     target = registry / "index" / proof["path"]
-    with target.open("ab") as f:
-        f.write(added)
+    target.write_bytes(added)
     require(
         hashlib.sha256(target.read_bytes()).hexdigest() == proof["after"]["file_sha256"],
         "incorrect registry transition",

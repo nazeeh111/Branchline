@@ -28,5 +28,34 @@
       "tree": "a694674da8afef0a6d3187c4c8de0be1c97dff1d",
       "file_sha256": "222320b0f87789f675ec6ea7c4877ba0b3899da87c7870411373fca8ad81feb3"
     }
+  },
+  "url": {
+    "path": "3/u/url",
+    "before": {
+      "commit": "dd1eb179eb9efcde6f6af5d426807c6aecba07cb",
+      "time": "2026-01-05T22:14:11Z",
+      "tree": "179b8e5858d97c49ee0138187d066fcf4740d4b4",
+      "file_sha256": "632b201c64b27345a593d7c8f025f92ad845b1175a5e6a8549d5f4c934818489",
+      "crate": {
+        "package": "url",
+        "version": "2.5.7",
+        "source": "crates.io",
+        "sha256": "08bc136a29a3d1758e07a9cca267be308aeebf5cfd5a10f3f67ab2097683ef5b",
+        "published": "2025-08-23T12:41:43Z"
+      }
+    },
+    "after": {
+      "commit": "6587a7e420fc4e972e5bb51399ae699d33759689",
+      "time": "2026-01-05T22:14:35Z",
+      "tree": "b3ac739cb22f33b0ff48546fcfbcafe75a48eccf",
+      "file_sha256": "8be67f6303f8ce1d3ce91b4e21aa94191bbd128561dc03d50ef11bb78f149c09",
+      "crate": {
+        "package": "url",
+        "version": "2.5.8",
+        "source": "crates.io",
+        "sha256": "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed",
+        "published": "2026-01-05T22:14:31Z"
+      }
+    }
   }
 }
