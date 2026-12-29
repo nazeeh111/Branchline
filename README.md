@@ -26,7 +26,7 @@ Use these commands for hand-written or machine-generated candidates. Keep separa
 - [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
 - [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
 
-The v0.4 packages include the compiler extension. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
+The v0.4 packages include the compiler extension. Both Linux archives require glibc 2.39 or later. On older systems, use the source build below. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
 
 ## Start from your own crates
 

@@ -17,7 +17,7 @@ Extract the demo ZIP with its directory structure intact. No tools are required 
 
 ## Install the CLI and driver
 
-Choose the `.tar.gz` for Linux with glibc or macOS and for your processor. `aarch64` is Arm64 and `x86_64` is the Intel or AMD architecture. The macOS packages have GitHub build provenance but no Apple notarization. Verify the archive before extracting it. Keep `bin` and `libexec` together. From its top-level directory, run the following.
+Choose the `.tar.gz` for Linux with glibc 2.39 or later, or for macOS, and match your processor. Both Linux CLI binaries and their driver launchers reference `GLIBC_2.39`. Check with `getconf GNU_LIBC_VERSION`. For an older host, build from the tag with `cargo build --release --locked --bins` and follow the [local driver instructions](../../compiler/README.md). `aarch64` is Arm64 and `x86_64` is the Intel or AMD architecture. The macOS packages have GitHub build provenance but no Apple notarization. Verify the archive before extracting it. Keep `bin` and `libexec` together. From its top-level directory, run the following.
 
 ```sh
 export PATH="$PWD/bin:$PATH"
