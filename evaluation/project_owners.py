@@ -96,6 +96,11 @@ def check(root, d):
     mode = d["mode"]
     plan = d["family"]["plan"]
     active = mode.get("trace_projects", False)
+    require(
+        type(mode.get("locality", False)) is bool
+        and (not mode.get("locality") or (active and mode["family_cache"])),
+        "locality needs shared project queries",
+    )
     projects = {i for i, c in enumerate(plan["consumers"]) if c.get("project")}
     require(
         type(active) is bool
@@ -169,4 +174,8 @@ def check(root, d):
         or (folder.is_dir() and set(folder.iterdir()) == expected),
         "unexpected function evidence inventory",
     )
+    if (root / "owner-events.json").exists():
+        from owner_events import verify
+
+        verify(root, d)
     return dict(totals)
