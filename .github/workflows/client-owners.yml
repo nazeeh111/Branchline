@@ -47,6 +47,14 @@ jobs:
           fi
           cat "$RUNNER_TEMP/check.log"
           git rev-parse HEAD > work/owners/commit.txt
+      - name: Verify every guarded compiler value, missing assignment and adjacent load
+        run: |
+          if ! python3 -B -u compiler/test_owners.py target/debug/branchline work/owners/shared > "$RUNNER_TEMP/index.log" 2>&1; then
+            cat "$RUNNER_TEMP/index.log"
+            echo "::error title=Owner index::$(tail -c 1600 "$RUNNER_TEMP/index.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/index.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: observed-${{ matrix.case }}

@@ -26,6 +26,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline history REPORT [--json]
   branchline trace REPORT [RUN [NODE]] [--json | --html FILE]
   branchline values REPORT [ITEM] [--json]
+  branchline owners REPORT [NAME|KEY] [--json]
 
   --direct              Check each assignment with ordinary Cargo
   --share-features      Group equivalent Cargo and single-file feature requests
@@ -93,6 +94,11 @@ fn run() -> Result<i32> {
                 shadow,
                 inference,
             )
+        }
+        "owners" => {
+            let path = args.next().ok_or("expected a saved report")?;
+            crate::owners::run(Path::new(&path), &args.collect::<Vec<_>>())?;
+            Ok(0)
         }
         "values" => {
             let path = args.next().ok_or("expected a saved report")?;
