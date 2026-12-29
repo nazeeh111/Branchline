@@ -19,7 +19,8 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline diagnose BEFORE AFTER [--client NAME[@VERSION]] [--out DIR]
     [--features A,B] [--no-default-features] [--target TRIPLE] [--budget N]
-    [--timeout SECONDS] [--online] [--audit]  Compare two Cargo.lock files or directories.
+    [--repair-budget N] [--timeout SECONDS] [--online] [--audit]
+    Compare two Cargo.lock files or directories. Use --repair-budget 0 to skip feature probes.
   branchline plan PLAN.json
   branchline discover SEED.json --out DIR [--shadow] [--inference]
   branchline check PLAN.json [--out DIR] [OPTIONS]

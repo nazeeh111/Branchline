@@ -190,6 +190,27 @@ def run(n, root, binary, out):
         else "regression"
     )
     one = (table.get(end, {}).get("errors") or [None])[0]
+    proof = (doc.get("investigation") or {}).get("repair")
+    if result == "regression":
+        require(
+            proof
+            and proof["request"]["package"] == "serde"
+            and proof["request"]["features"] == ["derive"]
+            and proof["baseline"],
+            "did not recover the direct request",
+        )
+        notice(
+            "Restored",
+            [
+                n,
+                proof["request"],
+                proof["updated"]["status"],
+                proof["baseline"]["status"],
+                proof["withdrawal"]["status"],
+            ],
+        )
+    else:
+        require(not proof, "reported a repair without a regression")
     notice("Classification", [n, identity(row["client"]), result, a, b, doc["exit"], one])
     return result
 

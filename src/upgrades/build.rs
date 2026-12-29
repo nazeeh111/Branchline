@@ -4,6 +4,7 @@ use super::{
     axes::Graph,
     ensure,
     lock::{Lock, Package},
+    units::{self, Footprint},
     Options, Result,
 };
 use crate::compiler::{cargo_command, execute, quoted, Scratch, Status};
@@ -46,6 +47,7 @@ pub struct Builder<'a> {
     pub scratch: Scratch,
     pub manifest: String,
     pub client: Package,
+    pub extra: Option<Package>,
 }
 
 fn text_field<'a>(item: &'a Value, key: &str) -> Result<&'a str> {
@@ -169,6 +171,7 @@ impl<'a> Builder<'a> {
             client,
             manifest,
             scratch: Scratch::new()?,
+            extra: None,
         })
     }
 
@@ -212,7 +215,7 @@ impl<'a> Builder<'a> {
         let (_, json) = self.invoke(&dir, &dir.join("target"), &args, false)?;
         let data: Value = serde_json::from_str(&json)?;
         let lock = Lock::read(&dir.join("Cargo.lock"))?;
-        Graph::read(&data, lock, &self.client)
+        Graph::read(&data, lock, &self.client, self.extra.as_ref())
     }
 
     pub fn project_endpoint(&self, label: &str, input: &Lock) -> Result<Graph> {
@@ -228,45 +231,6 @@ impl<'a> Builder<'a> {
         Ok(graph)
     }
 
-    fn client_features(&self, dir: &Path) -> Result<Vec<String>> {
-        let (_, tree) = self.invoke(
-            dir,
-            &dir.join("target"),
-            &[
-                "tree",
-                "--locked",
-                "--depth",
-                "1",
-                "--edges",
-                "normal",
-                "--prefix",
-                "depth",
-                "--format",
-                "{p}\t{f}|",
-            ],
-            true,
-        )?;
-        let mut units = tree.lines().skip(1);
-        let line = units.next().ok_or("no active client in cargo tree")?;
-        let marker = format!("1{} v{}\t", self.client.name, self.client.version);
-        let selected = line
-            .strip_prefix(&marker)
-            .and_then(|s| s.strip_suffix('|'))
-            .ok_or("unexpected client in cargo tree")?;
-        ensure(units.next().is_none(), "ambiguous client unit")?;
-        let mut flags: Vec<_> = selected
-            .split(',')
-            .filter(|f| !f.is_empty())
-            .map(str::to_string)
-            .collect();
-        flags.sort();
-        ensure(
-            self.options.features.iter().all(|f| flags.contains(f)),
-            "requested client flag is absent",
-        )?;
-        Ok(flags)
-    }
-
     pub fn check(
         &self,
         label: &str,
@@ -274,14 +238,34 @@ impl<'a> Builder<'a> {
         expected: &BTreeSet<Package>,
         target: &Path,
         frozen: bool,
-    ) -> Result<(Outcome, Lock, Vec<String>)> {
+    ) -> Result<(Outcome, Lock, Footprint)> {
         let graph = self.graph(label, seed, frozen)?;
         ensure(
             graph.lock.packages.keys().eq(expected.iter()),
             "Cargo changed the proposed package inventory",
         )?;
         let dir = self.scratch.0.join(label);
-        let flags = self.client_features(&dir)?;
+        let (_, tree) = self.invoke(
+            &dir,
+            &dir.join("target"),
+            &[
+                "tree",
+                "--locked",
+                "--edges",
+                "normal",
+                "--prefix",
+                "none",
+                "--format",
+                "{p}\t{f}|",
+            ],
+            true,
+        )?;
+        let normal = units::normal(&tree);
+        let flags = units::active(&normal, &self.client)?;
+        ensure(
+            self.options.features.iter().all(|f| flags.contains(f)),
+            "requested client flag is absent",
+        )?;
         let (exit, log) = self.invoke(
             &dir,
             target,
@@ -303,7 +287,8 @@ impl<'a> Builder<'a> {
                 && fs::read_to_string(dir.join("Cargo.lock"))? == graph.lock.text,
             "project changed during compilation",
         )?;
-        Ok((result, graph.lock, flags))
+        let observed = units::measure(&graph, &self.client, &normal, &log, flags)?;
+        Ok((result, graph.lock, observed))
     }
 
     pub fn target(&self) -> PathBuf {

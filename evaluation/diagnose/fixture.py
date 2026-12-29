@@ -160,6 +160,41 @@ def check(binary, root, env):
             if name in space["names"]:
                 revision = int(bool(n & 1 << space["names"].index(name)))
                 require(pkg["version"] == f"1.0.{revision}", "graph drift")
+
+    def subset(label, *flags):
+        out = root / label
+        status = subprocess.run(
+            [
+                binary,
+                "diagnose",
+                root / "original",
+                root / "analysis with spaces/cases/0003",
+                "--client",
+                "reader",
+                "--out",
+                out,
+                *flags,
+            ],
+            env=env,
+            cwd=root,
+            timeout=300,
+        ).returncode
+        require(status == 1, "lost requested feature in a smaller comparison")
+        return json.loads((out / "diagnosis.json").read_text())
+
+    controlled = subset("repair")
+    proof = controlled["investigation"]["repair"]
+    require(
+        proof["request"]["package"] == "gate"
+        and proof["request"]["features"] in [["left"], ["restore"], ["right"]]
+        and proof["baseline"]["status"] == "pass"
+        and proof["updated"]["status"] == "pass"
+        and proof["withdrawal"]["status"] == "fail",
+        "wrong intervention",
+    )
+    require(
+        subset("no repair", "--repair-budget", "0")["investigation"] is None, "ignored repair limit"
+    )
     short = run(binary, root, env, "limited", 1, "--budget", "2")["coverage"]
     require(
         short["unresolved"]["count"] == 14

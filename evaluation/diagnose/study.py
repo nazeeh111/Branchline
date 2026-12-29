@@ -127,6 +127,53 @@ def check(entry, output, blocks):
             and set(doc["coverage"]["minimal_rollbacks"]) == {1, 2},
             "wrong interaction",
         )
+    investigation = doc.get("investigation") or {}
+    proof = investigation.get("repair")
+    want = next((p for p in entry["projects"] if p["name"] == "restored"), None)
+    if proof or want:
+        notice(
+            "Intervention",
+            [
+                entry["id"],
+                proof and proof["request"],
+                len(investigation.get("attempts", [])),
+                investigation.get("note"),
+                [
+                    (a["request"]["package"], a["request"]["features"], a["status"])
+                    for a in investigation.get("attempts", [])
+                ][:10],
+            ],
+        )
+    if want:
+        expectations = tomllib.loads(want["manifest"])["dependencies"]
+        (extra,) = set(expectations) - {entry["client"]}
+        spec = expectations[extra]
+        require(
+            proof
+            and proof["request"]
+            == dict(package=extra, version=spec["version"][1:], features=spec["features"]),
+            f"did not recover the reference feature intervention on {entry['id']}",
+        )
+        require(
+            inventory((output / "repair/updated/Cargo.lock").read_text())
+            == inventory("[[package]]".join(blocks[n] for n in want["lock"])),
+            "different repair lock",
+        )
+        require(
+            bool(proof["baseline"]) == (entry["id"] not in {"cairo-lang-casm", "ghapi"}),
+            "wrong repair scope",
+        )
+        require(
+            len(proof["omissions"]) == (len(spec["features"]) if len(spec["features"]) > 1 else 0),
+            "missing omissions",
+        )
+    if entry["id"] == "bombay-grid":
+        require(
+            proof
+            and proof["request"]["package"] == "serde"
+            and proof["request"]["features"] == ["derive"],
+            "lost interaction repair",
+        )
     return [
         entry["id"],
         doc["coverage"]["names"],

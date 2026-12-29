@@ -14,6 +14,8 @@ pub struct Graph {
     pub client_id: String,
     pub root_id: String,
     pub links: Map<Package, Vec<Package>>,
+    pub identities: Map<String, Package>,
+    pub declared: Map<String, (std::path::PathBuf, Set<String>)>,
 }
 
 fn field<'a>(obj: &'a Value, key: &str) -> Result<&'a str> {
@@ -23,7 +25,12 @@ fn field<'a>(obj: &'a Value, key: &str) -> Result<&'a str> {
 }
 
 impl Graph {
-    pub fn read(data: &Value, lock: Lock, client: &Package) -> Result<Self> {
+    pub fn read(
+        data: &Value,
+        lock: Lock,
+        client: &Package,
+        extra: Option<&Package>,
+    ) -> Result<Self> {
         let root = field(&data["resolve"], "root")?;
         let mut ids = Map::new();
         let mut client_id = None;
@@ -72,7 +79,17 @@ impl Graph {
             let id = field(n, "id")?;
             let deps = n["dependencies"].as_array().ok_or("missing dependencies")?;
             if id == root {
-                direct = deps.len() == 1 && deps[0] == client_id;
+                direct = deps.iter().any(|d| d == &client_id)
+                    && match extra {
+                        None => deps.len() == 1,
+                        Some(p) => {
+                            deps.len() == 2
+                                && deps.iter().any(|d| {
+                                    d.as_str().and_then(|id| ids.get(id).copied()) == Some(p)
+                                })
+                                && p != client
+                        }
+                    };
                 continue;
             }
             let item = *ids.get(id).ok_or("dependency origin absent")?;
@@ -94,7 +111,13 @@ impl Graph {
             direct && links.len() == lock.packages.len() && lock.roots.len() == 1,
             "metadata must cover the entire normalized one-client lock",
         )?;
+        let identities = ids
+            .into_iter()
+            .map(|(k, p)| (k.to_owned(), p.clone()))
+            .collect();
         Ok(Self {
+            identities,
+            declared: super::units::declarations(data),
             lock,
             client_id,
             root_id: root.to_owned(),

@@ -1,8 +1,11 @@
 //! Diagnose interactions that appear only after several locked releases change.
 mod axes;
 mod build;
+mod hints;
 mod lock;
+mod repair;
 mod search;
+mod units;
 
 use crate::{
     compiler::{version, Scratch, Status},
@@ -40,6 +43,7 @@ struct Options {
     online: bool,
     audit: bool,
     budget: usize,
+    repair_budget: usize,
     timeout: u64,
 }
 
@@ -63,6 +67,7 @@ impl Options {
         let mut audit = false;
         let mut target = None;
         let mut budget = 64;
+        let mut repair_budget = 16;
         let mut timeout = 300;
         let mut seen = std::collections::BTreeSet::new();
         let mut args = args.peekable();
@@ -95,6 +100,7 @@ impl Options {
                     target = Some(v);
                 }
                 "--budget" => budget = value()?.parse()?,
+                "--repair-budget" => repair_budget = value()?.parse()?,
                 "--timeout" => timeout = value()?.parse()?,
                 _ => return Err(format!("unknown diagnose option {s}").into()),
             }
@@ -102,6 +108,10 @@ impl Options {
         ensure(
             budget <= 4096 && timeout > 0,
             "use a budget of 0 to 4096 trials and positive timeout",
+        )?;
+        ensure(
+            repair_budget <= 128,
+            "the feature search supports up to 128 candidate requests",
         )?;
         features.sort();
         features.dedup();
@@ -126,6 +136,7 @@ impl Options {
             online,
             audit,
             budget,
+            repair_budget,
             timeout,
             target,
         })
@@ -168,6 +179,8 @@ struct Trial {
     changed: Vec<String>,
     project: Option<String>,
     client_features: Vec<String>,
+    #[serde(skip)]
+    units: std::collections::BTreeMap<Package, units::Unit>,
     paired: bool,
     #[serde(flatten)]
     result: Outcome,
@@ -190,6 +203,7 @@ fn trial(builder: &Builder<'_>, space: &Space, a: &Graph, b: &Graph, mask: u64) 
         changed: selection(space, mask),
         project: None,
         client_features: vec![],
+        units: Default::default(),
         paired: false,
         result: Outcome::unknown("unverified"),
     };
@@ -208,7 +222,7 @@ fn trial(builder: &Builder<'_>, space: &Space, a: &Graph, b: &Graph, mask: u64) 
             return Ok(trial);
         }
     };
-    trial.client_features = flags.clone();
+    trial.client_features = flags.flags.clone();
     let project = format!("cases/{mask:04x}");
     builder.project(&builder.options.out.join(&project), &lock.text)?;
     trial.project = Some(project);
@@ -237,6 +251,7 @@ fn trial(builder: &Builder<'_>, space: &Space, a: &Graph, b: &Graph, mask: u64) 
             }
         }
     }
+    trial.units = flags.units;
     trial.result = observed;
     Ok(trial)
 }
@@ -425,12 +440,50 @@ pub fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     } else {
         0
     };
-    let markdown = describe(&rows, &map, &space, &package, &options)?;
+    let mut markdown = describe(&rows, &map, &space, &package, &options)?;
+    let investigation = repair::investigate(&builder, &rows, space.full())?;
+    if let Some(record) = &investigation {
+        writeln!(markdown, "\n## Feature requests for the complete update\n")?;
+        if let Some(proof) = &record.repair {
+            let pkg = &proof.request;
+            let flags = pkg.features.join(", ");
+            let scope = if proof.baseline.is_some() {
+                "both the baseline and the update"
+            } else {
+                "the update only"
+            };
+            println!(
+                "Verified feature request · {}@{} [{}] · {scope}",
+                pkg.package, pkg.version, flags
+            );
+            writeln!(markdown,"The request below compiled with {scope}. Review the appropriate dependency edge before adopting it. The lock retains every package identity. Withdrawal restored the original error.\n")?;
+            writeln!(markdown,"```toml\n[dependencies]\nbranchline_restore = {{ package = \"{}\", version = \"={}\", default-features = false, features = {} }}\n```\n",pkg.package,pkg.version,serde_json::to_string(&pkg.features)?)?;
+            for d in std::iter::once(&proof.updated)
+                .chain(proof.baseline.iter())
+                .chain(&proof.omissions)
+            {
+                let target = options
+                    .target
+                    .as_ref()
+                    .map(|t| format!(" --target {t}"))
+                    .unwrap_or_default();
+                writeln!(markdown,"- **{:?}** · `cargo check --locked --lib{target} --manifest-path {}/Cargo.toml`",d.outcome.status,d.project)?;
+            }
+            if !proof.omissions.is_empty() {
+                writeln!(
+                    markdown,
+                    "\nEvery one-feature omission failed. A different combination might work."
+                )?;
+            }
+        } else {
+            writeln!(markdown,"No verified explicit feature request in {} candidate checks. See `investigation` in the JSON report.",record.attempts.len())?;
+        }
+    }
     fs::write(options.out.join("README.md"), markdown)?;
     let export = serde_json::json!({
         "schema":"branchline-diagnose/1","client":package,"toolchain":versions,
         "target":options.target,"features":options.features,"defaults":options.defaults,
-        "audit":options.audit,"budget":options.budget,
+        "audit":options.audit,"budget":options.budget,"repair_budget":options.repair_budget,"investigation":investigation,
         "endpoints":[a.packages.len(),b.packages.len()],
         "groups":space.axes,"fixed":space.fixed,"conservative":space.conservative,
         "trials":rows,"coverage":map,"exit":status
