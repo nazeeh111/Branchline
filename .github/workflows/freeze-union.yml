@@ -1,0 +1,32 @@
+name: Publish immutable Cargo observations
+on:
+  push:
+    branches: [studies/freeze-unification]
+permissions: {}
+jobs:
+  collect:
+    if: github.actor == github.repository_owner && github.repository == 'nazeeh111/Branchline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cf8433695230eafe4d0f171f0f0128d9fc142a17
+      - name: Validate pinned artifact digests and pack the public text records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = cf8433695230eafe4d0f171f0f0128d9fc142a17
+          python3 -Bu evaluation/unification/snapshot.py pack evaluation/unification/cargo-results.json.xz
+      - name: Add just the immutable data to a new branch
+        run: |
+          set -euo pipefail
+          test -z "$(git ls-remote origin refs/heads/data/cargo-results-1)"
+          git add -- evaluation/unification/cargo-results.json.xz
+          test "$(git diff --name-only --cached)" = evaluation/unification/cargo-results.json.xz
+          git -c user.email=41898282+github-actions[bot]@users.noreply.github.com -c 'user.name=github-actions[bot]' commit -m "Preserve the 38 Cargo resolutions, 60 compilation checks and 26 registry controls"
+          git push origin HEAD:refs/heads/data/cargo-results-1
