@@ -72,11 +72,17 @@ def recompute(tree):
 
 def check():
     recompute(HERE / "results/scaling")
-    directory = HERE / "results/scaling-03"
-    release = HERE.parent / "releases/v0.3.0"
+    for version in ("03", "04"):
+        verify_release(version)
+
+
+def verify_release(version):
+    directory = HERE / ("results/scaling-" + version)
+    release = HERE.parent / ("releases/v0." + version[1:] + ".0")
     manifest = read(release / "studies.json")["studies"]["sweep"]
     require(
-        digest(directory / "summary.json") == manifest["summary_sha256"], "0.3.0 measurement drift"
+        digest(directory / "summary.json") == manifest["summary_sha256"],
+        f"measurement drift in {release.name}",
     )
     latest = recompute(directory)
     published = read(release / "throughput.json")

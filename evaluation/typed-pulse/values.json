@@ -1,0 +1,744 @@
+{
+  "decision_nodes": [
+    {
+      "off": 0,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 1,
+      "var": 1
+    },
+    {
+      "off": 0,
+      "on": 1,
+      "var": 2
+    },
+    {
+      "off": 1,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 3,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 0,
+      "var": 1
+    },
+    {
+      "off": 7,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 4,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 0,
+      "var": 2
+    },
+    {
+      "off": 0,
+      "on": 3,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 7,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 4,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 3,
+      "var": 0
+    },
+    {
+      "off": 10,
+      "on": 0,
+      "var": 1
+    },
+    {
+      "off": 15,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 4,
+      "on": 1,
+      "var": 1
+    },
+    {
+      "off": 17,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 15,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 17,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 10,
+      "var": 1
+    },
+    {
+      "off": 21,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 4,
+      "var": 1
+    },
+    {
+      "off": 23,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 4,
+      "on": 17,
+      "var": 0
+    },
+    {
+      "off": 4,
+      "on": 0,
+      "var": 1
+    },
+    {
+      "off": 26,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 10,
+      "on": 1,
+      "var": 1
+    },
+    {
+      "off": 28,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 4,
+      "var": 1
+    },
+    {
+      "off": 30,
+      "on": 17,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 21,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 23,
+      "var": 0
+    },
+    {
+      "off": 30,
+      "on": 4,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 26,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 28,
+      "var": 0
+    },
+    {
+      "off": 30,
+      "on": 0,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 10,
+      "var": 1
+    },
+    {
+      "off": 38,
+      "on": 1,
+      "var": 0
+    },
+    {
+      "off": 0,
+      "on": 30,
+      "var": 0
+    },
+    {
+      "off": 1,
+      "on": 38,
+      "var": 0
+    }
+  ],
+  "features": [
+    "compact",
+    "metrics",
+    "live"
+  ],
+  "items": [
+    {
+      "aliases": [
+        "read-slot",
+        "display-slot"
+      ],
+      "mir_borrowck": [
+        {
+          "count": 24,
+          "key": "d06f79f97118771b-e8cd975a5e9e797b",
+          "members": [
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 3,
+                "when": "metrics"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 433,
+                  "run": 0
+                },
+                {
+                  "guard": 11,
+                  "node": 433,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 3,
+                "when": "metrics"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 433,
+                  "run": 2
+                },
+                {
+                  "guard": 11,
+                  "node": 433,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 3,
+                "when": "metrics"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 433,
+                  "run": 4
+                },
+                {
+                  "guard": 11,
+                  "node": 433,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 433,
+                  "run": 0
+                },
+                {
+                  "guard": 13,
+                  "node": 433,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 433,
+                  "run": 2
+                },
+                {
+                  "guard": 13,
+                  "node": 433,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 433,
+                  "run": 4
+                },
+                {
+                  "guard": 13,
+                  "node": 433,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            }
+          ],
+          "result": "43022d8470b3852b-f5b3b8ffe70fd8f2"
+        }
+      ],
+      "observed": 24,
+      "query": 0,
+      "requested": 24,
+      "target": "host",
+      "typeck": [
+        {
+          "count": 4,
+          "key": "d06f79f97118771b-e8cd975a5e9e797b",
+          "members": [
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "metrics"
+                ],
+                "root": 11,
+                "when": "(compact && metrics)"
+              },
+              "reads": [
+                {
+                  "guard": 11,
+                  "node": 160,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "compact",
+                  "live"
+                ],
+                "root": 13,
+                "when": "(compact && live)"
+              },
+              "reads": [
+                {
+                  "guard": 13,
+                  "node": 160,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            }
+          ],
+          "result": "b9c4304891702966-69051f9a896364b8"
+        },
+        {
+          "count": 20,
+          "key": "d06f79f97118771b-e8cd975a5e9e797b",
+          "members": [
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 3,
+                "when": "metrics"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 160,
+                  "run": 0
+                },
+                {
+                  "guard": 11,
+                  "node": 160,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 6,
+                "when": "(!compact && metrics)"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 160,
+                  "run": 2
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "recorder",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "metrics"
+                ],
+                "root": 3,
+                "when": "metrics"
+              },
+              "reads": [
+                {
+                  "guard": 6,
+                  "node": 160,
+                  "run": 4
+                },
+                {
+                  "guard": 11,
+                  "node": 160,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 160,
+                  "run": 0
+                },
+                {
+                  "guard": 13,
+                  "node": 160,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 2,
+                "minimum": [
+                  "live"
+                ],
+                "root": 9,
+                "when": "(!compact && live)"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 160,
+                  "run": 2
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 160,
+                  "run": 4
+                },
+                {
+                  "guard": 13,
+                  "node": 160,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            }
+          ],
+          "result": "da04a2960df1a5e6-51c7509ead154f1f"
+        }
+      ],
+      "unobserved": [],
+      "without_result": 0
+    },
+    {
+      "aliases": [
+        "display-stable"
+      ],
+      "mir_borrowck": [
+        {
+          "count": 12,
+          "key": "d06f79f97118771b-1920f3acafff037a",
+          "members": [
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 451,
+                  "run": 0
+                },
+                {
+                  "guard": 13,
+                  "node": 451,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 451,
+                  "run": 2
+                },
+                {
+                  "guard": 13,
+                  "node": 451,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 451,
+                  "run": 4
+                },
+                {
+                  "guard": 13,
+                  "node": 451,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            }
+          ],
+          "result": "43022d8470b3852b-f5b3b8ffe70fd8f2"
+        }
+      ],
+      "observed": 12,
+      "query": 1,
+      "requested": 12,
+      "target": "host",
+      "typeck": [
+        {
+          "count": 12,
+          "key": "d06f79f97118771b-1920f3acafff037a",
+          "members": [
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 366,
+                  "run": 0
+                },
+                {
+                  "guard": 13,
+                  "node": 366,
+                  "run": 1
+                }
+              ],
+              "revision": "published"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 366,
+                  "run": 2
+                },
+                {
+                  "guard": 13,
+                  "node": 366,
+                  "run": 3
+                }
+              ],
+              "revision": "narrow"
+            },
+            {
+              "client": "panel",
+              "condition": {
+                "count": 4,
+                "minimum": [
+                  "live"
+                ],
+                "root": 4,
+                "when": "live"
+              },
+              "reads": [
+                {
+                  "guard": 9,
+                  "node": 366,
+                  "run": 4
+                },
+                {
+                  "guard": 13,
+                  "node": 366,
+                  "run": 5
+                }
+              ],
+              "revision": "preserve"
+            }
+          ],
+          "result": "41c04217be5dc49-f8d7584a7d2e411c"
+        }
+      ],
+      "unobserved": [],
+      "without_result": 0
+    }
+  ],
+  "schema": "branchline-values/1",
+  "toolchain": {
+    "cargo": "cargo 1.96.0-nightly (f298b8c82 2026-02-24)\nrelease: 1.96.0-nightly\ncommit-hash: f298b8c82da0cba538516b45b04a480fc501d4c0\ncommit-date: 2026-02-24\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.4 vendored)\nlibcurl: 8.15.0-DEV (sys:0.4.83+curl-8.15.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.96.0-nightly (b90dc1e59 2026-03-04)\nbinary: rustc\ncommit-hash: b90dc1e597db0bbc0cab0eccb39747b1a9d7e607\ncommit-date: 2026-03-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0-nightly\nLLVM version: 22.1.0"
+  }
+}

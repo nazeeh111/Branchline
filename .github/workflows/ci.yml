@@ -80,6 +80,10 @@ jobs:
           python3 evaluation/intervals/summary.py --binary target/debug/branchline
           python3 evaluation/separation.py target/debug/branchline
           python3 evaluation/paired_checks.py
+          python3 evaluation/project_summary.py
+          python3 evaluation/verify.py evaluation/typed-pulse --replay
+          target/debug/branchline values evaluation/typed-pulse --json > "$RUNNER_TEMP/typed.json"
+          python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))==json.load(open(sys.argv[2]))' evaluation/typed-pulse/values.json "$RUNNER_TEMP/typed.json"
           python3 compiler/test_trace.py target/debug/branchline evaluation/results/dependencies
           python3 compiler/test_trace.py target/debug/branchline evaluation/results/feature-loads
           python3 evaluation/verify.py evaluation/results/feature-loads --replay

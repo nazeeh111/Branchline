@@ -106,11 +106,13 @@ With syn defaults on, 256 requests reduced to eight builds and Branchline reache
 | 8 flags | 1,536 | 30.04× | 12.90× | 10.70× |
 | 10 flags | 6,144 | 122.85× | 55.88× | 41.42× |
 
-At ten flags every trial exceeded 10× against each control. The ratio against direct rustc ranged from 41.22× to 42.20×. The original compatible widths reached 6.08× by that comparison. These clients share many guarded Rust functions. The [protocol](evaluation/SCALING.md) uses the default stable wrapper. Compare the [prior study](evaluation/results/scaling-03/README.md), [complete generated-client archive](https://github.com/nazeeh111/Branchline/releases/download/v0.4.0/branchline-0.4.0-sweep.zip) and [per-library results](releases/v0.4.0/projects.json).
+At ten flags every trial exceeded 10× against each control. The ratio against direct rustc ranged from 41.22× to 42.20×. The original compatible widths reached 6.08× by that comparison. These clients share many guarded Rust functions. The [protocol](evaluation/SCALING.md) uses the default stable wrapper. Compare the [prior study](evaluation/results/scaling-03/README.md), [all 51 paired timings](evaluation/results/scaling-04/README.md) and [whole-library timing records](evaluation/results/projects-04/README.md).
 
 ## What sharing looks like inside rustc
 
 In a [controlled study of 16 candidate revisions](evaluation/results/revisions/README.md), two clients made 216 guarded requests to 130 compiler owners across successful batches. The driver checked that all 86 repeated reads returned the same type-check and borrow-check objects within their sessions. Across revisions, rustc loaded 74 type-check results from its incremental cache and computed 56. Both modes agreed with the expected regression sets. The incremental run matched 544 separate ordinary builds. [Read how the driver works](compiler/README.md).
+
+Run `branchline values evaluation/typed-pulse 0` in this checkout to inspect a [type change that compiled](evaluation/typed-pulse/README.md) using the saved compiler data. No nightly toolchain or build is needed to read the trace.
 
 The [offline query explorer](evaluation/results/dependencies/README.md) connects each recorded dependency to its consumer conditions. Run `branchline trace evaluation/results/dependencies 2 296 --html queries.html` and open the file locally. The saved graph works without nightly or a live checkout of the measured crate.
 

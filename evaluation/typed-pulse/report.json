@@ -1,0 +1,3052 @@
+{
+  "comparisons": [
+    {
+      "candidate": "narrow",
+      "client": "recorder",
+      "observation": {
+        "changed": {
+          "count": 2,
+          "minimum": [
+            "compact",
+            "metrics"
+          ],
+          "root": 11,
+          "when": "(compact && metrics)"
+        },
+        "differences": [
+          {
+            "condition": {
+              "count": 2,
+              "minimum": [
+                "compact",
+                "metrics"
+              ],
+              "root": 11,
+              "when": "(compact && metrics)"
+            },
+            "example": {
+              "after": 43,
+              "before": 42,
+              "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+              "diagnostic": {
+                "code": "E0308",
+                "column": 47,
+                "file": "lib.rs",
+                "label": "expected `u16`, found `u8`",
+                "line": 3,
+                "message": "mismatched types",
+                "query": 0
+              },
+              "features": [
+                "compact",
+                "metrics"
+              ],
+              "mask": 3,
+              "path": "witnesses/observed-0000"
+            },
+            "new_run": 3,
+            "note": null,
+            "now": "u8",
+            "old_run": 1,
+            "query": 0,
+            "site": {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          }
+        ],
+        "paired": {
+          "count": 4,
+          "minimum": [
+            "metrics"
+          ],
+          "root": 3,
+          "when": "metrics"
+        },
+        "without_pair": {
+          "count": 4,
+          "minimum": [],
+          "root": 7,
+          "when": "!metrics"
+        }
+      },
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "narrow",
+      "client": "panel",
+      "observation": {
+        "changed": {
+          "count": 2,
+          "minimum": [
+            "compact",
+            "live"
+          ],
+          "root": 13,
+          "when": "(compact && live)"
+        },
+        "differences": [
+          {
+            "condition": {
+              "count": 2,
+              "minimum": [
+                "compact",
+                "live"
+              ],
+              "root": 13,
+              "when": "(compact && live)"
+            },
+            "example": {
+              "after": 45,
+              "before": 44,
+              "body": "let c = api::Channel::open(5);\nlet _value = ::core::convert::identity::<u16>(c.slot());",
+              "diagnostic": {
+                "code": "E0308",
+                "column": 47,
+                "file": "lib.rs",
+                "label": "expected `u16`, found `u8`",
+                "line": 3,
+                "message": "mismatched types",
+                "query": 0
+              },
+              "features": [
+                "compact",
+                "live"
+              ],
+              "mask": 5,
+              "path": "witnesses/observed-0001"
+            },
+            "new_run": 3,
+            "note": null,
+            "now": "u8",
+            "old_run": 1,
+            "query": 0,
+            "site": {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          }
+        ],
+        "paired": {
+          "count": 4,
+          "minimum": [
+            "live"
+          ],
+          "root": 4,
+          "when": "live"
+        },
+        "without_pair": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        }
+      },
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 4,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 4,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "preserve",
+      "client": "recorder",
+      "observation": {
+        "changed": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "differences": [],
+        "paired": {
+          "count": 4,
+          "minimum": [
+            "metrics"
+          ],
+          "root": 3,
+          "when": "metrics"
+        },
+        "without_pair": {
+          "count": 4,
+          "minimum": [],
+          "root": 7,
+          "when": "!metrics"
+        }
+      },
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 8,
+        "minimum": [],
+        "root": 1,
+        "when": "true"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    },
+    {
+      "candidate": "preserve",
+      "client": "panel",
+      "observation": {
+        "changed": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "differences": [],
+        "paired": {
+          "count": 4,
+          "minimum": [
+            "live"
+          ],
+          "root": 4,
+          "when": "live"
+        },
+        "without_pair": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        }
+      },
+      "regressed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "repaired": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "retained": {
+        "count": 4,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "still_failing": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "support": {
+        "count": 4,
+        "minimum": [
+          "live"
+        ],
+        "root": 4,
+        "when": "live"
+      },
+      "target": "host",
+      "unconfirmed": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "unresolved": {
+        "count": 0,
+        "minimum": null,
+        "root": 0,
+        "when": "false"
+      },
+      "within_support": "false",
+      "witnesses": []
+    }
+  ],
+  "counts": {
+    "audit_checks": 36,
+    "builds": 36,
+    "cargo_checks": 46,
+    "classified": 36,
+    "direct": 0,
+    "projected": 36,
+    "regressions": 0,
+    "rustc_refinements": 0,
+    "unknown_builds": 0,
+    "unresolved_comparisons": 0
+  },
+  "evidence_version": 2,
+  "exit": 0,
+  "family": {
+    "clients": [
+      {
+        "demands": {
+          "0": 3
+        },
+        "id": "recorder",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 8,
+          "minimum": [],
+          "root": 1,
+          "when": "true"
+        }
+      },
+      {
+        "demands": {
+          "0": 4,
+          "1": 4
+        },
+        "id": "panel",
+        "needs_direct": {
+          "count": 0,
+          "minimum": null,
+          "root": 0,
+          "when": "false"
+        },
+        "project": false,
+        "source": false,
+        "source_partition": null,
+        "support": {
+          "count": 4,
+          "minimum": [
+            "live"
+          ],
+          "root": 4,
+          "when": "live"
+        }
+      }
+    ],
+    "decision_nodes": [
+      {
+        "off": 0,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 0,
+        "on": 1,
+        "var": 2
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 3,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 7,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 0,
+        "var": 2
+      },
+      {
+        "off": 0,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 7,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 3,
+        "var": 0
+      },
+      {
+        "off": 10,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 15,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 17,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 15,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 17,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 10,
+        "var": 1
+      },
+      {
+        "off": 21,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 4,
+        "var": 1
+      },
+      {
+        "off": 23,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 17,
+        "var": 0
+      },
+      {
+        "off": 4,
+        "on": 0,
+        "var": 1
+      },
+      {
+        "off": 26,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 10,
+        "on": 1,
+        "var": 1
+      },
+      {
+        "off": 28,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 4,
+        "var": 1
+      },
+      {
+        "off": 30,
+        "on": 17,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 21,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 23,
+        "var": 0
+      },
+      {
+        "off": 30,
+        "on": 4,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 26,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 28,
+        "var": 0
+      },
+      {
+        "off": 30,
+        "on": 0,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 10,
+        "var": 1
+      },
+      {
+        "off": 38,
+        "on": 1,
+        "var": 0
+      },
+      {
+        "off": 0,
+        "on": 30,
+        "var": 0
+      },
+      {
+        "off": 1,
+        "on": 38,
+        "var": 0
+      }
+    ],
+    "forward": {
+      "compact": 2
+    },
+    "plan": {
+      "consumers": [
+        {
+          "id": "recorder",
+          "probes": [
+            "read-slot"
+          ],
+          "support": "true"
+        },
+        {
+          "id": "panel",
+          "probes": [
+            "display-slot",
+            "display-stable"
+          ],
+          "support": "live"
+        }
+      ],
+      "default_features": true,
+      "features": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "forward": {
+        "compact": "compact"
+      },
+      "package": "pulse-demo",
+      "probes": [
+        {
+          "body": "let c = api::Channel::open(5);\nlet _value = c.slot();",
+          "id": "read-slot",
+          "when": "metrics"
+        },
+        {
+          "body": "let c = api::Channel::open(5);\nlet _value = c.slot();",
+          "id": "display-slot",
+          "when": "true"
+        },
+        {
+          "body": "let _stable = 42u32.saturating_sub(4);",
+          "id": "display-stable",
+          "when": "true"
+        }
+      ],
+      "revisions": [
+        {
+          "id": "published",
+          "path": "before"
+        },
+        {
+          "id": "narrow",
+          "path": "after"
+        },
+        {
+          "id": "preserve",
+          "path": "third"
+        }
+      ],
+      "schema": 1,
+      "support": "true",
+      "targets": [
+        "host"
+      ]
+    },
+    "queries": [
+      {
+        "aliases": [
+          "read-slot",
+          "display-slot"
+        ],
+        "barrier": null,
+        "body": "let c = api::Channel::open(5);\nlet _value = c.slot();",
+        "id": 0
+      },
+      {
+        "aliases": [
+          "display-stable"
+        ],
+        "barrier": null,
+        "body": "let _stable = 42u32.saturating_sub(4);",
+        "id": 1
+      }
+    ],
+    "supported": {
+      "count": 8,
+      "minimum": [],
+      "root": 1,
+      "when": "true"
+    }
+  },
+  "inputs": {
+    "clients": [
+      {
+        "project": null,
+        "source": null
+      },
+      {
+        "project": null,
+        "source": null
+      }
+    ],
+    "revisions": [
+      "../../examples/pulse/before",
+      "../../examples/pulse/after",
+      "../../examples/pulse/third"
+    ]
+  },
+  "mode": {
+    "attribute": false,
+    "audit": true,
+    "cargo_incremental": false,
+    "direct": false,
+    "family_cache": true,
+    "incremental": true,
+    "max_checks": 2000,
+    "max_contexts": 256,
+    "max_direct": 1024,
+    "max_reductions": 20,
+    "max_witnesses": 64,
+    "native_driver": true,
+    "observe_types": true,
+    "online": false,
+    "profile_queries": true,
+    "reduction_ranges": true,
+    "refine": false,
+    "repair": false,
+    "share_features": false,
+    "timeout_seconds": 600,
+    "trace_queries": true
+  },
+  "runs": [
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 6,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 0,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 0,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 2,
+        "typeck_loaded": 0
+      },
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 11,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 120,
+      "id": 1,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 0,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 0,
+        "typeck_loaded": 2
+      },
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 6,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 256,
+      "id": 2,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 2,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 2,
+        "typeck_loaded": 0
+      },
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 11,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u8",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u8",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 301,
+      "id": 3,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 1,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 2,
+        "typeck_loaded": 0
+      },
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 6,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 9,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 226,
+      "id": 4,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 1,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 2,
+        "typeck_loaded": 0
+      },
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": null,
+      "compiler_parent": null,
+      "compiler_reads": [
+        {
+          "client": 0,
+          "guard": 11,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": false,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 52,
+              "name": "slot",
+              "shape": "u16",
+              "start": 44
+            }
+          ],
+          "query": 0,
+          "resolutions": [
+            "pulse_demo::Channel::open",
+            "pulse_demo::Channel::slot"
+          ],
+          "shared": true,
+          "typed_nodes": 12
+        },
+        {
+          "client": 1,
+          "guard": 13,
+          "methods": [
+            {
+              "end": 37,
+              "name": "saturating_sub",
+              "shape": "u32",
+              "start": 14
+            }
+          ],
+          "query": 1,
+          "resolutions": [
+            "core::num::<impl u32>::saturating_sub"
+          ],
+          "shared": false,
+          "typed_nodes": 7
+        }
+      ],
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 347,
+      "id": 5,
+      "items": [
+        0,
+        1
+      ],
+      "lane": 0,
+      "local": [],
+      "query_graph": {
+        "borrowck_computed": 2,
+        "edges": 1052,
+        "green_recomputed": 0,
+        "groups": 3,
+        "nodes": 452,
+        "owners": 2,
+        "shared_by_clients": 206,
+        "shared_by_items": 75,
+        "typeck_computed": 0,
+        "typeck_loaded": 2
+      },
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "batch",
+      "status": "pass",
+      "target": "host",
+      "wrapper": true
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 166,
+      "id": 6,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 121,
+      "id": 7,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 8,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 9,
+      "items": [],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 10,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 11,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 12,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 13,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 14,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 15,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 16,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 17,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 121,
+      "id": 18,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 19,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 20,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 21,
+      "items": [],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 22,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 23,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 24,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 25,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 26,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 27,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 28,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 29,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 30,
+      "items": [],
+      "lane": null,
+      "local": [],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 105,
+      "id": 31,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 32,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 33,
+      "items": [],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 34,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 35,
+      "items": [],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 36,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 75,
+      "id": 37,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 38,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 39,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 40,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "metrics",
+        "live"
+      ],
+      "requested": [],
+      "resolved": [
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 41,
+      "items": [
+        0,
+        1
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "preserve",
+      "role": "audit",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 42,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "type-probe",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 0,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 47,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 43,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "metrics"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "type-probe",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [],
+      "elapsed_ms": 90,
+      "id": 44,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "published",
+      "role": "type-probe",
+      "status": "pass",
+      "target": "host",
+      "wrapper": false
+    },
+    {
+      "client": 1,
+      "compiler_parent": null,
+      "dependency_edge": null,
+      "detail": null,
+      "diagnostics": [
+        {
+          "code": "E0308",
+          "column": 47,
+          "file": "lib.rs",
+          "label": "expected `u16`, found `u8`",
+          "line": 3,
+          "message": "mismatched types",
+          "query": 0
+        }
+      ],
+      "elapsed_ms": 90,
+      "id": 45,
+      "items": [
+        0
+      ],
+      "lane": null,
+      "local": [
+        "compact",
+        "live"
+      ],
+      "requested": [
+        "compact"
+      ],
+      "resolved": [
+        "compact",
+        "default"
+      ],
+      "revision": "narrow",
+      "role": "type-probe",
+      "status": "fail",
+      "target": "host",
+      "wrapper": false
+    }
+  ],
+  "schema": "branchline/1",
+  "study": {
+    "audit": [
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 6,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 7,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 8,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 9,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 10,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 11,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 12,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 13,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 14,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 15,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 16,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 0,
+        "run": 17,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 18,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 19,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 20,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 21,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 22,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 23,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 24,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 25,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 26,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 27,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 28,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 1,
+        "run": 29,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 0,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 30,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 1,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 31,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 2,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 32,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 33,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 3,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 34,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 35,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 36,
+        "target": 0
+      },
+      {
+        "client": 0,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 37,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 4,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 38,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 5,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 39,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 6,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 40,
+        "target": 0
+      },
+      {
+        "client": 1,
+        "mask": 7,
+        "observed": "pass",
+        "predicted": "pass",
+        "revision": 2,
+        "run": 41,
+        "target": 0
+      }
+    ],
+    "contexts": [
+      5,
+      2
+    ],
+    "disagreements": 0,
+    "skipped_audits": 0,
+    "worlds": [
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 6,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "empty",
+            "query": null,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 12,
+            "kind": "empty",
+            "query": null,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 0,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 1,
+            "run": 0,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 0,
+            "run": 1,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 1,
+            "run": 1,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 0,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 6,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "empty",
+            "query": null,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "item",
+            "query": 0,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 12,
+            "kind": "empty",
+            "query": null,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 0,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 1,
+            "run": 2,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 0,
+            "run": 3,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 1,
+            "run": 3,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 1,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 0,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 6,
+            "kind": "item",
+            "query": 0,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 8,
+            "kind": "empty",
+            "query": null,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 11,
+            "kind": "item",
+            "query": 0,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 12,
+            "kind": "empty",
+            "query": null,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 1,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 1,
+        "target": 0,
+        "unresolved": 0
+      },
+      {
+        "client": 1,
+        "direct": 0,
+        "facts": [
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 0,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 9,
+            "kind": "item",
+            "query": 1,
+            "run": 4,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 0,
+            "run": 5,
+            "status": "pass"
+          },
+          {
+            "guard": 13,
+            "kind": "item",
+            "query": 1,
+            "run": 5,
+            "status": "pass"
+          }
+        ],
+        "failed": 0,
+        "passed": 4,
+        "quarantined": 0,
+        "revision": 2,
+        "support": 4,
+        "target": 0,
+        "unresolved": 0
+      }
+    ]
+  },
+  "toolchain": {
+    "cargo": "cargo 1.96.0-nightly (f298b8c82 2026-02-24)\nrelease: 1.96.0-nightly\ncommit-hash: f298b8c82da0cba538516b45b04a480fc501d4c0\ncommit-date: 2026-02-24\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.4 vendored)\nlibcurl: 8.15.0-DEV (sys:0.4.83+curl-8.15.0 vendored ssl:OpenSSL/3.5.4)\nssl: OpenSSL 3.5.4 30 Sep 2025\nos: Ubuntu 24.4.0 (noble) [64-bit]",
+    "rustc": "rustc 1.96.0-nightly (b90dc1e59 2026-03-04)\nbinary: rustc\ncommit-hash: b90dc1e597db0bbc0cab0eccb39747b1a9d7e607\ncommit-date: 2026-03-04\nhost: x86_64-unknown-linux-gnu\nrelease: 1.96.0-nightly\nLLVM version: 22.1.0"
+  },
+  "version": "0.4.0"
+}
