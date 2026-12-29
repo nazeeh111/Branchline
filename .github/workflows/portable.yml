@@ -1,0 +1,61 @@
+name: Check relocatable rustc drivers
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/portable-driver]
+    paths:
+      - '.github/workflows/portable.yml'
+      - 'compiler/**'
+      - 'scripts/test_driver.sh'
+permissions:
+  contents: read
+jobs:
+  relocated:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      NIGHTLY: nightly-2026-03-05
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the CLI and a driver for this architecture
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustup toolchain install "$NIGHTLY" --profile minimal --component rustc-dev,llvm-tools-preview
+          cargo build --locked --bin branchline
+          BRANCHLINE_HOST="$(rustc -vV | sed -n 's/^host: //p')" rustc --edition 2021 --test -D warnings compiler/launcher.rs -o "$RUNNER_TEMP/tests"
+          "$RUNNER_TEMP/tests"
+          if ! bash compiler/portable.sh target/tools >"$RUNNER_TEMP/build" 2>&1; then
+            cat "$RUNNER_TEMP/build"
+            echo "::error title=Driver build::$(head -c 1700 "$RUNNER_TEMP/build" | tr '\n' ' ')"
+            exit 1
+          fi
+          # The launcher must fail before trying a different compiler ABI.
+          code=0
+          target/tools/bin/branchline-driver -vV 2>"$RUNNER_TEMP/mismatch" || code=$?
+          test "$code" = 2
+          grep -F 'expected nightly-2026-03-05' "$RUNNER_TEMP/mismatch"
+          mv target/tools "$RUNNER_TEMP/relocated tools"
+      - name: Use a clean nightly runtime with no compiler development packages
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/clean rustup"
+          export RUSTUP_TOOLCHAIN="$NIGHTLY"
+          rustup toolchain install "$NIGHTLY" --profile minimal --no-self-update
+          rustup component list --installed > "$RUNNER_TEMP/components"
+          cat "$RUNNER_TEMP/components"
+          if grep -E '^(rustc-dev|llvm-tools)' "$RUNNER_TEMP/components"; then exit 1; fi
+          if ! bash scripts/test_driver.sh target/debug/branchline "$RUNNER_TEMP/relocated tools/bin/branchline-driver" work/relocated >"$RUNNER_TEMP/smoke" 2>&1; then
+            cat "$RUNNER_TEMP/smoke"
+            echo "::error title=Relocation::$(tail -c 1800 "$RUNNER_TEMP/smoke" | tr '\n' ' ')"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/smoke"
+          echo "::notice title=Relocation::$(tail -n 1 "$RUNNER_TEMP/smoke")"
