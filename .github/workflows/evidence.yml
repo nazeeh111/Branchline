@@ -2,6 +2,10 @@ name: Verify the compiler evidence archives
 on:
   workflow_dispatch:
     inputs:
+      publish_inputs:
+        type: boolean
+        default: false
+        description: Commit the independently checked lockfile records to a new study branch
       attach:
         type: boolean
         default: false
@@ -9,6 +13,39 @@ on:
         description: Attach the eight validated archives to the matching owner draft
 permissions: {}
 jobs:
+  archive:
+    if: inputs.publish_inputs && !inputs.attach && github.actor == github.repository_owner && github.repository == 'nazeeh111/Branchline' && github.ref == 'refs/heads/studies/locked-upgrades'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Reconstruct the pinned data without running third-party builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B evaluation/diagnose/archive.py --pack
+          python3 -B evaluation/diagnose/archive.py
+      - name: Add only the verified archive to a new immutable study snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          data=evaluation/diagnose/archive.json.xz
+          test -f "$data" && test ! -L "$data"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git diff --name-only)"
+          ref="refs/heads/evidence/lockfiles-$GITHUB_SHA"
+          git add -- "$data"
+          test "$(git diff --cached --name-only)" = "$data"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Archive checksummed Cargo study records'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:$ref"
+          sha256sum "$data"
   validate:
     if: github.actor == github.repository_owner
     runs-on: ubuntu-24.04
