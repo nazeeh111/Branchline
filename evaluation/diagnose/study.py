@@ -174,6 +174,28 @@ def check(entry, output, blocks):
             and proof["request"]["features"] == ["derive"],
             "lost interaction repair",
         )
+    if proof:
+        data = doc["providers"]
+        notice(
+            "Requesters",
+            [entry["id"], [[r["mask"], r["feature"], r["active"], r["requesters"]] for r in data]],
+        )
+        require(
+            len(data) == len(doc["trials"]) * len(proof["request"]["features"]),
+            "incomplete provider table",
+        )
+        if entry["id"] == "bombay-grid":
+            require(
+                {r["mask"]: r["requesters"] for r in data}
+                == {
+                    0: ["serde_with v3.6.0", "url v2.5.7"],
+                    1: ["url v2.5.7"],
+                    2: ["serde_with v3.6.0"],
+                    3: [],
+                }
+                and all(r["active"] == (r["mask"] != 3) for r in data),
+                "incorrect attribution across the two switches",
+            )
     return [
         entry["id"],
         doc["coverage"]["names"],

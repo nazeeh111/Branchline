@@ -198,6 +198,13 @@
    } else if(current===full&&original?.status==='pass'){
      output.append(node('p','The baseline passed and the complete update failed.'));
    }
+   if(!control&&repair&&Array.isArray(doc.providers)){
+     for(const entry of doc.providers.filter(t=>BigInt(t.mask)===current)){
+       const subject=repair.request.package+'/'+entry.feature;
+       const text=entry.active===true?'Requested by '+entry.requesters.join(', '):entry.active===false?'No active request':'Source unresolved for this version';
+       output.append(node('p',subject+' · '+text,'requesters'));
+     }
+   }
    if(row?.errors?.length){
      const location=d=>(workspace?d.package+' '+d.version+' · ':'')+d.code+' · '+d.file+':'+d.line+':'+d.column;
      const [first,...rest]=row.errors;

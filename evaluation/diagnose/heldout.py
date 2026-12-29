@@ -193,6 +193,12 @@ def run(n, root, binary, out):
     proof = (doc.get("investigation") or {}).get("repair")
     if result == "regression":
         require(
+            [(r["active"], r["requesters"]) for r in doc["providers"]]
+            == [(True, ["serde_with v3.6.0"]), (False, [])],
+            "unexpected larger client contribution",
+        )
+
+        require(
             proof
             and proof["request"]["package"] == "serde"
             and proof["request"]["features"] == ["derive"]

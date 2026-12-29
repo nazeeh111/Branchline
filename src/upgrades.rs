@@ -3,6 +3,7 @@ mod axes;
 mod build;
 mod hints;
 mod lock;
+mod providers;
 mod repair;
 mod search;
 mod units;
@@ -498,6 +499,11 @@ fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
     };
     let mut markdown = describe(&rows, &map, &space, &package, &options)?;
     let investigation = repair::investigate(&builder, &rows, space.full())?;
+    let providers = investigation
+        .as_ref()
+        .and_then(|d| d.repair.as_ref())
+        .map(|proof| providers::inspect(&builder, &rows, proof))
+        .unwrap_or_default();
     if let Some(record) = &investigation {
         writeln!(markdown, "\n## Feature requests for the complete update\n")?;
         if let Some(proof) = &record.repair {
@@ -535,11 +541,26 @@ fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
             writeln!(markdown,"No verified explicit feature request in {} candidate checks. See `investigation` in the JSON report.",record.attempts.len())?;
         }
     }
+    if !providers.is_empty() {
+        writeln!(markdown, "\n## Which dependency requested the feature?\n")?;
+        for source in &providers {
+            let requesters = match source.active {
+                Some(true) => source.requesters.join(", "),
+                Some(false) => "No active request".into(),
+                None => "Unknown".into(),
+            };
+            writeln!(
+                markdown,
+                "- Case `{:04x}` · `{}` · {}",
+                source.mask, source.feature, requesters
+            )?;
+        }
+    }
     fs::write(options.out.join("README.md"), markdown)?;
     let export = serde_json::json!({
         "schema":"branchline-diagnose/1","client":package,"toolchain":versions,
         "target":options.target,"features":options.features,"defaults":options.defaults,
-        "audit":options.audit,"budget":options.budget,"repair_budget":options.repair_budget,"investigation":investigation,
+        "audit":options.audit,"budget":options.budget,"repair_budget":options.repair_budget,"investigation":investigation,"providers":providers,
         "endpoints":[a.packages.len(),b.packages.len()],
         "groups":space.axes,"fixed":space.fixed,"conservative":space.conservative,
         "trials":rows,"coverage":map,"exit":status
