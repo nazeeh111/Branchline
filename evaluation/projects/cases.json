@@ -1,0 +1,73 @@
+{
+  "syn-defaults": {
+    "client": "syn",
+    "version": "2.0.106",
+    "defaults": true,
+    "api": "proc-macro2",
+    "versions": [
+      "1.0.101",
+      "1.0.104"
+    ],
+    "flags": [
+      "derive",
+      "parsing",
+      "printing",
+      "clone-impls",
+      "proc-macro",
+      "full",
+      "extra-traits"
+    ],
+    "cohort": "syn"
+  },
+  "syn-explicit": {
+    "client": "syn",
+    "version": "2.0.106",
+    "defaults": false,
+    "api": "proc-macro2",
+    "versions": [
+      "1.0.101",
+      "1.0.104"
+    ],
+    "flags": [
+      "derive",
+      "parsing",
+      "printing",
+      "full"
+    ],
+    "cohort": "syn"
+  },
+  "serde-json": {
+    "client": "serde_json",
+    "version": "1.0.145",
+    "defaults": true,
+    "api": "itoa",
+    "versions": [
+      "1.0.1",
+      "1.0.15"
+    ],
+    "flags": [
+      "std",
+      "raw_value",
+      "float_roundtrip",
+      "arbitrary_precision"
+    ],
+    "cohort": "serde"
+  },
+  "prost-reflect": {
+    "client": "prost-reflect",
+    "version": "0.10.2",
+    "defaults": true,
+    "api": "prost-types",
+    "versions": [
+      "0.11.6",
+      "0.11.7",
+      "0.11.8"
+    ],
+    "flags": [
+      "serde",
+      "derive",
+      "text-format"
+    ],
+    "cohort": "prost"
+  }
+}

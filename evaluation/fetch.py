@@ -25,9 +25,9 @@ def tree(root):
     return result
 
 
-def materialize(record, cache):
+def materialize(record, cache, *, directory=None):
     name = record["package"] + "-" + record["version"]
-    dest = HERE / "corpus" / name
+    dest = (HERE / "corpus" if directory is None else directory) / name
     archive = cache / (name + ".tgz") if cache else None
     if archive and archive.is_file():
         data = archive.read_bytes()
