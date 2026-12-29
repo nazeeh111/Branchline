@@ -126,7 +126,7 @@ The trace can also be saved as a self-contained HTML file. Supply an optional ru
 branchline trace evaluation/results/dependencies 2 296 --html queries.html
 ```
 
-After capturing with the development driver, `branchline values REPORT 0 --json` lists the type-check and borrow-check result classes of item zero. Omit the item to see all active queries. The [offline viewer and CLI](../evaluation/results/query-values/README.md) also report where no answer was observed.
+After capturing with the pinned driver, `branchline values REPORT 0 --json` lists the type-check and borrow-check result classes of item zero. Omit the item to see all active queries. The [offline viewer and CLI](../evaluation/results/query-values/README.md) also report where no answer was observed.
 
 ### Compare feature requests in one compiler cache
 
@@ -175,7 +175,7 @@ A fresh output directory is reserved for each run. Completed reports are never o
 
 ### Recheck a distinguishing suite
 
-The development CLI offers `branchline suite REPORT --plans DIR`. It chooses one consumer, target and exact assignment for each selected check. A pair is distinguished only when the very same input is known to pass one revision and fail the other. The [selection algorithm and limits](frontier.md#choose-a-small-set-of-checks) explain when a minimum is proved. [The study](../evaluation/results/separation/README.md) enumerated every smaller set for a controlled family.
+Use `branchline suite REPORT --plans DIR` to export a distinguishing suite. It chooses one consumer, target and exact assignment for each selected check. A pair is distinguished only when the very same input is known to pass one revision and fail the other. The [selection algorithm and limits](frontier.md#choose-a-small-set-of-checks) explain when a minimum is proved. [The study](../evaluation/results/separation/README.md) enumerated every smaller set for a controlled family.
 
 ## CI
 
@@ -196,14 +196,15 @@ steps:
   - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     with:
       persist-credentials: false
-  - uses: nazeeh111/Branchline@6fc6a0c092bc63b0d13834431bcbb920f9295553 # v0.3.0
+  - uses: nazeeh111/Branchline@076a1c2e734190afd5ded6d0607cf027971b6e61 # Branchline 0.4 compiler and action
     with:
       plan: compatibility/plan.json
       output: branchline-results
       audit: 'true'
       share-features: 'true'
+      suite: 'true'
 ```
 
-The source action additionally accepts `family-cache` and `suite`. Use a commit containing those inputs. Both default to false. With `suite: 'true'` and an original check status of 0 or 1, the action writes `selection/suite.json` and one plan per chosen case under the output directory. The original check exit code remains available as `exit-code`. A selected set never overrides a release regression or turns an unresolved report into a pass.
+The pinned action includes `family-cache` and `suite`. Both default to false. With `suite: 'true'` and an original check status of 0 or 1, the action writes `selection/suite.json` and one plan per chosen case under the output directory. The original check exit code remains available as `exit-code`. A selected set never overrides a release regression or turns an unresolved report into a pass.
 
 Use the example inside a job on a runner with Rust and the project's dependencies already available. Keep write credentials and secrets away from untrusted builds.

@@ -18,10 +18,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evaluation"))
 sys.path.insert(0, str(ROOT / "compiler"))
-import cache_summary  # noqa: E402
-import family_study  # noqa: E402
+import release_studies  # noqa: E402
 import sweep  # noqa: E402
-import trace_study  # noqa: E402
 from replay import require  # noqa: E402
 from verify import validate  # noqa: E402
 
@@ -33,7 +31,7 @@ HOSTS = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
 ]
-KINDS = ["graph", "sweep", *["cache-" + case for case in family_study.SCHEDULES]]
+KINDS = release_studies.KINDS
 ASSETS = sorted(
     [f"{PREFIX}-{k}.zip" for k in ["demo", *KINDS]]
     + [f"{PREFIX}-{target}.tar.gz" for target in HOSTS]
@@ -119,8 +117,9 @@ def evidence(kind, path, commit=None):
     require(kind in KINDS, "unknown study")
     manifest = read(ROOT / "releases" / ("v" + VERSION) / "studies.json")
     expected = manifest["studies"][kind]
+    source = expected.get("commit", manifest["commit"])
     require(
-        (not commit or manifest["commit"] == commit)
+        (not commit or source == commit)
         and path.stat().st_size == expected["bytes"]
         and digest(path) == expected["sha256"],
         f"wrong {kind} study or archive",
@@ -130,9 +129,11 @@ def evidence(kind, path, commit=None):
         # resolve under one disposable tree even on a machine without Rust.
         base = Path(tmp).resolve() / "evaluation"
         tree = base / "results/scale-ci" if kind == "sweep" else base.parent / "work" / kind
+        if kind.startswith("impl-"):
+            tree = base / "intervals/fresh"
         extract(path, tree)
         stamp = tree / "commit.txt"
-        sha = source_commit(stamp, manifest["commit"])
+        sha = source_commit(stamp, source)
         if kind == "sweep":
             shutil.copytree(ROOT / "evaluation/plans", base / "plans")
             shutil.copyfile(ROOT / "evaluation/scaling.json", base / "scaling.json")
@@ -150,27 +151,18 @@ def evidence(kind, path, commit=None):
                 and sum(r["builds"] for r in info["rows"]) == 30624,
                 "scaling archive differs from the published trial records",
             )
-        elif kind == "graph":
-            trace_study.study(tree, None, None)
-            results = read(tree / "summary.json")
-            for key in ("forward", "reverse"):
-                require(
-                    results[key]["owners"] == 130
-                    and results[key]["reads"] == 216
-                    and results[key]["audits"] == 544,
-                    "incomplete compiler graph study",
-                )
+        elif kind == "suite":
+            release_studies.suite(tree)
+        elif kind == "values":
+            release_studies.values(tree)
+        elif kind.startswith("impl-"):
+            release_studies.implementations(tree, kind.removeprefix("impl-"), base)
+        elif kind.startswith("project-"):
+            release_studies.projects(
+                tree, kind.removeprefix("project-"), expected, ROOT / "releases" / ("v" + VERSION)
+            )
         else:
-            name = kind.removeprefix("cache-")
-            family_study.study(name, tree, None, None)
-            measurements = read(tree / "summary.json")
-            reference = read(ROOT / "evaluation/results/cache/summary.json")[name]
-            for mode in ("fixed", "family"):
-                require(
-                    cache_summary.measured(measurements[mode])
-                    == cache_summary.measured(reference[mode]),
-                    f"{name} {mode} owner statistics differ from the published measurements",
-                )
+            raise ValueError("unhandled study")
         print("Verified", kind, sha, digest(path))
         return sha
 
@@ -193,9 +185,14 @@ def binaries(path, host, commit):
             build.splitlines()[0] == commit and f"host: {host}" in build,
             "wrong binary host or commit",
         )
-        for binary in ["branchline", "cargo-branchline"]:
-            item = archive.getmember(prefix + "bin/" + binary)
-            require(item.size > 300000 and item.mode == 0o755, "missing executable")
+        for binary in [
+            "bin/branchline",
+            "bin/cargo-branchline",
+            "bin/branchline-driver",
+            "libexec/branchline-rustc",
+        ]:
+            item = archive.getmember(prefix + binary)
+            require(item.size > 50000 and item.mode == 0o755, "missing executable")
             header = archive.extractfile(item).read(20)
             arm = host.startswith("aarch64-")
             if host.endswith("-darwin"):
@@ -212,6 +209,10 @@ def binaries(path, host, commit):
             "compiler/graph.rs",
             "compiler/owners.rs",
             "compiler/build.sh",
+            "compiler/launcher.rs",
+            "compiler/portable.sh",
+            "compiler/probe.py",
+            "scripts/test_driver.sh",
             "LICENSE-MIT",
             "LICENSE-APACHE",
             "src/web/OFL.txt",
@@ -246,6 +247,7 @@ def demo(path, commit):
         root = Path(tmp) / (PREFIX + "-demo")
         source_commit(root / "commit.txt", commit)
         runs = verify_reports(root)
+        release_studies.demo_results(root)
         require(
             read(root / "history.json")["schema"] == "branchline-history/1",
             "missing revision history",

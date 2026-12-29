@@ -1,0 +1,167 @@
+{
+  "prost-reflect": {
+    "cargo_checks": 56,
+    "case": "prost-reflect",
+    "cpu_seconds": {
+      "branchline": 43.18582700000001,
+      "grouped": 31.63463500000001,
+      "hack": 32.26372299999997
+    },
+    "effective": 24,
+    "effective_per_cpu_hour": {
+      "branchline": 2000.6563727493276,
+      "grouped": 2731.183716834412,
+      "hack": 2677.930256219968
+    },
+    "failures_per_revision": [
+      0,
+      8,
+      0
+    ],
+    "metadata": "73ff58a03289c1f66b55a292cf7232b3f22e9d5ef5259fe23b0de6b848d62569",
+    "per_cpu_hour": {
+      "branchline": 2000.6563727493276,
+      "grouped": 2731.183716834412,
+      "hack": 2677.930256219968
+    },
+    "regressions": 8,
+    "representatives": 24,
+    "requests": 24,
+    "speedup": {
+      "grouped": {
+        "high": 0.7352136925811966,
+        "low": 0.7300779537622716,
+        "median": 0.7325235429670017
+      },
+      "hack": {
+        "high": 0.7470905443121412,
+        "low": 0.7305517652018227,
+        "median": 0.732981842774615
+      }
+    },
+    "trials": 3
+  },
+  "serde-json": {
+    "cargo_checks": 16,
+    "case": "serde-json",
+    "cpu_seconds": {
+      "branchline": 11.485167999999998,
+      "grouped": 10.146085,
+      "hack": 11.110276000000002
+    },
+    "effective": 16,
+    "effective_per_cpu_hour": {
+      "branchline": 5015.1639053081335,
+      "grouped": 5677.066572968786,
+      "hack": 5184.389658726749
+    },
+    "failures_per_revision": [
+      0,
+      0
+    ],
+    "metadata": "6bb8775dee8696019c0eba64877e780da810fb40925cd87dc26b90f8c87b2921",
+    "per_cpu_hour": {
+      "branchline": 10030.327810616267,
+      "grouped": 11354.133145937572,
+      "hack": 10368.779317453498
+    },
+    "regressions": 0,
+    "representatives": 16,
+    "requests": 32,
+    "speedup": {
+      "grouped": {
+        "high": 0.8861201682030254,
+        "low": 0.8739673523648386,
+        "median": 0.8852916473179797
+      },
+      "hack": {
+        "high": 0.9681977660231004,
+        "low": 0.9590804796146509,
+        "median": 0.9652540336449891
+      }
+    },
+    "trials": 3
+  },
+  "syn-defaults": {
+    "cargo_checks": 8,
+    "case": "syn-defaults",
+    "cpu_seconds": {
+      "branchline": 10.872664999999994,
+      "grouped": 10.144338000000007,
+      "hack": 25.738429000000004
+    },
+    "effective": 8,
+    "effective_per_cpu_hour": {
+      "branchline": 2648.8446024962614,
+      "grouped": 2839.022122488425,
+      "hack": 1118.949412180518
+    },
+    "failures_per_revision": [
+      0,
+      0
+    ],
+    "metadata": "c57fda3111019b678ac20793ee8ff9db7b1ba45ab2e0687821845a9341d0cfb6",
+    "per_cpu_hour": {
+      "branchline": 84763.02727988036,
+      "grouped": 90848.7079196296,
+      "hack": 35806.38118977658
+    },
+    "regressions": 0,
+    "representatives": 8,
+    "requests": 256,
+    "speedup": {
+      "grouped": {
+        "high": 0.9339218023059117,
+        "low": 0.919223299899335,
+        "median": 0.9276675484323718
+      },
+      "hack": {
+        "high": 2.369566156037263,
+        "low": 2.3515061854660306,
+        "median": 2.3595739519671373
+      }
+    },
+    "trials": 3
+  },
+  "syn-explicit": {
+    "cargo_checks": 32,
+    "case": "syn-explicit",
+    "cpu_seconds": {
+      "branchline": 15.909385,
+      "grouped": 13.329684,
+      "hack": 13.695575000000002
+    },
+    "effective": 32,
+    "effective_per_cpu_hour": {
+      "branchline": 7241.009001919308,
+      "grouped": 8642.365415414199,
+      "hack": 8411.47596942808
+    },
+    "failures_per_revision": [
+      0,
+      0
+    ],
+    "metadata": "351a0f952c5aa12956a0c176282272a1f464c804359bdde61d0742f6c3008fab",
+    "per_cpu_hour": {
+      "branchline": 7241.009001919308,
+      "grouped": 8642.365415414199,
+      "hack": 8411.47596942808
+    },
+    "regressions": 0,
+    "representatives": 32,
+    "requests": 32,
+    "speedup": {
+      "grouped": {
+        "high": 0.8531689770324319,
+        "low": 0.8378503631661438,
+        "median": 0.8516360309671002
+      },
+      "hack": {
+        "high": 0.8608488008807381,
+        "low": 0.8508357535580786,
+        "median": 0.8582433411752282
+      }
+    },
+    "trials": 3
+  }
+}

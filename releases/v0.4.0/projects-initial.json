@@ -1,0 +1,154 @@
+{
+  "cases": {
+    "prost-reflect": {
+      "cargo_checks": 56,
+      "case": "prost-reflect",
+      "cpu_seconds": {
+        "branchline": 57.762572000000006,
+        "grouped": 43.17205199999999,
+        "hack": 43.28881200000001
+      },
+      "effective": 24,
+      "effective_per_cpu_hour": {
+        "branchline": 1495.778269707242,
+        "grouped": 2001.294726505009,
+        "hack": 1995.896768892618
+      },
+      "metadata": "73ff58a03289c1f66b55a292cf7232b3f22e9d5ef5259fe23b0de6b848d62569",
+      "per_cpu_hour": {
+        "branchline": 1495.778269707242,
+        "grouped": 2001.294726505009,
+        "hack": 1995.896768892618
+      },
+      "regressions": 8,
+      "representatives": 24,
+      "requests": 24,
+      "speedup": {
+        "grouped": {
+          "high": 0.8420678411506469,
+          "low": 0.7161410611024056,
+          "median": 0.747405292132767
+        },
+        "hack": {
+          "high": 0.8388821831700934,
+          "low": 0.7447371336030537,
+          "median": 0.7494266702666911
+        }
+      },
+      "trials": 3
+    },
+    "serde-json": {
+      "cargo_checks": 16,
+      "case": "serde-json",
+      "cpu_seconds": {
+        "branchline": 8.362797,
+        "grouped": 7.160261,
+        "hack": 7.9188459999999985
+      },
+      "effective": 16,
+      "effective_per_cpu_hour": {
+        "branchline": 6887.6477570841425,
+        "grouped": 8044.399498845084,
+        "hack": 7273.787114940739
+      },
+      "metadata": "6bb8775dee8696019c0eba64877e780da810fb40925cd87dc26b90f8c87b2921",
+      "per_cpu_hour": {
+        "branchline": 13775.295514168285,
+        "grouped": 16088.798997690168,
+        "hack": 14547.574229881478
+      },
+      "regressions": 0,
+      "representatives": 16,
+      "requests": 32,
+      "speedup": {
+        "grouped": {
+          "high": 0.8562040905692199,
+          "low": 0.8403601927912201,
+          "median": 0.8512519476463474
+        },
+        "hack": {
+          "high": 0.9558594732255318,
+          "low": 0.9457233028614703,
+          "median": 0.9512523825317404
+        }
+      },
+      "trials": 3
+    },
+    "syn-defaults": {
+      "cargo_checks": 8,
+      "case": "syn-defaults",
+      "cpu_seconds": {
+        "branchline": 7.978483999999996,
+        "grouped": 7.151582999999999,
+        "hack": 20.05569599999999
+      },
+      "effective": 8,
+      "effective_per_cpu_hour": {
+        "branchline": 3609.7083105010943,
+        "grouped": 4027.080437995337,
+        "hack": 1436.001024347398
+      },
+      "metadata": "c57fda3111019b678ac20793ee8ff9db7b1ba45ab2e0687821845a9341d0cfb6",
+      "per_cpu_hour": {
+        "branchline": 115510.66593603502,
+        "grouped": 128866.57401585078,
+        "hack": 45952.03277911674
+      },
+      "regressions": 0,
+      "representatives": 8,
+      "requests": 256,
+      "speedup": {
+        "grouped": {
+          "high": 0.938206721609359,
+          "low": 0.8917478558583316,
+          "median": 0.9002039527779957
+        },
+        "hack": {
+          "high": 2.7163488702866374,
+          "low": 2.4664827025071263,
+          "median": 2.5636852159149166
+        }
+      },
+      "trials": 3
+    },
+    "syn-explicit": {
+      "cargo_checks": 32,
+      "case": "syn-explicit",
+      "cpu_seconds": {
+        "branchline": 18.95579,
+        "grouped": 15.315041,
+        "hack": 14.661861000000002
+      },
+      "effective": 32,
+      "effective_per_cpu_hour": {
+        "branchline": 6077.298809493036,
+        "grouped": 7522.017081116531,
+        "hack": 7857.119911312758
+      },
+      "metadata": "351a0f952c5aa12956a0c176282272a1f464c804359bdde61d0742f6c3008fab",
+      "per_cpu_hour": {
+        "branchline": 6077.298809493036,
+        "grouped": 7522.017081116531,
+        "hack": 7857.119911312758
+      },
+      "regressions": 0,
+      "representatives": 32,
+      "requests": 32,
+      "speedup": {
+        "grouped": {
+          "high": 0.8525105908644721,
+          "low": 0.7798581237422497,
+          "median": 0.8209657840691421
+        },
+        "hack": {
+          "high": 0.859657429024838,
+          "low": 0.7734766527799686,
+          "median": 0.7773804067981648
+        }
+      },
+      "trials": 3
+    }
+  },
+  "commit": "076a1c2e734190afd5ded6d0607cf027971b6e61",
+  "run": 52425332571
+}

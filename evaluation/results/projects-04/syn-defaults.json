@@ -1,0 +1,121 @@
+{
+  "cargo_checks": 8,
+  "case": "syn-defaults",
+  "cpu_seconds": {
+    "branchline": 10.872664999999994,
+    "grouped": 10.144338000000007,
+    "hack": 25.738429000000004
+  },
+  "effective": 8,
+  "effective_per_cpu_hour": {
+    "branchline": 2648.8446024962614,
+    "grouped": 2839.022122488425,
+    "hack": 1118.949412180518
+  },
+  "failures_per_revision": [
+    0,
+    0
+  ],
+  "metadata": "c57fda3111019b678ac20793ee8ff9db7b1ba45ab2e0687821845a9341d0cfb6",
+  "per_cpu_hour": {
+    "branchline": 84763.02727988036,
+    "grouped": 90848.7079196296,
+    "hack": 35806.38118977658
+  },
+  "raw": [
+    {
+      "cargo_checks": 8,
+      "costs": {
+        "branchline": {
+          "cpu": 10.862084999999997,
+          "wall": 10.812514077000003
+        },
+        "grouped": {
+          "cpu": 10.144338000000007,
+          "wall": 9.945384761000014
+        },
+        "hack": {
+          "cpu": 25.738429000000004,
+          "wall": 26.451615286000006
+        }
+      },
+      "effective": 8,
+      "failures_per_revision": [
+        0,
+        0
+      ],
+      "measurements": "2aa25248674978495c1e168a12863a42672feadbd1b90e6a5c5be9c511a1136c",
+      "regressions": 0,
+      "representatives": 8,
+      "requests": 256
+    },
+    {
+      "cargo_checks": 8,
+      "costs": {
+        "branchline": {
+          "cpu": 10.872664999999994,
+          "wall": 10.823479821999996
+        },
+        "grouped": {
+          "cpu": 9.994406999999999,
+          "wall": 9.798999597999995
+        },
+        "hack": {
+          "cpu": 25.567139000000008,
+          "wall": 25.255286848000026
+        }
+      },
+      "effective": 8,
+      "failures_per_revision": [
+        0,
+        0
+      ],
+      "measurements": "8b2f93f8daf9e9a4231014dc5eb9b021f833ad79cee0d2a6f075d93c2849b512",
+      "regressions": 0,
+      "representatives": 8,
+      "requests": 256
+    },
+    {
+      "cargo_checks": 8,
+      "costs": {
+        "branchline": {
+          "cpu": 10.940925999999997,
+          "wall": 10.90314500400001
+        },
+        "grouped": {
+          "cpu": 10.149541999999993,
+          "wall": 9.96275308199995
+        },
+        "hack": {
+          "cpu": 25.815924,
+          "wall": 25.517876080999997
+        }
+      },
+      "effective": 8,
+      "failures_per_revision": [
+        0,
+        0
+      ],
+      "measurements": "bd0c0444c1370965fdfc7ceae873d100ee5ccf30eab9e0e12f437bfae07b97a7",
+      "regressions": 0,
+      "representatives": 8,
+      "requests": 256
+    }
+  ],
+  "regressions": 0,
+  "representatives": 8,
+  "requests": 256,
+  "speedup": {
+    "grouped": {
+      "high": 0.9339218023059117,
+      "low": 0.919223299899335,
+      "median": 0.9276675484323718
+    },
+    "hack": {
+      "high": 2.369566156037263,
+      "low": 2.3515061854660306,
+      "median": 2.3595739519671373
+    }
+  },
+  "trials": 3
+}
