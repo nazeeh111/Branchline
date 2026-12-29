@@ -67,6 +67,18 @@ pub fn owners(data: &Value, out: &Path) -> Result<()> {
     save(&html, out)
 }
 
+pub(crate) fn reproductions(data: &Value, out: &Path) -> Result<()> {
+    save(
+        &page(
+            data,
+            include_str!("web/reproductions.html"),
+            include_str!("web/reproductions.css"),
+            include_str!("web/reproductions.js"),
+        )?,
+        out,
+    )
+}
+
 fn save(html: &str, out: &Path) -> Result<()> {
     let mut output = fs::OpenOptions::new()
         .create_new(true)

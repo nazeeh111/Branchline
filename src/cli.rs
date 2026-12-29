@@ -16,7 +16,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline init --baseline DIR --candidate DIR --downstream DIR --out DIR
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
-  branchline reproduce [--json | CASE --out DIR]
+  branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline plan PLAN.json
   branchline discover SEED.json --out DIR [--shadow] [--inference]
   branchline check PLAN.json [--out DIR] [OPTIONS]

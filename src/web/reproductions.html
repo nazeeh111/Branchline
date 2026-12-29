@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · Cargo reproductions</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header>
+  <div class="inside">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></g></svg>
+      Branchline
+    </div>
+    <span class="scope">Cargo reproductions</span>
+    <span id="total"></span>
+  </div>
+</header>
+<main class="inside">
+  <div class="top">
+    <div>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </div>
+    <label>Choose a case<select id="cases"></select></label>
+  </div>
+  <div class="columns">
+    <section class="panel explorer" aria-labelledby="results">
+      <h2 id="results">Build results</h2>
+      <p id="prompt"></p>
+      <div id="choices"></div>
+      <div id="source"></div>
+    </section>
+    <section class="panel evidence" aria-labelledby="selected">
+      <div class="summary"><h2 id="selected">Selected project</h2><span id="tool"></span></div>
+      <div id="outcome" aria-live="polite"></div>
+      <h3>Direct dependencies</h3>
+      <pre id="manifest"></pre>
+      <div class="summary"><h3>Reproduce with Cargo</h3><button type="button" id="copy">Copy command</button></div>
+      <pre id="cmd"></pre>
+      <p id="feedback" aria-live="polite"></p>
+      <p>Run from the extracted cases folder, with the indicated Rust toolchain installed. You can also export this folder with Branchline.</p>
+      <pre id="export"></pre>
+    </section>
+  </div>
+  <footer>
+    <p><strong>What was checked</strong> &nbsp;Empty libraries with locked crates.io dependencies on x86-64 Linux. All results come from recorded builds. Selecting a project does not run code.</p>
+    <p><strong>Before replaying</strong> &nbsp;Review dependencies first. Cargo can download and execute third-party build scripts and procedural macros. Use an isolated environment for historical packages.</p>
+  </footer>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!--
+__LICENSE__
+-->
+</body>
+</html>

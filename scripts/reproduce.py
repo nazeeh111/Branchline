@@ -16,6 +16,7 @@ DIRECTORY = "branchline-" + VERSION + "-cases"
 
 GUIDE = """# Eleven observed release failures and their controls
 
+Open [the offline explorer](index.html) to choose any of the 43 builds and copy its command.
 Each directory contains an independent README with the compiler version and
 ordinary Cargo commands. There are 43 projects, all with empty Rust library
 sources and dependencies from crates.io. Neither Branchline nor a patched
@@ -68,7 +69,20 @@ def verify(root, commit):
         and (root / "README.md").read_text() == GUIDE,
         "wrong case guide or commit",
     )
-    files = {"commit.txt", "README.md"}
+    files = {"commit.txt", "README.md", "index.html"}
+    html = (root / "index.html").read_text()
+    embedded = json.loads(html.split('id="data">', 1)[1].split("</script>", 1)[0])
+    require(
+        html.count("</script>") == 2
+        and ".innerHTML" not in html
+        and "default-src 'none'" in html
+        and embedded
+        == [
+            dict(c, projects=[{k: v for k, v in p.items() if k != "lock"} for p in c["projects"]])
+            for c in catalog["cases"]
+        ],
+        "different project data in the offline viewer",
+    )
     total = 0
     broken = 0
     for case in catalog["cases"]:
@@ -121,6 +135,7 @@ def package(binary, output, commit):
         root = Path(tmp) / DIRECTORY
         root.mkdir()
         (root / "README.md").write_text(GUIDE)
+        subprocess.run([binary, "reproduce", "--html", root / "index.html"], check=True)
         (root / "commit.txt").write_text(commit + "\n")
         for entry in load(ROOT / "src/cases.json")["cases"]:
             subprocess.run(

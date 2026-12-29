@@ -162,6 +162,22 @@ pub fn run(args: &[String]) -> Result<i32> {
             println!("Export a case with `branchline reproduce CASE --out DIR`.");
         }
         [arg] if arg == "--json" => println!("{}", serde_json::to_string_pretty(&catalog.cases)?),
+        [flag, path] if flag == "--html" => {
+            let mut catalog_data = serde_json::to_value(&catalog.cases)?;
+            for (case, record) in catalog.cases.iter().zip(
+                catalog_data
+                    .as_array_mut()
+                    .ok_or("missing built-in cases")?,
+            ) {
+                let projects = record["projects"]
+                    .as_array_mut()
+                    .ok_or("missing projects")?;
+                for (p, entry) in case.projects.iter().zip(projects) {
+                    entry["manifest"] = serde_json::Value::String(p.manifest.clone());
+                }
+            }
+            crate::web::reproductions(&catalog_data, Path::new(path))?;
+        }
         [id, flag, dir] if flag == "--out" => {
             let example =
                 catalog.cases.iter().find(|c| c.id == *id).ok_or(
@@ -175,7 +191,11 @@ pub fn run(args: &[String]) -> Result<i32> {
                 out.join("README.md").display()
             );
         }
-        _ => return Err("expected `reproduce [--json]` or `reproduce CASE --out DIR`".into()),
+        _ => {
+            return Err(
+                "expected `reproduce [--json | --html FILE]` or `reproduce CASE --out DIR`".into(),
+            )
+        }
     }
     Ok(0)
 }

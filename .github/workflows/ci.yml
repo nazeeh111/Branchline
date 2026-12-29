@@ -80,6 +80,8 @@ jobs:
           git apply --check --directory=examples/dial/display dial/witnesses/0000/repair.patch
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/report.cjs run run/screens
+          target/debug/branchline reproduce --html run/cases.html
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/cases.cjs run/cases.html run/screens
       - name: Verify archived observations and benchmark denominators
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |

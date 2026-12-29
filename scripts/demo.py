@@ -46,6 +46,7 @@ def demo(cli, driver, dest):
             shutil.copyfile(ROOT / item, target)
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True)
         (stage / "commit.txt").write_text(revision)
+        subprocess.run([cli, "reproduce", "--html", stage / "cases.html"], check=True, cwd=stage)
         code = subprocess.run(
             [cli, "check", "examples/pulse/plan.json", "--audit", "--attribute", "--out", "report"],
             cwd=stage,
@@ -117,6 +118,9 @@ def demo(cli, driver, dest):
 Open [the report](report/report.html) in a browser. Everything it displays is inside the file.
 Select a square to change the requested build. Compare the same build across candidates.
 The recorder loses three supported configurations when the channel slot type narrows.
+
+Open [the Cargo cases](cases.html) to inspect 43 projects. The commands there
+expect the separate cases archive, or a case exported by the installed CLI.
 
 Open [the compiler graph](queries.html) to inspect a saved, instrumented Pulse run.
 Select a type check and follow its incoming or outgoing edges. Run 2, node 296
