@@ -239,6 +239,8 @@ pub struct Run {
     pub feature_closure: Option<crate::closure::Closure>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub project_features: Option<crate::feature_repair::Observation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feature_request: Option<crate::feature_repair::Request>,
     pub diagnostics: Vec<Diagnostic>,
     pub detail: Option<String>,
     pub wrapper: bool,
@@ -751,6 +753,19 @@ impl Runner {
             lanes: BTreeMap::new(),
         })
     }
+    // Every feature probe uses a new private target. Retain the captured
+    // messages, lock and inputs, without accumulating a full build per subset.
+    pub(crate) fn discard_feature_artifacts(&self, id: usize) -> Result<()> {
+        if !matches!(
+            self.runs[id].role.as_str(),
+            "feature-check" | "feature-withdraw"
+        ) {
+            return Err("expected an isolated feature control".into());
+        }
+        fs::remove_dir_all(self.scratch.0.join(format!("unit{id}/controlled-target")))?;
+        Ok(())
+    }
+
     pub(crate) fn lock(&self, id: usize) -> Result<Vec<u8>> {
         Ok(fs::read(
             self.scratch.0.join(format!("unit{id}/Cargo.lock")),
@@ -1077,6 +1092,7 @@ impl Runner {
             dependency_edge: edge,
             feature_closure,
             project_features,
+            feature_request: b.request.cloned(),
             diagnostics: vec![],
             detail: unavailable,
             wrapper,

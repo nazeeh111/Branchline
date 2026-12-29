@@ -113,46 +113,63 @@ impl Observation {
     }
 
     fn lost(&self, after: &Self) -> Vec<Request> {
-        let mut requests = vec![];
         if self.client != after.client {
-            return requests;
+            return vec![];
         }
+        let mut requests = vec![];
         for origin in &self.normal {
             let Some(new) = after.unit(&origin.package, &origin.version) else {
                 continue;
             };
-            for feature in &origin.features {
-                if valid_name(feature) && !new.features.contains(feature) {
-                    requests.push(Request {
-                        package: origin.package.clone(),
-                        version: origin.version.clone(),
-                        feature: feature.clone(),
-                    });
-                }
+            let features: Vec<_> = origin
+                .features
+                .iter()
+                .filter(|f| valid_name(f) && !new.features.contains(f))
+                .take(LIMIT)
+                .cloned()
+                .collect();
+            if !features.is_empty() {
+                requests.push(Request {
+                    package: origin.package.clone(),
+                    version: origin.version.clone(),
+                    features,
+                });
             }
         }
-        // Prefer a single specific feature to the whole default bundle.
-        requests.sort_by_key(|r| r.feature == "default");
         requests
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Request {
     pub package: String,
     pub version: String,
-    pub feature: String,
+    pub features: Vec<String>,
 }
 
 impl Request {
+    fn subset(&self, features: Vec<String>) -> Self {
+        Self {
+            package: self.package.clone(),
+            version: self.version.clone(),
+            features,
+        }
+    }
+
+    fn without(&self, i: usize) -> Self {
+        let mut features = self.features.clone();
+        features.remove(i);
+        self.subset(features)
+    }
+
     pub(crate) fn augment(&self, manifest: &str) -> Result<String> {
         let header = "\n[dependencies]\n";
-        if manifest.matches(header).count() != 1 {
+        if manifest.matches(header).count() != 1 || self.features.is_empty() {
             return Err("missing or ambiguous witness dependencies".into());
         }
         let line = format!(
-            "{header}branchline_restore = {{ package = {}, version = {}, default-features = false, features = [{}] }}\n",
-            quoted(&self.package), quoted(&format!("={}", self.version)), quoted(&self.feature),
+            "{header}branchline_restore = {{ package = {}, version = {}, default-features = false, features = {} }}\n",
+            quoted(&self.package), quoted(&format!("={}", self.version)), serde_json::to_string(&self.features)?,
         );
         Ok(manifest.replacen(header, &line, 1))
     }
@@ -164,11 +181,15 @@ pub struct Repair {
     /// Upgraded package with the request, old package with the same request,
     /// then original upgraded package without the request. All fresh targets.
     pub checks: [usize; 3],
+    /// For a joint request each listed run omits the corresponding feature.
+    pub omissions: Vec<usize>,
+    /// Previously locked registry packages reached again via optional edges.
+    pub reactivated: Vec<String>,
 }
 
 // Cargo regenerates the root dependency list and may activate optional edges
-// among already locked packages. Reject any coordinate, source or checksum
-// difference. Fail closed on lockfile syntax outside Cargo's canonical form.
+// among already locked packages. Preserve the name, version, source and checksum
+// of every original package. Fail closed on lockfile syntax outside Cargo's canonical form.
 fn coordinates(bytes: &[u8]) -> Option<Vec<&str>> {
     let text = std::str::from_utf8(bytes).ok()?;
     let (header, pkgs) = text.split_once("[[package]]\n")?;
@@ -196,13 +217,58 @@ fn coordinates(bytes: &[u8]) -> Option<Vec<&str>> {
     Some(out)
 }
 
+#[cfg(test)]
 fn same_packages(a: &[u8], b: &[u8]) -> bool {
     matches!((coordinates(a),coordinates(b)), (Some(a),Some(b)) if a == b)
 }
 
-fn save(runner: &Runner, request: &Request, root: &Path, side: &str, id: usize) -> Result<()> {
+// An intervention may reactivate an optional crate from the baseline. It
+// cannot upgrade an existing package, drop one, or introduce a third source.
+fn additions(origin: &[u8], current: &[u8], old: &[u8]) -> Option<Vec<String>> {
+    let (a, b, c) = (
+        coordinates(origin)?,
+        coordinates(current)?,
+        coordinates(old)?,
+    );
+    if a.iter().any(|p| b.binary_search(p).is_err()) {
+        return None;
+    }
+    let mut extra = vec![];
+    for package in b {
+        if a.binary_search(&package).is_ok() {
+            continue;
+        }
+        if c.binary_search(&package).is_err()
+            || !package.contains(&format!("\nsource = \"{REGISTRY}\""))
+            || !package.contains("\nchecksum = \"")
+        {
+            return None;
+        }
+        let mut lines = package.lines();
+        let name = lines.next()?.strip_prefix("name = \"")?.strip_suffix('"')?;
+        let version = lines
+            .next()?
+            .strip_prefix("version = \"")?
+            .strip_suffix('"')?;
+        if !valid_name(name) || !valid_name(version) {
+            return None;
+        }
+        extra.push(format!("{name} {version}"));
+    }
+    extra.sort_unstable();
+    Some(extra)
+}
+
+fn save(
+    runner: &Runner,
+    request: &Request,
+    root: &Path,
+    side: &str,
+    dest: &str,
+    id: usize,
+) -> Result<()> {
     let sibling = root.join(side);
-    let dir = root.join(format!("feature-{side}"));
+    let dir = root.join(dest);
     let old = fs::read_to_string(sibling.join("Cargo.toml"))?;
     fs::create_dir(&dir)?;
     fs::create_dir(dir.join("src"))?;
@@ -210,6 +276,173 @@ fn save(runner: &Runner, request: &Request, root: &Path, side: &str, id: usize) 
     fs::write(dir.join("Cargo.toml"), request.augment(&old)?)?;
     fs::write(dir.join("Cargo.lock"), runner.lock(id)?)?;
     Ok(())
+}
+
+struct Search<'a> {
+    family: &'a Family,
+    runner: &'a mut Runner,
+    witness: &'a Witness,
+    client: usize,
+    revision: usize,
+    target: usize,
+    // Only identical explicit requests in this one immutable witness can repeat.
+    probes: BTreeMap<Request, Option<usize>>,
+}
+
+impl Search<'_> {
+    fn attempt(&mut self, before: bool, request: Option<&Request>) -> Result<Option<usize>> {
+        let (r, original) = if before {
+            (0, self.witness.before)
+        } else {
+            (self.revision, self.witness.after)
+        };
+        let mut build = Build::new(
+            r,
+            self.target,
+            self.witness.mask,
+            vec![],
+            if request.is_some() {
+                "feature-check"
+            } else {
+                "feature-withdraw"
+            },
+        );
+        build.client = Some(self.client);
+        build.project = self.family.clients[self.client].project.as_ref();
+        build.package = Some(&self.family.paths[r]);
+        build.lock_from = Some(original);
+        build.request = request;
+        let Some(id) = self.runner.check(self.family, build)? else {
+            return Ok(None);
+        };
+        self.runner.discard_feature_artifacts(id)?;
+        let observed = &self.runner.runs[id];
+        let reference = &self.runner.runs[original];
+        if observed.status == Status::Unknown
+            || observed.dependency_edge != reference.dependency_edge
+            || observed.resolved != reference.resolved
+        {
+            return Ok(None);
+        }
+        let (Some(found), Some(expected)) =
+            (&observed.project_features, &reference.project_features)
+        else {
+            return Ok(None);
+        };
+        if found.client != expected.client {
+            return Ok(None);
+        }
+        if let Some(request) = request {
+            let Some(unit) = found.unit(&request.package, &request.version) else {
+                return Ok(None);
+            };
+            if !request.features.iter().all(|f| unit.features.contains(f))
+                || additions(
+                    &self.runner.lock(original)?,
+                    &self.runner.lock(id)?,
+                    &self.runner.lock(self.witness.before)?,
+                )
+                .is_none()
+                || (before && (expected != found || observed.status != Status::Pass))
+            {
+                return Ok(None);
+            }
+        } else if expected != found
+            || observed.status != Status::Fail
+            || !self.runner.same_lock(id, original)
+            || !observed.diagnostics.contains(&self.witness.diagnostic)
+        {
+            return Ok(None);
+        }
+        Ok(Some(id))
+    }
+
+    fn probe(&mut self, request: &Request) -> Result<Option<usize>> {
+        if let Some(result) = self.probes.get(request) {
+            return Ok(*result);
+        }
+        // Leave room for the baseline and the withdrawal.
+        if self.runner.left() < 3 || self.probes.len() >= 32 {
+            return Ok(None);
+        }
+        let id = self.attempt(false, Some(request))?;
+        self.probes.insert(request.clone(), id);
+        Ok(id)
+    }
+
+    fn minimize(&mut self, mut selected: Request, mut passing: usize) -> Result<Option<Repair>> {
+        // Revisit every deletion after a successful shrink. Do not assume
+        // monotonicity: a smaller set may enable a different cfg expression.
+        let mut omissions = vec![];
+        'again: while selected.features.len() > 1 {
+            omissions.clear();
+            let mut incomplete = false;
+            for i in (0..selected.features.len()).rev() {
+                let smaller = selected.without(i);
+                let Some(id) = self.probe(&smaller)? else {
+                    incomplete = true;
+                    continue;
+                };
+                if self.runner.runs[id].status == Status::Pass {
+                    passing = id;
+                    selected = smaller;
+                    omissions.clear();
+                    continue 'again;
+                }
+                omissions.push(id);
+            }
+            if incomplete {
+                return Ok(None);
+            }
+            break;
+        }
+        omissions.reverse();
+        let Some(old) = self.attempt(true, Some(&selected))? else {
+            return Ok(None);
+        };
+        let Some(withdrawn) = self.attempt(false, None)? else {
+            return Ok(None);
+        };
+        let reactivated = additions(
+            &self.runner.lock(self.witness.after)?,
+            &self.runner.lock(passing)?,
+            &self.runner.lock(self.witness.before)?,
+        )
+        .ok_or("restored package inventory drift")?;
+        let root = self.runner.out.join(&self.witness.path);
+        save(
+            self.runner,
+            &selected,
+            &root,
+            "after",
+            "feature-after",
+            passing,
+        )?;
+        save(
+            self.runner,
+            &selected,
+            &root,
+            "before",
+            "feature-before",
+            old,
+        )?;
+        for (i, id) in omissions.iter().enumerate() {
+            save(
+                self.runner,
+                &selected.without(i),
+                &root,
+                "after",
+                &format!("feature-minus-{i}"),
+                *id,
+            )?;
+        }
+        Ok(Some(Repair {
+            request: selected,
+            checks: [passing, old, withdrawn],
+            omissions,
+            reactivated,
+        }))
+    }
 }
 
 pub(crate) fn test(
@@ -220,83 +453,43 @@ pub(crate) fn test(
     revision: usize,
     target: usize,
 ) -> Result<Option<Repair>> {
-    let Some(project) = &f.clients[client].project else {
-        return Ok(None);
-    };
     let (Some(before), Some(after)) = (
         &runner.runs[w.before].project_features,
         &runner.runs[w.after].project_features,
     ) else {
         return Ok(None);
     };
-    'candidate: for request in before.lost(after).into_iter().take(LIMIT) {
-        if runner.left() < 3 {
-            break;
+    let groups = before.lost(after);
+    let mut search = Search {
+        family: f,
+        runner,
+        witness: w,
+        client,
+        revision,
+        target,
+        probes: BTreeMap::new(),
+    };
+    for group in groups {
+        // Try specific requests before the default feature bundle. If none
+        // succeeds, test the combined loss and seek a one-deletion minimum.
+        let mut choices: Vec<_> = group
+            .features
+            .iter()
+            .map(|f| group.subset(vec![f.clone()]))
+            .collect();
+        choices.sort_by_key(|r| r.features[0] == "default");
+        if group.features.len() > 1 {
+            choices.push(group)
         }
-        let mut checks = [0; 3];
-        for (i, (r, original)) in [(revision, w.after), (0, w.before), (revision, w.after)]
-            .into_iter()
-            .enumerate()
-        {
-            let restore = i < 2;
-            let mut b = Build::new(
-                r,
-                target,
-                w.mask,
-                vec![],
-                if restore {
-                    "feature-check"
-                } else {
-                    "feature-withdraw"
-                },
-            );
-            b.client = Some(client);
-            b.project = Some(project);
-            b.package = Some(&f.paths[r]);
-            b.lock_from = Some(original);
-            b.request = restore.then_some(&request);
-            let id = runner
-                .check(f, b)?
-                .ok_or("feature intervention budget exhausted")?;
-            let observed = &runner.runs[id];
-            let reference = &runner.runs[original];
-            if observed.status != if restore { Status::Pass } else { Status::Fail }
-                || observed.dependency_edge != reference.dependency_edge
-                || observed.resolved != reference.resolved
-            {
-                continue 'candidate;
-            }
-            let (Some(found), Some(expected)) =
-                (&observed.project_features, &reference.project_features)
-            else {
-                continue 'candidate;
-            };
-            let Some(selected) = found.unit(&request.package, &request.version) else {
-                continue 'candidate;
-            };
-            if found.client != expected.client
-                || selected.features.contains(&request.feature) != restore
-            {
-                continue 'candidate;
-            }
-            if restore {
-                if !same_packages(&runner.lock(original)?, &runner.lock(id)?)
-                    || (i == 1 && expected != found)
-                {
-                    continue 'candidate;
+        for candidate in choices {
+            if let Some(id) = search.probe(&candidate)? {
+                if search.runner.runs[id].status == Status::Pass {
+                    if let Some(proof) = search.minimize(candidate, id)? {
+                        return Ok(Some(proof));
+                    }
                 }
-            } else if expected != found
-                || !runner.same_lock(id, original)
-                || !observed.diagnostics.contains(&w.diagnostic)
-            {
-                continue 'candidate;
             }
-            checks[i] = id;
         }
-        let root = runner.out.join(&w.path);
-        save(runner, &request, &root, "after", checks[0])?;
-        save(runner, &request, &root, "before", checks[1])?;
-        return Ok(Some(Repair { request, checks }));
     }
     Ok(None)
 }

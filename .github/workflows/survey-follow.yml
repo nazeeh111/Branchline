@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/survey-follow.yml'
       - 'evaluation/unification/follow.py'
+      - 'src/feature_repair.rs'
       - 'evaluation/unification/comparisons.json'
 permissions:
   contents: read

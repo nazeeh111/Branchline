@@ -114,8 +114,12 @@
     if(w.feature_repair) {
       const r=w.feature_repair.request;
       item.append(el('h4','Verified feature request'));
-      item.append(el('pre',r.package+'/'+r.feature+' · '+r.version));
-      item.append(el('p','Requesting this feature passed on both releases for this witness. Removing it reproduced the error.'));
+      const flags=r.features||[r.feature];
+      item.append(el('pre',flags.map(f=>r.package+'/'+f).join(', ')+' · '+r.version));
+      item.append(el('p','The explicit request passed on both releases for this witness. Removing it reproduced the error.'));
+      if(flags.length>1) item.append(el('p','Removing any one requested feature also caused compilation to fail.'));
+      const restored=w.feature_repair.reactivated||[];
+      if(restored.length) item.append(el('p','Returned to the build from the earlier lockfile: '+restored.join(', ')));
       item.append(el('p',w.path+'/README.md','label'));
     }
     const caption='Replay from the report directory with '+(w.features.length?'features '+w.features.join(', '):'no local features');

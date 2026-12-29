@@ -335,7 +335,17 @@ fn replay(
                         .append(true)
                         .open(root.join("README.md"))?;
                     let r = &proof.request;
-                    writeln!(readme, "\n## Verified feature request\n\nThe client lost `{}/{}` on version `{}`. An explicit request in the harness compiled on both releases. Removing it reproduced the diagnostic. Review enabling this feature directly in the client's existing dependency declaration. This test covers the witnessed configuration only.\n\n```sh\ncargo check --manifest-path feature-before/Cargo.toml {flags}\ncargo check --manifest-path feature-after/Cargo.toml {flags}\ncargo check --manifest-path after/Cargo.toml {flags}\n```",r.package,r.feature,r.version)?;
+                    let labels=r.features.iter().map(|f|format!("`{}/{}`",r.package,f)).collect::<Vec<_>>().join(", ");
+                    writeln!(readme, "\n## Verified feature request\n\nThe client lost {labels} on version `{}`. An explicit request in the harness compiled on both releases. Removing it reproduced the diagnostic. Review enabling these features directly in the client's existing dependency declaration. This test covers the witnessed configuration only.\n\n```sh\ncargo check --manifest-path feature-before/Cargo.toml {flags}\ncargo check --manifest-path feature-after/Cargo.toml {flags}\ncargo check --manifest-path after/Cargo.toml {flags}\n```",r.version)?;
+                    if !proof.reactivated.is_empty() {
+                        writeln!(readme,"\nOptional packages restored from the original baseline include {}.",proof.reactivated.join(", "))?;
+                    }
+                    if !proof.omissions.is_empty(){
+                        writeln!(readme,"\nRemoving any single requested feature made the client fail. This establishes a one-deletion minimum for this request. The following checks should each fail.")?;
+                        for (i,feature) in r.features.iter().enumerate(){
+                            writeln!(readme,"\nWithout `{feature}`\n\n```sh\ncargo check --manifest-path feature-minus-{i}/Cargo.toml {flags}\n```")?;
+                        }
+                    }
                     w.feature_repair = Some(proof);
                 }
                 Ok(None) => w.repair_note = Some(

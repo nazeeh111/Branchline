@@ -114,7 +114,8 @@ def compare(folder, n, record, version):
         (w,) = row["witnesses"]
         require(
             repairs[0] is not None
-            and repairs[0]["request"] == dict(package="serde", feature="derive", version=version),
+            and repairs[0]["request"]
+            == dict(package="serde", features=["derive"], version=version),
             "missing or incorrect feature repair",
         )
         d = w["diagnostic"]

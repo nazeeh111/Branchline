@@ -89,7 +89,13 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
             }
             if let Some(proof) = &w.feature_repair {
                 let r = &proof.request;
-                writeln!(&mut out,"  - [Explicit feature request]({}/README.md#verified-feature-request) for `{}/{}` on `{}` compiled on both releases. Removing the request reproduced this failure.",w.path,r.package,r.feature,r.version)?;
+                let names = r
+                    .features
+                    .iter()
+                    .map(|name| format!("`{}/{name}`", r.package))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                writeln!(&mut out,"  - [Explicit feature request]({}/README.md#verified-feature-request) for {names} on `{}` compiled on both releases. Removing the request reproduced this failure.",w.path,r.version)?;
             }
             for cause in &w.causes {
                 if cause.verified {
@@ -419,9 +425,9 @@ pub fn explain(
                 w["diagnostic"]["code"], w["diagnostic"]["message"], w["path"]
             );
             if let Some(request) = w["feature_repair"]["request"].as_object() {
-                println!("Explicit request for {}/{} on {} passed for witness feature set {} on both releases",
+                println!("Requested {} features {} on {} for the witness with {}. Both releases compiled.",
                     request["package"].as_str().unwrap_or("?"),
-                    request["feature"].as_str().unwrap_or("?"),
+                    request.get("features").or_else(||request.get("feature")).unwrap_or(&Value::Null),
                     request["version"].as_str().unwrap_or("?"),
                     w["features"]);
             }

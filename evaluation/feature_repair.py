@@ -1,4 +1,4 @@
-"""Independently validate a one-feature intervention and its withdrawal."""
+"""Independently validate a feature intervention and its withdrawal."""
 
 import re
 import tempfile
@@ -28,12 +28,12 @@ def selected(unit, request):
     )
     names = relevant[0]["features"]
     require(sorted(set(names)) == names, "duplicate or unsorted feature flags")
-    return request["feature"] in names
+    return set(names)
 
 
-def wrapper(here, side, request):
+def wrapper(here, side, request, filename):
     reference = here / side
-    altered = here / ("feature-" + side)
+    altered = here / filename
     files = ("Cargo.toml", "Cargo.lock", "src/lib.rs")
     for folder in (reference, altered):
         require(
@@ -62,7 +62,7 @@ def wrapper(here, side, request):
     before["dependencies"]["branchline_restore"] = {
         "package": request["package"],
         "version": "=" + request["version"],
-        "features": [request["feature"]],
+        "features": request["features"],
         "default-features": False,
     }
     require(
@@ -70,17 +70,23 @@ def wrapper(here, side, request):
         "intervention did more than request the recorded feature",
     )
     packages = coordinates(reference / "Cargo.lock")
+    restored = coordinates(altered / "Cargo.lock")
+    baseline = coordinates(here / "before/Cargo.lock")
+    source = "registry+https://github.com/rust-lang/crates.io-index"
     require(
-        coordinates(altered / "Cargo.lock") == packages, "feature repair changed a locked package"
+        len(set(packages)) == len(packages)
+        and len(set(restored)) == len(restored)
+        and set(packages) <= set(restored) <= set(packages + baseline),
+        "feature repair changed a locked package",
     )
     matching = [p for p in packages if p[:2] == (request["package"], request["version"])]
+    new = set(restored) - set(packages)
     require(
         len(matching) == 1
-        and matching[0][2] == "registry+https://github.com/rust-lang/crates.io-index"
-        and re.fullmatch(r"[a-f0-9]{64}", matching[0][3]),
+        and all(p[2] == source and re.fullmatch(r"[a-f0-9]{64}", p[3]) for p in [*matching, *new]),
         "feature lacks a registry identity",
     )
-    return altered
+    return altered, sorted(f"{k} {v}" for k, v, _, _ in new)
 
 
 def verify(root, w, report, client, *, execute=False):
@@ -88,41 +94,65 @@ def verify(root, w, report, client, *, execute=False):
     request = proof["request"]
     runs = report["runs"]
     ids = proof["checks"]
+    # Read the first single-feature research receipts as well as joint requests.
+    legacy = set(request) == {"package", "feature", "version"}
+    features = [request["feature"]] if legacy else request.get("features", [])
+    omissions = proof.get("omissions", [])
     require(
         report["mode"]["repair"]
         and not w.get("repair")
         and not w.get("repair_note")
         and report["family"]["plan"]["consumers"][client].get("project")
-        and set(proof) == {"request", "checks"}
-        and set(request) == {"package", "feature", "version"}
-        and all(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_+.-]{0,127}", s) for s in request.values())
+        and set(proof)
+        == ({"request", "checks"} if legacy else {"request", "checks", "omissions", "reactivated"})
+        and (legacy or set(request) == {"package", "features", "version"})
+        and isinstance(features, list)
+        and 1 <= len(features) <= 8
+        and features == sorted(set(features))
+        and all(
+            re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_+.-]{0,127}", name)
+            for name in (request["package"], request["version"], *features)
+        )
         and len(ids) == 3
-        and all(type(i) is int for i in ids)
-        and w["after"] < ids[0] < ids[1] < ids[2] < len(runs),
+        and all(type(i) is int for i in ids + omissions)
+        and w["after"] < ids[0] < ids[1] < ids[2] < len(runs)
+        and len(omissions) == (0 if len(features) == 1 else len(features))
+        and len(set(omissions + ids)) == len(omissions) + 3
+        and all(w["after"] < i < ids[1] for i in omissions),
         "invalid feature proof identity",
     )
     a, b = runs[w["before"]], runs[w["after"]]
     require(
-        selected(a, request)
-        and not selected(b, request)
+        set(features) <= selected(a, request)
+        and set(features).isdisjoint(selected(b, request))
         and a["project_features"]["client"] == b["project_features"]["client"],
         "feature was not lost with unchanged client flags",
     )
     sequence = [
-        (b, "feature-check", "pass"),
-        (a, "feature-check", "pass"),
-        (b, "feature-withdraw", "fail"),
+        (ids[0], b, "after", "feature-after", features),
+        (ids[1], a, "before", "feature-before", features),
     ]
-    for i, (origin, role, status) in zip(ids, sequence, strict=True):
-        step = runs[i]
+    for n, i in enumerate(omissions):
+        sequence.append((i, b, "after", f"feature-minus-{n}", features[:n] + features[n + 1 :]))
+    sequence.append((ids[2], b, "after", "after", []))
+    dest = witness_dir(root, w["path"])
+    replays = []
+    for rid, origin, side, filename, flags in sequence:
+        run = runs[rid]
+        asking = bool(flags)
+        passing = flags == features
+        expected_request = dict(
+            package=request["package"], version=request["version"], features=flags
+        )
         require(
-            step["status"] == status
-            and step["role"] == role
-            and not step["wrapper"]
-            and step["client"] == client
-            and step["project_features"]["client"] == origin["project_features"]["client"]
+            run["status"] == ("pass" if passing else "fail")
+            and run["role"] == ("feature-check" if asking else "feature-withdraw")
+            and (legacy or run.get("feature_request") == (expected_request if asking else None))
+            and not run["wrapper"]
+            and run["client"] == client
+            and run["project_features"]["client"] == origin["project_features"]["client"]
             and all(
-                step[k] == origin[k]
+                run[k] == origin[k]
                 for k in (
                     "revision",
                     "target",
@@ -133,24 +163,29 @@ def verify(root, w, report, client, *, execute=False):
                     "dependency_edge",
                 )
             )
-            and selected(step, request) == (status == "pass")
-            and (status == "pass" or w["diagnostic"] in step["diagnostics"]),
+            and selected(run, request).intersection(features) == set(flags)
+            and (passing or bool(run["diagnostics"]))
+            and (asking or w["diagnostic"] in run["diagnostics"]),
             "feature intervention changed inputs or produced the wrong verdict",
         )
+        if asking:
+            folder, added = wrapper(dest, side, expected_request, filename)
+            if rid == ids[0]:
+                require(added == proof.get("reactivated", []), "reactivated package list differs")
+        else:
+            folder = dest / "after"
+        diagnostic = run["diagnostics"][0] if asking and not passing else w["diagnostic"]
+        replays.append((rid, folder, diagnostic))
     require(
         runs[ids[1]]["project_features"] == a["project_features"]
         and runs[ids[2]]["project_features"] == b["project_features"],
         "baseline or withdrawal control drift",
     )
-    dest = witness_dir(root, w["path"])
-    folders = [wrapper(dest, side, request) for side in ("after", "before")] + [dest / "after"]
     if not execute:
         return
     name = report["family"]["plan"]["package"]
     with tempfile.TemporaryDirectory(prefix="bl-feature-") as tmp:
-        for i, folder in zip(ids, folders, strict=True):
+        for i, folder, diag in replays:
             run = runs[i]
             api, subject = paths(folder, name)
-            check(
-                folder, run, run["target"], name, w["diagnostic"], Path(tmp) / str(i), api, subject
-            )
+            check(folder, run, run["target"], name, diag, Path(tmp) / str(i), api, subject)

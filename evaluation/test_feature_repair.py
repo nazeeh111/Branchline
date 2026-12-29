@@ -26,7 +26,8 @@ def test(source):
             and row["retained"]["count"] == 7
             and not row["unresolved"]["count"]
             and w["features"] == ["wire"]
-            and proof["request"] == {"package": "serde", "version": "1.0.228", "feature": "derive"},
+            and proof["request"]
+            == {"package": "serde", "version": "1.0.228", "features": ["derive"]},
             "wrong example verdict",
         )
         first, second, third = proof["checks"]
@@ -47,7 +48,7 @@ def test(source):
             mutated(folder, tamper, reason)
         for field, value, reason in (
             ("checks", [first, first, third], "proof identity"),
-            ("request", dict(proof["request"], feature="std"), "feature was not lost"),
+            ("request", dict(proof["request"], features=["std"]), "feature was not lost"),
             ("request", dict(proof["request"], version="1.0.0"), "missing or changed dependency"),
         ):
             tamper = deepcopy(raw)

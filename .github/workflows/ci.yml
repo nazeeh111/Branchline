@@ -60,6 +60,7 @@ jobs:
           test "$code" = 1
           python3 -B evaluation/verify.py feature-test --replay-edits
           python3 -B evaluation/test_feature_repair.py feature-test
+          python3 -B evaluation/test_joint_features.py target/debug/branchline
       - name: Test the offline report with public fixtures
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |
