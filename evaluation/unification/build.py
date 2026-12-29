@@ -59,7 +59,7 @@ def cargo(root, *args):
     return p.stdout
 
 
-def prepare(base, entry, d, locks, cache):
+def pair(base, entry, d, locks, cache):
     paths = inputs(entry, base / "source", cache)
     vendor = base / "vendor"
     vendor.mkdir()
@@ -81,7 +81,13 @@ def prepare(base, entry, d, locks, cache):
         file.write_text(file.read_text().replace(str(base) + "/", "../"))
         cargo(dest, "tree", "--offline", "--locked", "-e", "normal", "--depth", "2")
     version = d["sides"][1]["version"]
-    require(re.fullmatch(r"\d+\.\d+\.\d+", version), "unexpected serde version")
+    require(re.fullmatch(r"\d+\.\d+\.\d+[-A-Za-z0-9+.]*", version), "unusual shared version")
+    return version
+
+
+def prepare(base, entry, d, locks, cache):
+    version = pair(base, entry, d, locks, cache)
+    require(entry["shared"] == "serde" and entry["feature"] == "derive", "wrong control")
     request = base / "request"
     shutil.copytree(base / "after", request)
     p = request / "Cargo.toml"
@@ -160,6 +166,8 @@ def parse(p, entry, phase, version, *, directory="source"):
         for k, key in (("client", "client"), (side, "api"))
     }
     names[f"/input/{phase}/Cargo.toml"] = "root"
+    shared = entry["shared"]
+    alias = "serde" if shared == "serde" else "shared"
     artifacts = {}
     messages = []
     external = []
@@ -175,8 +183,8 @@ def parse(p, entry, phase, version, *, directory="source"):
             continue
         where = item["manifest_path"]
         role = names.get(where)
-        if where.endswith(f"/vendor/serde-{version}/Cargo.toml"):
-            role = "serde"
+        if where.endswith(f"/vendor/{shared}-{version}/Cargo.toml"):
+            role = alias
         if reason == "compiler-artifact" and role and "lib" in item["target"]["kind"]:
             require(role not in artifacts, "duplicate library unit")
             artifacts[role] = sorted(item["features"])
@@ -206,7 +214,7 @@ def parse(p, entry, phase, version, *, directory="source"):
                     )
                 )
     complete = "internal compiler error" not in p.stderr and "signal:" not in p.stderr
-    ordinary = complete and all(key in artifacts for key in ("serde", "api")) and not external
+    ordinary = complete and all(key in artifacts for key in (alias, "api")) and not external
     if (
         p.returncode == 0
         and completed == [True]

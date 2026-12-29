@@ -1,0 +1,55 @@
+{
+  "run": 52495682219,
+  "commit": "bb066ad9c07849201a28f2cbaffe557a427650c3",
+  "workflow": ".github/workflows/union-survey.yml",
+  "archives": [
+    {
+      "name": "survey-0",
+      "artifact": 18133831477,
+      "sha256": "c164226eb76e4d7ba1eeb1545219d07816baeb627ac5fc9505013c90feaeb162",
+      "bytes": 352256
+    },
+    {
+      "name": "survey-1",
+      "artifact": 18133693217,
+      "sha256": "7f2b9c31dd3fe535a3e2b92776117fbabbf37b6b2d86cffb3e8f0be498d30909",
+      "bytes": 377336
+    },
+    {
+      "name": "survey-2",
+      "artifact": 18133818032,
+      "sha256": "2e2d36d5dc442a7c5136417062da8fce80e805c903b67a1a0ee81138ee3223eb",
+      "bytes": 411759
+    },
+    {
+      "name": "survey-3",
+      "artifact": 18133538982,
+      "sha256": "dc6773e4a5ac9442fa8b08c41e0a9ceaeb32daf6dbc07c4c4ca8fd977cad3f4e",
+      "bytes": 325878
+    },
+    {
+      "name": "survey-4",
+      "artifact": 18132339994,
+      "sha256": "b8c37b9e7fcc1fa9909dcdf08c2ef0d22973f5f64dde5ca48238affa40199cdf",
+      "bytes": 398256
+    },
+    {
+      "name": "survey-5",
+      "artifact": 18132474700,
+      "sha256": "0ed9c72e8ddd497d2d9cf765a84fb331a780965ad5a8ba2a722ebba80b84cf5f",
+      "bytes": 378506
+    },
+    {
+      "name": "survey-6",
+      "artifact": 18133073525,
+      "sha256": "fdabd72156e64c1ee9eda1744f9642bff2d8352cd7844b801fbf4a8556f2e548",
+      "bytes": 353599
+    },
+    {
+      "name": "survey-7",
+      "artifact": 18133432922,
+      "sha256": "8d563c49a2de5eda6988ba33d4d5398c36b6daab9182cba86697bb862cd5f248",
+      "bytes": 291001
+    }
+  ]
+}
