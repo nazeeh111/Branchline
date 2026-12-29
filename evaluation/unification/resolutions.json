@@ -1,0 +1,184 @@
+{
+  "commit": "a2ea0a3279f345ccfc4fbb3d29891703ae39acf9",
+  "run": 52479541042,
+  "archives": [
+    {
+      "artifact": 18126906920,
+      "name": "resolved-0",
+      "bytes": 118845,
+      "sha256": "12904b52617b33338328d3a242a69690411b6214686b9bc471c19b85406ada97"
+    },
+    {
+      "artifact": 18126753152,
+      "name": "resolved-1",
+      "bytes": 126005,
+      "sha256": "d2c35bad1deeb08d9dab6695fd6f315aa0200cd6c0034e7f0f87361b1f73db3d"
+    },
+    {
+      "artifact": 18126846954,
+      "name": "resolved-2",
+      "bytes": 93165,
+      "sha256": "09558f882b7d5dd0c9da69094d16916002948a8fe08038e6173410b022bc9dde"
+    },
+    {
+      "artifact": 18126333798,
+      "name": "resolved-3",
+      "bytes": 93531,
+      "sha256": "091f1e1a744813d5bb6df3bc1e89b9057aebfcb1c37aaf1133255361531953ca"
+    }
+  ],
+  "states": [
+    [
+      0,
+      "still-enabled"
+    ],
+    [
+      1,
+      "lost"
+    ],
+    [
+      2,
+      "lost"
+    ],
+    [
+      3,
+      "no-library"
+    ],
+    [
+      4,
+      "lost"
+    ],
+    [
+      5,
+      "lost"
+    ],
+    [
+      6,
+      "still-enabled"
+    ],
+    [
+      7,
+      "no-library"
+    ],
+    [
+      8,
+      "lost"
+    ],
+    [
+      9,
+      "lost"
+    ],
+    [
+      10,
+      "still-enabled"
+    ],
+    [
+      11,
+      "lost"
+    ],
+    [
+      12,
+      "lost"
+    ],
+    [
+      13,
+      "still-enabled"
+    ],
+    [
+      14,
+      "no-library"
+    ],
+    [
+      15,
+      "still-enabled"
+    ],
+    [
+      16,
+      "no-library"
+    ],
+    [
+      17,
+      "no-library"
+    ],
+    [
+      18,
+      "still-enabled"
+    ],
+    [
+      19,
+      "still-enabled"
+    ],
+    [
+      20,
+      "still-enabled"
+    ],
+    [
+      21,
+      "no-library"
+    ],
+    [
+      22,
+      "still-enabled"
+    ],
+    [
+      23,
+      "lost"
+    ],
+    [
+      24,
+      "lost"
+    ],
+    [
+      25,
+      "still-enabled"
+    ],
+    [
+      26,
+      "lost"
+    ],
+    [
+      27,
+      "lost"
+    ],
+    [
+      28,
+      "no-library"
+    ],
+    [
+      29,
+      "lost"
+    ],
+    [
+      30,
+      "lost"
+    ],
+    [
+      31,
+      "unresolved"
+    ],
+    [
+      32,
+      "lost"
+    ],
+    [
+      33,
+      "still-enabled"
+    ],
+    [
+      34,
+      "still-enabled"
+    ],
+    [
+      35,
+      "different-inputs"
+    ],
+    [
+      36,
+      "still-enabled"
+    ],
+    [
+      37,
+      "still-enabled"
+    ]
+  ]
+}
