@@ -1,0 +1,88 @@
+{
+  "repairs": {
+    "run": 52561827447,
+    "commit": "768cd86f1dec0e004a3e3579c4e7badc090ad5e0",
+    "artifacts": [
+      {
+        "id": 18161187726,
+        "name": "interactions-1.76.0-0",
+        "size_in_bytes": 68957,
+        "digest": "sha256:337a74f7d1e15eec3eb4ac16eb5a115dd17bd3db8dab076f7b2f07f933e24e5d"
+      },
+      {
+        "id": 18161872623,
+        "name": "interactions-1.89.0-0",
+        "size_in_bytes": 117175,
+        "digest": "sha256:8d882f585c75b97873191405b7dfadd7b0a0db6d18d22969271bfdbdaa9bca2e"
+      },
+      {
+        "id": 18161926866,
+        "name": "interactions-1.92.0-0",
+        "size_in_bytes": 105408,
+        "digest": "sha256:1c94b803226e7f8ddefee5bc9c8b93d25d629d221d15cab9ecbfca688f3ac88b"
+      },
+      {
+        "id": 18163115777,
+        "name": "interactions-1.94.0-0",
+        "size_in_bytes": 45495,
+        "digest": "sha256:e2506206fdaa5d8d892184bb1c0f8ce9802608ea5107aa93738cd38554ec0375"
+      },
+      {
+        "id": 18162221755,
+        "name": "interactions-1.94.0-1",
+        "size_in_bytes": 74947,
+        "digest": "sha256:7207d62b7dab0eae7f75293cc398168ff361010bff7a522f0750ba97413b034b"
+      },
+      {
+        "id": 18163405498,
+        "name": "interactions-1.94.0-2",
+        "size_in_bytes": 47049,
+        "digest": "sha256:064b9c2d6761829fcba478bf9f4f6802d84c01f280bb181314fe83732e8835f5"
+      }
+    ],
+    "workflow": ".github/workflows/diagnose.yml"
+  },
+  "expanded": {
+    "run": 52561827512,
+    "commit": "768cd86f1dec0e004a3e3579c4e7badc090ad5e0",
+    "artifacts": [
+      {
+        "id": 18161109692,
+        "name": "heldout-2101",
+        "size_in_bytes": 35197,
+        "digest": "sha256:90f267743f65169e3ac1b1d0a260c93047669a8d1218db8dfcb289f0a23f8772"
+      },
+      {
+        "id": 18161462423,
+        "name": "heldout-2976",
+        "size_in_bytes": 83586,
+        "digest": "sha256:327bce244a0fe043e7d0d7bdf7d463e86e17376db326201e0475ba0d634698c8"
+      },
+      {
+        "id": 18162486112,
+        "name": "heldout-2977",
+        "size_in_bytes": 45715,
+        "digest": "sha256:d3ae727ddd202d60be645864d8eb8bc8c83006cbcc53f7cdd97238e3d62310ef"
+      },
+      {
+        "id": 18161347788,
+        "name": "heldout-2991",
+        "size_in_bytes": 33854,
+        "digest": "sha256:fd3499740f00ed5e21f4a19005d0f32318d476837346214069ade97b127676dd"
+      },
+      {
+        "id": 18162536168,
+        "name": "heldout-3017",
+        "size_in_bytes": 55578,
+        "digest": "sha256:39ad415b3d3b8c27f9a1cef8221396f2ce3453da16b28c28bd6d9ba72c984790"
+      },
+      {
+        "id": 18162875802,
+        "name": "heldout-3023",
+        "size_in_bytes": 48112,
+        "digest": "sha256:3f5353af3ce91c64cef9fb1d0c1e7eb9fec85911cd1cb117f3054bd0cb20ee28"
+      }
+    ],
+    "workflow": ".github/workflows/diagnose-heldout.yml"
+  }
+}

@@ -29,14 +29,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 -B evaluation/diagnose/archive.py --pack
-          python3 -B evaluation/diagnose/archive.py
+          python3 -B evaluation/diagnose/archive.py --repairs --pack
+          python3 -B evaluation/diagnose/archive.py --repairs
       - name: Add only the verified archive to a new immutable study snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          data=evaluation/diagnose/archive.json.xz
+          data=evaluation/diagnose/repairs.json.xz
           test -f "$data" && test ! -L "$data"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git diff --name-only)"

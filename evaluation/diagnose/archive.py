@@ -32,7 +32,7 @@ def check_path(path):
     )
 
 
-def validate(files):
+def validate(files, studies):
     require(type(files) is dict and 50 < len(files) < 4000, "bad file inventory")
     for k, v in files.items():
         check_path(k)
@@ -74,14 +74,27 @@ def validate(files):
                     )
     roots = {k.split("/", 2)[0] + "/" + k.split("/", 2)[1] for k in files}
     expected = {
-        group + "/" + item["name"] for group, spec in STUDIES.items() for item in spec["artifacts"]
+        group + "/" + item["name"] for group, spec in studies.items() for item in spec["artifacts"]
     }
     require(roots == expected, "study inventory drift")
     for r in roots:
         require(
-            files[r + "/commit.txt"].strip() == STUDIES[r.split("/")[0]]["commit"],
+            files[r + "/commit.txt"].strip() == studies[r.split("/")[0]]["commit"],
             "changed collector",
         )
+    if "repairs" in studies:
+        tables = [json.loads(v) for k, v in files.items() if k.endswith("/diagnosis.json")]
+        require(len(tables) == 19, "incomplete paired repair comparison")
+        proofs = [
+            d["investigation"]["repair"]
+            for d in tables
+            if d.get("investigation") and d["investigation"]["repair"]
+        ]
+        require(
+            len(proofs) == 11 and len({p["request"]["package"] for p in proofs}) >= 4,
+            "missing feature evidence",
+        )
+        return
     population = clients()
     chosen = verify()
     for i, n in enumerate(population):
@@ -97,7 +110,7 @@ def validate(files):
                         raw == files[f"additional/heldout-{n}/inputs/{side}.lock"],
                         "different trial input",
                     )
-    for group, spec in STUDIES.items():
+    for group, spec in studies.items():
         for item in spec["artifacts"]:
             prefix = group + "/" + item["name"] + "/"
             if group == "historical":
@@ -122,9 +135,9 @@ def validate(files):
                 )
 
 
-def pack(dest):
+def pack(dest, studies):
     files = {}
-    for group, spec in sorted(STUDIES.items()):
+    for group, spec in sorted(studies.items()):
         run = json.loads(gh("runs/" + str(spec["run"])))
         require(
             run["head_repository"]["full_name"] == REPO
@@ -149,21 +162,21 @@ def pack(dest):
                     require(path not in files and f.file_size < 3 * 1024 * 1024, "invalid member")
                     files[path] = z.read(f).decode()
             print("Checked", key, item["digest"])
-    validate(files)
+    validate(files, studies)
     raw = json.dumps(files, sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode()
     require(len(raw) < LIMIT, "archive too large")
     with dest.open("xb") as fp:
         fp.write(lzma.compress(raw, format=lzma.FORMAT_XZ, preset=6))
-    require(unpack(dest) == files, "reloaded data differ")
+    require(unpack(dest, studies) == files, "reloaded data differ")
 
 
-def unpack(source):
+def unpack(source, studies=STUDIES):
     blob = source.read_bytes()
     decoder = lzma.LZMADecompressor(memlimit=64 * 1024 * 1024)
     raw = decoder.decompress(blob, max_length=LIMIT)
     require(decoder.eof and not decoder.unused_data and len(raw) < LIMIT, "oversized archive")
     records = json.loads(raw)
-    validate(records)
+    validate(records, studies)
     print("Validated", len(records), "files, sha256", sha(blob))
     return records
 
@@ -172,10 +185,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pack", action="store_true")
     p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--repairs", action="store_true", help="use the follow-up feature proof collection"
+    )
     args = p.parse_args()
+    studies = json.loads((HERE / "repair-runs.json").read_text()) if args.repairs else STUDIES
+    source = HERE / "repairs.json.xz" if args.repairs else FROZEN
     if args.pack:
-        pack(FROZEN)
-    records = unpack(FROZEN)
+        pack(source, studies)
+    records = unpack(source, studies)
     if args.out:
         args.out.mkdir(parents=True)
         for k, v in records.items():
