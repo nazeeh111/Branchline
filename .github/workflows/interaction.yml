@@ -1,0 +1,51 @@
+name: Cross two release changes with an unchanged client manifest
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/feature-unification]
+    paths:
+      - '.github/workflows/interaction.yml'
+      - 'evaluation/unification/interaction.py'
+permissions:
+  contents: read
+jobs:
+  interaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      CASE: url
+      RUSTUP_TOOLCHAIN: 1.92.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare a Rust runtime for the isolated builds
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          if ! docker pull "$image" > "$RUNNER_TEMP/image.log" 2>&1; then
+            cat "$RUNNER_TEMP/image.log"
+            echo "::error title=Image::$(tail -c 500 "$RUNNER_TEMP/image.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "::notice title=Runtime::$image"
+      - name: Resolve from dated local registries and compile with the contemporary toolchain
+        run: |
+          set -euo pipefail
+          sha=$(jq -er --arg api "$CASE" '.[$api].after.commit' evaluation/unification/publications.json)
+          [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+          curl -fsSL --max-time 900 --retry 2 "https://codeload.github.com/rust-lang/crates.io-index-archive/tar.gz/$sha" -o "$RUNNER_TEMP/registry.tgz"
+          parent=$(jq -er --arg api "$CASE" '.[$api].before.commit' evaluation/unification/publications.json)
+          rel=$(jq -er --arg api "$CASE" '.[$api].path' evaluation/unification/publications.json)
+          [[ "$parent" =~ ^[a-f0-9]{40}$ && "$rel" =~ ^[a-z0-9/_-]+$ ]]
+          curl -fsSL --max-time 120 --retry 2 "https://raw.githubusercontent.com/rust-lang/crates.io-index-archive/$parent/$rel" -o "$RUNNER_TEMP/parent"
+          python3 -Bu evaluation/unification/interaction.py work/interaction --archive "$RUNNER_TEMP/registry.tgz" --parent-file "$RUNNER_TEMP/parent"
+          git rev-parse HEAD > work/interaction/commit.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: interaction
+          path: work/interaction
+          retention-days: 30
+          if-no-files-found: warn
