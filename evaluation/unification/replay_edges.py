@@ -63,7 +63,8 @@ def collect(base, case, label, reference):
             "cargo",
             "check",
             "--lib",
-            "-vv",
+            # A second -v also mixes build-script text into the Cargo JSON stream.
+            "-v",
             "--message-format=json",
             "--offline",
             "--locked",
