@@ -1,0 +1,32 @@
+name: Publish immutable Cargo observations
+on:
+  push:
+    branches: [studies/freeze-migrations-1]
+permissions: {}
+jobs:
+  collect:
+    if: github.actor == github.repository_owner && github.repository == 'nazeeh111/Branchline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 82773888d114a4b18ce10e9655150ddb16a63ae7
+      - name: Validate pinned artifact digests and pack the public text records
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 82773888d114a4b18ce10e9655150ddb16a63ae7
+          python3 -Bu evaluation/unification/snapshot.py pack --dataset migrations evaluation/unification/migrations-results.json.xz
+      - name: Add just the immutable data to a new branch
+        run: |
+          set -euo pipefail
+          test -z "$(git ls-remote origin refs/heads/data/migrations-results-1)"
+          git add -- evaluation/unification/migrations-results.json.xz
+          test "$(git diff --name-only --cached)" = evaluation/unification/migrations-results.json.xz
+          git -c user.email=41898282+github-actions[bot]@users.noreply.github.com -c 'user.name=github-actions[bot]' commit -m "Preserve the independently checked migrations receipts"
+          git push origin HEAD:refs/heads/data/migrations-results-1
