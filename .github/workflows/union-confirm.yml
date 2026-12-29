@@ -60,6 +60,8 @@ jobs:
           target/debug/branchline check examples/feature-loss/plan.json --share-features --audit --repair --out work/example || code=$?
           test "$code" = 1
           python3 -B evaluation/verify.py work/example --replay-edits
+          python3 -B evaluation/test_feature_repair.py work/example
+          docker run --rm --network=none --pull=never "$IMAGE" python3 -c 'import tomllib'
           python3 -c 'import json; d=json.load(open("work/example/report.json"))["comparisons"][0]; assert d["regressed"]["count"]==1 and d["witnesses"][0]["feature_repair"]["request"]["feature"]=="derive"'
       - name: Compare against separately locked Cargo trials
         run: |

@@ -83,6 +83,45 @@ def normal(node, dest):
     )
 
 
+def project_units(tree, client_key, api_key, expected, meta, node):
+    """Recover only depth-two normal artifacts underneath this specific client."""
+    active = False
+    clients = []
+    direct = {}
+    for raw in tree:
+        name, sep, text = raw.removesuffix("|").rpartition("\t")
+        require(sep and name and raw.endswith("|"), "unexpected Cargo tree format")
+        flags = sorted(filter(None, text.split(",")))
+        if name.startswith("1"):
+            active = name == client_key
+            if active:
+                clients.append(flags)
+        elif active and name.startswith("2"):
+            direct.setdefault(name, []).append(flags)
+    require(len(clients) == 1 and api_key in direct, "normal target edge is inactive")
+    inputs = expected.get("project_features")
+    if inputs is None:
+        return {}
+    require(clients == [inputs["client"]], "client features changed on replay")
+    found = {}
+    for record in inputs["normal"]:
+        key = f"2{record['package']} v{record['version']}"
+        require(direct.get(key) == [record["features"]], "recorded dependency feature mismatch")
+        matches = [
+            p
+            for p in meta["packages"]
+            if p["name"] == record["package"]
+            and p["version"] == record["version"]
+            and p["source"] == "registry+https://github.com/rust-lang/crates.io-index"
+            and normal(node, p)
+        ]
+        require(
+            len(matches) == 1 and matches[0]["id"] not in found, "ambiguous normal registry input"
+        )
+        found[matches[0]["id"]] = record["features"]
+    return found
+
+
 def resolve(cargo, folder, expected, flags, target, name, api_path, client_path):
     triple = host() if target == "host" else target
     meta = json.loads(
@@ -99,6 +138,7 @@ def resolve(cargo, folder, expected, flags, target, name, api_path, client_path)
     )
     edge = normal(nodes[client["id"]], api)
     require(edge is not None, "selected API package is not a direct library dependency")
+    units = {}
     if expected.get("dependency_edge"):
         require(normal(nodes[root["id"]], client) is not None, "harness selects a different client")
         desc = f"{client['name']} {client['version']} -> {edge['name']} ({name} {api['version']})"
@@ -113,7 +153,7 @@ def resolve(cargo, folder, expected, flags, target, name, api_path, client_path)
                 "--prefix",
                 "depth",
                 "--format",
-                "{p}",
+                "{p}\t{f}|",
                 "--no-dedupe",
                 "--depth",
                 "2",
@@ -122,14 +162,17 @@ def resolve(cargo, folder, expected, flags, target, name, api_path, client_path)
             .decode()
             .splitlines()
         )
-        require(
-            f"1{client['name']} v{client['version']} ({client_path})" in tree
-            and f"2{name} v{api['version']} ({api_path})" in tree,
-            "normal target edge is inactive",
+        units = project_units(
+            tree,
+            f"1{client['name']} v{client['version']} ({client_path})",
+            f"2{name} v{api['version']} ({api_path})",
+            expected,
+            meta,
+            nodes[client["id"]],
         )
     else:
         require(client_path == folder, "unexpected external project")
-    return library(root), library(client), library(api)
+    return library(root), library(client), library(api), units
 
 
 def check(
@@ -179,7 +222,9 @@ def check(
     flags = ["--no-default-features"]
     if run["local"]:
         flags.extend(["--features", ",".join(run["local"])])
-    root, client, api = resolve(cargo, folder, run, flags, target, name, api_path, client_path)
+    root, client, api, units = resolve(
+        cargo, folder, run, flags, target, name, api_path, client_path
+    )
     if target != "host":
         flags.extend(["--target", target])
     passing = run["status"] == "pass"
@@ -219,6 +264,12 @@ def check(
         require(sites, "no missing method diagnostics from the candidate")
         return sites
     artifacts = [m for m in messages if m["reason"] == "compiler-artifact"]
+    for pkg, flags in units.items():
+        require(
+            [sorted(m["features"]) for m in artifacts if m["package_id"] == pkg and library_key(m)]
+            == [flags],
+            "missing or ambiguous dependency compiler artifact",
+        )
     api_features = {tuple(sorted(m["features"])) for m in artifacts if library_key(m) == api}
     require(
         api_features == {tuple(sorted(run["resolved"]))},

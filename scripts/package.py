@@ -86,6 +86,7 @@ def main():
         "compiler/README.md",
         "evaluation/verify.py",
         "evaluation/project_owners.py",
+        "evaluation/feature_repair.py",
         "evaluation/query_graph.py",
         "evaluation/observations.py",
         "evaluation/check_records.py",

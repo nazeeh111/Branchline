@@ -52,6 +52,14 @@ jobs:
           assert data["counts"]["unresolved_comparisons"] == 0
           PY
           cat run/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Recheck and corrupt a conditional feature repair
+        if: matrix.rust == 'stable' && runner.os == 'Linux'
+        run: |
+          code=0
+          target/debug/branchline check examples/feature-loss/plan.json --share-features --audit --repair --out feature-test || code=$?
+          test "$code" = 1
+          python3 -B evaluation/verify.py feature-test --replay-edits
+          python3 -B evaluation/test_feature_repair.py feature-test
       - name: Test the offline report with public fixtures
         if: matrix.rust == 'stable' && runner.os == 'Linux'
         run: |

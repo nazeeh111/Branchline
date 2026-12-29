@@ -218,6 +218,7 @@ def binaries(path, host, commit):
             "src/web/OFL.txt",
             "evaluation/verify.py",
             "evaluation/project_owners.py",
+            "evaluation/feature_repair.py",
             "evaluation/query_graph.py",
             "evaluation/check_records.py",
             "evaluation/observations.py",

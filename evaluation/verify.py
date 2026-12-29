@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 from check_records import check_records
+from feature_repair import verify as verify_feature_repair
 from observations import verify_observations
 from project_owners import check as check_projects
 from query_graph import check_all
@@ -862,6 +863,8 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                     )
             if execute:
                 replay(root, w, row["target"], d, ci)
+            if "feature_repair" in w:
+                verify_feature_repair(root, w, d, ci, execute=edits)
             if patch := w.get("repair"):
                 diag = w["diagnostic"]
                 match = re.fullmatch(
