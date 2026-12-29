@@ -5,7 +5,6 @@ import argparse
 import hashlib
 import json
 import re
-import shutil
 import stat
 import sys
 import tarfile
@@ -13,13 +12,12 @@ import tempfile
 import tomllib
 import zipfile
 from pathlib import Path, PurePosixPath
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "evaluation"))
 sys.path.insert(0, str(ROOT / "compiler"))
 import release_studies  # noqa: E402
-import sweep  # noqa: E402
+import reproduce  # noqa: E402
 from replay import require  # noqa: E402
 from verify import validate  # noqa: E402
 
@@ -33,7 +31,7 @@ HOSTS = [
 ]
 KINDS = release_studies.KINDS
 ASSETS = sorted(
-    [f"{PREFIX}-{k}.zip" for k in ["demo", *KINDS]]
+    [f"{PREFIX}-{k}.zip" for k in ["demo", "cases", *KINDS]]
     + [f"{PREFIX}-{target}.tar.gz" for target in HOSTS]
 )
 
@@ -117,54 +115,26 @@ def evidence(kind, path, commit=None):
     require(kind in KINDS, "unknown study")
     manifest = read(ROOT / "releases" / ("v" + VERSION) / "studies.json")
     expected = manifest["studies"][kind]
-    source = expected.get("commit", manifest["commit"])
+    source = expected["commit"]
     require(
         (not commit or source == commit)
         and path.stat().st_size == expected["bytes"]
         and digest(path) == expected["sha256"],
-        f"wrong {kind} study or archive",
+        f"wrong {kind} archive",
     )
     with tempfile.TemporaryDirectory(prefix="branchline-data-") as tmp:
-        # Mirror the original nesting. Relative plan and report references
-        # resolve under one disposable tree even on a machine without Rust.
-        base = Path(tmp).resolve() / "evaluation"
-        tree = base / "results/scale-ci" if kind == "sweep" else base.parent / "work" / kind
-        if kind.startswith("impl-"):
-            tree = base / "intervals/fresh"
+        tree = Path(tmp) / "study"
         extract(path, tree)
-        stamp = tree / "commit.txt"
-        sha = source_commit(stamp, source)
-        if kind == "sweep":
-            shutil.copytree(ROOT / "evaluation/plans", base / "plans")
-            shutil.copyfile(ROOT / "evaluation/scaling.json", base / "scaling.json")
-            with patch.object(sweep, "HERE", base):
-                sweep.process(tree, None, False)
-            info = read(tree / "summary.json")
-            published = read(ROOT / "releases" / ("v" + VERSION) / "throughput.json")
-            require(
-                set(published)
-                == {"primary", "compatible", "width-4", "width-6", "width-8", "width-10"}
-                and all(info["groups"][name] == record for name, record in published.items())
-                and digest(tree / "summary.json") == expected["summary_sha256"]
-                and len(info["rows"]) == 51
-                and info["profile"] == "full"
-                and sum(r["builds"] for r in info["rows"]) == 30624,
-                "scaling archive differs from the published trial records",
-            )
-        elif kind == "suite":
-            release_studies.suite(tree)
-        elif kind == "values":
-            release_studies.values(tree)
-        elif kind.startswith("impl-"):
-            release_studies.implementations(tree, kind.removeprefix("impl-"), base)
-        elif kind.startswith("project-"):
-            release_studies.projects(
-                tree, kind.removeprefix("project-"), expected, ROOT / "releases" / ("v" + VERSION)
-            )
-        else:
-            raise ValueError("unhandled study")
-        print("Verified", kind, sha, digest(path))
-        return sha
+        source_commit(tree / "commit.txt", source)
+        release_studies.verify(tree, kind, ROOT / "releases" / ("v" + VERSION))
+        print("Verified", kind, source, digest(path))
+        return source
+
+
+def registry_cases(path, commit):
+    with tempfile.TemporaryDirectory(prefix="branchline-reproductions-") as tmp:
+        extract(path, Path(tmp))
+        reproduce.verify(Path(tmp) / reproduce.DIRECTORY, commit)
 
 
 def binaries(path, host, commit):
@@ -204,6 +174,14 @@ def binaries(path, host, commit):
                     header[18:20], "little"
                 ) == (183 if arm else 62)
             require(valid, f"unexpected machine type for {host}/{binary}")
+            if host.endswith("-linux-gnu"):
+                symbols = re.findall(
+                    rb"GLIBC_(\d+(?:\.\d+)+)\x00", archive.extractfile(item).read()
+                )
+                require(
+                    symbols and max(tuple(map(int, s.split(b"."))) for s in symbols) <= (2, 36),
+                    "unexpected Linux runtime baseline",
+                )
         for f in [
             "compiler/driver.rs",
             "compiler/graph.rs",
@@ -218,6 +196,9 @@ def binaries(path, host, commit):
             "src/web/OFL.txt",
             "evaluation/verify.py",
             "evaluation/project_owners.py",
+            "evaluation/owner_events.py",
+            "evaluation/profile.py",
+            "examples/feature-loss/plan.json",
             "evaluation/feature_repair.py",
             "evaluation/query_graph.py",
             "evaluation/check_records.py",
@@ -299,6 +280,7 @@ def inventory(folder, commit):
     for host in HOSTS:
         binaries(folder / f"{PREFIX}-{host}.tar.gz", host, commit)
     demo(folder / f"{PREFIX}-demo.zip", commit)
+    registry_cases(folder / f"{PREFIX}-cases.zip", commit)
     for kind in KINDS:
         evidence(kind, folder / f"{PREFIX}-{kind}.zip")
     return sums
@@ -324,6 +306,7 @@ if __name__ == "__main__":
         binaries(args.folder / f"{PREFIX}-{args.host}.tar.gz", args.host, args.commit)
         if args.host == "x86_64-unknown-linux-gnu":
             demo(args.folder / f"{PREFIX}-demo.zip", args.commit)
+            registry_cases(args.folder / f"{PREFIX}-cases.zip", args.commit)
     elif args.mode == "evidence":
         evidence(args.kind, args.archive, args.commit)
     else:

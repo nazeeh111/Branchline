@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       attach:
-        description: Attach verified archives to the existing v0.4.0 draft
+        description: Attach verified archives to the existing v0.5.0 draft
         default: false
         required: true
         type: boolean
@@ -19,11 +19,14 @@ jobs:
           - {os: macos-26, host: aarch64-apple-darwin}
           - {os: macos-26-intel, host: x86_64-apple-darwin}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 55
     permissions:
       contents: read
     env:
       RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_HTTP_MULTIPLEXING: "false"
+      CARGO_NET_RETRY: "5"
+      CARGO_HTTP_TIMEOUT: "120"
       EXPECTED_HOST: ${{ matrix.host }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,12 +38,16 @@ jobs:
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           test "$(rustc -vV | sed -n 's/^host: //p')" = "$EXPECTED_HOST"
           cargo test --locked
-          cargo build --release --locked --bins
           rustup toolchain install nightly-2026-03-05 --profile minimal --component rustc-dev,llvm-tools-preview
-          bash compiler/portable.sh target/portable
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            bash scripts/build-linux.sh
+          else
+            cargo build --release --locked --bins
+            bash compiler/portable.sh target/portable
+          fi
           python3 scripts/package.py
           python3 scripts/package.py --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.4.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.5.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
         run: |
@@ -52,7 +59,10 @@ jobs:
           test "$(head -1 BUILD.txt)" = "$GITHUB_SHA"
           export PATH="$PWD/bin:$PATH"
           export CARGO_NET_OFFLINE=true
-          test "$(cargo branchline --version)" = "branchline 0.4.0"
+          test "$(cargo branchline --version)" = "branchline 0.5.0"
+          branchline reproduce bombay-grid --out "Cargo interaction"
+          branchline reproduce wayland-client --out "Cargo client"
+          python3 -c 'import json; assert len(json.load(open("Cargo interaction/case.json"))["projects"])==4 and len(json.load(open("Cargo client/case.json"))["projects"])==5'
           code=0
           branchline check examples/pulse/plan.json --audit --attribute --out demo || code=$?
           test "$code" = 1
@@ -98,6 +108,10 @@ jobs:
       - name: Validate an offline demonstration after relocation
         if: matrix.host == 'x86_64-unknown-linux-gnu'
         run: |
+          set -euo pipefail
+          python3 scripts/reproduce.py
+          python3 scripts/reproduce.py --out "$RUNNER_TEMP/repacked"
+          cmp dist/branchline-0.5.0-cases.zip "$RUNNER_TEMP/repacked/branchline-0.5.0-cases.zip"
           if ! python3 scripts/demo.py > "$RUNNER_TEMP/demo.log" 2>&1; then
             cat "$RUNNER_TEMP/demo.log"
             echo "::error title=Demo::$(tail -c 1800 "$RUNNER_TEMP/demo.log" | tr '\n' ' ')"
@@ -141,25 +155,26 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.4.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.5.0 --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh release view v0.4.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          test "$(gh release view v0.5.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
-          test "$(find . -type f | wc -l)" -eq 5
-          test "$(unzip -p branchline-0.4.0-demo.zip branchline-0.4.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(find . -type f | wc -l)" -eq 6
+          test "$(unzip -p branchline-0.5.0-demo.zip branchline-0.5.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.5.0-cases.zip branchline-0.5.0-cases/commit.txt)" = "$GITHUB_SHA"
           for host in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
-            base="branchline-0.4.0-$host"
+            base="branchline-0.5.0-$host"
             test -f "$base.tar.gz"
             tar xOzf "$base.tar.gz" "$base/BUILD.txt" > "$RUNNER_TEMP/verified-build"
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
           done
           sha256sum *.tar.gz *.zip
-      - name: Attest the four binary packages and the demo
+      - name: Attest the four binaries, the demo and the Cargo examples
         id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: packages/*
-      - name: Verify the provenance bundle before uploading the five tested packages
+      - name: Verify the provenance bundle before uploading the six tested packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -172,9 +187,9 @@ jobs:
               --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/release.yml" \
               --deny-self-hosted-runners
           done
-          test "$(gh release view v0.4.0 --json isDraft --jq .isDraft)" = true
-          gh release upload v0.4.0 ./*.tar.gz ./*.zip
-          gh release view v0.4.0 --json assets > "$RUNNER_TEMP/digests.json"
+          test "$(gh release view v0.5.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.5.0 ./*.tar.gz ./*.zip
+          gh release view v0.5.0 --json assets > "$RUNNER_TEMP/digests.json"
           for asset in *.tar.gz *.zip; do
             digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f 1)"
             jq -e --arg name "$asset" --arg digest "$digest" \

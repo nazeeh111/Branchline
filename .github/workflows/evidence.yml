@@ -1,76 +1,46 @@
-name: Archive verified evidence
+name: Verify the compiler evidence archives
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: Successful run on the main branch of this repository
+      attach:
+        type: boolean
+        default: false
         required: true
-        type: string
-      kind:
-        type: choice
-        required: true
-        options: [sweep, values, suite, impl-bstr, impl-serde_bytes, impl-thin-vec, impl-tinystr, impl-tracing-core, impl-uuid, project-syn-defaults, project-syn-explicit, project-serde-json, project-prost-reflect]
+        description: Attach the eight validated archives to the matching owner draft
 permissions: {}
 jobs:
-  archive:
-    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+  validate:
+    if: github.actor == github.repository_owner
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       actions: read
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      KIND: ${{ inputs.kind }}
-      RUN_ID: ${{ inputs.run_id }}
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check provenance and attach verified data to the draft
+      - name: Check immutable study identities, schedules, profiles and restored projects
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
-          case "$KIND" in
-            sweep) workflow=sweep; artifact=exhaustive-scaling ;;
-            values) workflow=query-values; artifact=guarded-values ;;
-            suite) workflow=separation; artifact=distinguishing-suite ;;
-            impl-bstr|impl-serde_bytes|impl-thin-vec|impl-tinystr|impl-tracing-core|impl-uuid)
-              workflow=impl-sets; artifact="$KIND" ;;
-            project-syn-defaults|project-syn-explicit|project-serde-json|project-prost-reflect)
-              workflow=projects; artifact="$KIND" ;;
-            *) exit 2 ;;
-          esac
-          test "$(gh release view v0.4.0 --json isDraft --jq .isDraft)" = true
-          test "$(gh release view v0.4.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
-          dest="branchline-0.4.0-$KIND.zip"
-          base="repos/$GH_REPO/actions/runs/$RUN_ID"
-          gh api "$base" > run.json
-          commit=$(jq -er --arg repo "$GH_REPO" --arg path ".github/workflows/$workflow.yml" '
-            select(.path==$path and .head_repository.full_name==$repo and .head_branch=="main"
-              and (.event=="push" or .event=="workflow_dispatch")
-              and .status=="completed" and .conclusion=="success") | .head_sha' run.json)
-          [[ "$commit" =~ ^[a-f0-9]{40}$ ]]
-          gh api "$base/artifacts" | jq -e --arg asset "$artifact" '
-            [.artifacts[] | select(.name==$asset and .expired==false)] |
-            if length==1 then .[0] else error("ambiguous artifact") end' > artifact.json
-          digest=$(jq -r .digest artifact.json)
-          id=$(jq -r .id artifact.json)
-          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
-          jq -e --arg name "$KIND" --argjson run "$RUN_ID" --argjson id "$id" --arg artifact "$artifact" --arg commit "$commit" '
-            (.studies[$name].commit // .commit) == $commit and .studies[$name].artifact == $id and .studies[$name].run == $run
-              and .studies[$name].name == $artifact' releases/v0.4.0/studies.json
-          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > downloaded.zip
-          echo "${digest#sha256:}  downloaded.zip" | sha256sum --check
-          if ! python3 scripts/distribution.py evidence "$KIND" "$commit" downloaded.zip > "$RUNNER_TEMP/check" 2>&1; then
-            cat "$RUNNER_TEMP/check"
-            echo "::error title=Evidence check::$(tail -c 1700 "$RUNNER_TEMP/check" | tr '\n' ' ')"
-            exit 1
-          fi
-          cat "$RUNNER_TEMP/check"
-          mv downloaded.zip "$dest"
-          sha=$(sha256sum "$dest" | cut -d ' ' -f 1)
-          gh release upload v0.4.0 "$dest"
-          gh release view v0.4.0 --json assets | jq -e --arg name "$dest" --arg digest "sha256:$sha" \
-            '.assets[]|select(.name==$name and .digest==$digest)|{name,digest}'
+          python3 -Bu scripts/verify_studies.py
+          python3 -Bu evaluation/unification/audit.py
+
+  attach:
+    needs: validate
+    if: inputs.attach && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recheck all eight archives and upload only missing evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -Bu scripts/verify_studies.py --attach

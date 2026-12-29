@@ -1,112 +1,53 @@
-"""Offline checks of each study shipped with the 0.4 distribution."""
+"""Verify 0.5.0 compiler query experiments using the pinned independent checks."""
 
 import json
-import shutil
 import sys
 from pathlib import Path
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL = ROOT / "evaluation"
-sys.path[:0] = [str(EVAL / "projects"), str(EVAL / "intervals"), str(EVAL), str(ROOT / "compiler")]
-import check as project_check  # noqa: E402
-import family_study  # noqa: E402
-import impl_sets  # noqa: E402
-import paired_checks  # noqa: E402
+sys.path[:0] = [str(EVAL / "projects"), str(EVAL), str(ROOT / "compiler")]
+import client_study  # noqa: E402
 import query_values  # noqa: E402
-import revisions  # noqa: E402
-from inputs import digest  # noqa: E402
+import schedule  # noqa: E402
+from inputs import CASES  # noqa: E402
 from replay import require  # noqa: E402
-from test_controls import check_arm  # noqa: E402
-from verify import validate  # noqa: E402
 
-KINDS = [
-    "sweep",
-    "values",
-    "suite",
-    *("impl-" + name for name in impl_sets.CASES),
-    *("project-" + name for name in project_check.CASES),
-]
+KINDS = [f"{prefix}-{name}" for prefix in ("observed", "scheduling") for name in CASES]
 
 
 def read(path):
     return json.loads(path.read_text())
 
 
-def projects(tree, name, expected, directory):
-    info = project_check.inspect(tree, name)
-    evidence = read(tree / "summary.json")
-    published = read(directory / "projects.json")[name]
-    require(
-        info == evidence
-        and published == {k: v for k, v in info.items() if k != "raw"}
-        and digest(tree / "summary.json") == expected["summary_sha256"],
-        "changed project results",
-    )
-    meta = read(tree / "metadata.json")
-    require(
-        meta["toolchain"]["rustc"].startswith("rustc 1.94.0 ")
-        and "host: x86_64-unknown-linux-gnu" in meta["toolchain"]["rustc"],
-        "wrong study compiler",
-    )
-    mapping = read(tree / "graph.json")
-    records = read(tree / "trial-0/measurements.json")["arms"]
-    for arm in ("hack", "grouped"):
-        check_arm(project_check.CASES[name], mapping, arm, records[arm])
-
-
-def implementations(tree, name, base):
-    # Archive paths are relative to evaluation/intervals/fresh/<crate>.
-    here = base / "intervals"
-    src = Path("results") / name
-    shutil.copytree(impl_sets.HERE / src, here / src)
-    with patch.object(impl_sets, "HERE", here):
-        results = impl_sets.inspect(name, tree / name)
-    require(results == read(tree / name / "receipt.json"), "changed intervention results")
-    reference = read(EVAL / "intervals/impl-sets/results.json")[name]
-    # The original run used a different compiler build. Compare all
-    # outcomes, source lines and controls, ignoring the per-run timestamps.
-    for record in (results, reference):
-        for c in record["clients"]:
-            del c["sha256"]
-    require(results == reference, "changed first-break attribution")
-
-
-def suite(tree):
-    revisions.inputs(tree, False)
-    result = validate(tree / "analysis", [], False)
-    require(
-        result["audits"] == 544 and result["comparisons"] == dict(regressed=246, retained=266),
-        "missing original suite coverage",
-    )
-    reference = EVAL / "results/separation"
-    paired_checks.check_selection()
-    for name in ("summary.json", "suite.json", "checks.json"):
+def verify(tree, kind, release):
+    group, case = kind.split("-", 1)
+    require(group in ("observed", "scheduling") and case in CASES, "unknown compiler study")
+    saved = read(tree / "summary.json")
+    if group == "observed":
+        data = client_study.compare(tree, case, False)
         require(
-            read(tree / "selection" / name) == read(reference / name),
-            "replayed suite changed " + name,
+            set(data) == {"fresh", "shared", "locality"}
+            and data == saved == read(release / "owners.json")[case],
+            "different query or profile counts",
         )
-
-
-def values(tree):
-    family_study.study("pulse", tree / "pulse", None, None)
-    observed = {"pulse-broken": query_values.inspect("pulse-broken", tree / "pulse/family", None)}
-    for name in ("pulse", "once_cell"):
-        observed[name] = query_values.study(name, tree / ("typed-" + name), None, None)
-    empty = tree / "exhausted"
-    report = read(empty / "report.json")
-    validate(empty, [], False)
-    missing = query_values.verify(empty, report, read(empty / "values.json"))
-    require(
-        missing["missing"] == 36 and not missing["observed"] and not report["runs"],
-        "incorrect result for the zero-budget control",
-    )
-    require(observed == read(tree / "values-summary.json"), "changed outcome records")
-    reference = read(EVAL / "results/query-values/results.json")["cases"]
-    require(
-        reference == {name: dict(name=name, **r) for name, r in observed.items()},
-        "observations differ from independent runs",
-    )
+        for mode, row in data.items():
+            require(
+                row["profiled"] == row["functions"]
+                and row["profiled_loads"] == row["loaded"]
+                and (tree / mode / "owner-events.json").is_file(),
+                "incomplete profile evidence",
+            )
+    else:
+        data = schedule.audit(tree, case)
+        timing = read(release / "timing.json")[case]
+        require(
+            data == saved
+            and data["relative_throughput"] == timing["relative_throughput"]
+            and [{k: obs["cpu"] for k, obs in trial.items()} for trial in data["trials"]]
+            == timing["trials"],
+            "different native timing or query results",
+        )
 
 
 def demo_results(root):

@@ -1,0 +1,84 @@
+{
+  "studies": {
+    "observed-prost-reflect": {
+      "artifact": 18141427169,
+      "branch": "studies/owner-proof",
+      "bytes": 2392733,
+      "commit": "6f0b0af93474f0e3cab0d5dbd4c6c8034e360ad3",
+      "name": "observed-prost-reflect",
+      "run": 52510905409,
+      "sha256": "136cdabb816784a14962bfe98c72b871566e69de93a303f9639fa873f71d6699",
+      "workflow": ".github/workflows/client-owners.yml"
+    },
+    "observed-serde-json": {
+      "artifact": 18141285232,
+      "branch": "studies/owner-proof",
+      "bytes": 2742255,
+      "commit": "6f0b0af93474f0e3cab0d5dbd4c6c8034e360ad3",
+      "name": "observed-serde-json",
+      "run": 52510905409,
+      "sha256": "181c5f7bcfb9b96e5adb81dc3fc6a07e246cf973dd175dae1ef7f453dbf27cf5",
+      "workflow": ".github/workflows/client-owners.yml"
+    },
+    "observed-syn-defaults": {
+      "artifact": 18141155679,
+      "branch": "studies/owner-proof",
+      "bytes": 2018318,
+      "commit": "6f0b0af93474f0e3cab0d5dbd4c6c8034e360ad3",
+      "name": "observed-syn-defaults",
+      "run": 52510905409,
+      "sha256": "2bc2d0b0153c2d2882f6f97f1dee90535c7ac8b10363bd88db6f8c68c2053d2c",
+      "workflow": ".github/workflows/client-owners.yml"
+    },
+    "observed-syn-explicit": {
+      "artifact": 18140906293,
+      "branch": "studies/owner-proof",
+      "bytes": 2923838,
+      "commit": "6f0b0af93474f0e3cab0d5dbd4c6c8034e360ad3",
+      "name": "observed-syn-explicit",
+      "run": 52510905409,
+      "sha256": "b43d3114d82e547a0a68e8b882eb9b1b5e6dbfff3dab8db5e20028681a673d01",
+      "workflow": ".github/workflows/client-owners.yml"
+    },
+    "scheduling-prost-reflect": {
+      "artifact": 18144190045,
+      "branch": "studies/owner-proof",
+      "bytes": 5811315,
+      "commit": "9d91640da860a8155e7d125a87cff8d14d8a5bf3",
+      "name": "scheduling-prost-reflect",
+      "run": 52515268487,
+      "sha256": "5e6616e800b9ded9f1655aab20164309db2f7f715c8f9a40337d036ce5240821",
+      "workflow": ".github/workflows/locality.yml"
+    },
+    "scheduling-serde-json": {
+      "artifact": 18142186834,
+      "branch": "studies/owner-proof",
+      "bytes": 6588453,
+      "commit": "9d91640da860a8155e7d125a87cff8d14d8a5bf3",
+      "name": "scheduling-serde-json",
+      "run": 52515268487,
+      "sha256": "8c3dd2d70d8853e8a88a9cc7dad836cd82c0c3ad7c06dac5039e46fb954e7ad6",
+      "workflow": ".github/workflows/locality.yml"
+    },
+    "scheduling-syn-defaults": {
+      "artifact": 18142282688,
+      "branch": "studies/owner-proof",
+      "bytes": 4460281,
+      "commit": "9d91640da860a8155e7d125a87cff8d14d8a5bf3",
+      "name": "scheduling-syn-defaults",
+      "run": 52515268487,
+      "sha256": "044e848cf1390d3ab0bff8c3cfb60d237cdf75b03e84c1a52911c292cf277a8d",
+      "workflow": ".github/workflows/locality.yml"
+    },
+    "scheduling-syn-explicit": {
+      "artifact": 18143130435,
+      "branch": "studies/owner-proof",
+      "bytes": 7457284,
+      "commit": "9d91640da860a8155e7d125a87cff8d14d8a5bf3",
+      "name": "scheduling-syn-explicit",
+      "run": 52515268487,
+      "sha256": "a67c968c8cfb1d60c67c0aca9af75bcc5edb36c2b0b79f588b1a9210fb2b682a",
+      "workflow": ".github/workflows/locality.yml"
+    }
+  }
+}

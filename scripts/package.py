@@ -65,6 +65,7 @@ def main():
         "--",
         "examples/pulse",
         "examples/dial",
+        "examples/feature-loss",
         "evaluation/results/dependencies",
         "LICENSE-APACHE",
         "LICENSE-MIT",
@@ -86,6 +87,8 @@ def main():
         "compiler/README.md",
         "evaluation/verify.py",
         "evaluation/project_owners.py",
+        "evaluation/owner_events.py",
+        "evaluation/profile.py",
         "evaluation/feature_repair.py",
         "evaluation/query_graph.py",
         "evaluation/observations.py",
@@ -125,6 +128,20 @@ The optional compiler extension is already built. Keep `bin` and `libexec`
 together. Use the pinned Rust nightly for that extension only.
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
+
+## Inspect a downstream failure
+
+Run these commands outside the Branchline checkout. Exporting never builds packages or contacts a registry.
+
+```sh
+branchline reproduce
+branchline reproduce bombay-grid --out joint
+branchline reproduce wayland-client --out wayland
+```
+
+The exported READMEs give the compiler versions, commands and expected failures.
+The Cargo projects use empty Rust sources and public dependencies. Review the
+inputs before building. A network connection or a populated Cargo cache is needed.
 
 ## Follow a real Rust compiler query
 
