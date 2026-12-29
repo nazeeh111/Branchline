@@ -76,6 +76,14 @@ __EXTRA_CSS__
         </div>
       </section>
     </div>
+    <section class="panel" id="outcomes" hidden aria-labelledby="outcomesTitle">
+      <div class="head">
+        <h2 id="outcomesTitle"></h2>
+        <p id="outcomesSub"></p>
+      </div>
+      <div id="buckets"></div>
+      <p id="gaps"></p>
+    </section>
     <section class="panel" id="graph" aria-labelledby="graphHeading">
       <div class="head">
         <div class="pair">
@@ -106,6 +114,7 @@ __EXTRA_CSS__
       <div class="body notes">
         <p>Each column shows one successful compiler batch. A disk load means rustc read the saved type-check result. Green means that the compiler found an unchanged result, which can still require recomputation. Only type-check and borrow-check roots have provider counters.</p>
         <p>Consumer counts are unions of supported feature assignments reaching this node in the recorded graph. The graph may omit dependencies. Its edges show demand. They cannot prove another build is compatible.</p>
+        <p>A result fingerprint is the compiler’s stable hash of a return value. The key identifies the item. Matching fingerprints are observations, and do not prove semantic equality. Borrow-check results can be identical even after the provider ran again.</p>
         <p id="omitted"></p>
       </div>
     </details>

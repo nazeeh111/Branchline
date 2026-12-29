@@ -127,6 +127,7 @@
     set('body','');
     set('reason','');
     $('graph').hidden=!n;
+    outcomes(owner,n);
     if(!n)return;
     if(owner) {
       for(const [name,index] of [['Type check',owner.typeck],['Borrow check',owner.borrowck]]) {
@@ -172,6 +173,51 @@
     set('color',n.color+' · '+(n.loaded?'disk load':'no disk load recorded'));
     $('filter').value='';
     search();
+  }
+  function outcomes(owner,node) {
+    const row=owner&&node&&data.values?.items.find(t=>t.query===owner.query&&t.target===active.target);
+    $('outcomes').hidden=!row;
+    $('buckets').replaceChildren();
+    $('gaps').replaceChildren();
+    if(!row)return;
+    const kind=node.kind;
+    const groups=row[kind];
+    const word=kind==='typeck'?'Type-check':'Borrow-check';
+    const tally=groups.length===1?'1 fingerprint':count(groups.length)+' fingerprints';
+    set('outcomesTitle',word+' results for '+title(owner.query));
+    set('outcomesSub',tally+' · '+count(row.observed)+' of '+count(row.requested)+' requested builds observed on '+row.target+'. Select a run to see its input.');
+    const current=kind==='typeck'?owner.typeck_result:owner.borrowck_result;
+    for(const group of groups) {
+      const box=el('div',undefined,'bucket');
+      const selected=group.result===current&&group.key===node.key;
+      if(selected)box.classList.add('current');
+      const key=el('div',undefined,'result-key');
+      key.append(el('strong',count(group.count)+(group.count===1?' build':' builds')),el('code',group.result));
+      if(selected)key.append(el('span','Selected result'));
+      const conditions=el('div');
+      for(const member of group.members) {
+        const line=el('div',undefined,'member');
+        const desc=el('div');
+        desc.append(el('strong',member.revision+' / '+member.client),el('code',member.condition.when));
+        const jump=el('div',undefined,'jumps');
+        for(const read of member.reads) {
+          const change=button('Run '+read.run,()=>open(read.run,read.node));
+          change.setAttribute('aria-pressed',read.run===active.run&&active.nodes[read.node]===node);
+          change.title='Node '+read.node+' · Guard '+read.guard;
+          jump.append(change);
+        }
+        line.append(desc,el('span',count(member.condition.count),'label'),jump);
+        conditions.append(line);
+      }
+      box.append(key,conditions);
+      $('buckets').append(box);
+    }
+    if(row.without_result){
+      $('gaps').append(el('strong',count(row.without_result)+' without a recorded result'));
+      for(const gap of row.unobserved){
+        $('gaps').append(el('span',gap.client+' / '+gap.revisions.join(', ')+' · '+gap.condition.when));
+      }
+    }
   }
   function link(j) {
     const b=button(undefined,()=>open(active.run,j));

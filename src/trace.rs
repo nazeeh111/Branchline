@@ -281,18 +281,18 @@ pub(crate) fn inspect(
                 .enumerate()
                 .filter_map(|(j, n)| n.dependencies.binary_search(&id).ok().map(|_| j))
                 .collect();
-            let providers = graph.roots.iter().find_map(|r| {
+            let provider = graph.roots.iter().find_map(|r| {
                 if r.typeck == id {
-                    Some(r.typeck_calls)
+                    Some((r.typeck_calls, &r.typeck_result))
                 } else if r.borrowck == id {
-                    Some(r.borrowck_calls)
+                    Some((r.borrowck_calls, &r.borrowck_result))
                 } else {
                     None
                 }
             });
             let users = usage(family, &reads, &graph.groups[node.group], bdd);
             row["node"] = json!({"id":id,"kind":node.kind,"key":node.key,"color":node.color,
-                "loaded":node.loaded,"provider_calls":providers,"dependencies":node.dependencies,
+                "loaded":node.loaded,"provider_calls":provider.map(|(calls,_)|calls),"result":provider.and_then(|(_,fp)|fp.as_deref()),"dependencies":node.dependencies,
                 "used_by":used_by,"demand":users});
         }
         batches.push(row);
@@ -331,8 +331,18 @@ pub fn run(path: &Path, rest: &[String]) -> Result<()> {
     let id = indices.first().map(|s| s.parse()).transpose()?;
     let selected = indices.get(1).map(|s| s.parse()).transpose()?;
     let (report, _, mut bdd) = report::load(path)?;
-    let data = inspect(path, &report, &mut bdd, id, selected, page.is_some())?;
+    let mut data = inspect(path, &report, &mut bdd, id, selected, page.is_some())?;
     if let Some(target) = page {
+        let complete = data["batches"].as_array().unwrap().iter().all(|batch| {
+            batch["roots"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|root| root["typeck_result"].is_string())
+        });
+        if complete && data["audit_disagreements"] == 0 && data["skipped_audits"] == 0 {
+            data["values"] = crate::values::project(&report, &data, &mut bdd, None)?;
+        }
         return crate::web::trace(&data, target);
     }
     if machine {
@@ -393,6 +403,9 @@ pub fn run(path: &Path, rest: &[String]) -> Result<()> {
                     .map(|n| n.to_string())
                     .unwrap_or_else(|| "unobserved".into())
             );
+            if let Some(result) = n["result"].as_str() {
+                println!("  Key {} · result {}", n["key"].as_str().unwrap(), result);
+            }
             for user in n["demand"].as_array().unwrap() {
                 println!(
                     "  {} · {} assignments · {}",

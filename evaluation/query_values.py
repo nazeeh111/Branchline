@@ -264,6 +264,7 @@ def inspect(name, root, binary):
     )
     counts = verify(root, report, d)
     if binary:
+        subprocess.run([binary, "trace", root, "0", "--html", root / "queries.html"], check=True)
         for item in d["items"]:
             filtered = invoke(binary, root, item["query"])
             require(
@@ -292,6 +293,14 @@ def inspect(name, root, binary):
         require(counts["observed"] == 36 and not counts["missing"], "wrong Pulse demand count")
     if name == "pulse-broken":
         require(counts["missing"] == 3, "failed body got a fingerprint")
+    if name == "once_cell":
+        require(
+            [[x["count"] for x in row["typeck"]] for row in d["items"]] == [[2, 2], [4]],
+            "clone result did not split exactly once",
+        )
+    page = (root / "queries.html").read_text()
+    content = json.loads(page.split('id="data">')[1].split("</script>")[0])
+    require(verify(root, report, content["values"]) == counts, "web view differs from CLI")
     return dict(
         **counts,
         owners=stats["owners"],
@@ -308,6 +317,32 @@ def main():
     p.add_argument("--driver", type=Path)
     args = p.parse_args()
     require(bool(args.binary) == bool(args.driver), "need both tools to regenerate")
+    empty = args.folder / "exhausted"
+    if args.binary:
+        proc = subprocess.run(
+            [
+                args.binary,
+                "check",
+                observed_cases.CASES["pulse"],
+                "--family-cache",
+                "--driver",
+                args.driver,
+                "--trace-queries",
+                "--max-checks",
+                "0",
+                "--out",
+                empty,
+            ],
+            capture_output=True,
+        )
+        require(proc.returncode == 3, "budget zero produced a classification")
+        save(empty / "values.json", invoke(args.binary, empty))
+    empty_report = read(empty / "report.json")
+    missing = verify(empty, empty_report, read(empty / "values.json"))
+    require(
+        missing["missing"] == 36 and not missing["observed"] and not empty_report["runs"],
+        "unexecuted probes received results",
+    )
     summary = {}
     for name in ("pulse", "once_cell", "pulse-broken"):
         if name == "pulse-broken":

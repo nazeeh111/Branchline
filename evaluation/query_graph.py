@@ -158,7 +158,7 @@ def classify(out, report):
         for owner in graph["roots"]:
             item = owner["query"]
             node = graph["nodes"][owner["typeck"]]
-            roots[item] = (node["key"], owner["typeck"])
+            roots[item] = (node["key"], owner["typeck"], owner.get("typeck_result"))
             if previous is None:
                 effects["unpaired_load" if node["loaded"] else "unpaired_compute"] += 1
                 continue
@@ -170,6 +170,11 @@ def classify(out, report):
                 )
                 effects["new_item"] += 1
                 continue
+            if node["loaded"]:
+                require(
+                    owner.get("typeck_result") == identities[item][2],
+                    "loaded result fingerprint changed",
+                )
             feature = run["requested"] != old["requested"]
             revision = run["revision"] != old["revision"]
             kind = (

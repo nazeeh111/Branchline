@@ -101,8 +101,17 @@ fn summarize(
 }
 
 fn calculate(path: &Path, item: Option<usize>) -> Result<Value> {
-    let (report, features, mut bdd) = report::load(path)?;
+    let (report, _, mut bdd) = report::load(path)?;
     let data = trace::inspect(path, &report, &mut bdd, None, None, false)?;
+    project(&report, &data, &mut bdd, item)
+}
+
+pub(crate) fn project(
+    report: &Value,
+    data: &Value,
+    bdd: &mut Bdd,
+    item: Option<usize>,
+) -> Result<Value> {
     if data["audit_disagreements"] != 0 || data["skipped_audits"] != 0 {
         return Err("fingerprint index withheld after mismatched or skipped audits".into());
     }
@@ -169,14 +178,14 @@ fn calculate(path: &Path, item: Option<usize>) -> Result<Value> {
                 guard: d.guard,
             };
             add(
-                &mut bdd,
+                bdd,
                 &mut table.typeck,
                 (key.clone(), t.clone()),
                 world,
                 location(owner.typeck),
             );
             add(
-                &mut bdd,
+                bdd,
                 &mut table.borrowck,
                 (key.clone(), borrow.clone()),
                 world,
@@ -192,7 +201,7 @@ fn calculate(path: &Path, item: Option<usize>) -> Result<Value> {
         let query: Query = serde_json::from_value(queries[q].clone())?;
         for (ti, target) in plan.targets.iter().enumerate() {
             rows.push(summarize(
-                &mut bdd,
+                bdd,
                 &plan,
                 &query,
                 target,
@@ -208,7 +217,7 @@ fn calculate(path: &Path, item: Option<usize>) -> Result<Value> {
         return Err("this item has no supported demand".into());
     }
     Ok(
-        json!({"schema":"branchline-values/1","features":features,"decision_nodes":bdd.nodes,
+        json!({"schema":"branchline-values/1","features":plan.features,"decision_nodes":bdd.nodes,
         "toolchain":report["toolchain"],"items":rows}),
     )
 }
