@@ -1,6 +1,7 @@
 //! Select exactly the normal client library for a project trace. The generated
 //! check root is empty. Never substitute the driver for a build script,
 //! procedural macro, the proposed dependency or an ordinary witness replay.
+use super::graph::key_ok as hash;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -216,11 +217,6 @@ pub struct Function {
     pub borrowck_color: String,
 }
 
-fn hash(s: &str) -> bool {
-    let valid = |p: &str| p.len() == 16 && p.bytes().all(|b| b.is_ascii_hexdigit());
-    s.split_once('-').is_some_and(|(a, b)| valid(a) && valid(b))
-}
-
 pub fn parse(text: &str) -> Result<(Summary, BTreeMap<String, Function>)> {
     let mut lines = text.lines();
     if lines.next() != Some("branchline-owners-v1") || !text.ends_with('\n') {
@@ -369,6 +365,10 @@ mod tests {
         let data = format!("branchline-owners-v1\n{row}\nT\t1\t3\t4\t0\n");
         let (stats, values) = parse(&data).unwrap();
         assert_eq!(stats.loaded, 1);
+        // rustc does not pad either hexadecimal half of a fingerprint.
+        assert!(parse(&data.replace(H, "a-b")).is_ok());
+        assert!(parse(&data.replace(H, "-b")).is_err());
+        assert!(parse(&data.replace(H, "00000000000000000-b")).is_err());
         assert_eq!(values[H].name, "read");
         for bad in [
             data.replace("\tgreen\t", "\tred\t"),

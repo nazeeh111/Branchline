@@ -103,7 +103,7 @@ impl Pool {
     }
 }
 
-fn key_ok(key: &str) -> bool {
+pub(super) fn key_ok(key: &str) -> bool {
     let Some((a, b)) = key.split_once('-') else {
         return false;
     };

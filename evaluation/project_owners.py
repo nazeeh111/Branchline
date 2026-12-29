@@ -5,7 +5,7 @@ from collections import Counter
 
 from replay import require
 
-HASH = re.compile(r"[\da-f]{16}-[\da-f]{16}", re.ASCII)
+HASH = re.compile(r"[0-9a-f]{1,16}-[0-9a-f]{1,16}")
 COLORS = {"green", "red", "unmarked"}
 
 
