@@ -412,7 +412,7 @@ fn describe(
         if let Some(p) = &row.project {
             writeln!(
                 s,
-                "  - `{REPLAY_ENV} CARGO_TARGET_DIR={p}/target cargo --config 'resolver.lockfile-path=\"{p}/Cargo.lock\"' check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
+                "  - `{REPLAY_ENV} CARGO_TARGET_DIR={p}/target CARGO_BUILD_BUILD_DIR={p}/target cargo --config 'resolver.lockfile-path=\"{p}/Cargo.lock\"' check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
             )?;
         }
     }

@@ -107,3 +107,21 @@ jobs:
           assert len(proof["edits"]) == 2 and len(proof["omissions"]) == 3
           assert proof["validation"]["exit"] == 0
           PY
+      - name: Invalidate the baseline using the current manifest
+        run: echo 'alpha="=1.0.1"' >> "work/example with spaces/original/Cargo.toml"
+      - id: unresolved
+        uses: ./workspace
+        continue-on-error: true
+        with:
+          workspace: work/example with spaces/original
+          from: HEAD
+          output: work/unresolved
+          patch: 'true'
+      - name: A missing graph must not offer a patch
+        env:
+          CODE: ${{ steps.unresolved.outputs.exit-code }}
+          VERIFIED: ${{ steps.unresolved.outputs.patch-verified }}
+        run: |
+          test "$CODE" = 3
+          test "$VERIFIED" = false
+          test ! -e work/unresolved/workspace.patch

@@ -341,7 +341,7 @@ def replay(root, doc, cases):
             (case / "src").mkdir()
             for f in ("Cargo.toml", "Cargo.lock", "src/lib.rs"):
                 (case / f).write_bytes((p / f).read_bytes())
-            env["CARGO_TARGET_DIR"] = str(case / "target")
+            env["CARGO_TARGET_DIR"] = env["CARGO_BUILD_BUILD_DIR"] = str(case / "target")
             for tool in ("rustc", "cargo"):
                 exe = (env.get("RUSTC") or "rustc") if tool == "rustc" else "cargo"
                 ver = subprocess.check_output([exe, "-Vv"], env=env, cwd=case, text=True).strip()

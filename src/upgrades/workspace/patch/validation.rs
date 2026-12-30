@@ -23,7 +23,8 @@ impl Experiment<'_> {
         edited.write(&root)?;
         // Resolve a private copy of this selection. A newly added dependency
         // can require a different local lock entry, never a different release.
-        fs::write(root.join("Cargo.lock"), &seed.text)?;
+        // Keep the visible lock exactly as Git applied it. A build script
+        // may read it directly. Only the resolver uses the alternate file.
         let ctx = copied(self.live, &root)?;
         ctx.check_override()?;
         let dir = tmp.0.join("resolved");
@@ -32,12 +33,18 @@ impl Experiment<'_> {
             graph.lock.packages.keys().eq(seed.packages.keys()),
             "edited manifest needs a different registry selection",
         )?;
-        fs::write(root.join("Cargo.lock"), &graph.lock.text)?;
-        let selected = Snapshot::read(&root, &self.out)?;
+        edited.check(&root, &self.out)?;
         let measure = || -> Result<Observation> {
             let fresh = copied(self.live, &root)?;
-            let result = super::clean(&fresh, &graph.lock, &[], None)?.observation;
-            selected.check(&root, &self.out)?;
+            let dir = fresh.scratch.0.join("alternate");
+            let (_, data) = fresh.metadata(&dir, &graph.lock.text, true)?;
+            let result = fresh.build(
+                &dir,
+                &data,
+                &fresh.scratch.0.join("target"),
+                &graph.lock.text,
+            )?;
+            edited.check(&root, &self.out)?;
             Ok(result)
         };
         let observed = measure()?;
@@ -68,6 +75,8 @@ impl Experiment<'_> {
         let mut map = Search::new(self.space.axes.iter().map(|a| a.name.clone()).collect());
         let mut trials = vec![];
         let mut regressed = vec![];
+        let mut blocked = vec![];
+        let mut incompatible = vec![];
         let mut fixed = vec![];
         let mut retained = vec![];
         for row in self.rows {
@@ -97,6 +106,20 @@ impl Experiment<'_> {
             match (original, status) {
                 (Status::Pass, Status::Fail) => regressed.push(row.mask),
                 (Status::Pass, Status::Pass) => retained.push(row.mask),
+                (Status::Pass, Status::Unknown) => {
+                    // A new exact pin cannot be applied to a graph without
+                    // that release. Other losses of evidence block export.
+                    let dir = self.live.scratch.0.join(format!("case-{:04x}", row.mask));
+                    let lock = Lock::read(&dir.join("Cargo.lock"))?;
+                    if edits
+                        .iter()
+                        .any(|e| e.introduced && !lock.packages.contains_key(&e.package))
+                    {
+                        incompatible.push(row.mask);
+                    } else {
+                        blocked.push(row.mask);
+                    }
+                }
                 (Status::Fail, Status::Pass) => fixed.push(row.mask),
                 _ => {}
             }
@@ -108,8 +131,8 @@ impl Experiment<'_> {
         }
         let coverage = map.finish();
         let exit = coverage.exit(retained.contains(&0));
-        let mut result = json!({"coverage":coverage,"exit":exit,"regressed":regressed,"fixed":fixed,"retained":retained});
-        if regressed.is_empty() {
+        let mut result = json!({"coverage":coverage,"exit":exit,"blocked":blocked,"incompatible":incompatible,"regressed":regressed,"fixed":fixed,"retained":retained});
+        if regressed.is_empty() && blocked.is_empty() {
             for t in &mut trials {
                 if t["status"] == "unknown" {
                     continue;

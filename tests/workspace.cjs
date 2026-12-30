@@ -75,6 +75,17 @@ const assert=require('node:assert/strict');
        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
      }
    }
+   await page.goto(pathToFileURL(path.resolve(process.argv[2],'high.html')).href);
+   assert.equal(await page.textContent('#status'),'Failed');
+   const high=(1n<<54n)-1n;
+   assert((await page.textContent('#command')).includes('cases/'+high.toString(16)+'/Cargo.lock'));
+   await page.locator('#exceptions button').first().click();
+   assert.equal(await page.textContent('#status'),'Failed');
+   assert(await page.isHidden('#project'));
+   assert.equal(await page.locator('[data-axis="0"][data-side="0"]').getAttribute('aria-pressed'),'true');
+   await page.locator('#beforeEdit').click();
+   assert.equal(await page.textContent('#status'),'Passed');
+   assert((await page.textContent('#command')).includes('cases/'+(high-1n).toString(16)+'/Cargo.lock'));
    assert.deepEqual(errors,[]);
    console.log('Version changes, quoted commands, partial rows, verified diffs and withheld edits checked at three widths.');
  }finally{await browser.close();}

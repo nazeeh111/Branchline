@@ -213,6 +213,14 @@ impl Experiment<'_> {
         snapshot::apply(&root, &patch, true)?;
         self.control(&root)?;
         self.initial.check(&self.live.root, &self.out)?;
+        if validation["blocked"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty())
+        {
+            return Ok(
+                json!({"verified":false,"validation":validation,"reason":"could not recheck a previously passing selection"}),
+            );
+        }
         if validation["regressed"]
             .as_array()
             .is_some_and(|v| !v.is_empty())
@@ -382,8 +390,17 @@ fn search(
     }
     if rejected.is_empty() {
         Err("no fully verified workspace patch in the tested requests".into())
-    } else {
+    } else if rejected.iter().any(|p| {
+        p["validation"]["regressed"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty())
+    }) {
         Err("withheld edits that broke a previously passing release selection".into())
+    } else {
+        Err(
+            "withheld edits because a previously passing release selection could not be rechecked"
+                .into(),
+        )
     }
 }
 

@@ -143,6 +143,37 @@ fn text<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
         .ok_or_else(|| format!("no {key} on Cargo record").into())
 }
 
+// rustc gives direct compile_error! invocations a primary source span
+// but no numeric error code. Do not confuse them with process failures.
+fn explicit_error(pos: &Value) -> bool {
+    let Some(line) = pos["text"].get(0) else {
+        return false;
+    };
+    let Some(source) = line["text"].as_str() else {
+        return false;
+    };
+    let Some(start) = line["highlight_start"]
+        .as_u64()
+        .and_then(|v| v.checked_sub(1))
+    else {
+        return false;
+    };
+    let highlighted: String = source
+        .chars()
+        .skip(start as usize)
+        .filter(|c| !c.is_whitespace())
+        .take(48)
+        .collect();
+    let path = highlighted.trim_start_matches("::");
+    [
+        "compile_error!",
+        "core::compile_error!",
+        "std::compile_error!",
+    ]
+    .iter()
+    .any(|name| path.starts_with(name))
+}
+
 fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation> {
     let mut done = None;
     let mut failures = BTreeSet::new();
@@ -200,13 +231,11 @@ fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation
             continue;
         }
         let msg = &ev["message"];
-        let code = msg["code"]["code"].as_str().unwrap_or_default();
-        if code.len() != 5
-            || !code.starts_with('E')
-            || !code[1..].bytes().all(|c| c.is_ascii_digit())
-        {
-            continue;
-        }
+        let code = msg["code"]["code"].as_str().filter(|code| {
+            code.len() == 5
+                && code.starts_with('E')
+                && code[1..].bytes().all(|c| c.is_ascii_digit())
+        });
         ensure(
             !kind.iter().any(|k| k == "custom-build"),
             "build-script compilation failed",
@@ -218,6 +247,11 @@ fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation
             if pos["is_primary"] != true {
                 continue;
             }
+            let code = match code {
+                Some(code) => code,
+                None if msg["code"].is_null() && explicit_error(pos) => "compile_error!",
+                None => continue,
+            };
             let site = Path::new(text(pos, "file_name")?);
             let file = if site.is_absolute() {
                 site.strip_prefix(pkg)
@@ -268,7 +302,7 @@ struct Context<'a> {
 
 // Trusted constant, also embedded verbatim in the offline viewer. Never
 // interpolate a command or environment supplied by report JSON.
-pub(crate) const REPLAY_ENV: &str = r#"env -u RUSTFLAGS -u CARGO_BUILD_TARGET -u CARGO_BUILD_BUILD_DIR -u BRANCHLINE_COMPILER_REQUEST -u BRANCHLINE_PROJECT_REQUEST RUSTC="${RUSTC:-rustc}" RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER= CARGO_ENCODED_RUSTFLAGS= CARGO_TERM_COLOR=never"#;
+pub(crate) const REPLAY_ENV: &str = r#"env -u RUSTFLAGS -u CARGO_BUILD_TARGET -u BRANCHLINE_COMPILER_REQUEST -u BRANCHLINE_PROJECT_REQUEST RUSTC="${RUSTC:-rustc}" RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER= CARGO_ENCODED_RUSTFLAGS= CARGO_TERM_COLOR=never"#;
 
 fn detail(dir: &Path) -> String {
     fs::read_to_string(dir.join("stderr"))
@@ -391,7 +425,7 @@ impl Context<'_> {
             .collect::<Vec<_>>()
             .join(" ");
         let offline = !self.options.online;
-        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' cargo --config '{arg}' {flags}");
+        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' CARGO_BUILD_BUILD_DIR='{target}' cargo --config '{arg}' {flags}");
         Ok(command)
     }
 
@@ -520,6 +554,7 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     };
     let Some(site) = last.observation.errors.iter().find(|e| {
         e.registry
+            && e.site.code.starts_with('E')
             && e.target_kind
                 .iter()
                 .any(|kind| kind == "lib" || kind == "rlib")

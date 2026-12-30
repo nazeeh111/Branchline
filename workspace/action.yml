@@ -93,6 +93,7 @@ runs:
         if [[ -n "$TARGET" ]]; then args+=(--target "$TARGET"); fi
         install_dir=$(mktemp -d "$RUNNER_TEMP/branchline.XXXXXXXX")
         (cd "$GITHUB_ACTION_PATH/.." && cargo --config 'resolver.lockfile-path="Cargo.lock"' build --release --locked --bin branchline --target-dir "$install_dir")
+        echo "patch-verified=false" >> "$GITHUB_OUTPUT"
         code=0
         "$install_dir/release/branchline" diagnose "${args[@]}" || code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
@@ -121,7 +122,7 @@ runs:
                         print("With edited manifests, {} passed, {} failed and {} remain unresolved.\n".format(
                             int(checked["passed"]["count"]), int(checked["failed"]["count"]), unknown), file=out)
                     elif proof.get("rejected"):
-                        print("Patch withheld. The edit broke an earlier working selection.\n", file=out)
+                        print("Patch withheld. An earlier working selection failed or could not be rechecked.\n", file=out)
                 coverage = doc["coverage"]
                 counts = [int(coverage[k]["count"]) for k in ("passed", "failed", "unresolved")]
                 print("{} passed · {} failed · {} unresolved\n".format(*counts), file=out)

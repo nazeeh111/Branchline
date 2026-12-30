@@ -505,7 +505,7 @@ pub fn cargo_command(online: bool, target_dir: &Path, lock_root: &Path) -> Resul
         .env("CARGO_ENCODED_RUSTFLAGS", "")
         .env_remove("RUSTFLAGS")
         .env_remove("CARGO_BUILD_TARGET")
-        .env_remove("CARGO_BUILD_BUILD_DIR")
+        .env("CARGO_BUILD_BUILD_DIR", target_dir)
         .env_remove("CARGO_RESOLVER_LOCKFILE_PATH");
     Ok(cmd)
 }
@@ -948,7 +948,8 @@ impl Runner {
         if b.package.is_some() || b.source.is_some() {
             let target = dir.join("controlled-target");
             fs::create_dir(&target)?;
-            cmd.env("CARGO_TARGET_DIR", target);
+            cmd.env("CARGO_TARGET_DIR", &target)
+                .env("CARGO_BUILD_BUILD_DIR", target);
         }
         cmd.args([
             "check",
@@ -1014,7 +1015,8 @@ impl Runner {
             if self.settings.incremental {
                 let private = self.scratch.0.join("private-checks");
                 fs::create_dir_all(&private)?;
-                cmd.env("CARGO_TARGET_DIR", private)
+                cmd.env("CARGO_TARGET_DIR", &private)
+                    .env("CARGO_BUILD_BUILD_DIR", private)
                     .env("RUSTC_WRAPPER", env::current_exe()?);
             } else {
                 cmd.env("RUSTC_WORKSPACE_WRAPPER", env::current_exe()?);

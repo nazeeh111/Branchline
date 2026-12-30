@@ -37,8 +37,8 @@ def sandbox(base, mode):
     (root / "screen/src").mkdir(parents=True)
     (root / "background/src").mkdir(parents=True)
     local = mode == "local"
-    interior = mode == "interior"
-    conflict = mode in ("conflict", "interior")
+    interior = mode in ("interior", "uncoded")
+    conflict = mode == "conflict" or interior
     (root / "Cargo.toml").write_text(
         '[workspace]\nmembers=["background","screen"]\nresolver="2"\n'
         + (
@@ -60,6 +60,16 @@ def sandbox(base, mode):
         if local
         else "pub fn show() { viewer::render() }\n"
     )
+    if local:
+        # Workspace commands select an alternate resolver lock without
+        # replacing the visible update. The edited copy must do the same.
+        (root / "screen/build.rs").write_text(
+            'fn main() { let lock = std::fs::read_to_string("../Cargo.lock").unwrap();\n'
+            'println!("cargo:rustc-check-cfg=cfg(visible_old)");\n'
+            'if lock.contains("name = \\"adapter\\"\\nversion = \\"1.0.0\\"") { println!("cargo:rustc-cfg=visible_old"); }\n}\n'
+        )
+        with (root / "screen/src/lib.rs").open("a") as stream:
+            stream.write('#[cfg(visible_old)] compile_error!("unexpected on-disk lockfile");\n')
     (root / "background/Cargo.toml").write_text(
         '[package]\nname="assistant"\nversion="1.0.0"\nedition="2021"\n'
         + (
@@ -83,6 +93,8 @@ def sandbox(base, mode):
             '#[cfg(any(feature="parse",not(feature="strict")))] pub fn parse() {}\n'
             '#[cfg(not(all(feature="emit",feature="boost",not(feature="strict"))))] pub fn stable() {}\n'
         )
+    if mode == "uncoded":
+        codec += '#[cfg(all(feature="emit",feature="boost",not(feature="strict")))] compile_error!("two features cannot be combined");\n'
     publish(
         base,
         "codec",
@@ -192,10 +204,30 @@ def invoke(binary, root, env, out, budget=16, selections=2):
     return doc
 
 
+def large_masks(binary, doc, base, env, preview):
+    """Display-only test with adjacent high masks in both comparison tables."""
+    item = json.loads(json.dumps(doc))
+    high = (1 << 54) - 1
+    ids = {0: 0, 1: high - 1, 2: 2, 3: high}
+    item["groups"] = [dict(item["groups"][i % 2], name=f"axis{i}") for i in range(54)]
+    item["coverage"]["minimal_failures"] = [high]
+    item["coverage"]["minimal_rollbacks"] = [high - 1]
+    candidate = item["patch"]["rejected"][0]["validation"]
+    candidate["regressed"] = [high - 1]
+    for rows in [item["trials"], candidate["trials"]]:
+        for row in rows:
+            row["mask"] = ids[row["mask"]]
+            if row.get("project"):
+                row["project"] = f"cases/{row['mask']:04x}"
+    src = base / "high.json"
+    src.write_text(json.dumps(item))
+    run([binary, "render", src, "--out", preview.resolve() / "high.html"], base, env)
+
+
 def check(binary, base, mode, preview):
     root, env = sandbox(base, mode)
     out = base / "report"
-    doc = invoke(binary, root, env, out, selections=4 if mode == "interior" else 2)
+    doc = invoke(binary, root, env, out, selections=4 if mode in ("interior", "uncoded") else 2)
     proof = doc["patch"]
     patch = out / "workspace.patch"
     if preview:
@@ -204,7 +236,9 @@ def check(binary, base, mode, preview):
         shutil.copyfile(out / "index.html", dest / "index.html")
         if patch.is_file():
             shutil.copyfile(patch, dest / "workspace.patch")
-    if mode == "interior":
+    if mode in ("interior", "uncoded"):
+        if preview and mode == "interior":
+            large_masks(binary, doc, base, env, preview)
         require(
             not proof["verified"] and not patch.exists() and not (out / "patched").exists(),
             "exported a regressing intervention",
@@ -219,7 +253,10 @@ def check(binary, base, mode, preview):
         table = {t["mask"]: t for t in rejected["trials"]}
         coverage(rejected, table)
         require(
-            table[1]["errors"][0]["package"] == "assistant" and table[1]["original"] == "pass",
+            table[1]["errors"][0]["package"] == ("codec" if mode == "uncoded" else "assistant")
+            and table[1]["original"] == "pass"
+            and table[1]["paired"]
+            and (mode != "uncoded" or table[1]["errors"][0]["code"] == "compile_error!"),
             "missing counterexample",
         )
         print(
@@ -342,9 +379,11 @@ def check(binary, base, mode, preview):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    parser.add_argument("--only", choices=("local", "registry", "conflict", "interior"))
+    parser.add_argument("--only", choices=("local", "registry", "conflict", "interior", "uncoded"))
     parser.add_argument("--preview", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="branchline-patch-") as t:
-        for mode in [args.only] if args.only else ["local", "registry", "conflict", "interior"]:
+        for mode in (
+            [args.only] if args.only else ["local", "registry", "conflict", "interior", "uncoded"]
+        ):
             check(args.binary.resolve(), Path(t).resolve() / mode, mode, args.preview)

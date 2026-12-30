@@ -70,7 +70,8 @@ impl Request {
         fs::write(&path, serde_json::to_vec(self)?)?;
         cmd.env(REQUEST, path)
             .env("RUSTC_WRAPPER", env::current_exe()?)
-            .env("CARGO_TARGET_DIR", target)
+            .env("CARGO_TARGET_DIR", &target)
+            .env("CARGO_BUILD_BUILD_DIR", target)
             .env("CARGO_INCREMENTAL", "0");
         Ok(())
     }

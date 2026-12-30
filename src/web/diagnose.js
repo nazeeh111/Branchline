@@ -39,7 +39,7 @@
    const config='resolver.lockfile-path='+JSON.stringify(dir+'/'+row.project+'/Cargo.lock');
    const target=(dir+'/'+row.project+'/target').replaceAll("'","'\\''");
    const offline=doc.workspace.offline!==false;
-   return replayEnv+" CARGO_NET_OFFLINE="+offline+" CARGO_TARGET_DIR='"+target+"' cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
+   return replayEnv+" CARGO_NET_OFFLINE="+offline+" CARGO_TARGET_DIR='"+target+"' CARGO_BUILD_BUILD_DIR='"+target+"' cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
  }
  const compiler=doc.toolchain.rustc.split('\n')[0].split(' (')[0];
  $('client').textContent=name;
@@ -300,7 +300,7 @@
    const safeProject=/^(cases\/[0-9a-f]{4,16}|repair\/(?:baseline|updated|without-\d+))$/.test(row?.project??'');
    const safeTarget=!doc.target||/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(doc.target);
    $('project').hidden=!safeProject||!safeTarget;
-   $('command').textContent=$('project').hidden?'':replayEnv+' CARGO_TARGET_DIR='+row.project+"/target cargo --config 'resolver.lockfile-path="+JSON.stringify(row.project+'/Cargo.lock')+"' check --locked --lib"+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
+   $('command').textContent=$('project').hidden?'':replayEnv+' CARGO_TARGET_DIR='+row.project+'/target CARGO_BUILD_BUILD_DIR='+row.project+"/target cargo --config 'resolver.lockfile-path="+JSON.stringify(row.project+'/Cargo.lock')+"' check --locked --lib"+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
    if(workspace){
      const command=safeTarget?workspaceCommand(row):'';
      $('command').textContent=command;
