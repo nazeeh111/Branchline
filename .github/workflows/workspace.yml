@@ -2,11 +2,12 @@ name: Diagnose a real workspace against its Git lockfile
 on:
   workflow_dispatch:
   push:
-    branches: [studies/locked-upgrades, main]
+    branches: [studies/locked-upgrades, studies/workspace-repair, main]
     paths:
       - '.github/workflows/workspace.yml'
       - 'evaluation/diagnose/workspace.py'
       - 'evaluation/diagnose/published.py'
+      - 'evaluation/diagnose/patch.py'
       - 'tests/workspace.cjs'
       - 'src/upgrades*'
       - 'src/upgrades/**'
@@ -41,6 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -Bu evaluation/diagnose/workspace.py target/debug/branchline --preview work/pages
+          python3 -Bu evaluation/diagnose/patch.py target/debug/branchline --preview work/pages
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/workspace.cjs work/pages
   published:
@@ -76,7 +78,7 @@ jobs:
             "$image" cargo --config /src/work/config.toml build --locked --offline --bin branchline
           cp "$RUNNER_TEMP/cli/target/debug/branchline" work/branchline
       - name: Require exact agreement with withheld locks and stock Cargo
-        run: python3 -Bu evaluation/diagnose/published.py work/branchline "$CASE_ID" work/results
+        run: python3 -Bu evaluation/diagnose/published.py work/branchline "$CASE_ID" work/results --patch
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

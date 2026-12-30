@@ -24,6 +24,19 @@ __EXTRA_CSS__
   </section>
   <section id="unavailable" hidden><h2>Comparison unresolved</h2><p id="cause"></p></section>
   <div id="dashboard" hidden>
+    <section id="proposal" hidden aria-labelledby="proposalTitle">
+      <div class="heading"><h2 id="proposalTitle"></h2><span id="proposalStatus"></span></div>
+      <p id="impact" hidden></p>
+      <ul id="declarations"></ul>
+      <p id="proposalText"></p>
+      <div class="choices" id="exceptions"></div>
+      <div id="review" hidden>
+        <details><summary>Review the patch and controls</summary>
+          <p id="evidence"></p><pre id="diff"></pre>
+          <a href="workspace.patch" download="workspace.patch">Download workspace.patch</a>
+        </details>
+      </div>
+    </section>
     <div class="columns">
       <section aria-labelledby="versions">
         <div class="heading"><h2 id="versions">Choose versions</h2><button id="reset">Full update</button></div>
@@ -33,6 +46,10 @@ __EXTRA_CSS__
       </section>
       <section class="outcome" aria-labelledby="outcome">
         <div class="heading"><h2 id="outcome">Selected build</h2><span id="status" role="status"></span></div>
+        <div id="viewMode" class="segments" role="group" aria-label="Manifest version" hidden>
+          <button id="beforeEdit">Current files</button>
+          <button id="afterEdit">With patch</button>
+        </div>
         <div id="reading" aria-live="polite"></div>
         <div id="project">
           <div class="line"><h3>Reproduce with Cargo</h3><button id="copy">Copy command</button></div>

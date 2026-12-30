@@ -28,6 +28,18 @@ pub struct Map {
     pub next: Option<u64>,
 }
 
+impl Map {
+    pub fn exit(&self, baseline_passed: bool) -> i32 {
+        if baseline_passed && self.failed.count > 0 {
+            1
+        } else if !baseline_passed || self.unresolved.count > 0 {
+            3
+        } else {
+            0
+        }
+    }
+}
+
 pub struct Search {
     bdd: Bdd,
     names: Vec<String>,

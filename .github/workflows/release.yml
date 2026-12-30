@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       attach:
-        description: Attach verified archives to the existing v0.6.0 draft
+        description: Attach verified archives to the existing v0.7.0 draft
         default: false
         required: true
         type: boolean
@@ -58,7 +58,7 @@ jobs:
           opts=(--apple-driver "$input" --bin-dir "target/$EXPECTED_HOST/release")
           python3 -B scripts/package.py "${opts[@]}"
           python3 -B scripts/package.py "${opts[@]}" --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.6.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.7.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Test, compile and package binaries
         if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'cross-compile'
@@ -76,7 +76,7 @@ jobs:
           fi
           python3 scripts/package.py
           python3 scripts/package.py --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.6.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.7.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
         if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'cross-compile'
@@ -89,7 +89,7 @@ jobs:
           test "$(head -1 BUILD.txt)" = "$GITHUB_SHA"
           export PATH="$PWD/bin:$PATH"
           export CARGO_NET_OFFLINE=true
-          test "$(cargo branchline --version)" = "branchline 0.6.0"
+          test "$(cargo branchline --version)" = "branchline 0.7.0"
           branchline reproduce bombay-grid --out "Cargo interaction"
           branchline reproduce wayland-client --out "Cargo client"
           python3 -c 'import json; assert len(json.load(open("Cargo interaction/case.json"))["projects"])==4 and len(json.load(open("Cargo client/case.json"))["projects"])==5'
@@ -144,10 +144,10 @@ jobs:
           set -euo pipefail
           python3 -B scripts/diagnoses.py
           python3 -B scripts/diagnoses.py --out "$RUNNER_TEMP/repacked"
-          cmp dist/branchline-0.6.0-diagnoses.zip "$RUNNER_TEMP/repacked/branchline-0.6.0-diagnoses.zip"
+          cmp dist/branchline-0.7.0-diagnoses.zip "$RUNNER_TEMP/repacked/branchline-0.7.0-diagnoses.zip"
           python3 scripts/reproduce.py
           python3 scripts/reproduce.py --out "$RUNNER_TEMP/repacked"
-          cmp dist/branchline-0.6.0-cases.zip "$RUNNER_TEMP/repacked/branchline-0.6.0-cases.zip"
+          cmp dist/branchline-0.7.0-cases.zip "$RUNNER_TEMP/repacked/branchline-0.7.0-cases.zip"
           if ! python3 scripts/demo.py > "$RUNNER_TEMP/demo.log" 2>&1; then
             cat "$RUNNER_TEMP/demo.log"
             echo "::error title=Demo::$(tail -c 1800 "$RUNNER_TEMP/demo.log" | tr '\n' ' ')"
@@ -191,16 +191,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.6.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.7.0 --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh release view v0.6.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          test "$(gh release view v0.7.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
           test "$(find . -type f | wc -l)" -eq 7
-          test "$(unzip -p branchline-0.6.0-diagnoses.zip branchline-0.6.0-diagnoses/commit.txt)" = "$GITHUB_SHA"
-          test "$(unzip -p branchline-0.6.0-demo.zip branchline-0.6.0-demo/commit.txt)" = "$GITHUB_SHA"
-          test "$(unzip -p branchline-0.6.0-cases.zip branchline-0.6.0-cases/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.7.0-diagnoses.zip branchline-0.7.0-diagnoses/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.7.0-demo.zip branchline-0.7.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.7.0-cases.zip branchline-0.7.0-cases/commit.txt)" = "$GITHUB_SHA"
           for host in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
-            base="branchline-0.6.0-$host"
+            base="branchline-0.7.0-$host"
             test -f "$base.tar.gz"
             tar xOzf "$base.tar.gz" "$base/BUILD.txt" > "$RUNNER_TEMP/verified-build"
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
@@ -224,9 +224,9 @@ jobs:
               --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/release.yml" \
               --deny-self-hosted-runners
           done
-          test "$(gh release view v0.6.0 --json isDraft --jq .isDraft)" = true
-          gh release upload v0.6.0 ./*.tar.gz ./*.zip
-          gh release view v0.6.0 --json assets > "$RUNNER_TEMP/digests.json"
+          test "$(gh release view v0.7.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.7.0 ./*.tar.gz ./*.zip
+          gh release view v0.7.0 --json assets > "$RUNNER_TEMP/digests.json"
           for asset in *.tar.gz *.zip; do
             digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f 1)"
             jq -e --arg name "$asset" --arg digest "$digest" \

@@ -20,7 +20,8 @@
  const name=workspace?client.name+' · workspace':client.name+' '+client.version;
  // Reconstruct a safe local command instead of evaluating saved command text.
  function workspaceCommand(row){
-   if(!/^cases\/[0-9a-f]{4,16}$/.test(row?.project??''))return '';
+   if(!/^(cases|patched)\/[0-9a-f]{4,16}$/.test(row?.project??''))return '';
+   if(edited!==row.project.startsWith('patched/')||(edited&&!accepted))return '';
    const args=doc.workspace.args;
    if(!Array.isArray(args)||!Array.isArray(doc.features))return '';
    const check=['check','--workspace','--locked','--message-format=json','--keep-going'];
@@ -38,7 +39,7 @@
    const config='resolver.lockfile-path='+JSON.stringify(dir+'/'+row.project+'/Cargo.lock');
    const target=(dir+'/'+row.project+'/target').replaceAll("'","'\\''");
    const offline=doc.workspace.offline!==false;
-   return replayEnv+" CARGO_NET_OFFLINE="+offline+" CARGO_TARGET_DIR='"+target+"' cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
+   return replayEnv+" CARGO_NET_OFFLINE="+offline+" CARGO_TARGET_DIR='"+target+"' CARGO_BUILD_BUILD_DIR='"+target+"' cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
  }
  const compiler=doc.toolchain.rustc.split('\n')[0].split(' (')[0];
  $('client').textContent=name;
@@ -147,7 +148,10 @@
    $('clientFlags').textContent='Baseline · '+doc.workspace.base+'. Both selections use the current sources and manifests.';
    $('inputs').querySelector('p:nth-of-type(3)').textContent='Checks cover the recorded workspace targets and feature requests. Only the lockfile changes. Minimality is relative to the release groups displayed above.';
    $('bound').textContent='Commands need Cargo 1.97 or later. Run in the original workspace. Check selectors point to the original output folder. Replays use Cargo and can execute build scripts.';
-   if(doc.isolated?.matched){
+   if(doc.workspace.archived){
+     $('clientFlags').textContent='Archived build · '+doc.toolchain.rustc.split('\n')[0].split(' (')[0]+'. The original checkout and working directory are external to this report.';
+     $('bound').textContent='Review the patch in the context of the recorded sources and versions. The archived paths are unavailable on your machine, so local commands are hidden.';
+   }else if(doc.isolated?.matched){
      const section=node('section');
      section.append(node('h2','Reduced to one registry client'));
      section.append(node('p','The same diagnostic occurred with '+doc.isolated.client+' in an empty library. The isolated report checks possible fixes on that library separately.'));
@@ -157,13 +161,72 @@
      $('records').before(section);
    }
  }
+ // In patch mode all original decisions remain available. Rejected edits
+ // can be inspected, but never yield a command or a downloadable patch.
+ const proof=workspace?doc.patch:null;
+ const accepted=proof?.verified===true;
+ const validation=accepted?proof.validation:proof?.rejected?.find(p=>p.validation?.regressed?.length)?.validation;
+ const modified=validation?new Map(validation.trials.map(r=>[BigInt(r.mask),r])):null;
+ let edited=false;
+ if(proof){
+   $('proposal').hidden=false;
+   $('proposal').className=accepted?'accepted':'withheld';
+   $('proposalTitle').textContent=accepted?'Keep the full update':validation?'Patch withheld':'No verified patch';
+   $('proposalStatus').textContent=accepted?'Verified on full update':validation?'New failure':'Review needed';
+   $('proposalStatus').className='badge '+(accepted?'pass':validation?'fail':'unknown');
+   const edits=accepted?proof.edits:validation?.rejected_edits||[];
+   for(const edit of edits){
+     const row=node('li');
+     row.append(node('strong',edit.member),node('span',edit.manifest),node('code',edit.package.name+' / '+edit.features.join(' + ')));
+     $('declarations').append(row);
+   }
+   if(validation){
+     const v=validation.coverage;
+     $('impact').textContent=validation.fixed.length+' fixed · '+validation.retained.length+' still passing · '+validation.regressed.length+' newly failing · '+v.unresolved.count+' unresolved';
+     if(BigInt(v.failed.count)>0n&&accepted)$('impact').textContent+=' · '+v.failed.count+' still failing';
+     $('viewMode').hidden=false;
+     $('beforeEdit').onclick=()=>{edited=false;render();};
+     $('afterEdit').onclick=()=>{edited=true;render();};
+     $('afterEdit').textContent=accepted?'With patch':'Rejected edit';
+     $('impact').hidden=false;
+     $('missing').textContent+=' Each pair below compares the original build with the edited manifests. A missing result remains unresolved.';
+   }
+   if(accepted){
+     $('proposalText').textContent='Applying this patch in a private copy restored the full update. Reversing it reproduced the failure. '+proof.registry_packages+' registry packages kept their versions and checksums.';
+     $('review').hidden=false;
+     const omissions=proof.omissions.length;
+     $('evidence').textContent=(omissions?many(omissions,'single omission failed.','single omissions failed. '):'')+
+       ' Other release combinations use the edited manifests with their own locked dependency versions. Review the diff before applying it.';
+     for(const line of (proof.diff||'').trimEnd().split('\n')){
+       const cls=line.startsWith('+')?'addition':line.startsWith('-')?'deletion':line.startsWith('@@')?'hunk':'';
+       $('diff').append(node('span',line+'\n',cls));
+     }
+   }else{
+     $('proposalText').textContent=validation?'The edit fixed the full update but broke a selection that used to pass. No patch was exported.':proof.reason;
+     for(const m of validation?.regressed||[]){
+       const b=button('Inspect '+join(BigInt(m)),()=>{edited=true;choose(BigInt(m));$('outcome').scrollIntoView({block:'nearest'});});
+       $('exceptions').append(b);
+     }
+     if(!validation&&proof.attempts?.length){
+       const details=node('details');
+       details.append(node('summary','Inspect '+many(proof.attempts.length,'attempt','attempts')));
+       for(const attempt of proof.attempts){
+         const changes=attempt.edits.map(e=>e.package.name+'/'+e.features.join('+')).join(', ');
+         const d=attempt.errors?.[0];
+         details.append(node('p',changes+' · '+(d?d.package+' · '+d.code+' at '+d.file+':'+d.line:attempt.reason||labels[attempt.status])));
+       }
+       $('proposal').append(details);
+     }
+   }
+ }
  const size=10;
  const goPage=n=>{offset=Math.max(0,n); table();};
  $('filter').onchange=()=>goPage(0);
  $('back').onclick=()=>goPage(offset-size);
  $('more').onclick=()=>goPage(offset+size);
  function table(){
-   const list=trials.filter(t=>$('filter').value==='all'||$('filter').value===t.status);
+   const visible=t=>edited?(modified.get(BigInt(t.mask))?.status||'unknown'):t.status;
+   const list=trials.filter(t=>$('filter').value==='all'||$('filter').value===visible(t));
    $('trials').replaceChildren();
    if(!list.length)$('trials').append(node('p','No recorded builds in this view.'));
    for(const row of list.slice(offset,offset+size)){
@@ -171,8 +234,15 @@
      const b=button('',()=>{choose(mask); $('outcome').scrollIntoView({block:'nearest'});});
      b.className='row';
      b.setAttribute('aria-current',String(mask===current&&!control));
-     b.append(node('span',mask===full?'Full update · '+join(mask):join(mask)),
-               node('span',labels[row.status],'badge '+row.status));
+     b.append(node('span',mask===full?'Full update · '+join(mask):join(mask)));
+     const before=node('span',labels[row.status],'badge '+row.status);
+     if(modified){
+       const pair=node('span',null,'verdictPair');
+       const state=modified.get(mask)?.status||'unknown';
+       const after=node('span',labels[state],'badge '+state);
+       before.title='Current files';after.title=accepted?'With patch':'Rejected edit';
+       pair.append(before,node('span','→'),after);b.append(pair);
+     }else b.append(before);
      $('trials').append(b);
    }
    $('pager').hidden=list.length<=size;
@@ -184,13 +254,24 @@
    version++;
    switches.forEach(({b,i,n})=>b.setAttribute('aria-pressed',String(includes(current,i)===!!n)));
    shortcuts.forEach(({b,mask,intervention})=>b.setAttribute('aria-pressed',String(current===mask&&control===intervention)));
-   const row=control||all.get(current);
+   if(modified){
+     $('beforeEdit').setAttribute('aria-pressed',String(!edited));
+     $('afterEdit').setAttribute('aria-pressed',String(edited));
+   }
+   const row=edited?modified.get(current):control||all.get(current);
    const state=row?.status||'unknown';
    $('status').className=state;
    $('status').textContent=labels[state];
    const output=$('reading');
    output.replaceChildren(node('h3',control?(control===repair.baseline?'Baseline with request':control===repair.updated?'Full update with request':'Omission check'):(current===full?'Full update':join(current))));
-   if(control){
+   if(edited){
+     const previous=all.get(current)?.status||'unknown';
+     const message=state==='unknown'?row?.reason||'This combination has no recorded check with the edited manifests.':
+       previous==='pass'&&state==='fail'?'This change breaks a previously passing build.':
+       previous==='fail'&&state==='pass'?'The edit restores this build.':
+       state==='pass'?'This build still passes.':'This build still fails.';
+     output.append(node('p',message));
+   }else if(control){
      output.append(node('p','Active '+repair.request.package+' features · '+(control.enabled.join(', ')||'none')));
    } else if(state==='unknown'){
      output.append(node('p',row?.reason||'This exact combination was not checked. No result is inferred from its neighbors.'));
@@ -222,13 +303,18 @@
    const safeProject=/^(cases\/[0-9a-f]{4,16}|repair\/(?:baseline|updated|without-\d+))$/.test(row?.project??'');
    const safeTarget=!doc.target||/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(doc.target);
    $('project').hidden=!safeProject||!safeTarget;
-   $('command').textContent=$('project').hidden?'':replayEnv+' CARGO_TARGET_DIR='+row.project+"/target cargo --config 'resolver.lockfile-path="+JSON.stringify(row.project+'/Cargo.lock')+"' check --locked --lib"+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
+   $('command').textContent=$('project').hidden?'':replayEnv+' CARGO_TARGET_DIR='+row.project+'/target CARGO_BUILD_BUILD_DIR='+row.project+"/target cargo --config 'resolver.lockfile-path="+JSON.stringify(row.project+'/Cargo.lock')+"' check --locked --lib"+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
    if(workspace){
      const command=safeTarget?workspaceCommand(row):'';
      $('command').textContent=command;
-     $('project').hidden=!command;
+     $('project').hidden=!command||!!doc.workspace.archived;
+     if(doc.workspace.archived&&/^(cases|patched)\/[0-9a-f]{4,16}$/.test(row?.project??'')){
+       const link=node('a','View selected Cargo.lock');
+       link.href=row.project+'/Cargo.lock';
+       const wrap=node('p');wrap.append(link);output.append(wrap);
+     }
    }
-   $('feedback').textContent=workspace?'Run from the original workspace root. This uses the saved lockfile without replacing your own.':'Run from the diagnosis directory with the indicated Rust version.';
+   $('feedback').textContent=edited?'Use the edited manifests from the reviewed patch. Run from the workspace root.':workspace?'Run from the original workspace root. This uses the saved lockfile without replacing your own.':'Run from the diagnosis directory with the indicated Rust version.';
    $('copy').textContent='Copy command';
    table();
  }

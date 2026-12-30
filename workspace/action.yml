@@ -34,13 +34,22 @@ inputs:
   budget:
     description: Maximum distinct release selections, including both endpoints
     default: '64'
+  patch:
+    description: Test workspace patches in private copies and export a verified Git diff
+    default: 'false'
   repair-budget:
-    description: Maximum feature probes for the reduced project, zero to skip reduction
+    description: Maximum probes per isolated and workspace patch search, zero to skip both
     default: '16'
 outputs:
   exit-code:
     description: Zero for full success, one for regression, two for invalid input, three for unresolved
     value: ${{ steps.diagnose.outputs.exit-code }}
+  patch-verified:
+    description: True for a verified full-update workspace diff, false when unavailable
+    value: ${{ steps.diagnose.outputs.patch-verified }}
+  patch-unresolved:
+    description: Number of unresolved release selections with the edited manifests, if evaluated
+    value: ${{ steps.diagnose.outputs.patch-unresolved }}
   unresolved:
     description: Unresolved combinations when a search space could be established
     value: ${{ steps.diagnose.outputs.unresolved }}
@@ -62,6 +71,7 @@ runs:
         ONLINE: ${{ inputs.online }}
         AUDIT: ${{ inputs.audit }}
         BUDGET: ${{ inputs.budget }}
+        PATCH: ${{ inputs.patch }}
         REPAIRS: ${{ inputs.repair-budget }}
       run: |
         set -euo pipefail
@@ -74,6 +84,7 @@ runs:
           esac
         }
         add_flag "$AUDIT" --audit
+        add_flag "$PATCH" --patch
         add_flag "$ONLINE" --online
         add_flag "$ALL_FEATURES" --all-features
         add_flag "$NO_DEFAULTS" --no-default-features
@@ -82,6 +93,7 @@ runs:
         if [[ -n "$TARGET" ]]; then args+=(--target "$TARGET"); fi
         install_dir=$(mktemp -d "$RUNNER_TEMP/branchline.XXXXXXXX")
         (cd "$GITHUB_ACTION_PATH/.." && cargo --config 'resolver.lockfile-path="Cargo.lock"' build --release --locked --bin branchline --target-dir "$install_dir")
+        echo "patch-verified=false" >> "$GITHUB_OUTPUT"
         code=0
         "$install_dir/release/branchline" diagnose "${args[@]}" || code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
@@ -98,6 +110,19 @@ runs:
             if "coverage" not in doc:
                 print("Could not establish both locked resolutions. See the run log.", file=out)
             else:
+                proof = doc.get("patch") or {}
+                accepted = proof.get("verified") is True
+                with open(os.environ["GITHUB_OUTPUT"], "a") as values:
+                    print("patch-verified=" + str(accepted).lower(), file=values)
+                    if accepted:
+                        checked = proof["validation"]["coverage"]
+                        unknown = int(checked["unresolved"]["count"])
+                        print("patch-unresolved=" + str(unknown), file=values)
+                        print("A verified diff for the full update is available in `workspace.patch`.\n", file=out)
+                        print("With edited manifests, {} passed, {} failed and {} remain unresolved.\n".format(
+                            int(checked["passed"]["count"]), int(checked["failed"]["count"]), unknown), file=out)
+                    elif proof.get("rejected"):
+                        print("Patch withheld. An earlier working selection failed or could not be rechecked.\n", file=out)
                 coverage = doc["coverage"]
                 counts = [int(coverage[k]["count"]) for k in ("passed", "failed", "unresolved")]
                 print("{} passed · {} failed · {} unresolved\n".format(*counts), file=out)

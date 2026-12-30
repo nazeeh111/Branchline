@@ -83,7 +83,7 @@ def check_scopes(binary, root, env):
         )
     )
     snapshot = contents(pkg)
-    clean = dict(env)
+    clean = dict(env, CARGO_BUILD_BUILD_DIR=str(root / "stock-target"))
     for key in ("RUSTFLAGS", "CARGO_BUILD_TARGET"):
         clean.pop(key, None)
     # Confirm the outcome independently with ordinary locked Cargo.
@@ -151,8 +151,14 @@ def check(binary, root, save):
     original = (root / "original/Cargo.lock").read_bytes()
     sentinel.write_bytes(original)
     config = Path(env["CARGO_HOME"]) / "config.toml"
+    shared = root / "global-build"
     config.write_text(
-        config.read_text() + "\n[resolver]\nlockfile-path=" + json.dumps(str(sentinel)) + "\n"
+        config.read_text()
+        + "\n[resolver]\nlockfile-path="
+        + json.dumps(str(sentinel))
+        + "\n[build]\nbuild-dir="
+        + json.dumps(str(shared))
+        + "\n"
     )
     env.update(RUSTFLAGS="--cfg replay_only", CARGO_BUILD_TARGET="invalid-host-target")
     shutil.copyfile(root / "latest/Cargo.lock", work / "Cargo.lock")
@@ -208,6 +214,12 @@ def check(binary, root, save):
         "workspace or Git state changed",
     )
     require(sentinel.read_bytes() == original, "automatic reduction overwrote the global lock")
+    require(not shared.exists(), "build or replay used an external cache")
+    # Stock artifacts must come from the chosen private directory, including
+    # intermediate files that a user could otherwise configure separately.
+    for mask in (0, 7):
+        folder = report / table[mask]["project"] / "target"
+        require(any(folder.rglob("*.rmeta")), "missing private metadata")
     check_identities()
     check_scopes(binary, root, env)
     require(sentinel.read_bytes() == original, "global lock changed during feature checks")
@@ -257,6 +269,7 @@ def check(binary, root, save):
         "an invalid baseline was used",
     )
     require(sentinel.read_bytes() == original, "unsupported input changed global lock")
+    require(not shared.exists(), "unexpected global build directory")
     if save:
         save.mkdir(parents=True)
         for label, src in (("full", report), ("partial", short), ("unresolved", out)):

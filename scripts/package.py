@@ -16,7 +16,7 @@ def read(*cmd):
     return subprocess.check_output(cmd, text=True).strip()
 
 
-def resolve_links(path, doc, tracked, revision):
+def resolve_links(path, doc, tracked, revision, *, root=Path(".")):
     """Keep bundled links local. Send other references to this exact source revision."""
 
     def replace(match):
@@ -27,9 +27,9 @@ def resolve_links(path, doc, tracked, revision):
         full = posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
         if full in tracked:
             return match[0]
-        if not Path(full).exists() or full.startswith("../"):
+        if full.startswith("../") or not (root / full).exists():
             raise ValueError(f"unresolved documentation link: {path} -> {target}")
-        kind = "tree" if Path(full).is_dir() else "blob"
+        kind = "tree" if (root / full).is_dir() else "blob"
         url = f"https://github.com/nazeeh111/Branchline/{kind}/{revision}/{full}"
         return "](" + url + ("#" + anchor if anchor else "") + ")"
 
@@ -83,6 +83,7 @@ def main():
         "LICENSE-MIT",
         "docs/plans.md",
         "docs/diagnose.md",
+        "docs/workspace-patches.md",
         "evaluation/diagnose/verify_locked.py",
         "examples/duo-auth",
         "docs/feature-repairs.md",
@@ -154,7 +155,9 @@ Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled exa
 
 In a trusted Git project with Cargo 1.97 or later, run `branchline diagnose`
 to compare the current Cargo.lock to HEAD. Inspect the resulting `index.html`.
-[Read about controls and the two-file mode](docs/diagnose.md).
+Add `--patch --audit` to test dependency changes on private workspace copies.
+[Review what a verified patch covers](docs/workspace-patches.md) or
+[read about controls and two-file mode](docs/diagnose.md).
 
 ## Inspect a downstream failure
 

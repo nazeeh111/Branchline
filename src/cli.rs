@@ -18,8 +18,9 @@ Branchline  ·  compare downstream Rust builds across release candidates
     Repeat --candidate, --downstream or --target to include more inputs.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline diagnose [--workspace DIR] [--from GIT_REF | --base-lock FILE]
-    [--all-targets] [--all-features] [--client NAME[@VERSION]] [--out DIR]
+    [--all-targets] [--all-features] [--client NAME[@VERSION]] [--patch] [--out DIR]
     Check the workspace using the lockfile in HEAD and the current Cargo.lock.
+    Add --patch to test dependency edits in private copies and export a verified Git diff.
   branchline diagnose BEFORE AFTER [--client NAME[@VERSION]] [--out DIR]
     [--features A,B] [--no-default-features] [--target TRIPLE] [--budget N]
     [--repair-budget N] [--timeout SECONDS] [--online] [--audit]

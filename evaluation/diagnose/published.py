@@ -36,6 +36,120 @@ exec cargo check --locked --offline --workspace --keep-going --message-format=js
 )
 
 
+CHECK_PATCH = (
+    CONFIG
+    + """
+cp -R /input/app /tmp/test
+cd /tmp/test
+git apply --check /input/workspace.patch
+git apply /input/workspace.patch
+cargo check --workspace --locked --offline --keep-going "$@" >&2
+tar -cf - Cargo.toml Cargo.lock
+git apply --reverse /input/workspace.patch
+cmp Cargo.toml /input/app/Cargo.toml
+cmp Cargo.lock /input/app/Cargo.lock
+code=0
+CARGO_TARGET_DIR=/tmp/withdraw cargo check --workspace --locked --offline --keep-going "$@" >&2 || code=$?
+test "$code" = 101
+"""
+)
+
+
+def exercise_patch(base, runtime, flags, output, doc, expected, last):
+    import tomllib
+
+    patch = doc["patch"]
+    require(
+        patch["verified"],
+        "no verification " + str(patch.get("reason")) + " " + str(patch["attempts"][:1])[:620],
+    )
+    require(
+        patch["scope"] == "updated"
+        and patch["applied"]["status"] == "pass"
+        and patch["withdrawal"]["errors"] == last["errors"],
+        "wrong release or withdrawal",
+    )
+    mapped = patch["validation"]
+    table = {r["mask"]: r for r in mapped["trials"]}
+    coverage(mapped, table)
+    require(
+        not mapped["regressed"] and mapped["fixed"] == [last["mask"]], "wrong repaired selection"
+    )
+    for row in doc["trials"]:
+        m = row["mask"]
+        t = table[m]
+        if t["status"] == "unknown":
+            require(row["status"] == "pass" and t["reason"], "missing reason for a bound")
+        else:
+            require(
+                t["status"] == "pass"
+                and t["paired"]
+                and t["project"] == f"patched/{m:04x}"
+                and inventory((output / t["project"] / "Cargo.lock").read_text())
+                == inventory((output / row["project"] / "Cargo.lock").read_text()),
+                "selection or evidence drift",
+            )
+    notice(
+        "Manifest replay",
+        [
+            doc["isolated"]["client"],
+            mapped["retained"],
+            mapped["fixed"],
+            mapped["coverage"]["unresolved"]["count"],
+        ],
+    )
+    (edit,) = patch["edits"]
+    require(
+        edit["manifest"] == "Cargo.toml"
+        and edit["introduced"]
+        and edit["package"]["name"] == expected["package"]
+        and edit["package"]["version"] == expected["version"]
+        and sorted(edit["features"]) == sorted(expected["features"]),
+        "different app request",
+    )
+    shutil.copyfile(output / "workspace.patch", base / "workspace.patch")
+    ctrl = subprocess.run(
+        [*command(base, runtime), "sh", "-ec", CHECK_PATCH, "forward", *flags],
+        capture_output=True,
+        timeout=1200,
+    )
+    require(
+        ctrl.returncode == 0,
+        "Git and Cargo replay disagreed " + ctrl.stderr.decode(errors="replace")[-650:],
+    )
+    applied = base / "checked"
+    collect(ctrl.stdout, applied)
+    require(
+        inventory((base / "app/Cargo.lock").read_text())
+        == inventory((applied / "Cargo.lock").read_text()),
+        "changed registry release",
+    )
+    original = tomllib.loads((base / "app/Cargo.toml").read_text())
+    original["dependencies"][expected["package"]] = {
+        "version": "=" + expected["version"],
+        "default-features": False,
+        "features": edit["features"],
+    }
+    require(
+        tomllib.loads((applied / "Cargo.toml").read_text()) == original,
+        "wrong dependency declaration",
+    )
+    require(
+        all(patch["attempts"][i]["status"] == "fail" for i in patch["omissions"])
+        and len(patch["omissions"]) == (len(edit["features"]) if len(edit["features"]) > 1 else 0),
+        "wrong omission proof",
+    )
+    notice(
+        "Applied patch",
+        [
+            doc["isolated"]["client"],
+            patch["registry_packages"],
+            edit["features"],
+            len(patch["omissions"]),
+        ],
+    )
+
+
 def independent(base, runtime, flags, row, client):
     # This invocation has no access to the report, target directory, cache,
     # or scratch volume used for the diagnosis.
@@ -74,7 +188,7 @@ def independent(base, runtime, flags, row, client):
     )
 
 
-def compare(entry, binary, blocks, runtime, output):
+def compare(entry, binary, blocks, runtime, output, patch):
     cells = entry["projects"][: 4 if entry["kind"] == "interaction" else 2]
     flags = [] if entry["target"] == "host" else ["--target", entry["target"]]
     locks = ["[[package]]".join(blocks[n] for n in cell["lock"]) for cell in cells]
@@ -101,8 +215,9 @@ def compare(entry, binary, blocks, runtime, output):
         )
         # Only the input directory is mounted. No expected outcomes, unused
         # mixed locks, or named case catalog are present in this process.
+        extra = ["--patch"] if patch else []
         proc = subprocess.run(
-            [*command(base, runtime), "sh", "-ec", ANALYZE, "workspace", *flags],
+            [*command(base, runtime), "sh", "-ec", ANALYZE, "workspace", *flags, *extra],
             capture_output=True,
             timeout=2600,
         )
@@ -159,6 +274,10 @@ def compare(entry, binary, blocks, runtime, output):
             and saved_errors(isolated["trials"][1]) == saved_errors(rows[len(cells) - 1]),
             "isolated diagnostic or repair mismatch",
         )
+        if patch:
+            exercise_patch(
+                base, runtime, flags, output, doc, proof["request"], rows[len(cells) - 1]
+            )
         notice(
             "Workspace controls",
             [entry["id"], len(cells), doc["coverage"]["names"], count, proof["request"]],
@@ -170,6 +289,7 @@ def main():
     p.add_argument("binary", type=Path)
     p.add_argument("case", choices=CASES)
     p.add_argument("output", type=Path)
+    p.add_argument("--patch", action="store_true")
     args = p.parse_args()
     binary = args.binary.resolve()
     require(
@@ -183,7 +303,7 @@ def main():
     data = read(DATA)
     (entry,) = [e for e in data["cases"] if e["id"] == args.case]
     args.output.parent.mkdir(exist_ok=True, parents=True)
-    compare(entry, binary, data["blocks"], runtime, args.output)
+    compare(entry, binary, data["blocks"], runtime, args.output, args.patch)
 
 
 if __name__ == "__main__":

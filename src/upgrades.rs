@@ -43,6 +43,7 @@ struct Options {
     from: Option<String>,
     base_lock: Option<PathBuf>,
     all_targets: bool,
+    patch: bool,
     all_features: bool,
     out: PathBuf,
     client: Option<String>,
@@ -72,6 +73,7 @@ impl Options {
         let mut from = None;
         let mut base_lock = None;
         let mut all_targets = false;
+        let mut patch = false;
         let mut all_features = false;
         let mut out = None;
         let mut client = None;
@@ -113,6 +115,7 @@ impl Options {
                 }
                 "--online" => online = true,
                 "--audit" => audit = true,
+                "--patch" => patch = true,
                 "--target" => {
                     let v = value()?;
                     ensure(valid_name(&v), "invalid target triple")?;
@@ -160,6 +163,10 @@ impl Options {
             workspace.is_some() && client.is_none() || (!all_targets && !all_features),
             "--all-targets and --all-features require a workspace check",
         )?;
+        ensure(
+            !patch || (workspace.is_some() && client.is_none() && repair_budget > 0),
+            "--patch requires a workspace check and a positive repair budget",
+        )?;
         let out = out.unwrap_or_else(|| {
             PathBuf::from(format!(
                 ".branchline/diagnose-{}",
@@ -175,6 +182,7 @@ impl Options {
             from,
             base_lock,
             all_targets,
+            patch,
             all_features,
             out,
             client,
@@ -404,7 +412,7 @@ fn describe(
         if let Some(p) = &row.project {
             writeln!(
                 s,
-                "  - `{REPLAY_ENV} CARGO_TARGET_DIR={p}/target cargo --config 'resolver.lockfile-path=\"{p}/Cargo.lock\"' check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
+                "  - `{REPLAY_ENV} CARGO_TARGET_DIR={p}/target CARGO_BUILD_BUILD_DIR={p}/target cargo --config 'resolver.lockfile-path=\"{p}/Cargo.lock\"' check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
             )?;
         }
     }
@@ -491,13 +499,7 @@ fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
     let baseline = rows
         .first()
         .is_some_and(|r| r.result.status == Status::Pass);
-    let status = if baseline && map.failed.count > 0 {
-        1
-    } else if map.unresolved.count > 0 || !baseline {
-        3
-    } else {
-        0
-    };
+    let status = map.exit(baseline);
     let mut markdown = describe(&rows, &map, &space, &package, &options)?;
     let investigation = repair::investigate(&builder, &rows, space.full())?;
     let providers = investigation

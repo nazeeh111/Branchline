@@ -2,12 +2,14 @@ name: Verify saved studies without compilation
 on:
   workflow_dispatch:
   push:
-    branches: [main, studies/locked-upgrades]
+    branches: [main, studies/locked-upgrades, studies/workspace-repair]
     paths:
       - '.github/workflows/evidence.yml'
       - 'evaluation/diagnose/*.xz'
       - 'evaluation/broad/**'
       - 'evaluation/diagnose/verify_locked.py'
+      - 'evaluation/diagnose/verified_patches.py'
+      - 'evaluation/diagnose/patch-inputs.json'
 permissions:
   contents: read
 jobs:
@@ -27,3 +29,4 @@ jobs:
           python3 -B evaluation/unification/test_control_inputs.py
           python3 -B compiler/aggregate.py
           python3 -B evaluation/broad/evidence.py
+          python3 -B evaluation/diagnose/verified_patches.py

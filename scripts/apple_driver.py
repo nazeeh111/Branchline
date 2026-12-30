@@ -6,7 +6,7 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = json.loads((ROOT / "releases/v0.6.0/apple-driver.json").read_text())
+PIN = json.loads((ROOT / "releases/v0.7.0/apple-driver.json").read_text())
 TARGET = "aarch64-apple-darwin"
 
 

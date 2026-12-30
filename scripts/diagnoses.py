@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "evaluation/diagnose"
 sys.path.insert(0, str(HERE))
+import verified_patches  # noqa: E402
 from verify_locked import require, validate  # noqa: E402
 
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
@@ -73,7 +74,35 @@ def material():
             files["diagnosis.json"] = json.dumps(doc, indent=2, ensure_ascii=True) + "\n"
         result[key] = (doc, files)
     require(len(result) == 19, "unexpected report count")
+    include_workspaces(result)
     return result
+
+
+def include_workspaces(result):
+    # Recorded paths in the raw JSON belong to the experimental machine.
+    # Never offer a live command in a downloaded workspace snapshot.
+    for key, files in verified_patches.load().items():
+        doc = json.loads(files["diagnosis.json"])
+        doc["workspace"]["archived"] = True
+        doc["workspace"]["output"] = None
+        doc["client"]["name"] = key.split("-", 1)[1].removesuffix("-grid")
+        for group in (doc, doc["patch"].get("validation", {})):
+            for row in group.get("trials", []):
+                row.pop("command", None)
+        files["diagnosis.json"] = json.dumps(doc, indent=2, sort_keys=True) + "\n"
+        result[key] = (doc, files)
+
+
+def patch_entry(key, doc):
+    name = html.escape(doc["client"]["name"])
+    mode = "Original client" if key.startswith("sources-") else "Downstream project"
+    state = "No verified patch"
+    result = "Migration control"
+    if doc["patch"]["verified"]:
+        view = doc["patch"]["validation"]
+        state = "Verified patch"
+        result = f"{len(view['fixed'])} fixed · {len(view['retained'])} still passing · {view['coverage']['unresolved']['count']} unresolved"
+    return f'<a href="{key}/index.html"><div><b>{name}</b><p>{mode}</p></div><div><strong>{state}</strong><p>{result}</p></div><span aria-hidden="true">→</span></a>'
 
 
 def gallery(records):
@@ -102,7 +131,12 @@ def gallery(records):
         return f'<a href="{key}/index.html"><div><b>{title}</b> <small>{version}</small><p>{labels}</p></div><div><strong>{state}</strong><p>{fix}</p></div><span aria-hidden="true">→</span></a>'
 
     first = ["bombay-grid", "duo-auth", "wayland-client", "cairo-lang-casm", "ghapi"]
-    cards = "".join(entry(k) for k in first + sorted(set(records) - set(first)))
+    workspaces = [k for k, (doc, _) in records.items() if "workspace" in doc]
+    leading = ["sources-duo-auth", "workspace-bombay-grid", "workspace-wayland-client"]
+    extra = "".join(
+        patch_entry(k, records[k][0]) for k in leading + sorted(set(workspaces) - set(leading))
+    )
+    cards = "".join(entry(k) for k in first + sorted(set(records) - set(first) - set(workspaces)))
     return (
         """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -115,11 +149,14 @@ main,header div{margin:auto;width:min(920px,100% - 44px)}h1{font-size:clamp(30px
 section{margin:26px 0;border:1px solid #dde2e8;background:white;overflow:hidden;border-radius:14px}a{padding:18px 24px;text-decoration:none;color:inherit;border-bottom:1px solid #e2e6eb;display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:18px;overflow-wrap:anywhere}a:last-child{border-bottom:0}a:hover,a:focus-visible{background:#faf2f6;outline:2px solid #94305d;outline-offset:-2px}small,a p{font-size:14px;color:#53627a}a p{margin-top:3px}strong{font-size:14px;color:#156344}span{color:#9c2a5c;font-size:21px}footer{font-size:14px;color:#566174;margin-bottom:40px}@media(max-width:625px){a{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:16px}a span{grid-column:2;grid-row:1/3}a div{grid-column:1}main,header div{width:calc(100% - 32px)}}
 </style></head><body><header><div>Branchline</div></header><main>
 <h1>Which update broke the build?</h1>
-<p>Open a comparison to switch versions, inspect the compiler error and try a verified rollback. Start with Bombay. Both upgrades work alone, but together they remove the last request for a shared feature.</p>
+<p>Explore 19 lockfile comparisons and nine workspace investigations. Start with duo-auth to see the one-line fix on the original project. In Bombay, either change works on its own and both together break the build.</p>
+<h2>Workspace patches</h2><p>Compare the working tree and the edited manifests. These snapshots include the verified diffs and lockfiles. They require the original source projects to build.</p>
 <section>"""
+        + extra
+        + """</section><h2>Isolated projects</h2><p>Choose versions, inspect diagnostics and replay an example in ordinary Cargo.</p><section>"""
         + cards
         + """</section>
-<footer>19 comparisons · 40 version selections · 64 Cargo projects. Recorded on Linux x86-64. No network is required to explore them. Run commands inside each comparison directory. Compiling third-party dependencies can execute code. Review or isolate the build first.</footer></main></body></html>"""
+<footer>19 isolated comparisons · 64 Cargo projects · 9 workspace investigations · 8 patches. Recorded on Linux x86-64. No network is required to explore them. Run commands inside each comparison directory. Compiling third-party dependencies can execute code. Review or isolate the build first.</footer></main></body></html>"""
     )
 
 
@@ -137,7 +174,8 @@ def verify(root, commit):
                 "changed report member " + key + "/" + rel,
             )
             names.add(key + "/" + rel)
-        total += len(validate(root / key, doc))
+        if "workspace" not in doc:
+            total += len(validate(root / key, doc))
         page = (root / key / "index.html").read_text()
         names.add(key + "/index.html")
         require(
@@ -155,7 +193,7 @@ def verify(root, commit):
         and {f.relative_to(root).as_posix() for f in root.rglob("*") if f.is_file()} == names,
         "unexpected files or unverified project",
     )
-    print("Verified 19 independent reports with 64 Cargo projects")
+    print("Verified 19 reports with 64 Cargo projects, 9 workspace investigations and 8 diffs")
 
 
 def build(binary, output):

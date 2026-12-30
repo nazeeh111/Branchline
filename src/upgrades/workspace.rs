@@ -1,6 +1,9 @@
 //! Run real workspace targets without checking out a commit or replacing Cargo.lock.
 //! The two endpoint checks require exact resolution. Only mixed locks can be normalized,
 //! and they must retain the complete proposed registry inventory.
+mod manifest;
+mod patch;
+mod snapshot;
 use super::{
     axes::{Graph, Space},
     build::{ErrorSite, Outcome},
@@ -104,7 +107,7 @@ struct Problem {
     site: ErrorSite,
 }
 
-#[derive(Serialize, PartialEq, Eq, Debug)]
+#[derive(Clone, Serialize, PartialEq, Eq, Debug)]
 struct Observation {
     status: Status,
     errors: Vec<Problem>,
@@ -138,6 +141,37 @@ fn text<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
     v[key]
         .as_str()
         .ok_or_else(|| format!("no {key} on Cargo record").into())
+}
+
+// rustc gives direct compile_error! invocations a primary source span
+// but no numeric error code. Do not confuse them with process failures.
+fn explicit_error(pos: &Value) -> bool {
+    let Some(line) = pos["text"].get(0) else {
+        return false;
+    };
+    let Some(source) = line["text"].as_str() else {
+        return false;
+    };
+    let Some(start) = line["highlight_start"]
+        .as_u64()
+        .and_then(|v| v.checked_sub(1))
+    else {
+        return false;
+    };
+    let highlighted: String = source
+        .chars()
+        .skip(start as usize)
+        .filter(|c| !c.is_whitespace())
+        .take(48)
+        .collect();
+    let path = highlighted.trim_start_matches("::");
+    [
+        "compile_error!",
+        "core::compile_error!",
+        "std::compile_error!",
+    ]
+    .iter()
+    .any(|name| path.starts_with(name))
 }
 
 fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation> {
@@ -197,13 +231,11 @@ fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation
             continue;
         }
         let msg = &ev["message"];
-        let code = msg["code"]["code"].as_str().unwrap_or_default();
-        if code.len() != 5
-            || !code.starts_with('E')
-            || !code[1..].bytes().all(|c| c.is_ascii_digit())
-        {
-            continue;
-        }
+        let code = msg["code"]["code"].as_str().filter(|code| {
+            code.len() == 5
+                && code.starts_with('E')
+                && code[1..].bytes().all(|c| c.is_ascii_digit())
+        });
         ensure(
             !kind.iter().any(|k| k == "custom-build"),
             "build-script compilation failed",
@@ -215,6 +247,11 @@ fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation
             if pos["is_primary"] != true {
                 continue;
             }
+            let code = match code {
+                Some(code) => code,
+                None if msg["code"].is_null() && explicit_error(pos) => "compile_error!",
+                None => continue,
+            };
             let site = Path::new(text(pos, "file_name")?);
             let file = if site.is_absolute() {
                 site.strip_prefix(pkg)
@@ -265,7 +302,7 @@ struct Context<'a> {
 
 // Trusted constant, also embedded verbatim in the offline viewer. Never
 // interpolate a command or environment supplied by report JSON.
-pub(crate) const REPLAY_ENV: &str = r#"env -u RUSTFLAGS -u CARGO_BUILD_TARGET -u CARGO_BUILD_BUILD_DIR -u BRANCHLINE_COMPILER_REQUEST -u BRANCHLINE_PROJECT_REQUEST RUSTC="${RUSTC:-rustc}" RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER= CARGO_ENCODED_RUSTFLAGS= CARGO_TERM_COLOR=never"#;
+pub(crate) const REPLAY_ENV: &str = r#"env -u RUSTFLAGS -u CARGO_BUILD_TARGET -u BRANCHLINE_COMPILER_REQUEST -u BRANCHLINE_PROJECT_REQUEST RUSTC="${RUSTC:-rustc}" RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER= CARGO_ENCODED_RUSTFLAGS= CARGO_TERM_COLOR=never"#;
 
 fn detail(dir: &Path) -> String {
     fs::read_to_string(dir.join("stderr"))
@@ -372,6 +409,26 @@ impl Context<'_> {
         .map_err(|e| format!("{e}. {}", detail(dir)).into())
     }
 
+    fn save_case(&self, sub: &str, lock: &str) -> Result<String> {
+        let folder = self.options.out.join(sub);
+        fs::create_dir_all(&folder)?;
+        let file = folder.join("Cargo.lock");
+        fs::write(&file, lock)?;
+        let destination = folder.canonicalize()?.join("target");
+        let target = path_string(&destination)?.replace('\'', "'\\''");
+        let arg = lock_config(&file.canonicalize()?)?.replace('\'', "'\\''");
+        let flags = self
+            .args
+            .iter()
+            .filter(|x| *x != "--message-format=json")
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let offline = !self.options.online;
+        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' CARGO_BUILD_BUILD_DIR='{target}' cargo --config '{arg}' {flags}");
+        Ok(command)
+    }
+
     fn run(&self, a: &Graph, b: &Graph, space: &Space, m: u64) -> Result<Check> {
         let (seed, want) = space.assemble(a, b, m);
         let sub = format!("cases/{m:04x}");
@@ -394,22 +451,7 @@ impl Context<'_> {
             let second = self.build(&dir, &data, &clean.0.join("target"), &graph.lock.text)?;
             ensure(first == second, "a fresh workspace build disagreed")?;
         }
-        let folder = self.options.out.join(&sub);
-        fs::create_dir_all(&folder)?;
-        let file = folder.join("Cargo.lock");
-        fs::write(&file, &graph.lock.text)?;
-        let destination = folder.canonicalize()?.join("target");
-        let target = path_string(&destination)?.replace('\'', "'\\''");
-        let arg = lock_config(&file.canonicalize()?)?.replace('\'', "'\\''");
-        let flags = self
-            .args
-            .iter()
-            .filter(|x| *x != "--message-format=json")
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(" ");
-        let offline = !self.options.online;
-        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' cargo --config '{arg}' {flags}");
+        let command = self.save_case(&sub, &graph.lock.text)?;
         Ok(Check {
             mask: m,
             changed: selection(space, m),
@@ -419,6 +461,33 @@ impl Context<'_> {
             observation: first,
         })
     }
+}
+
+fn apply_command(root: &Path, patch: &Path) -> Result<String> {
+    let quote = |s: &Path| -> Result<String> {
+        Ok(format!("'{}'", path_string(s)?.replace('\'', "'\\''")))
+    };
+    let git_root = git(root, &["rev-parse", "--show-toplevel"])
+        .ok()
+        .and_then(|raw| String::from_utf8(raw).ok())
+        .and_then(|s| {
+            Path::new(s.trim_end_matches(['\r', '\n']))
+                .canonicalize()
+                .ok()
+        })
+        .filter(|top| root.starts_with(top))
+        .unwrap_or_else(|| root.to_owned());
+    let sub = root.strip_prefix(&git_root)?;
+    let prefix = if sub.as_os_str().is_empty() {
+        String::new()
+    } else {
+        format!(" --directory={}", quote(sub)?)
+    };
+    Ok(format!(
+        "git -C {} apply --check{prefix} {}",
+        quote(&git_root)?,
+        quote(&patch.canonicalize()?)?
+    ))
 }
 
 fn scope(options: &Options) -> Vec<String> {
@@ -485,6 +554,7 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     };
     let Some(site) = last.observation.errors.iter().find(|e| {
         e.registry
+            && e.site.code.starts_with('E')
             && e.target_kind
                 .iter()
                 .any(|kind| kind == "lib" || kind == "rlib")
@@ -503,6 +573,7 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     options.client = Some(name.clone());
     options.features.clear();
     options.defaults = true;
+    options.patch = false;
     options.all_targets = false;
     options.all_features = false;
     options.out = options.out.join("isolated");
@@ -645,13 +716,7 @@ pub fn run(options: Options) -> Result<i32> {
     let baseline_ok = rows
         .first()
         .is_some_and(|r| r.observation.status == Status::Pass);
-    let exit = if baseline_ok && coverage.failed.count > 0 {
-        1
-    } else if coverage.unresolved.count != 0 || !baseline_ok {
-        3
-    } else {
-        0
-    };
+    let exit = coverage.exit(baseline_ok);
     let mut md=format!("# Workspace dependency update\n\nWorking sources and manifests are fixed. Baseline lockfile `{baseline}`. Each group moves as a unit. This report covers only these targets and toolchain. Commands use the original workspace root and the recorded report location.\n\n{} passing, {} failing, {} unresolved.\n",coverage.passed.count,coverage.failed.count,coverage.unresolved.count);
     let isolated = match reduce(&ctx, &rows, &space) {
         Ok(value) => value,
@@ -666,8 +731,29 @@ pub fn run(options: Options) -> Result<i32> {
                 "Reduced to one published client · {}",
                 proof["client"].as_str().unwrap_or_default()
             );
-            writeln!(md,"\n[The same diagnostic occurs in an empty project](isolated/index.html). A proposed request there still needs to be checked in the complete workspace.")?;
+            writeln!(md,"\n[The same diagnostic occurs in an empty project](isolated/index.html). The isolated report checks its own dependency requests.")?;
         }
+    }
+    if options.patch {
+        let patch = patch::investigate(&ctx, &rows, &space, isolated.as_ref())?;
+        if patch["verified"] == true {
+            let path = options.out.join("workspace.patch");
+            let command = apply_command(&ctx.root, &path)?;
+            let checked = &patch["validation"]["coverage"];
+            let counts = format!(
+                "{} passed · {} failed · {} unresolved",
+                checked["passed"]["count"],
+                checked["failed"]["count"],
+                checked["unresolved"]["count"]
+            );
+            println!("Verified patch for the full update · {}\n  {command}\nWith edited manifests · {counts}",path.display());
+            writeln!(md,"\n## Keep the updated versions\n\n[Review the workspace patch](workspace.patch). It passed a clean build after Git applied it in a private copy. Reversing it restored the recorded errors. The registry versions and checksums stayed fixed. The working files have not been edited.\n\nWith edited manifests · {counts}. Only the full update was tested by applying the entire diff. Other selections use the edited manifests with their own locks.\n\nCheck whether the diff still applies before reviewing it.\n\n```sh\n{command}\n```")?;
+            writeln!(md,"\n## Keep the updated versions\n\n[Review the workspace patch](workspace.patch). It passed a clean build after Git applied it in a private copy. Reversing it restored the recorded errors. The registry versions and checksums stayed fixed. The working files have not been edited.")?;
+        } else if let Some(reason) = patch["reason"].as_str() {
+            println!("No verified workspace patch · {reason}");
+            writeln!(md, "\nNo verified workspace patch. {reason}")?;
+        }
+        doc["patch"] = patch;
     }
     for mask in &coverage.minimal_failures {
         let line = format!(
@@ -684,7 +770,7 @@ pub fn run(options: Options) -> Result<i32> {
             .find(|r| r.mask == *mask)
             .ok_or("missing rollback case")?;
         let command = case.command.as_ref().ok_or("missing rollback command")?;
-        println!("Verified rollback · {change}\n  {command}");
+        println!("Verified rollback · {change} · cases/{mask:04x}/Cargo.lock");
         writeln!(md,"\n## Revert {change}\n\nRun this check from the workspace root without changing the current lockfile.\n\n```sh\n{command}\n```")?;
     }
     writeln!(md, "\n## Recorded checks\n")?;
