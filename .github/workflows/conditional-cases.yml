@@ -1,0 +1,57 @@
+name: Alternative source edits
+on:
+  workflow_dispatch:
+    inputs:
+      audit:
+        type: boolean
+        required: true
+        default: true
+  push:
+    branches: [studies/conditional-revisions]
+    paths:
+      - 'evaluation/conditional/cases.py'
+      - '.github/workflows/conditional-cases.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [linux, unicode, memchr, vector, inference]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the compiler extension
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          bash compiler/build.sh
+          cargo build --locked --release --bin branchline
+      - name: Test source proposals
+        env:
+          CASE: ${{ matrix.case }}
+          AUDIT: ${{ inputs.audit }}
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$AUDIT" = true ]; then opts+=(--audit); fi
+          python3 -Bu evaluation/conditional/cases.py "$CASE" work/case \
+            --binary target/release/branchline --driver target/branchline-driver "${opts[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: alternative-${{ matrix.case }}
+          path: |
+            work/case/plan.json
+            work/case/edits.json
+            work/case/shared/
+          retention-days: 30
+          if-no-files-found: warn
