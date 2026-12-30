@@ -19,6 +19,23 @@ jobs:
           persist-credentials: false
       - name: Check archive hashes and record source differences
         run: python3 -Bu evaluation/conditional/inputs.py work/scan
+      - name: Read the active Unicode and byte-search source sets directly
+        env:
+          RUSTUP_TOOLCHAIN: nightly-2026-03-05
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          bash compiler/build.sh
+          for src in regex-syntax-0.8.4 memchr-2.7.4; do
+            base="$PWD/work/scan/source/$src"
+            dest="$PWD/work/$src"
+            mkdir -p "$dest"
+            grep -nRE 'include(_bytes|_str)?!|path[[:space:]]*=' "$base/src/" --include='*.rs' | cut -c1-220 | head -60 || :
+            BRANCHLINE_INPUT_LOG="$dest/observed.tsv" BRANCHLINE_INPUT_ROOT="$base" \
+              target/branchline-driver --edition 2021 --crate-name library --crate-type lib \
+              --emit=dep-info,metadata --out-dir "$dest" "$base/src/lib.rs"
+            cat "$dest/observed.tsv"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: conditional-inputs
