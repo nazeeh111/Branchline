@@ -1,0 +1,56 @@
+{
+  "sources-axum_rate_limiter": {
+    "run": 52704776591,
+    "id": 18222265528,
+    "sha256": "f48aab87951c3f9d271676fba1c0363a898cde32c5000f0c2550aa7fb1a62ac4",
+    "bytes": 154129
+  },
+  "sources-duo-auth": {
+    "run": 52704776591,
+    "id": 18221783242,
+    "sha256": "f03bf16aaf9e1ea198f7c83933e20b95892a389a31586a9fe743e4b611101cbd",
+    "bytes": 155570
+  },
+  "sources-pavex_session_memory_store": {
+    "run": 52704776591,
+    "id": 18222086131,
+    "sha256": "bb99344e4606f418076434ff44434cf234fa4db8313a52b148178955125baf64",
+    "bytes": 135184
+  },
+  "sources-utapi-rs": {
+    "run": 52704776591,
+    "id": 18221931012,
+    "sha256": "b911261294e07755159d3d09999bfda844dfc126b704ef216cd5c8f3d39fb5df",
+    "bytes": 152014
+  },
+  "workspace-bombay-grid": {
+    "run": 52704776552,
+    "id": 18222111493,
+    "sha256": "676223c35f802b830ca11b90d944ad9fb66dc77c651f4041977f1bd4b3d95da2",
+    "bytes": 327337
+  },
+  "workspace-cairo-lang-casm": {
+    "run": 52704776552,
+    "id": 18221997590,
+    "sha256": "f7160944b2e99d861a8744044894e54ed445fed09075cacdf8023b7e96039697",
+    "bytes": 253767
+  },
+  "workspace-duo-auth": {
+    "run": 52704776552,
+    "id": 18221778746,
+    "sha256": "8491919bd167b726aa4090d7806c7dd815fb0c89a72da6f5f1ffcbcf8ebeb92f",
+    "bytes": 313031
+  },
+  "workspace-ghapi": {
+    "run": 52704776552,
+    "id": 18222745783,
+    "sha256": "48f9597d18ccdb09bab9039b0c1f722efbb39f78edb8443dd44ab9750426e87b",
+    "bytes": 321912
+  },
+  "workspace-wayland-client": {
+    "run": 52704776552,
+    "id": 18221826411,
+    "sha256": "7c312685ea95f6f7010713f71688e6aecae23f47486ec6a738fbf6adab20d48f",
+    "bytes": 232720
+  }
+}
