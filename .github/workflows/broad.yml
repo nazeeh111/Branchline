@@ -8,9 +8,9 @@ on:
         default: false
         required: true
   push:
-    branches: [studies/broad-projects]
+    branches: [studies/broad-measurements]
     paths:
-      - 'evaluation/broad/**'
+      - 'evaluation/broad/cases.json'
       - 'evaluation/fetch.py'
       - '.github/workflows/broad.yml'
 permissions:
