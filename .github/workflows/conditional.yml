@@ -1,0 +1,29 @@
+name: Conditional source dependencies
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/conditional-revisions]
+    paths:
+      - 'compiler/**'
+      - '.github/workflows/conditional.yml'
+      - 'src/**'
+      - 'evaluation/conditional/**'
+permissions:
+  contents: read
+jobs:
+  driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Observe conditional reads and the missing module alternative
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          bash compiler/build.sh
+          python3 -Bu compiler/test_inputs.py target/branchline-driver

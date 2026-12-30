@@ -7,6 +7,7 @@ extern crate rustc_driver;
 extern crate rustc_hir;
 extern crate rustc_interface;
 extern crate rustc_middle;
+extern crate rustc_span;
 
 use rustc_driver::{Callbacks, Compilation};
 use rustc_hir::{ExprKind, HirId, Node};
@@ -19,9 +20,10 @@ use std::process::ExitCode;
 use std::{env, fs, ptr};
 
 mod graph;
+mod inputs;
 mod owners;
 
-struct Branchline;
+struct Branchline(Option<inputs::Inputs>);
 
 // Deliberately coarse, pre-adjustment type categories. Do not compare pretty
 // printed generic arguments, regions or crate-local definition IDs.
@@ -41,6 +43,9 @@ fn shape(t: ty::Ty<'_>) -> &'static str {
 
 impl Callbacks for Branchline {
     fn config(&mut self, config: &mut interface::Config) {
+        if let Some(input) = &self.0 {
+            input.configure(config);
+        }
         if env::var_os("BRANCHLINE_QUERY_DIR")
             .is_some_and(|root| Path::new(&root).join("trace-queries").is_file())
         {
@@ -177,5 +182,13 @@ fn main() -> ExitCode {
             env!("BRANCHLINE_SYSROOT").to_owned(),
         ]);
     }
-    rustc_driver::catch_with_exit_code(|| rustc_driver::run_compiler(&args, &mut Branchline))
+    let mut callbacks = Branchline(inputs::Inputs::requested());
+    let code =
+        rustc_driver::catch_with_exit_code(|| rustc_driver::run_compiler(&args, &mut callbacks));
+    if code == ExitCode::SUCCESS {
+        if let Some(trace) = callbacks.0 {
+            trace.finish().expect("save compiler inputs");
+        }
+    }
+    code
 }
