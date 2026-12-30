@@ -16,6 +16,7 @@
  }
  const {client,coverage:cov,groups,trials}=doc;
  const workspace=!!doc.workspace;
+ const replayEnv=__REPLAY_ENV__;
  const name=workspace?client.name+' · workspace':client.name+' '+client.version;
  // Reconstruct a safe local command instead of evaluating saved command text.
  function workspaceCommand(row){
@@ -35,7 +36,9 @@
    const dir=doc.workspace.output;
    if(typeof dir!=='string'||!dir.startsWith('/')||/[\x00-\x1f\x7f]/.test(dir))return '';
    const config='resolver.lockfile-path='+JSON.stringify(dir+'/'+row.project+'/Cargo.lock');
-   return "cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
+   const target=(dir+'/'+row.project+'/target').replaceAll("'","'\\''");
+   const offline=doc.workspace.offline!==false;
+   return replayEnv+" CARGO_NET_OFFLINE="+offline+" CARGO_TARGET_DIR='"+target+"' cargo --config '"+config.replaceAll("'","'\\''")+"' "+check.filter(v=>v!=='--message-format=json').join(' ');
  }
  const compiler=doc.toolchain.rustc.split('\n')[0].split(' (')[0];
  $('client').textContent=name;
@@ -219,7 +222,7 @@
    const safeProject=/^(cases\/[0-9a-f]{4,16}|repair\/(?:baseline|updated|without-\d+))$/.test(row?.project??'');
    const safeTarget=!doc.target||/^[a-zA-Z0-9][a-zA-Z0-9._+-]*$/.test(doc.target);
    $('project').hidden=!safeProject||!safeTarget;
-   $('command').textContent=$('project').hidden?'':'cargo check --locked --lib'+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
+   $('command').textContent=$('project').hidden?'':replayEnv+' CARGO_TARGET_DIR='+row.project+"/target cargo --config 'resolver.lockfile-path="+JSON.stringify(row.project+'/Cargo.lock')+"' check --locked --lib"+(doc.target?' --target '+doc.target:'')+' --manifest-path '+row.project+'/Cargo.toml';
    if(workspace){
      const command=safeTarget?workspaceCommand(row):'';
      $('command').textContent=command;

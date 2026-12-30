@@ -9,7 +9,9 @@ use super::{
     search::Search,
     selection, Options, Result,
 };
-use crate::compiler::{cargo_command, execute_at, path_string, quoted, version, Scratch, Status};
+use crate::compiler::{
+    cargo_command, execute_at, lock_config, path_string, version_at, Scratch, Status,
+};
 use crate::output::Lease;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -226,7 +228,7 @@ fn events(log: &str, exit: i32, data: &Value, root: &Path) -> Result<Observation
                 file: file.to_string_lossy().replace('\\', "/"),
                 line: pos["line_start"].as_u64().ok_or("missing line")?,
                 column: pos["column_start"].as_u64().ok_or("missing column")?,
-                message: text(msg, "message")?.chars().take(380).collect(),
+                message: text(msg, "message")?.to_owned(),
             };
             failures.insert(Problem {
                 package: name.into(),
@@ -261,12 +263,9 @@ struct Context<'a> {
     origin: Package,
 }
 
-fn config(path: &Path) -> Result<String> {
-    Ok(format!(
-        "resolver.lockfile-path={}",
-        quoted(path_string(path)?)
-    ))
-}
+// Trusted constant, also embedded verbatim in the offline viewer. Never
+// interpolate a command or environment supplied by report JSON.
+pub(crate) const REPLAY_ENV: &str = r#"env -u RUSTFLAGS -u CARGO_BUILD_TARGET -u CARGO_BUILD_BUILD_DIR -u BRANCHLINE_COMPILER_REQUEST -u BRANCHLINE_PROJECT_REQUEST RUSTC="${RUSTC:-rustc}" RUSTC_WRAPPER= RUSTC_WORKSPACE_WRAPPER= CARGO_ENCODED_RUSTFLAGS= CARGO_TERM_COLOR=never"#;
 
 fn detail(dir: &Path) -> String {
     fs::read_to_string(dir.join("stderr"))
@@ -292,9 +291,7 @@ impl Context<'_> {
     }
 
     fn command(&self, dir: &Path, target: &Path) -> Result<Command> {
-        let mut cmd = cargo_command(self.options.online, target);
-        cmd.args(["--config", &config(&dir.join("Cargo.lock"))?]);
-        Ok(cmd)
+        cargo_command(self.options.online, target, dir)
     }
 
     fn check_override(&self) -> Result<()> {
@@ -317,7 +314,10 @@ impl Context<'_> {
         let file = dir.join("Cargo.lock");
         fs::write(&file, seed)?;
         let mut cmd = self.command(dir, &dir.join("metadata-target"))?;
-        cmd.args(["metadata", "--format-version", "1"]);
+        // A lock records optional dependencies even when a particular check
+        // doesn't activate them. Inventory the complete lock here. Only
+        // the separate check command determines the requested build scope.
+        cmd.args(["metadata", "--format-version", "1", "--all-features"]);
         if frozen {
             cmd.arg("--locked");
         }
@@ -398,7 +398,9 @@ impl Context<'_> {
         fs::create_dir_all(&folder)?;
         let file = folder.join("Cargo.lock");
         fs::write(&file, &graph.lock.text)?;
-        let arg = config(&file.canonicalize()?)?.replace('\'', "'\\''");
+        let destination = folder.canonicalize()?.join("target");
+        let target = path_string(&destination)?.replace('\'', "'\\''");
+        let arg = lock_config(&file.canonicalize()?)?.replace('\'', "'\\''");
         let flags = self
             .args
             .iter()
@@ -406,7 +408,8 @@ impl Context<'_> {
             .cloned()
             .collect::<Vec<_>>()
             .join(" ");
-        let command = format!("cargo --config '{arg}' {flags}");
+        let offline = !self.options.online;
+        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' cargo --config '{arg}' {flags}");
         Ok(Check {
             mask: m,
             changed: selection(space, m),
@@ -518,15 +521,9 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     let report: Value =
         serde_json::from_slice(&fs::read(ctx.options.out.join("isolated/diagnosis.json"))?)?;
     let same = result == 1
-        && report["trials"][1]["errors"].as_array().is_some_and(|a| {
-            a.iter().any(|e| {
-                e["code"] == site.site.code
-                    && e["file"] == site.site.file
-                    && e["line"] == site.site.line
-                    && e["column"] == site.site.column
-                    && e["message"] == site.site.message
-            })
-        });
+        && report["toolchain"]["cargo"] == version_at("cargo", &ctx.root)?
+        && report["toolchain"]["rustc"] == version_at("rustc", &ctx.root)?
+        && contains_site(&report["trials"][1]["errors"], &site.site);
     let repair = if same {
         report["investigation"]["repair"]["request"].clone()
     } else {
@@ -535,6 +532,11 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     Ok(Some(
         json!({"client":name,"matched":same,"report":"isolated/index.html","request":repair}),
     ))
+}
+
+fn contains_site(errors: &Value, site: &ErrorSite) -> bool {
+    let expected = json!(site);
+    errors.as_array().is_some_and(|a| a.contains(&expected))
 }
 
 fn save(out: &Path, data: &Value) -> Result<()> {
@@ -588,9 +590,9 @@ pub fn run(options: Options) -> Result<i32> {
         },
     };
     let mut doc = json!({
-        "schema":"branchline-diagnose/1","workspace":{"base":baseline,"args":ctx.args,"output":options.out.canonicalize()?},
+        "schema":"branchline-diagnose/1","workspace":{"base":baseline,"args":ctx.args,"output":options.out.canonicalize()?,"offline":!options.online},
         "client":{"name":ctx.root.file_name().unwrap_or_default().to_string_lossy(),"version":""},
-        "toolchain":{"cargo":version("cargo")?,"rustc":version("rustc")?},
+        "toolchain":{"cargo":version_at("cargo",&ctx.root)?,"rustc":version_at("rustc",&ctx.root)?},
         "budget":options.budget,"target":options.target,"audit":options.audit,
         "features":options.features,"defaults":options.defaults,
     });
@@ -710,4 +712,36 @@ pub fn run(options: Options) -> Result<i32> {
         options.out.join("index.html").display()
     );
     Ok(exit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reduction_keeps_exact_diagnostic_text_and_module() {
+        let metadata = json!({
+            "packages":[{"id":"reader","name":"reader","version":"1.0.0","source":"registry","manifest_path":"/registry/reader/Cargo.toml"}],
+            "workspace_members":["application"]
+        });
+        let prefix = "x".repeat(420);
+        let event = json!({"reason":"compiler-message","package_id":"reader","target":{"name":"reader","kind":["lib"]},
+            "message":{"level":"error","message":format!("{prefix}A"),"code":{"code":"E0425"},
+            "spans":[{"file_name":"/registry/reader/src/a/mod.rs","line_start":9,"column_start":7,"is_primary":true}]}});
+        let log = format!(
+            "{event}\n{}",
+            json!({"reason":"build-finished","success":false})
+        );
+        let observed = events(&log, 101, &metadata, Path::new("/work")).unwrap();
+        let site = &observed.errors[0].site;
+        assert_eq!(site.message, format!("{prefix}A"));
+        assert_eq!(site.file, "src/a/mod.rs");
+        let mut errors = json!([site]);
+        assert!(contains_site(&errors, site));
+        errors[0]["file"] = json!("src/b/mod.rs");
+        assert!(!contains_site(&errors, site));
+        errors[0]["file"] = json!(site.file);
+        errors[0]["message"] = json!(format!("{prefix}B"));
+        assert!(!contains_site(&errors, site));
+    }
 }

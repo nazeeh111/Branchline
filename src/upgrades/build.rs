@@ -140,7 +140,7 @@ fn check_events(log: &str, exit: i32, graph: &Graph, flags: &[String]) -> Result
                         file: relative.to_string_lossy().replace('\\', "/"),
                         line: span["line_start"].as_u64().ok_or("missing line")?,
                         column: span["column_start"].as_u64().ok_or("missing column")?,
-                        message: text_field(msg, "message")?.chars().take(380).collect(),
+                        message: text_field(msg, "message")?.to_owned(),
                     });
                 }
             }
@@ -190,7 +190,7 @@ impl<'a> Builder<'a> {
         args: &[&str],
         platform: bool,
     ) -> Result<(i32, String)> {
-        let mut command = cargo_command(self.options.online, target);
+        let mut command = cargo_command(self.options.online, target, dir)?;
         command.args(args);
         if platform {
             if let Some(triple) = &self.options.target {

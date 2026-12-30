@@ -480,8 +480,20 @@ fn rustc() -> std::ffi::OsString {
         .unwrap_or_else(|| "rustc".into())
 }
 
-pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
+pub(crate) fn lock_config(path: &Path) -> Result<String> {
+    Ok(format!(
+        "resolver.lockfile-path={}",
+        quoted(path_string(path)?)
+    ))
+}
+
+/// All Cargo resolution, updates and compilation use a private project lock.
+/// A global resolver.lockfile-path may point at a completely unrelated checkout.
+/// Pass this on the command line, above both file and environment configuration.
+pub fn cargo_command(online: bool, target_dir: &Path, lock_root: &Path) -> Result<Command> {
     let mut cmd = Command::new("cargo");
+    let path = lock_root.canonicalize()?.join("Cargo.lock");
+    cmd.arg("--config").arg(lock_config(&path)?);
     cmd.env("RUSTC", rustc())
         .env("CARGO_TARGET_DIR", target_dir)
         .env("RUSTC_WORKSPACE_WRAPPER", "")
@@ -493,8 +505,9 @@ pub fn cargo_command(online: bool, target_dir: &Path) -> Command {
         .env("CARGO_ENCODED_RUSTFLAGS", "")
         .env_remove("RUSTFLAGS")
         .env_remove("CARGO_BUILD_TARGET")
-        .env_remove("CARGO_BUILD_BUILD_DIR");
-    cmd
+        .env_remove("CARGO_BUILD_BUILD_DIR")
+        .env_remove("CARGO_RESOLVER_LOCKFILE_PATH");
+    Ok(cmd)
 }
 
 pub fn execute(cmd: &mut Command, dir: &Path, timeout: u64) -> Result<Option<i32>> {
@@ -929,7 +942,7 @@ impl Runner {
             self.runs.push(refined);
             return Ok(Some(id));
         }
-        let mut cmd = cargo_command(self.settings.online, &self.scratch.0.join("target"));
+        let mut cmd = cargo_command(self.settings.online, &self.scratch.0.join("target"), &dir)?;
         // Reusing the same external source path can make Cargo return a fresh
         // artifact for its host instead of independently observing the check.
         if b.package.is_some() || b.source.is_some() {
@@ -1170,12 +1183,19 @@ impl Runner {
 }
 
 pub fn version(command: &str) -> Result<String> {
+    version_at(command, Path::new("."))
+}
+
+pub(crate) fn version_at(command: &str, cwd: &Path) -> Result<String> {
     let executable = if command == "rustc" {
         rustc()
     } else {
         command.into()
     };
-    let out = Command::new(executable).arg("-Vv").output()?;
+    let out = Command::new(executable)
+        .current_dir(cwd)
+        .arg("-Vv")
+        .output()?;
     if !out.status.success() {
         // The packaged driver checks the compiler ABI before loading rustc.
         // Preserve its actionable error when the wrong toolchain is active.

@@ -13,7 +13,7 @@ import distribution
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "nazeeh111/Branchline"
-TAG = "v" + distribution.VERSION
+TAG = "v0.5.0"  # Historical evidence is tied to its original release.
 
 
 def require(condition, explanation):
@@ -86,7 +86,7 @@ def main():
                 and not item["expired"],
                 "different study artifact",
             )
-            path = folder / f"{distribution.PREFIX}-{name}.zip"
+            path = folder / f"branchline-{TAG[1:]}-{name}.zip"
             payload = run("gh", "api", f"repos/{REPO}/actions/artifacts/{item['id']}/zip")
             require(
                 hashlib.sha256(payload).hexdigest() == spec["sha256"]

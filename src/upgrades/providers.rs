@@ -56,7 +56,7 @@ fn tree(builder: &Builder<'_>, index: usize, request: &Request, trial: &Trial) -
     let dir = builder.scratch.0.join(format!("providers-{index}"));
     let lock = fs::read_to_string(source.join("Cargo.lock"))?;
     builder.project(&dir, &lock)?;
-    let mut cmd = cargo_command(builder.options.online, &dir.join("target"));
+    let mut cmd = cargo_command(builder.options.online, &dir.join("target"), &dir)?;
     cmd.args([
         "tree",
         "--locked",

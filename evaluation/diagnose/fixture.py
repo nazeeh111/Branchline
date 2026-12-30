@@ -142,7 +142,20 @@ def check(binary, root, env):
         for p in (root / project).rglob("*")
         if p.is_file()
     }
+    # A global lock is unrelated to the projection. Exercise both a valid
+    # projection and an unavailable feature that makes resolution fail.
+    lock = root / "unrelated" / "Cargo.lock"
+    lock.parent.mkdir()
+    saved = (root / "original/Cargo.lock").read_bytes()
+    lock.write_bytes(saved)
+    config = Path(env["CARGO_HOME"]) / "config.toml"
+    config.write_text(
+        config.read_text() + "\n[resolver]\nlockfile-path=" + json.dumps(str(lock)) + "\n"
+    )
+    run(binary, root, env, "invalid", 3, "--features", "absent")
+    require(lock.read_bytes() == saved, "failed projection overwrote the global lock")
     answer = run(binary, root, env, "analysis with spaces", 1, "--audit")
+    require(lock.read_bytes() == saved, "projection overwrote the global lock")
     space = answer["coverage"]
     require(space["names"] == ["alpha", "beta", "gamma", "omega"], "incorrect changed frontiers")
     require(

@@ -297,6 +297,24 @@ def validate(root, doc):
     return cases
 
 
+def primary_error(event, span):
+    msg = event["message"]
+    full = Path(span["file_name"])
+    path = full.relative_to(Path(event["manifest_path"]).parent) if full.is_absolute() else full
+    require(".." not in path.parts, "diagnostic outside client")
+    return (
+        msg["code"]["code"],
+        path.as_posix(),
+        span["line_start"],
+        span["column_start"],
+        msg["message"],
+    )
+
+
+def saved_errors(row):
+    return {(d["code"], d["file"], d["line"], d["column"], d["message"]) for d in row["errors"]}
+
+
 def replay(root, doc, cases):
     """Run ordinary Cargo independently, without using any Branchline binary."""
     env = dict(
@@ -308,9 +326,15 @@ def replay(root, doc, cases):
         CARGO_ENCODED_RUSTFLAGS="",
         CARGO_TERM_COLOR="never",
     )
-    env.pop("CARGO_BUILD_TARGET", None)
-    ver = subprocess.check_output([env.get("RUSTC", "rustc"), "-vV"], env=env, text=True).strip()
-    require(ver == doc["toolchain"]["rustc"].strip(), "use recorded Rust version and host")
+    for key in (
+        "CARGO_BUILD_TARGET",
+        "CARGO_BUILD_BUILD_DIR",
+        "CARGO_RESOLVER_LOCKFILE_PATH",
+        "RUSTFLAGS",
+        "BRANCHLINE_PROJECT_REQUEST",
+        "BRANCHLINE_COMPILER_REQUEST",
+    ):
+        env.pop(key, None)
     for p, row in cases:
         with tempfile.TemporaryDirectory(prefix="stock-replay-") as t:
             case = Path(t)
@@ -318,9 +342,17 @@ def replay(root, doc, cases):
             for f in ("Cargo.toml", "Cargo.lock", "src/lib.rs"):
                 (case / f).write_bytes((p / f).read_bytes())
             env["CARGO_TARGET_DIR"] = str(case / "target")
+            for tool in ("rustc", "cargo"):
+                exe = (env.get("RUSTC") or "rustc") if tool == "rustc" else "cargo"
+                ver = subprocess.check_output([exe, "-Vv"], env=env, cwd=case, text=True).strip()
+                require(
+                    ver == doc["toolchain"][tool].strip(),
+                    "use recorded " + tool + " version and host",
+                )
+            cargo = ["cargo", "--config", 'resolver.lockfile-path="Cargo.lock"']
             metadata = json.loads(
                 subprocess.check_output(
-                    ["cargo", "metadata", "--format-version", "1", "--locked", "--offline"],
+                    [*cargo, "metadata", "--format-version", "1", "--locked", "--offline"],
                     env=env,
                     cwd=case,
                     timeout=300,
@@ -334,7 +366,7 @@ def replay(root, doc, cases):
                 and x["name"] == who["name"]
                 and x["version"] == who["version"]
             ]
-            args = ["cargo", "check", "--lib", "--locked", "--offline", "--message-format=json"]
+            args = [*cargo, "check", "--lib", "--locked", "--offline", "--message-format=json"]
             if doc["target"]:
                 args.extend(["--target", doc["target"]])
             result = subprocess.run(
@@ -363,23 +395,13 @@ def replay(root, doc, cases):
                     msg = event["message"]
                     for span in msg["spans"]:
                         if span["is_primary"] and (msg.get("code") or {}).get("code"):
-                            errors.add(
-                                (
-                                    msg["code"]["code"],
-                                    Path(span["file_name"]).name,
-                                    span["line_start"],
-                                    span["column_start"],
-                                )
-                            )
+                            errors.add(primary_error(event, span))
             passed = row["status"] == "pass"
             require(
                 result.returncode == (0 if passed else 101)
                 and finished == [passed]
                 and client_ok == ([row["client_features"]] if passed else [])
-                and errors
-                == {
-                    (d["code"], Path(d["file"]).name, d["line"], d["column"]) for d in row["errors"]
-                },
+                and errors == saved_errors(row),
                 f"stock replay disagrees at {p.name} {result.stderr[-380:]}",
             )
             print("Replayed", p.relative_to(root), row["status"])

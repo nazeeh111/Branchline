@@ -72,7 +72,7 @@ fn metadata(
     online: bool,
     timeout: u64,
 ) -> Result<Value> {
-    let mut cmd = cargo_command(online, target_dir);
+    let mut cmd = cargo_command(online, target_dir, dir)?;
     cmd.args(["metadata", "--format-version", "1", "--no-default-features"]);
     if !flags.is_empty() {
         cmd.arg("--features").arg(flags.join(","));
@@ -164,7 +164,7 @@ impl Selection<'_> {
     // cargo metadata even with --filter-platform. Independently demand the
     // two edges in the normal-only tree of the exact same locked harness.
     fn confirm_normal(&self, mut selected: Selected, data: &Value) -> Result<Selected> {
-        let mut cmd = cargo_command(self.online, self.target_dir);
+        let mut cmd = cargo_command(self.online, self.target_dir, self.dir)?;
         cmd.args([
             "tree",
             "--locked",
@@ -240,7 +240,7 @@ impl Selection<'_> {
         }
         // Pin only our disposable harness lock. The consumer's own manifest,
         // lockfile and dependency constraints remain untouched.
-        let mut cmd = cargo_command(self.online, self.target_dir);
+        let mut cmd = cargo_command(self.online, self.target_dir, self.dir)?;
         cmd.args([
             "metadata",
             "--format-version",
@@ -258,7 +258,7 @@ impl Selection<'_> {
             .and_then(|pkgs| pkgs.iter().find(|p| p["name"] == name))
             .and_then(|p| p["version"].as_str())
             .ok_or("patch version not found")?;
-        let mut update = cargo_command(self.online, self.target_dir);
+        let mut update = cargo_command(self.online, self.target_dir, self.dir)?;
         update.args(["update", "-p", name, "--precise", v]);
         if execute(&mut update, self.dir, self.timeout)? != Some(0) {
             return Err(format!(

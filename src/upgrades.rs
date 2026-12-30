@@ -8,9 +8,10 @@ mod repair;
 mod search;
 mod units;
 mod workspace;
+pub(crate) use workspace::REPLAY_ENV;
 
 use crate::{
-    compiler::{version, Scratch, Status},
+    compiler::{version_at, Scratch, Status},
     model::valid_name,
     output::Lease,
     Result,
@@ -403,7 +404,7 @@ fn describe(
         if let Some(p) = &row.project {
             writeln!(
                 s,
-                "  - `cargo check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
+                "  - `{REPLAY_ENV} CARGO_TARGET_DIR={p}/target cargo --config 'resolver.lockfile-path=\"{p}/Cargo.lock\"' check --lib --locked{target} --manifest-path {p}/Cargo.toml`"
             )?;
         }
     }
@@ -425,8 +426,8 @@ fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
     let package = options.select(&a, &b)?;
     let hold = Lease::acquire(&options.out)?;
     let builder = Builder::new(&options, package.clone())?;
-    let toolchain = version("rustc")?;
-    let cargo = version("cargo")?;
+    let toolchain = version_at("rustc", &builder.scratch.0)?;
+    let cargo = version_at("cargo", &builder.scratch.0)?;
     let versions = serde_json::json!({"rustc":toolchain,"cargo":cargo});
     let endpoints = (|| -> Result<_> {
         let left = builder.project_endpoint("before", &a)?;

@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from fixture import require, setup
-from verify_locked import coverage
+from verify_locked import coverage, primary_error, saved_errors
 
 
 def run(command, root, env, code=0):
@@ -47,6 +47,90 @@ def contents(root):
     }
 
 
+def check_identities():
+    prefix = "X" * 420
+    event = {
+        "manifest_path": "/pkg/Cargo.toml",
+        "message": {"code": {"code": "E0425"}, "message": prefix + "A"},
+    }
+    span = {"file_name": "/pkg/src/a/mod.rs", "line_start": 11, "column_start": 9}
+    site = {
+        "file": "src/a/mod.rs",
+        "code": "E0425",
+        "message": prefix + "A",
+        "line": 11,
+        "column": 9,
+    }
+    expected = saved_errors({"errors": [site]})
+    require(primary_error(event, span) in expected, "lost exact diagnostic")
+    require(
+        primary_error(event, dict(span, file_name="/pkg/src/b/mod.rs")) not in expected,
+        "matched wrong diagnostic path",
+    )
+    event["message"]["message"] = prefix + "B"
+    require(primary_error(event, span) not in expected, "matched diagnostic prefix")
+
+
+def check_scopes(binary, root, env):
+    """Retain optional lock entries even when the requested check omits them."""
+    pkg = root / "optional"
+    shutil.copytree(root / "latest", pkg)
+    manifest = pkg / "Cargo.toml"
+    manifest.write_text(
+        manifest.read_text().replace(
+            'reader="=1.0.0"',
+            'reader={version="=1.0.0",optional=true}\n[features]\nwire=["dep:reader"]',
+        )
+    )
+    snapshot = contents(pkg)
+    clean = dict(env)
+    for key in ("RUSTFLAGS", "CARGO_BUILD_TARGET"):
+        clean.pop(key, None)
+    # Confirm the outcome independently with ordinary locked Cargo.
+    for i, flags in enumerate([[], ["--features", "wire"], ["--all-features"]]):
+        out = root / f"optional-{i}"
+        cmd = [
+            binary,
+            "diagnose",
+            "--workspace",
+            pkg,
+            "--base-lock",
+            root / "original",
+            "--out",
+            out,
+            "--budget",
+            "2",
+            "--repair-budget",
+            "0",
+            *flags,
+        ]
+        run(cmd, root, env, 1 if i else 3)
+        data = json.loads((out / "diagnosis.json").read_text())
+        require(len(data["trials"]) == 2, "lost optional package inventory")
+        for j, row in enumerate(data["trials"]):
+            failed = bool(i and j)
+            require(row["status"] == ("fail" if failed else "pass"), "incorrect feature selection")
+            lock = root / ("latest" if j else "original") / "Cargo.lock"
+            raw = run(
+                [
+                    "cargo",
+                    "--config",
+                    "resolver.lockfile-path=" + json.dumps(str(lock)),
+                    "check",
+                    "--offline",
+                    "--locked",
+                    "--workspace",
+                    *flags,
+                ],
+                pkg,
+                clean,
+                101 if failed else 0,
+            )
+            require(("E0425" in raw.stderr) == failed, "stock feature check disagreed")
+            run(["sh", "-ec", row["command"]], pkg, env, 101 if failed else 0)
+    require(contents(pkg) == snapshot, "optional workspace changed")
+
+
 def check(binary, root, save):
     env = setup(root)
     work = root / "parent" / "demo app"
@@ -56,7 +140,21 @@ def check(binary, root, save):
     git(work, env, "add", "Cargo.toml", "Cargo.lock", "src/lib.rs")
     git(work, env, "commit", "--quiet", "-m", "tested baseline")
     first = git(work, env, "rev-parse", "HEAD")
-    (work / "src/lib.rs").write_text("pub fn untouched() -> usize { 42 }\n")
+    (work / "src/lib.rs").write_text(
+        "pub fn untouched() -> usize { 42 }\n"
+        "#[cfg(replay_only)] pub fn wrong_build() { unexpected_flag() }\n"
+    )
+    # A user-configured global lock must survive both the workspace trials
+    # and the automatic reduction to an empty package.
+    sentinel = root / "external" / "Cargo.lock"
+    sentinel.parent.mkdir()
+    original = (root / "original/Cargo.lock").read_bytes()
+    sentinel.write_bytes(original)
+    config = Path(env["CARGO_HOME"]) / "config.toml"
+    config.write_text(
+        config.read_text() + "\n[resolver]\nlockfile-path=" + json.dumps(str(sentinel)) + "\n"
+    )
+    env.update(RUSTFLAGS="--cfg replay_only", CARGO_BUILD_TARGET="invalid-host-target")
     shutil.copyfile(root / "latest/Cargo.lock", work / "Cargo.lock")
     (work / "stdout").write_text("local stdout\n")
     (work / "stderr").write_text("local stderr\n")
@@ -90,7 +188,12 @@ def check(binary, root, save):
         if mask in (0, 3, 15, 7, 9, 10):
             # Use a real POSIX shell with the recorded command under a quoted path.
             # This is trusted test-owned code. No report supplied by a user runs here.
-            args = shlex.split(row["command"])
+            parts = shlex.split(row["command"])
+            require(
+                parts[0] == "env" and "RUSTFLAGS" in parts and "CARGO_BUILD_TARGET" in parts,
+                "unexpected replay environment",
+            )
+            args = parts[parts.index("cargo") :]
             require(
                 args[0:2] == ["cargo", "--config"]
                 and args[3:] == ["check", "--workspace", "--locked", "--keep-going"]
@@ -104,6 +207,10 @@ def check(binary, root, save):
         and git(work, env, "status", "--porcelain", "--untracked-files=all") == status,
         "workspace or Git state changed",
     )
+    require(sentinel.read_bytes() == original, "automatic reduction overwrote the global lock")
+    check_identities()
+    check_scopes(binary, root, env)
+    require(sentinel.read_bytes() == original, "global lock changed during feature checks")
     # Check a fresh report with a low budget. Neither of the two endpoints implies an interior result.
     short = root / "partial"
     run(
@@ -149,6 +256,7 @@ def check(binary, root, save):
         and contents(work) == dirty,
         "an invalid baseline was used",
     )
+    require(sentinel.read_bytes() == original, "unsupported input changed global lock")
     if save:
         save.mkdir(parents=True)
         for label, src in (("full", report), ("partial", short), ("unresolved", out)):

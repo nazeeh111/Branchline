@@ -36,7 +36,7 @@ impl Doc {
         fs::write(dir.join("Cargo.toml"), manifest)?;
         fs::write(dir.join("lib.rs"), "")?;
         let output = dir.join("target");
-        let mut cmd = cargo_command(false, &output);
+        let mut cmd = cargo_command(false, &output, dir)?;
         cmd.args(["rustdoc", "--lib", "--package", &f.plan.package]);
         let target = &f.plan.targets[0];
         let base = if target != "host" {

@@ -23,7 +23,10 @@ fn diagnosis(report: &Value) -> Result<String> {
         &data,
         include_str!("web/diagnose.html"),
         include_str!("web/diagnose.css"),
-        include_str!("web/diagnose.js"),
+        &include_str!("web/diagnose.js").replace(
+            "__REPLAY_ENV__",
+            &serde_json::to_string(crate::upgrades::REPLAY_ENV)?,
+        ),
     )
 }
 

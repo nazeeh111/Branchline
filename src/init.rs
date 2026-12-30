@@ -71,7 +71,7 @@ fn packages(path: &Path, scratch: &Path, scan_workspace: bool) -> Result<Vec<Pac
     let manifest = manifest
         .canonicalize()
         .map_err(|e| format!("{}: {e}", manifest.display()))?;
-    let mut cmd = cargo_command(false, &scratch.join("target"));
+    let mut cmd = cargo_command(false, &scratch.join("target"), scratch)?;
     cmd.args([
         "metadata",
         "--no-deps",
