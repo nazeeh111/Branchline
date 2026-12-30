@@ -573,7 +573,7 @@ pub(crate) fn execute_at(
 // A candidate receipt must come from a fresh two-library build. In
 // particular, do not transfer through a build script, proc macro or an
 // activated optional dependency, even if a plausible input trace exists.
-fn leaf_artifacts(log: &str, root: &Path) -> bool {
+fn leaf_artifacts(log: &str, root: &Path, status: Status) -> bool {
     let mut counts = [0, 0];
     for line in log.lines() {
         let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
@@ -592,7 +592,14 @@ fn leaf_artifacts(log: &str, root: &Path) -> bool {
             _ => return false,
         }
     }
-    counts == [1, 1]
+    match status {
+        Status::Pass => counts == [1, 1],
+        // Isolation can reuse a successful library compilation after a
+        // failed consumer. The coordinator separately requires a primary
+        // diagnostic in the caller and a matching stock Cargo replay.
+        Status::Fail => counts == [1, 0],
+        Status::Unknown => false,
+    }
 }
 
 fn library(event: &serde_json::Value) -> bool {
@@ -674,14 +681,15 @@ fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Opti
 /// compiler, dependency, SDK, build script failure, ICE, or a resolution error.
 fn classify(
     run: &mut Run,
+    log: &Path,
     dir: &Path,
     dep: &Path,
     client: &Path,
     exit: Option<i32>,
     lines: &BTreeMap<usize, usize>,
 ) -> Result<()> {
-    let stdout = fs::read_to_string(dir.join("stdout"))?;
-    let stderr = String::from_utf8_lossy(&fs::read(dir.join("stderr"))?).into_owned();
+    let stdout = fs::read_to_string(log.join("stdout"))?;
+    let stderr = String::from_utf8_lossy(&fs::read(log.join("stderr"))?).into_owned();
     let mut finished = None;
     let mut api = false;
     let mut client_seen = dir == client;
@@ -830,6 +838,10 @@ impl Runner {
         ) {
             return Err("expected an isolated feature control".into());
         }
+        self.discard_private_target(id)
+    }
+
+    pub(crate) fn discard_private_target(&self, id: usize) -> Result<()> {
         fs::remove_dir_all(self.scratch.0.join(format!("unit{id}/controlled-target")))?;
         Ok(())
     }
@@ -927,7 +939,7 @@ impl Runner {
         let dir = self.scratch.0.join(format!("unit{id}"));
         let raw = fs::read_to_string(dir.join("source-inputs.tsv")).ok()?;
         let logs = fs::read_to_string(dir.join("stdout")).ok()?;
-        if !leaf_artifacts(&logs, &dir) {
+        if !leaf_artifacts(&logs, &dir, self.runs[id].status) {
             return None;
         }
         Some(raw)
@@ -946,7 +958,16 @@ impl Runner {
             return Ok(None);
         }
         let id = self.runs.len();
-        let dir = self.scratch.0.join(format!("unit{id}"));
+        let log = self.scratch.0.join(format!("unit{id}"));
+        // Compile exported isolation projects in place with their relative
+        // manifest and exact lock. Logs and artifacts stay in scratch space.
+        let exported = b.role == "isolate-project";
+        let dir = if exported {
+            fs::create_dir(&log)?;
+            b.save.clone().ok_or("missing replay project")?
+        } else {
+            log.clone()
+        };
         fs::create_dir_all(dir.join("src"))?;
         let dep = b.package.unwrap_or(&f.paths[b.revision]);
         let defaults = b.api_features.is_none() && f.plan.default_features;
@@ -975,7 +996,12 @@ impl Runner {
         let toml = if let Some(project) = b.project {
             crate::project::manifest(f, dep, project, &local, None)?
         } else {
-            alias(manifest(f, dep, src, &requested, defaults)?)
+            let location = if exported {
+                crate::project::relative(&dir, dep)
+            } else {
+                dep.to_owned()
+            };
+            alias(manifest(f, &location, src, &requested, defaults)?)
         };
         let toml = if let Some(request) = b.request {
             request.augment(&toml)?
@@ -984,7 +1010,11 @@ impl Runner {
         };
         fs::write(dir.join("Cargo.toml"), &toml)?;
         if let Some(input) = b.lock_from {
-            fs::write(dir.join("Cargo.lock"), self.lock(input)?)?;
+            let lock = self.lock(input)?;
+            fs::write(dir.join("Cargo.lock"), &lock)?;
+            if exported {
+                fs::write(log.join("Cargo.lock"), &lock)?;
+            }
         }
         let (source, lines) = carrier(f, &b, self.settings.family_cache);
         if b.source.is_none() {
@@ -998,7 +1028,7 @@ impl Runner {
         // Reusing the same external source path can make Cargo return a fresh
         // artifact for its host instead of independently observing the check.
         if b.package.is_some() || b.source.is_some() {
-            let target = dir.join("controlled-target");
+            let target = log.join("controlled-target");
             fs::create_dir(&target)?;
             cmd.env("CARGO_TARGET_DIR", &target)
                 .env("CARGO_BUILD_BUILD_DIR", target);
@@ -1010,6 +1040,9 @@ impl Runner {
             "--no-default-features",
         ]);
         let target = &f.plan.targets[b.target];
+        if exported {
+            cmd.arg("--locked");
+        }
         if target != "host" {
             cmd.arg("--target").arg(target);
         }
@@ -1154,7 +1187,7 @@ impl Runner {
             }
         }
         let exit = if unavailable.is_none() {
-            execute(&mut cmd, &dir, self.settings.timeout)?
+            execute_at(&mut cmd, &dir, &log, self.settings.timeout)?
         } else {
             None
         };
@@ -1190,7 +1223,7 @@ impl Runner {
         };
         if run.detail.is_none() {
             let client = b.project.map(|p| p.path.as_path()).unwrap_or(&dir);
-            classify(&mut run, &dir, dep, client, exit, &lines)?;
+            classify(&mut run, &log, &dir, dep, client, exit, &lines)?;
         }
         if let Some(slot) = project_lane.filter(|_| run.status != Status::Unknown) {
             match owners::capture(&dir, &self.out, dep, &run, slot) {
@@ -1220,7 +1253,7 @@ impl Runner {
                 }
             }
         }
-        if let Some(save) = b.save {
+        if let Some(save) = b.save.filter(|_| !exported) {
             fs::create_dir_all(save.join("src"))?;
             let saved = if let Some(project) = b.project {
                 crate::project::manifest(f, dep, project, &run.local, Some(&save))?

@@ -16,6 +16,12 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline init --baseline DIR --candidate DIR --downstream DIR --out DIR
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
+  branchline isolate [BEFORE AFTER | ROOT --from REF] --probe 'RUST STATEMENTS'
+    [--features A,B] [--vary C,D] [--support EXPR] [--no-default-features]
+    [--target TRIPLE] [--driver PATH | --direct] [--audit] [--budget N]
+    [--out DIR] [--no-projects] [--timeout SECONDS] [--online]
+    Find minimal breaking file combinations and rollbacks. Defaults to HEAD vs current src/.
+    Use api:: to refer to the library. A matching colocated driver enables source sharing.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline diagnose [--workspace DIR] [--from GIT_REF | --base-lock FILE]
     [--all-targets] [--all-features] [--client NAME[@VERSION]] [--patch] [--out DIR]
@@ -63,6 +69,21 @@ Branchline  ·  compare downstream Rust builds across release candidates
 Exit 0 resolved, 1 confirmed break, 2 invalid input or system error,
 3 incomplete, 4 audit mismatch. Use trusted sources only. Cargo runs build scripts.";
 
+pub(crate) fn check_driver(driver: &Path) -> Result<()> {
+    let actual = compiler::version(compiler::path_string(driver)?)?;
+    let expected = compiler::version("rustc")?;
+    for key in ["commit-hash: ", "host: "] {
+        let required = expected
+            .lines()
+            .find(|s| s.starts_with(key))
+            .ok_or("unidentified rustc")?;
+        if !actual.lines().any(|line| line == required) {
+            return Err("the driver and active rustc must match exactly".into());
+        }
+    }
+    Ok(())
+}
+
 fn run() -> Result<i32> {
     if let Some(code) = compiler::wrapper()? {
         return Ok(code);
@@ -85,6 +106,7 @@ fn run() -> Result<i32> {
             Ok(0)
         }
         "init" => crate::init::run(args),
+        "isolate" => crate::isolate::run(args),
         "diagnose" => crate::upgrades::run(args),
         "reproduce" => crate::cases::run(&args.collect::<Vec<_>>()),
         "discover" => {
@@ -258,17 +280,7 @@ fn run() -> Result<i32> {
                 return Err("--observe-types needs a matching --driver".into());
             }
             if let Some(driver) = &s.driver {
-                let actual = compiler::version(compiler::path_string(driver)?)?;
-                let expected = compiler::version("rustc")?;
-                for key in ["commit-hash: ", "host: "] {
-                    let required = expected
-                        .lines()
-                        .find(|s| s.starts_with(key))
-                        .ok_or("unidentified rustc")?;
-                    if !actual.lines().any(|line| line == required) {
-                        return Err("the driver and active rustc must match exactly".into());
-                    }
-                }
+                check_driver(driver)?;
                 s.refine = false;
             }
             if s.timeout == 0 {

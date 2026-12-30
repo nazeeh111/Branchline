@@ -8,6 +8,8 @@ on:
       - '.github/workflows/conditional.yml'
       - 'src/**'
       - 'evaluation/conditional/**'
+      - 'evaluation/isolate/**'
+      - 'examples/dispatch/**'
       - 'evaluation/conditional_records.py'
       - 'evaluation/verify.py'
 permissions:
@@ -35,6 +37,25 @@ jobs:
           cargo build --locked --bin branchline
           cargo test --locked --lib conditional
           python3 -Bu evaluation/conditional/fixtures.py target/debug/branchline target/branchline-driver work/conditional
+      - name: Isolate file interactions and replay exported Cargo projects
+        run: |
+          set -euo pipefail
+          cargo test --locked --lib isolate
+          python3 -Bu evaluation/isolate/test.py target/debug/branchline work/edits \
+            --driver target/branchline-driver --cache "$RUNNER_TEMP/archives"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: file-selections
+          path: |
+            work/edits/dispatch/
+            work/edits/git/
+            work/edits/lookup/
+            work/edits/budget/
+            work/edits/wide/
+            work/edits/arrayvec/
+          if-no-files-found: warn
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: conditional-provenance

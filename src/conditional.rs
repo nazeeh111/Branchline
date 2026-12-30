@@ -17,7 +17,7 @@ use std::{
 
 const PER_TREE: u64 = 32 * 1024 * 1024;
 const FAMILY: u64 = 256 * 1024 * 1024;
-type Files = Map<String, Arc<[u8]>>;
+pub(crate) type Files = Map<String, Arc<[u8]>>;
 
 /// Compare bytes, not hash guesses. Alternative versions of an unchanged
 /// file share one allocation. Account for every path on every revision.
@@ -99,7 +99,7 @@ fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Resul
     Ok(())
 }
 
-fn snapshot(root: &Path) -> Result<Files> {
+pub(crate) fn snapshot(root: &Path) -> Result<Files> {
     let mut limit = PER_TREE;
     let mut files = Files::new();
     collect(root, Path::new(""), &mut files, &mut limit)?;
@@ -114,11 +114,11 @@ fn snapshot(root: &Path) -> Result<Files> {
 
 // Cargo can discover targets even without opening their source. The only
 // permitted differences are below src/, excluding auto-discovered binaries.
-fn variable(name: &str) -> bool {
+pub(crate) fn variable(name: &str) -> bool {
     name.starts_with("src/") && name != "src/main.rs" && !name.starts_with("src/bin/")
 }
 
-fn boundary(a: &Files, b: &Files) -> bool {
+pub(crate) fn boundary(a: &Files, b: &Files) -> bool {
     let fixed = |p: &&String| !variable(p);
     a.keys().filter(fixed).eq(b.keys().filter(fixed))
         && a.iter()
@@ -126,7 +126,13 @@ fn boundary(a: &Files, b: &Files) -> bool {
             .all(|(p, bytes)| b.get(p) == Some(bytes))
 }
 
-fn leaf(root: &Path, package: &str, timeout: u64) -> Result<bool> {
+#[derive(PartialEq)]
+pub(crate) struct Package {
+    pub name: String,
+    pub targets: Set<String>,
+}
+
+pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
     let scratch = Scratch::new()?;
     let mut cmd = cargo_command(false, &scratch.0.join("target"), &scratch.0)?;
     cmd.args([
@@ -139,20 +145,19 @@ fn leaf(root: &Path, package: &str, timeout: u64) -> Result<bool> {
     ])
     .arg(root.join("Cargo.toml"));
     if execute(&mut cmd, &scratch.0, timeout)? != Some(0) {
-        return Ok(false);
+        return Ok(None);
     }
     let data: Value = serde_json::from_slice(&fs::read(scratch.0.join("stdout"))?)?;
     let Some([pkg]) = data["packages"].as_array().map(Vec::as_slice) else {
-        return Ok(false);
+        return Ok(None);
     };
     let Some(targets) = pkg["targets"].as_array() else {
-        return Ok(false);
+        return Ok(None);
     };
     let Some(deps) = pkg["dependencies"].as_array() else {
-        return Ok(false);
+        return Ok(None);
     };
-    Ok(data["workspace_root"].as_str().map(Path::new) == Some(root)
-        && pkg["name"] == package
+    let eligible = data["workspace_root"].as_str().map(Path::new) == Some(root)
         // A dormant optional edge does not make a non-leaf. The wrapper
         // independently requires an invocation without --extern and the
         // receipt reader rejects any third compiler artifact.
@@ -164,15 +169,31 @@ fn leaf(root: &Path, package: &str, timeout: u64) -> Result<bool> {
         && targets.iter().any(|t| {
             (t["kind"][0] == "lib" || t["kind"][0] == "rlib")
                 && t["src_path"].as_str().map(Path::new) == Some(root.join("src/lib.rs").as_path())
-        }))
+        });
+    let Some(name) = pkg["name"].as_str().filter(|_| eligible) else {
+        return Ok(None);
+    };
+    let mut paths = Set::new();
+    for t in targets {
+        let path =
+            Path::new(t["src_path"].as_str().ok_or("invalid Cargo target")?).strip_prefix(root)?;
+        if !path.components().all(|c| matches!(c, Component::Normal(_))) {
+            return Ok(None);
+        }
+        paths.insert(path.to_str().ok_or("invalid target path")?.to_owned());
+    }
+    Ok(Some(Package {
+        name: name.to_owned(),
+        targets: paths,
+    }))
 }
 
-#[derive(Default, Debug, Serialize)]
+#[derive(Clone, Default, Debug, Serialize)]
 pub struct Reads {
-    text: Set<String>,
-    binary: Set<String>,
-    present: Set<String>,
-    missing: Set<String>,
+    pub(crate) text: Set<String>,
+    pub(crate) binary: Set<String>,
+    pub(crate) present: Set<String>,
+    pub(crate) missing: Set<String>,
     missing_library: Set<String>,
 }
 
@@ -192,7 +213,7 @@ fn missing_library(name: &str) -> bool {
 }
 
 impl Reads {
-    fn library_unchanged(&self) -> bool {
+    pub(crate) fn library_unchanged(&self) -> bool {
         self.missing_library.iter().all(|p| missing_library(p))
     }
 }
@@ -293,7 +314,9 @@ impl Table {
         let mut files: Vec<Option<Files>> = vec![];
         for (i, root) in f.paths.iter().enumerate() {
             let result = snapshot(root).and_then(|mut tree| {
-                if leaf(root, &f.plan.package, runner.settings.timeout)? {
+                if standalone(root, runner.settings.timeout)?.is_some_and(|p| {
+                    p.name == f.plan.package && p.targets.iter().all(|k| tree.contains_key(k))
+                }) {
                     pool.admit(&mut tree)?;
                     Ok(tree)
                 } else {
