@@ -33,7 +33,7 @@ Only version 0.0.1 was present for this client in the study index. On 29 Decembe
 
 ## Ask Branchline to find the intervention
 
-With the development build on your path, use a clean output directory. The two checks above populate the Cargo cache. The diagnostic command is offline by default.
+With Branchline 0.6 or later on your path, use a clean output directory. The two checks above populate the Cargo cache. The diagnostic command is offline by default.
 
 ```sh
 RUSTUP_TOOLCHAIN=1.76.0 branchline diagnose before after --audit --out diagnosis

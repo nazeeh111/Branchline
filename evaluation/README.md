@@ -1,5 +1,7 @@
 # Reproduce a result
 
+[Workspace diagnosis](diagnose/README.md) records which combinations of locked releases fail. The [five wide comparisons](broad/README.md) include the complete raw observations from three rotations against cargo-hack and grouped Cargo.
+
 Start with the [v0.5.0 registry study](unification/FINDINGS.md) for eleven failures and 43 stock Cargo projects. The [whole-library compiler study](../compiler/SCHEDULING.md) compares self-profile events, result fingerprints and CPU time under different cache schedules. [Download and audit the records](../releases/v0.5.0/README.md).
 
 The [v0.4.0 studies](../releases/v0.4.0/README.md#independent-measurements) separate [unmodified downstream libraries](projects/README.md) from generated programs. The [compiler value study](results/query-values/README.md) and [minimum test set](results/separation/README.md) have separate controls. Run `python3 evaluation/paired_checks.py` to validate their published tables and the [intervention results](intervals/impl-sets/README.md).

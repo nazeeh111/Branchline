@@ -2,9 +2,21 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-demo.zip) · [43 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.5.0/README.md#verify-the-downloads)
+[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [19 interactive diagnoses](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-diagnoses.zip) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-demo.zip) · [46 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.6.0/README.md#verify-the-downloads)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
+
+## My build broke after `cargo update`
+
+In the affected Git workspace, with both dependency sets cached and Cargo 1.97 or later, run one command.
+
+```sh
+cargo branchline diagnose --audit
+```
+
+Branchline compares the lockfile in `HEAD` with your working lockfile using the same current code. It checks combinations of changed releases and prints **which upgrades fail together** and **which minimal rollbacks work**. Every result has a saved lockfile or a reason it remains unresolved. Open the printed `index.html` to change selections, inspect the compiler error and copy a check that leaves your lockfile in place.
+
+For a pull request use `--from origin/main`. For two files use `branchline diagnose old.lock new.lock --client name@version` to test an unchanged published library. [Read the guide](docs/diagnose.md) for online mode, budgets, feature selection and the [workspace action](docs/diagnose.md#check-a-pull-request). For offline examples open `index.html` from the [diagnoses ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-diagnoses.zip).
 
 ## Two upgrades that only break a client together
 
@@ -15,7 +27,7 @@ Either dependency upgrade alone worked for `bombay` 0.0.4. Updating both removed
 | `serde_with` 3.6.0 | Pass | Pass |
 | `serde_with` 3.6.1 | Pass | **Fail, E0277** |
 
-Open `index.html` in the [cases ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-cases.zip), or use the CLI. The last command intentionally fails. Use an isolated environment with the listed Rust version and access to registry packages.
+Open `index.html` in the [cases ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-cases.zip), or use the CLI. The last command intentionally fails. Use an isolated environment with the listed Rust version and access to registry packages.
 
 ```sh
 branchline reproduce --html view.html
@@ -23,7 +35,11 @@ branchline reproduce bombay-grid --out bombay-grid
 cargo +1.92.0 check --locked --lib --manifest-path bombay-grid/after-after/Cargo.toml
 ```
 
-[Read the eleven published failures](evaluation/unification/FINDINGS.md), including the earlier date when Bombay still passed. The [automatic repair search](docs/feature-repairs.md) found working requests for seven of the clients. A Wayland client needed two features together, while its server needed only one. [Try a local repair](examples/feature-loss/README.md).
+Branchline identified both requesters of `serde/derive` in the original graph, one after each single update and none after both. A direct request for that feature made the updated client compile. Withdrawing the request restored the error. [Reproduce the four combinations](docs/diagnose.md).
+
+Across [19 comparisons](evaluation/diagnose/README.md), Branchline found a feature request that restored compilation in 10 of 12 distinct broken clients. The Wayland client needed both `nix/fs` and `nix/poll`. Its server needed only `nix/fs`. A separate [57-client search](evaluation/diagnose/COHORT.md) exposed an apparently overlooked failure in [duo-auth 0.0.1](examples/duo-auth/README.md). Five other clients lost the feature and still compiled.
+
+[Read the original eleven cases](evaluation/unification/FINDINGS.md), including the earlier date when Bombay still passed, or [test a feature repair locally](examples/feature-loss/README.md).
 
 ## A patch release that broke two published crates
 
@@ -45,7 +61,7 @@ Use these commands for hand-written or machine-generated candidates. Keep separa
 - [Select a distinguishing test suite](docs/frontier.md#choose-a-small-set-of-checks). In a controlled comparison of a baseline and sixteen proposals, four downstream builds distinguish all 135 pairs with different recorded outcomes. All [68 selected checks](evaluation/results/separation/README.md) were independently replayed.
 - [Test related trait additions together](evaluation/intervals/impl-sets/README.md). At the first failing release of each generated inference client, removing a single impl worked for six programs. Joint edits and individual restorations accounted for the other five.
 
-The v0.5 packages include the compiler extension. Use glibc 2.36 or later for Linux. On older systems, use the source build below. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
+The v0.6 packages include the compiler extension. Use glibc 2.36 or later for Linux. On older systems, use the source build below. [Run it with a minimal nightly toolchain](compiler/README.md#run-the-prebuilt-driver) on Linux or macOS. The default wrapper and the suite command run on stable Rust.
 
 ## Start from your own crates
 
@@ -78,9 +94,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
 
-To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.5.0) include both commands and the same offline example. See `START.md` in the archive.
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.6.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
@@ -104,6 +120,10 @@ The `frontier` command shows which proposals have a strictly smaller regression 
 The [v0.4.0 Linux trials](releases/v0.4.0/README.md#independent-measurements) measured **verified build verdicts per child CPU-hour**. Each table reports the median of three paired ratios. Above one favors Branchline. Each verdict concerns one requested build on one release. Branchline’s time includes checking, witness generation and reporting. Independent verification and discovery are separate.
 
 ### Unmodified downstream libraries
+
+**New wide comparisons.** [Five unmodified library plans](evaluation/broad/README.md) covered 51,072 requested builds per arm over three rotations. At 12 flags, regex-automata reduced 8,192 requests to six effective builds. The median throughput was **42.38× cargo-hack** and **0.92× grouped Cargo**. With default features off, all 128 requests in the regex control were distinct. Branchline reached 0.90× each control there. Grouped Cargo receives the independently computed partition before timing. These results depend on redundancy. They do not establish a general tenfold compiler speedup.
+
+The original whole-library measurements follow.
 
 | Library and flags | Requests | Effective | Checks by Branchline | vs cargo-hack | vs grouped Cargo |
 |---|---:|---:|---:|---:|---:|
@@ -152,11 +172,11 @@ The [method result experiment](evaluation/results/observations/README.md) found 
 - **Suspected regressions** need a passing baseline and matching compiler failure in ordinary Cargo. `--attribute` tests edits in a disposable copy and can verify individual restorations after a joint change. `--audit` compares modeled verdicts with separate builds.
 - **Output** includes an offline HTML explorer, `summary.md`, `report.json`, SARIF and Cargo witnesses. It separates retained, regressed, repaired, already failing and unresolved builds.
 
-The unit of compatibility is `cargo check --lib` under the declared policy. A clean result does not establish runtime, linking, test, MSRV or ecosystem-wide compatibility. The [design notes](docs/design.md) specify the assumptions behind reuse.
+The plan engine checks `cargo check --lib` under the declared policy. Workspace diagnosis checks `cargo check --workspace` with the requested target and feature scope. A clean result does not establish runtime, linking, test, MSRV or ecosystem-wide compatibility. The [design notes](docs/design.md) specify the assumptions behind reuse.
 
 ## CI and contributing
 
-The [CI workflow](.github/workflows/ci.yml) tests the engine, runs the demo and independently checks its evidence. A [composite action](action.yml) is available for other repositories. See [plan and CI instructions](docs/plans.md#ci).
+The [CI workflow](.github/workflows/ci.yml) tests the engine, runs the demo and independently checks its evidence. Use the [plan action](action.yml) for release candidates or the [workspace action](workspace/action.yml) for dependency updates. See the [plan workflow](docs/plans.md#ci) and [lockfile workflow](docs/diagnose.md#check-a-pull-request).
 
 ```sh
 cargo fmt --all -- --check

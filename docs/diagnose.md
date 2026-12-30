@@ -93,3 +93,43 @@ python3 -B evaluation/diagnose/verify_locked.py diagnosis --replay
 ```
 
 The Python replay needs the recorded rustc version, target, Cargo cache and source configuration. Its offline checks cover the decision nodes, selected packages, outcome counts, minimality and repair controls. Saved records cannot prove they came from an honest compiler. Re-execution supplies an independent check.
+
+## Check a pull request
+
+For repositories that commit `Cargo.lock`, use the [workspace action](../workspace/action.yml) when that file changes. It builds the CLI and checks the pull request's current source with both the baseline and proposed lockfiles. The exact base commit must be available locally. Use a trusted checkout on an isolated runner, without secrets or write permissions. Select a toolchain with Cargo 1.97 or later and Python 3.12 or later.
+
+```yaml
+name: Dependency upgrades
+on:
+  pull_request:
+    paths: [Cargo.lock]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: rustup toolchain install 1.97.0 --profile minimal
+      - uses: nazeeh111/Branchline/workspace@v0.6.0
+        with:
+          from: ${{ github.event.pull_request.base.sha }}
+          online: 'true'
+          all-targets: 'true'
+          budget: '64'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lockfile-diagnosis
+          path: branchline-diagnosis
+          if-no-files-found: warn
+```
+
+This example permits registry downloads. For preloaded dependencies omit `online`. The action audits every checked selection by default. The job fails on confirmed regressions, incomplete coverage and invalid comparisons, including a lockfile edit with no registry versions to compare. Its summary lists counts and up to ten minimal updates and rollbacks of each kind. The `exit-code` and `unresolved` outputs let a later step distinguish the outcomes. If the two lockfiles cannot be resolved there is no count of unresolved combinations.
+
+The uploaded HTML is read-only. Replay commands use paths from the original checkout and report location. To reproduce on another machine, check out the same source, select the same toolchain and rerun `branchline diagnose --from BASE --audit` with the same scope. The [integration test](../.github/workflows/workspace-action.yml) checks both the expected failed gate and all three rollback choices.
