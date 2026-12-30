@@ -1,0 +1,51 @@
+name: Check the Apple Silicon source observer
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/conditional-revisions]
+    paths:
+      - '.github/workflows/conditional-apple.yml'
+      - 'compiler/driver.rs'
+      - 'compiler/inputs.rs'
+      - 'compiler/launcher.rs'
+      - 'compiler/portable.sh'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      NIGHTLY: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build both native binaries
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          test "$(rustc -vV | sed -n 's/^host: //p')" = aarch64-apple-darwin
+          rustup toolchain install "$NIGHTLY" --profile minimal --component rustc-dev,llvm-tools-preview
+          cargo build --locked --bin branchline
+          bash compiler/portable.sh target/tools
+          git rev-parse HEAD > target/tools/commit.txt
+          mv target/tools "$RUNNER_TEMP/native driver"
+      - name: Replay source classes under the minimal runtime
+        run: |
+          set -euo pipefail
+          export RUSTUP_HOME="$RUNNER_TEMP/minimal rustup"
+          export RUSTUP_TOOLCHAIN="$NIGHTLY"
+          rustup toolchain install "$NIGHTLY" --profile minimal --no-self-update
+          driver="$RUNNER_TEMP/native driver/bin/branchline-driver"
+          python3 -Bu compiler/test_inputs.py "$driver"
+          python3 -Bu evaluation/conditional/fixtures.py target/debug/branchline "$driver" work/conditional
+          shasum -a 256 "$driver" "$RUNNER_TEMP/native driver/libexec/branchline-rustc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: apple-silicon-driver
+          path: ${{ runner.temp }}/native driver
+          retention-days: 30
+          if-no-files-found: error

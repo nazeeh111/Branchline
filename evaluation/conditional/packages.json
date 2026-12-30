@@ -1,0 +1,56 @@
+[
+  {
+    "package": "regex-syntax",
+    "sha256": "c3cbb081b9784b07cceb8824c8583f86db4814d172ab043f3c23f7dc600bf83d",
+    "source": "crates.io",
+    "version": "0.8.0"
+  },
+  {
+    "package": "regex-syntax",
+    "sha256": "7a66a03ae7c801facd77a29370b4faec201768915ac14a721ba36f20bc9c209b",
+    "source": "crates.io",
+    "version": "0.8.4"
+  },
+  {
+    "package": "regex-syntax",
+    "sha256": "caf4aa5b0f434c91fe5c7f1ecb6a5ece2130b02ad2a590589dda5146df959001",
+    "source": "crates.io",
+    "version": "0.8.6"
+  },
+  {
+    "package": "regex-syntax",
+    "sha256": "7a2d987857b319362043e95f5353c0535c1f58eec5336fdfcf626430af7def58",
+    "source": "crates.io",
+    "version": "0.8.8"
+  },
+  {
+    "package": "linux-raw-sys",
+    "sha256": "df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039",
+    "source": "crates.io",
+    "version": "0.11.0"
+  },
+  {
+    "package": "linux-raw-sys",
+    "sha256": "b83b49c75b50cb715b09d337b045481493a8ada2bb3e872f2bae71db45b27696",
+    "source": "crates.io",
+    "version": "0.12.0"
+  },
+  {
+    "package": "memchr",
+    "sha256": "78ca9ab1a0babb1e7d5695e3530886289c18cf2f87ec19a575a0abdce112e3a3",
+    "source": "crates.io",
+    "version": "2.7.4"
+  },
+  {
+    "package": "memchr",
+    "sha256": "32a282da65faaf38286cf3be983213fcf1d2e2a58700e808f83f4ea9a4804bc0",
+    "source": "crates.io",
+    "version": "2.7.5"
+  },
+  {
+    "package": "memchr",
+    "sha256": "f52b00d39961fc5b2736ea853c9cc86238e165017a493d1d5c8eac6bdc4cc273",
+    "source": "crates.io",
+    "version": "2.7.6"
+  }
+]
