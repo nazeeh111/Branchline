@@ -173,6 +173,28 @@ pub struct Reads {
     binary: Set<String>,
     present: Set<String>,
     missing: Set<String>,
+    missing_library: Set<String>,
+}
+
+// This is also checked when parsing the driver's receipt. Accept only an
+// actual open that still fails with NotFound, not permission or encoding
+// errors. No path supplied by a saved report is ever opened.
+fn missing_library(name: &str) -> bool {
+    const ROOT: &str = "/rustc/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/library/";
+    name.ends_with(".rs")
+        && !name
+            .split('/')
+            .any(|s| s.is_empty() || s == "." || s == "..")
+        && name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"/_.-".contains(&c))
+        && matches!(fs::File::open(Path::new(ROOT).join(name)), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+}
+
+impl Reads {
+    fn library_unchanged(&self) -> bool {
+        self.missing_library.iter().all(|p| missing_library(p))
+    }
 }
 
 pub(crate) fn receipt(raw: &str) -> Option<Reads> {
@@ -203,6 +225,7 @@ pub(crate) fn receipt(raw: &str) -> Option<Reads> {
             "B" => &mut reads.binary,
             "+" => &mut reads.present,
             "-" => &mut reads.missing,
+            "S" if missing_library(path) => &mut reads.missing_library,
             _ => return None,
         };
         if !set.insert(path.to_owned()) {
@@ -336,7 +359,11 @@ impl Table {
 
     pub fn lookup(&mut self, r: usize, t: usize, mask: u64, q: Option<usize>) -> Option<usize> {
         let proof = self.record.observations.iter().find(|o| {
-            o.target == t && o.mask == mask && o.queries.contains(&q) && o.valid.contains(&r)
+            o.target == t
+                && o.mask == mask
+                && o.queries.contains(&q)
+                && o.valid.contains(&r)
+                && o.inputs.library_unchanged()
         })?;
         self.record.reused += 1;
         Some(proof.run)
@@ -409,6 +436,16 @@ impl Table {
                 }
             }
         }
+        if !self
+            .record
+            .observations
+            .iter()
+            .all(|o| o.inputs.library_unchanged())
+        {
+            return Err(
+                "standard library source lookup changed during conditional analysis".into(),
+            );
+        }
         Ok(self.record)
     }
 }
@@ -458,6 +495,20 @@ mod tests {
 
     #[test]
     fn require_complete_observations() {
+        for name in [
+            "/abs.rs",
+            "../outside.rs",
+            "a/../out.rs",
+            "a///b.rs",
+            "a.txt",
+            "bad:.rs",
+        ] {
+            assert!(!missing_library(name));
+            assert!(receipt(&format!(
+                "branchline-inputs-v1\nT\tsrc/lib.rs\nS\t{name}\ncomplete\t2\n"
+            ))
+            .is_none());
+        }
         for body in ["opaque\t1\n", "complete\t2\n", "complete\t1\nunused\n", ""] {
             assert!(receipt(&format!("branchline-inputs-v1\nT\tsrc/lib.rs\n{body}")).is_none());
         }

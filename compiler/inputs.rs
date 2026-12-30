@@ -71,6 +71,33 @@ impl Inputs {
         state.opaque = true;
     }
 
+    // rustc may request remapped dependency source for a span, even on
+    // success. Preserve an exact NotFound response only under the pinned
+    // compiler's virtual standard-library root. Never record an arbitrary
+    // external name or grant permission on a successful external read.
+    fn missing_library(&self, path: &Path) -> bool {
+        const ROOT: &str = "/rustc/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/library/";
+        let Some(tail) = path.to_str().and_then(|s| s.strip_prefix(ROOT)) else {
+            return false;
+        };
+        if !tail.ends_with(".rs")
+            || tail
+                .split('/')
+                .any(|s| s.is_empty() || s == "." || s == "..")
+            || !tail
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"/_.-".contains(&c))
+        {
+            return false;
+        }
+        let mut state = self.state.lock().unwrap();
+        if state.seen.len() >= 16384 {
+            return false;
+        }
+        state.seen.insert(('S', tail.to_owned()));
+        true
+    }
+
     pub fn finish(&self) -> io::Result<()> {
         let mut out = io::BufWriter::new(File::create_new(&self.log)?);
         let state = self.state.lock().unwrap();
@@ -93,7 +120,10 @@ impl FileLoader for Inputs {
 
     fn read_file(&self, path: &Path) -> io::Result<String> {
         let result = RealFileLoader.read_file(path);
-        self.record(path, if result.is_ok() { 'T' } else { '?' });
+        if !matches!(&result, Err(e) if e.kind() == io::ErrorKind::NotFound && self.missing_library(path))
+        {
+            self.record(path, if result.is_ok() { 'T' } else { '?' });
+        }
         result
     }
 

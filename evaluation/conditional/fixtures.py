@@ -88,6 +88,13 @@ def verify_reads(plan, report):
         group = next(g for g in record["cohorts"] if o["revision"] in g)
         a = roots[o["revision"]]
         inp = o["inputs"]
+        for tail in inp["missing_library"]:
+            path = Path("/rustc/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/library/") / tail
+            try:
+                with path.open("rb"):
+                    raise ValueError("expected missing standard library source")
+            except FileNotFoundError:
+                pass
         paths = set(inp["text"] + inp["binary"])
         for j in group:
             b = roots[j]

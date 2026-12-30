@@ -177,6 +177,7 @@ def run(binary, driver, plan, out, audit=False):
     require(not study["disagreements"] and not study["skipped_audits"], "audit discrepancy")
     if audit:
         require(len(study["audit"]) == report["counts"]["builds"], "incomplete control")
+    require(report["study"]["revisions"]["reused"] > 0, "all compiler input traces rejected")
     return report
 
 

@@ -60,7 +60,7 @@ def validate(report):
         )
         paths = item["inputs"]
         require(
-            set(paths) == {"text", "binary", "present", "missing"}
+            set(paths) == {"text", "binary", "present", "missing", "missing_library"}
             and "src/lib.rs" in paths["text"],
             "missing Rust input",
         )
@@ -76,6 +76,13 @@ def validate(report):
                     and not any(ord(c) < 32 for c in name),
                     "invalid event path",
                 )
+        require(
+            all(
+                p.endswith(".rs") and p.isascii() and all(c.isalnum() or c in "/_.-" for c in p)
+                for p in paths["missing_library"]
+            ),
+            "invalid remapped library path",
+        )
         opened = set(paths["text"] + paths["binary"] + paths["present"])
         require(
             not opened.intersection(paths["missing"]), "inconsistent positive and negative queries"
