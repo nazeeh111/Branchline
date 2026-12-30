@@ -31,7 +31,7 @@ tar -cf - .
 STOCK = (
     CONFIG
     + """
-exec cargo --config 'resolver.lockfile-path="/input/selected.lock"' check --locked --offline --workspace --keep-going --message-format=json "$@"
+exec cargo check --locked --offline --workspace --keep-going --message-format=json "$@"
 """
 )
 
@@ -144,7 +144,9 @@ def compare(entry, binary, blocks, runtime, output):
                 inventory((output / row["project"] / "Cargo.lock").read_text()) == inventory(lock),
                 "different registry release",
             )
-            (base / "selected.lock").write_text(lock)
+            # The analysis has finished. In the private control app install
+            # the reference as the normal lock, independent of any override.
+            (app / "Cargo.lock").write_text(lock)
             independent(base, runtime, flags, row, client)
         isolated, count = verify(output / "isolated")
         proof = isolated["investigation"]["repair"]
