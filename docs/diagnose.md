@@ -15,6 +15,8 @@ branchline diagnose --from origin/main --out work/pr
 branchline diagnose --base-lock last-good/Cargo.lock --out work/local
 ```
 
+To look for a Git diff after a failing update, use [the full-workspace patch option](workspace-patches.md) with `--patch --audit`. The original exit status is preserved.
+
 ### What happens to the checkout
 
 Branchline locates the workspace root and reads the selected Git blob without switching branches. Each tested lockfile has a separate path. A deliberately invalid scratch lock verifies that Cargo honors [the resolver override](https://doc.rust-lang.org/cargo/reference/config.html#resolverlockfile-path) before any mixed resolution is attempted. An older Cargo that ignores it yields an unresolved result. All Cargo commands that resolve or build a project receive an explicit private lockfile path. This takes precedence over a global `resolver.lockfile-path` in Cargo configuration. Endpoint metadata and all compiled checks use `--locked`. The current lockfile and root manifest are checked for changes. Output defaults to a new folder under `.branchline`. Use a fresh `--out` outside the checkout if you want no report files there.
@@ -116,10 +118,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: rustup toolchain install 1.97.0 --profile minimal
-      - uses: nazeeh111/Branchline/workspace@v0.6.0
+      - uses: nazeeh111/Branchline/workspace@v0.7.0
         with:
           from: ${{ github.event.pull_request.base.sha }}
           online: 'true'
+          patch: 'true'
           all-targets: 'true'
           budget: '64'
       - if: always()
@@ -132,4 +135,4 @@ jobs:
 
 This example permits registry downloads. For preloaded dependencies omit `online`. The action audits every checked selection by default. The job fails on confirmed regressions, incomplete coverage and invalid comparisons, including a lockfile edit with no registry versions to compare. Its summary lists counts and up to ten minimal updates and rollbacks of each kind. The `exit-code` and `unresolved` outputs let a later step distinguish the outcomes. If the two lockfiles cannot be resolved there is no count of unresolved combinations.
 
-The uploaded HTML is read-only. Replay commands use paths from the original checkout and report location. To reproduce on another machine, check out the same source, select the same toolchain and rerun `branchline diagnose --from BASE --audit` with the same scope. The [integration test](../.github/workflows/workspace-action.yml) checks both the expected failed gate and all three rollback choices.
+The optional `patch-verified` output identifies an accepted full-update diff. `patch-unresolved` counts unresolved selections with the edited manifests. The uploaded HTML is read-only. Replay commands use paths from the original checkout and report location. To reproduce on another machine, check out the same source, select the same toolchain and rerun `branchline diagnose --from BASE --audit` with the same scope. The [integration test](../.github/workflows/workspace-action.yml) checks both the expected failed gate and all three rollback choices.

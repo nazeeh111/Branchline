@@ -83,6 +83,7 @@ def main():
         "LICENSE-MIT",
         "docs/plans.md",
         "docs/diagnose.md",
+        "docs/workspace-patches.md",
         "evaluation/diagnose/verify_locked.py",
         "examples/duo-auth",
         "docs/feature-repairs.md",
@@ -154,7 +155,9 @@ Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled exa
 
 In a trusted Git project with Cargo 1.97 or later, run `branchline diagnose`
 to compare the current Cargo.lock to HEAD. Inspect the resulting `index.html`.
-[Read about controls and the two-file mode](docs/diagnose.md).
+Add `--patch --audit` to test dependency changes on private workspace copies.
+[Review what a verified patch covers](docs/workspace-patches.md) or
+[read about controls and two-file mode](docs/diagnose.md).
 
 ## Inspect a downstream failure
 

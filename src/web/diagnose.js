@@ -148,7 +148,10 @@
    $('clientFlags').textContent='Baseline · '+doc.workspace.base+'. Both selections use the current sources and manifests.';
    $('inputs').querySelector('p:nth-of-type(3)').textContent='Checks cover the recorded workspace targets and feature requests. Only the lockfile changes. Minimality is relative to the release groups displayed above.';
    $('bound').textContent='Commands need Cargo 1.97 or later. Run in the original workspace. Check selectors point to the original output folder. Replays use Cargo and can execute build scripts.';
-   if(doc.isolated?.matched){
+   if(doc.workspace.archived){
+     $('clientFlags').textContent='Archived build · '+doc.toolchain.rustc.split('\n')[0].split(' (')[0]+'. The original checkout and working directory are external to this report.';
+     $('bound').textContent='Review the patch in the context of the recorded sources and versions. The archived paths are unavailable on your machine, so local commands are hidden.';
+   }else if(doc.isolated?.matched){
      const section=node('section');
      section.append(node('h2','Reduced to one registry client'));
      section.append(node('p','The same diagnostic occurred with '+doc.isolated.client+' in an empty library. The isolated report checks possible fixes on that library separately.'));
@@ -304,7 +307,12 @@
    if(workspace){
      const command=safeTarget?workspaceCommand(row):'';
      $('command').textContent=command;
-     $('project').hidden=!command;
+     $('project').hidden=!command||!!doc.workspace.archived;
+     if(doc.workspace.archived&&/^(cases|patched)\/[0-9a-f]{4,16}$/.test(row?.project??'')){
+       const link=node('a','View selected Cargo.lock');
+       link.href=row.project+'/Cargo.lock';
+       const wrap=node('p');wrap.append(link);output.append(wrap);
+     }
    }
    $('feedback').textContent=edited?'Use the edited manifests from the reviewed patch. Run from the workspace root.':workspace?'Run from the original workspace root. This uses the saved lockfile without replacing your own.':'Run from the diagnosis directory with the indicated Rust version.';
    $('copy').textContent='Copy command';

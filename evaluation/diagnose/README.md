@@ -1,6 +1,6 @@
 # Which combinations of dependency upgrades fail?
 
-Start with [the workflow for a broken build](../../docs/diagnose.md). The [offline diagnosis archive](https://github.com/nazeeh111/Branchline/releases/download/v0.6.0/branchline-0.6.0-diagnoses.zip) contains a version picker, compiler evidence and ordinary Cargo projects for each comparison. Extract the ZIP and open `index.html`. Compiling third-party code requires an isolated environment and the recorded compiler and dependencies.
+Start with [the workflow for a broken build](../../docs/diagnose.md). The [offline diagnosis archive](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-diagnoses.zip) contains a version picker, compiler evidence and ordinary Cargo projects for each comparison. Extract the ZIP and open `index.html`. Compiling third-party code requires an isolated environment and the recorded compiler and dependencies.
 
 ## What was withheld
 
@@ -33,7 +33,7 @@ A [separate experiment](https://github.com/nazeeh111/Branchline/actions/runs/526
 | cairo-lang-casm | 2 | `cairo-lang-utils/parity-scale-codec` and `cairo-lang-utils/schemars` together |
 | ghapi | 2 | `reqwest/form` |
 
-Every workspace verdict matched independent Cargo. The reduction recovered the failing library and diagnostic in all five cases. An isolated intervention still needs testing on the application. The [fixture](workspace.py) also checks a dirty checkout with two overlapping failure conditions, three minimal rollback choices, a masking change, an invalid baseline, a separately configured lockfile and optional dependencies.
+Every workspace verdict matched independent Cargo. The reduction recovered the failing library and diagnostic in all five cases. The [patch study](#applying-the-patches) tests these suggestions on the complete harnesses. The [fixture](workspace.py) also checks a dirty checkout with two overlapping failure conditions, three minimal rollback choices, a masking change, an invalid baseline, a separately configured lockfile and optional dependencies.
 
 ## Recheck the results
 
@@ -59,7 +59,26 @@ For independent compilation of the exported projects, use the matching Linux rus
 
 ```sh
 RUSTUP_TOOLCHAIN=1.92.0 python3 -B evaluation/diagnose/verify_locked.py \
-  work/branchline-0.6.0-diagnoses/bombay-grid --replay
+  work/branchline-0.7.0-diagnoses/bombay-grid --replay
 ```
 
 The [historical workflow](../../.github/workflows/diagnose.yml) and [workspace workflow](../../.github/workflows/workspace.yml) contain the fresh collection commands, toolchains, pinned image and isolation settings. The frozen raw evidence in this repository remains available independently of the retention time for workflow artifacts.
+
+## Applying the patches
+
+[Four direct source checks](https://github.com/nazeeh111/Branchline/actions/runs/52704776591) and [five application checks](https://github.com/nazeeh111/Branchline/actions/runs/52704776552) tested eight complete workspace diffs. The two studies overlap in duo-auth. The nine reports cover 20 original selections. Among the eight accepted patches, the edited manifests repaired eight failing selections and preserved eight passing ones. Two older selections were incompatible with a new exact pin. Their patched outcomes are unresolved. The control where no patch was found contributes two original selections only.
+
+| Project under test | Intervention | Outcome |
+|---|---|---|
+| duo-auth, utapi-rs, axum_rate_limiter source | Add `derive` to the existing Serde declaration | Both versions pass. All three updated locks stay byte-identical. |
+| pavex_session_memory_store source | No verified intervention | Original migration failure retained |
+| Bombay application | Add a request for `serde/derive` | All four combinations pass |
+| duo-auth application | Add a request for `serde/derive` | Both versions pass |
+| Wayland application | Request `nix/fs` and `nix/poll` | Both versions pass. Omitting either flag fails on the update. |
+| Cairo and ghapi applications | Request two features on cairo-lang-utils or one on reqwest | Both full updates pass. The earlier lockfiles lack the exact releases requested. |
+
+The [source runner](client_source.py) selected the affected clients without optional or development dependencies in the study index. It verified Cargo's vendor checksums, removed the empty wrapper and moved the unchanged client to the root. The other registry releases and checksums were fixed. Three cases use the authors' original manifests, and Pavex uses the registry-normalized manifest. The duo-auth manifest and failing Rust file also match Git blobs from [the upstream commit](https://github.com/ZentriaMC/duo-auth-rs/tree/be9d4106ced0218914293bda3b7aa65da9478998). These builds use Rust 1.97.0 with historical package selections. The earlier reconstruction uses Rust 1.76.0.
+
+The [application runner](published.py) starts from a one-member Cargo project with one unchanged library dependency. In both studies a second container with no Branchline binary independently applies the patch, checks it with ordinary locked Cargo, and reverses it. The [local test](patch.py) includes a negative control in which both endpoints pass with a proposed edit but a previously healthy interior selection breaks. Other controls include a second workspace member, a build script reading the visible lockfile, a code-free diagnostic from `compile_error!`, a shared build directory and a 54-switch browser example.
+
+Run `python3 -B evaluation/diagnose/verified_patches.py` to reconstruct the decision tables, package inventories, omitted feature checks and exact withdrawal evidence from the [raw reports](patches.json.xz). See the [input identifiers and checksums](patch-inputs.json) and [workspace patch contract](../../docs/workspace-patches.md). The downloadable HTML hides paths that were local to the runner. Use the original workflows for fresh builds.

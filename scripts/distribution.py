@@ -208,6 +208,8 @@ def binaries(path, host, commit):
             require("target: " not in build, "missing cross-build source record")
         for f in [
             "evaluation/diagnose/verify_locked.py",
+            "docs/workspace-patches.md",
+            "examples/duo-auth/workspace.patch",
             "compiler/driver.rs",
             "compiler/graph.rs",
             "compiler/owners.rs",

@@ -248,6 +248,11 @@ def check(data):
 
 
 def load():
+    require(
+        hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
+        == "46b6d53ebe2461792663e4f098b9fbfa7dd50f589f154b087d6892f851ddea62",
+        "changed proof archive",
+    )
     with lzma.open(ARCHIVE, "rb") as f:
         raw = f.read(30_000_001)
     require(len(raw) <= 30_000_000, "oversized study")
