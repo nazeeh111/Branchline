@@ -1,0 +1,69 @@
+name: Test the lockfile action
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, studies/locked-upgrades]
+    paths:
+      - 'workspace/action.yml'
+      - '.github/workflows/workspace-action.yml'
+      - 'evaluation/diagnose/fixture.py'
+permissions:
+  contents: read
+jobs:
+  action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Create a Git workspace with four uncommitted upgrades
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 -B - <<'PY'
+          import shutil, sys
+          from pathlib import Path
+          sys.path.insert(0,"evaluation/diagnose")
+          from fixture import setup
+          from workspace import git
+          root = Path("work/example with spaces").resolve()
+          env = setup(root)
+          app = root / "original"
+          git(app,env,"init","--quiet")
+          git(app,env,"add","-f","Cargo.toml","Cargo.lock","src/lib.rs")
+          git(app,env,"commit","-qm","original")
+          shutil.copyfile(root / "latest/Cargo.lock", app / "Cargo.lock")
+          (app / ".cargo").mkdir()
+          shutil.copyfile(root / "local cargo/config.toml", app / ".cargo/config.toml")
+          PY
+      - id: update
+        uses: ./workspace
+        continue-on-error: true
+        with:
+          workspace: work/example with spaces/original
+          from: HEAD
+          output: work/investigation
+          repair-budget: '0'
+          budget: '16'
+          all-targets: 'true'
+      - name: Check the gate, reported coverage and checkout
+        env:
+          CODE: ${{ steps.update.outputs.exit-code }}
+          RESULT: ${{ steps.update.outcome }}
+          UNKNOWN: ${{ steps.update.outputs.unresolved }}
+        run: |
+          set -euo pipefail
+          test "$RESULT" = failure
+          test "$CODE" = 1
+          test "$UNKNOWN" = 0
+          cmp "work/example with spaces/original/Cargo.lock" "work/example with spaces/latest/Cargo.lock"
+          python3 -B - <<'PY'
+          import json
+          doc = json.load(open("work/investigation/diagnosis.json"))
+          assert doc["audit"] and "--all-targets" in doc["workspace"]["args"]
+          assert doc["coverage"]["minimal_failures"] == [3,12]
+          assert set(doc["coverage"]["minimal_rollbacks"]) == {7,9,10}
+          PY

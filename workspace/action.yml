@@ -1,0 +1,113 @@
+name: Branchline lockfile diagnosis
+description: Check which combinations of locked Rust releases break the current workspace.
+inputs:
+  from:
+    description: Baseline Git revision available in the checkout
+    required: true
+  workspace:
+    description: Directory inside the Cargo workspace
+    default: .
+  output:
+    description: New directory for the offline report and verified lockfiles
+    default: branchline-diagnosis
+  features:
+    description: Comma-separated workspace feature names
+    default: ''
+  target:
+    description: Rust target triple, empty for host
+    default: ''
+  all-features:
+    description: Enable all workspace features
+    default: 'false'
+  no-default-features:
+    description: Disable default workspace features
+    default: 'false'
+  all-targets:
+    description: Also check examples, tests and benches
+    default: 'false'
+  online:
+    description: Allow Cargo to download missing dependencies during diagnosis
+    default: 'false'
+  audit:
+    description: Repeat every selection with a clean build directory
+    default: 'true'
+  budget:
+    description: Maximum distinct release selections, including both endpoints
+    default: '64'
+  repair-budget:
+    description: Maximum feature probes for the reduced project, zero to skip reduction
+    default: '16'
+outputs:
+  exit-code:
+    description: Zero for full success, one for regression, two for invalid input, three for unresolved
+    value: ${{ steps.diagnose.outputs.exit-code }}
+  unresolved:
+    description: Unresolved combinations when a search space could be established
+    value: ${{ steps.diagnose.outputs.unresolved }}
+runs:
+  using: composite
+  steps:
+    - name: Compare the current source against the baseline lockfile
+      id: diagnose
+      shell: bash
+      env:
+        BASE: ${{ inputs.from }}
+        PROJECT: ${{ inputs.workspace }}
+        REPORT: ${{ inputs.output }}
+        FEATURES: ${{ inputs.features }}
+        TARGET: ${{ inputs.target }}
+        ALL_FEATURES: ${{ inputs.all-features }}
+        NO_DEFAULTS: ${{ inputs.no-default-features }}
+        ALL_TARGETS: ${{ inputs.all-targets }}
+        ONLINE: ${{ inputs.online }}
+        AUDIT: ${{ inputs.audit }}
+        BUDGET: ${{ inputs.budget }}
+        REPAIRS: ${{ inputs.repair-budget }}
+      run: |
+        set -euo pipefail
+        args=(--workspace "$PROJECT" --from "$BASE" --out "$REPORT" --budget "$BUDGET" --repair-budget "$REPAIRS")
+        add_flag() {
+          case "$1" in
+            true) args+=("$2") ;;
+            false) ;;
+            *) printf 'Use true or false for %s\n' "$2" >&2; exit 2 ;;
+          esac
+        }
+        add_flag "$AUDIT" --audit
+        add_flag "$ONLINE" --online
+        add_flag "$ALL_FEATURES" --all-features
+        add_flag "$NO_DEFAULTS" --no-default-features
+        add_flag "$ALL_TARGETS" --all-targets
+        if [[ -n "$FEATURES" ]]; then args+=(--features "$FEATURES"); fi
+        if [[ -n "$TARGET" ]]; then args+=(--target "$TARGET"); fi
+        install_dir=$(mktemp -d "$RUNNER_TEMP/branchline.XXXXXXXX")
+        (cd "$GITHUB_ACTION_PATH/.." && cargo --config 'resolver.lockfile-path="Cargo.lock"' build --release --locked --bin branchline --target-dir "$install_dir")
+        code=0
+        "$install_dir/release/branchline" diagnose "${args[@]}" || code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [[ "$code" =~ ^[013]$ && -f "$REPORT/diagnosis.json" ]]; then
+          python3 - "$REPORT/diagnosis.json" "$code" <<'PY'
+        import json, os, sys
+        with open(sys.argv[1]) as src:
+            doc = json.load(src)
+        status = int(sys.argv[2])
+        if doc["schema"] != "branchline-diagnose/1" or doc["exit"] != status:
+            raise SystemExit("The report does not match this run")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print("## Branchline dependency update\n", file=out)
+            if "coverage" not in doc:
+                print("Could not establish both locked resolutions. See the run log.", file=out)
+            else:
+                coverage = doc["coverage"]
+                counts = [int(coverage[k]["count"]) for k in ("passed", "failed", "unresolved")]
+                print("{} passed · {} failed · {} unresolved\n".format(*counts), file=out)
+                with open(os.environ["GITHUB_OUTPUT"], "a") as values:
+                    print("unresolved=" + str(counts[2]), file=values)
+                names = coverage["names"]
+                for field, title, reverse in (("minimal_failures", "Failing update", False), ("minimal_rollbacks", "Working rollback", True)):
+                    for mask in coverage[field][:10]:
+                        items = [name for i,name in enumerate(names) if bool(mask & 1 << i) != reverse]
+                        print("- " + title + " · " + " + ".join("`" + n.replace("`","") + "`" for n in items), file=out)
+        PY
+        fi
+        exit "$code"
