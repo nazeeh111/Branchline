@@ -69,7 +69,7 @@ const assert=require('node:assert/strict');
          assert.equal(await page.textContent('#status'),'Passed');
        }else{
          assert(await page.isHidden('#viewMode'));
-         await page.locator('#proposal summary').click();
+         await page.locator('#proposal > details > summary').click();
          assert((await page.textContent('#proposal')).includes('assistant'));
        }
        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
