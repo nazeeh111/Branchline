@@ -681,13 +681,7 @@ pub fn run(options: Options) -> Result<i32> {
     let baseline_ok = rows
         .first()
         .is_some_and(|r| r.observation.status == Status::Pass);
-    let exit = if baseline_ok && coverage.failed.count > 0 {
-        1
-    } else if coverage.unresolved.count != 0 || !baseline_ok {
-        3
-    } else {
-        0
-    };
+    let exit = coverage.exit(baseline_ok);
     let mut md=format!("# Workspace dependency update\n\nWorking sources and manifests are fixed. Baseline lockfile `{baseline}`. Each group moves as a unit. This report covers only these targets and toolchain. Commands use the original workspace root and the recorded report location.\n\n{} passing, {} failing, {} unresolved.\n",coverage.passed.count,coverage.failed.count,coverage.unresolved.count);
     let isolated = match reduce(&ctx, &rows, &space) {
         Ok(value) => value,

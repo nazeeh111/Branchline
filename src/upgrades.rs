@@ -499,13 +499,7 @@ fn isolate(options: Options, a: Lock, b: Lock) -> Result<i32> {
     let baseline = rows
         .first()
         .is_some_and(|r| r.result.status == Status::Pass);
-    let status = if baseline && map.failed.count > 0 {
-        1
-    } else if map.unresolved.count > 0 || !baseline {
-        3
-    } else {
-        0
-    };
+    let status = map.exit(baseline);
     let mut markdown = describe(&rows, &map, &space, &package, &options)?;
     let investigation = repair::investigate(&builder, &rows, space.full())?;
     let providers = investigation

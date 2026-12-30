@@ -107,8 +107,8 @@ impl Experiment<'_> {
             trials.push(trial);
         }
         let coverage = map.finish();
-        let mut result =
-            json!({"coverage":coverage,"regressed":regressed,"fixed":fixed,"retained":retained});
+        let exit = coverage.exit(retained.contains(&0));
+        let mut result = json!({"coverage":coverage,"exit":exit,"regressed":regressed,"fixed":fixed,"retained":retained});
         if regressed.is_empty() {
             for t in &mut trials {
                 if t["status"] == "unknown" {

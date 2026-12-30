@@ -142,7 +142,9 @@ def inventory(root):
 
 def invoke(binary, root, env, out, budget=16, selections=2):
     before = contents(root)
-    status = git(root, env, "status", "--porcelain", "--untracked-files=all")
+    # In the nested case the caller explicitly asked for report files in
+    # the parent repository. Check the entire workspace, excluding that output.
+    status = git(root, env, "status", "--porcelain", "--untracked-files=all", "--", ".")
     p = run(
         [
             binary,
@@ -163,7 +165,7 @@ def invoke(binary, root, env, out, budget=16, selections=2):
     doc = json.loads((out / "diagnosis.json").read_text())
     require(
         contents(root) == before
-        and git(root, env, "status", "--porcelain", "--untracked-files=all") == status,
+        and git(root, env, "status", "--porcelain", "--untracked-files=all", "--", ".") == status,
         "user files or Git state changed",
     )
     require(
