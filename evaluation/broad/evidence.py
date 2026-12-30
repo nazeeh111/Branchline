@@ -117,6 +117,11 @@ def main():
         with lzma.open(DATA, "xt", encoding="utf-8", preset=6) as f:
             json.dump(data, f, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
     else:
+        require(
+            hashlib.sha256(DATA.read_bytes()).hexdigest()
+            == "61896753ce6b3c11134410fe7c4ae939f0624d8e8c5c60996cd6d0c97272d690",
+            "changed archived data",
+        )
         with lzma.open(DATA, "rb") as f:
             raw = f.read(400_000_001)
         require(len(raw) <= 400_000_000, "record too large")

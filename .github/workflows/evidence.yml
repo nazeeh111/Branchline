@@ -1,42 +1,29 @@
-name: Preserve the wide library measurements
+name: Verify saved studies without compilation
 on:
   workflow_dispatch:
-    inputs:
-      publish_inputs:
-        default: false
-        type: boolean
-        description: Save only the verified, pinned data in a new study branch
-permissions: {}
+  push:
+    branches: [main, studies/locked-upgrades]
+    paths:
+      - '.github/workflows/evidence.yml'
+      - 'evaluation/diagnose/*.xz'
+      - 'evaluation/broad/**'
+      - 'evaluation/diagnose/verify_locked.py'
+permissions:
+  contents: read
 jobs:
-  archive:
-    if: inputs.publish_inputs && github.actor == github.repository_owner && github.repository == 'nazeeh111/Branchline' && github.ref == 'refs/heads/studies/broad-projects'
+  validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    permissions:
-      actions: read
-      contents: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Read pinned Actions inputs and validate every request
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 -B evaluation/broad/evidence.py --pack
-      - name: Repeat verification offline without credentials
-        run: python3 -B evaluation/broad/evidence.py
-      - name: Commit only the raw observations to a separate data branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Reconstruct lockfile groups, interventions, release histories and CPU totals
         run: |
           set -euo pipefail
-          data=evaluation/broad/observations.json.xz
-          test -f "$data" && test ! -L "$data"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git diff --name-only)"
-          ref="refs/heads/evidence/broad-$GITHUB_SHA"
-          git add -- "$data"
-          test "$(git diff --cached --name-only)" = "$data"
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Archive exact wide workload records and three rotating controls'
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:$ref"
-          sha256sum "$data"
+          python3 -B evaluation/diagnose/verify_locked.py
+          python3 -B evaluation/unification/audit.py
+          python3 -B evaluation/unification/catalog.py
+          python3 -B evaluation/unification/test_control_inputs.py
+          python3 -B compiler/aggregate.py
+          python3 -B evaluation/broad/evidence.py

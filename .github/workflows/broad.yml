@@ -7,12 +7,6 @@ on:
         type: boolean
         default: false
         required: true
-  push:
-    branches: [studies/broad-measurements]
-    paths:
-      - 'evaluation/broad/cases.json'
-      - 'evaluation/fetch.py'
-      - '.github/workflows/broad.yml'
 permissions:
   contents: read
 jobs:
@@ -28,7 +22,7 @@ jobs:
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_BUILD_JOBS: '2'
-      FULL: ${{ (github.event_name == 'push' || inputs.full) && 'yes' || 'no' }}
+      FULL: ${{ inputs.full && 'yes' || 'no' }}
       CASE: ${{ matrix.case }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
