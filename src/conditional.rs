@@ -1,0 +1,401 @@
+//! Exact source observations for a restricted family of alternative library
+//! trees. A private, stable package location fixes path-sensitive rustc inputs.
+//! The compiler, never a source scanner, determines which reads are required.
+use crate::{
+    compiler::{cargo_command, execute, Runner, Scratch, Status},
+    model::Family,
+    Result,
+};
+use serde::Serialize;
+use serde_json::Value;
+use std::{
+    collections::{BTreeMap as Map, BTreeSet as Set},
+    fs,
+    path::{Component, Path, PathBuf},
+};
+
+const PER_TREE: u64 = 32 * 1024 * 1024;
+const FAMILY: u64 = 256 * 1024 * 1024;
+type Files = Map<String, Vec<u8>>;
+
+fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Result<()> {
+    if rel.components().count() > 48 {
+        return Err("revision tree too deep".into());
+    }
+    for item in fs::read_dir(root.join(rel))? {
+        let item = item?;
+        let name = item.file_name();
+        let s = name.to_str().ok_or("non UTF-8 path")?;
+        if matches!(s, ".git" | ".branchline") || (rel.as_os_str().is_empty() && s == "target") {
+            continue;
+        }
+        if matches!(s, ".env" | ".cargo")
+            || s.starts_with(".env.")
+            || s.chars().any(char::is_control)
+        {
+            return Err("unsupported package configuration or path".into());
+        }
+        let path = rel.join(name);
+        let kind = item.file_type()?;
+        *limit = limit
+            .checked_sub(256)
+            .ok_or("revision snapshot limit reached")?;
+        if kind.is_dir() {
+            collect(root, &path, files, limit)?;
+        } else if kind.is_file() {
+            let size = item.metadata()?.len();
+            *limit = limit
+                .checked_sub(size)
+                .ok_or("revision snapshot limit reached")?;
+            let bytes = fs::read(item.path())?;
+            if bytes.len() as u64 != size {
+                return Err("revision changed during snapshot".into());
+            }
+            files.insert(path.to_str().ok_or("non UTF-8 path")?.to_owned(), bytes);
+        } else {
+            return Err("symlink or special revision input".into());
+        }
+    }
+    Ok(())
+}
+
+fn snapshot(root: &Path, budget: &mut u64) -> Result<Files> {
+    let initial = PER_TREE.min(*budget);
+    let mut limit = initial;
+    let mut files = Files::new();
+    collect(root, Path::new(""), &mut files, &mut limit)?;
+    *budget -= initial - limit;
+    if !files.contains_key("src/lib.rs")
+        || !files.contains_key("Cargo.toml")
+        || files.contains_key("build.rs")
+    {
+        return Err("requires a library at src/lib.rs without build.rs".into());
+    }
+    Ok(files)
+}
+
+// Cargo can discover targets even without opening their source. The only
+// permitted differences are below src/, excluding auto-discovered binaries.
+fn variable(name: &str) -> bool {
+    name.starts_with("src/") && name != "src/main.rs" && !name.starts_with("src/bin/")
+}
+
+fn boundary(a: &Files, b: &Files) -> bool {
+    let fixed = |p: &&String| !variable(p);
+    a.keys().filter(fixed).eq(b.keys().filter(fixed))
+        && a.iter()
+            .filter(|(p, _)| !variable(p))
+            .all(|(p, bytes)| b.get(p) == Some(bytes))
+}
+
+fn leaf(root: &Path, package: &str, timeout: u64) -> Result<bool> {
+    let scratch = Scratch::new()?;
+    let mut cmd = cargo_command(false, &scratch.0.join("target"), &scratch.0)?;
+    cmd.args([
+        "metadata",
+        "--frozen",
+        "--no-deps",
+        "--format-version",
+        "1",
+        "--manifest-path",
+    ])
+    .arg(root.join("Cargo.toml"));
+    if execute(&mut cmd, &scratch.0, timeout)? != Some(0) {
+        return Ok(false);
+    }
+    let data: Value = serde_json::from_slice(&fs::read(scratch.0.join("stdout"))?)?;
+    let Some([pkg]) = data["packages"].as_array().map(Vec::as_slice) else {
+        return Ok(false);
+    };
+    let Some(targets) = pkg["targets"].as_array() else {
+        return Ok(false);
+    };
+    let Some(deps) = pkg["dependencies"].as_array() else {
+        return Ok(false);
+    };
+    Ok(data["workspace_root"].as_str().map(Path::new) == Some(root)
+        && pkg["name"] == package
+        && deps.iter().all(|d| d["kind"] == "dev")
+        && targets
+            .iter()
+            .all(|t| t["kind"][0] != "custom-build" && t["kind"][0] != "proc-macro")
+        && targets.iter().any(|t| {
+            (t["kind"][0] == "lib" || t["kind"][0] == "rlib")
+                && t["src_path"].as_str().map(Path::new) == Some(root.join("src/lib.rs").as_path())
+        }))
+}
+
+#[derive(Default, Debug, Serialize)]
+pub struct Reads {
+    text: Set<String>,
+    binary: Set<String>,
+    present: Set<String>,
+    missing: Set<String>,
+}
+
+pub(crate) fn receipt(raw: &str) -> Option<Reads> {
+    let mut lines = raw.lines();
+    if lines.next()? != "branchline-inputs-v1" {
+        return None;
+    }
+    let mut reads = Reads::default();
+    let mut n = 0;
+    while let Some(line) = lines.next() {
+        let (op, path) = line.split_once('\t')?;
+        if op == "complete" {
+            return (path.parse::<usize>().ok()? == n
+                && lines.next().is_none()
+                && reads.text.contains("src/lib.rs"))
+            .then_some(reads);
+        }
+        if path.is_empty()
+            || path.chars().any(char::is_control)
+            || !Path::new(path)
+                .components()
+                .all(|c| matches!(c, Component::Normal(_)))
+        {
+            return None;
+        }
+        let set = match op {
+            "T" => &mut reads.text,
+            "B" => &mut reads.binary,
+            "+" => &mut reads.present,
+            "-" => &mut reads.missing,
+            _ => return None,
+        };
+        if !set.insert(path.to_owned()) {
+            return None;
+        }
+        n += 1;
+    }
+    None
+}
+
+fn changed<'a>(a: &Files, b: &Files, reads: &'a Reads, root: &Path) -> Option<&'a str> {
+    for p in reads.text.iter().chain(&reads.binary) {
+        if !a.contains_key(p) || a.get(p) != b.get(p) {
+            return Some(p);
+        }
+    }
+    for p in &reads.present {
+        if !a.contains_key(p) || !b.contains_key(p) {
+            return Some(p);
+        }
+    }
+    for p in &reads.missing {
+        // An added mod.rs can invalidate resolution even when every file
+        // actually read by the representative still has identical bytes.
+        if !matches!(root.join(p).try_exists(), Ok(false)) || b.contains_key(p) {
+            return Some(p);
+        }
+    }
+    None
+}
+
+#[derive(Debug, Serialize)]
+pub struct Observation {
+    pub run: usize,
+    pub revision: usize,
+    pub target: usize,
+    pub mask: u64,
+    pub queries: Vec<Option<usize>>,
+    pub inputs: Reads,
+    pub valid: Vec<usize>,
+    pub changed: Map<usize, String>,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Revisions {
+    pub cohorts: Vec<Vec<usize>>,
+    pub observations: Vec<Observation>,
+    pub reused: usize,
+    pub untracked: usize,
+    pub excluded: Map<usize, String>,
+}
+
+pub(crate) struct Table {
+    files: Vec<Option<Files>>,
+    scratch: Scratch,
+    installed: Option<usize>,
+    pub record: Revisions,
+}
+
+impl Table {
+    pub fn new(f: &Family, runner: &Runner) -> Result<Self> {
+        let mut record = Revisions::default();
+        let mut budget = FAMILY;
+        let mut files: Vec<Option<Files>> = vec![];
+        for (i, root) in f.paths.iter().enumerate() {
+            let result = snapshot(root, &mut budget).and_then(|tree| {
+                if leaf(root, &f.plan.package, runner.settings.timeout)? {
+                    Ok(tree)
+                } else {
+                    Err("not a standalone dependency-free library".into())
+                }
+            });
+            match result {
+                Ok(tree) => {
+                    if let Some(group) = record
+                        .cohorts
+                        .iter_mut()
+                        .find(|g| boundary(files[g[0]].as_ref().unwrap(), &tree))
+                    {
+                        group.push(i);
+                    } else {
+                        record.cohorts.push(vec![i]);
+                    }
+                    files.push(Some(tree));
+                }
+                Err(e) => {
+                    record.excluded.insert(i, e.to_string());
+                    files.push(None);
+                }
+            }
+        }
+        for group in &record.cohorts {
+            if let [single] = group.as_slice() {
+                record
+                    .excluded
+                    .insert(*single, "no matching manifest and package boundary".into());
+                files[*single] = None;
+            }
+        }
+        record.cohorts.retain(|g| g.len() > 1);
+        Ok(Self {
+            files,
+            scratch: Scratch::new()?,
+            installed: None,
+            record,
+        })
+    }
+
+    pub fn install(&mut self, revision: usize) -> Result<Option<PathBuf>> {
+        let Some(files) = &self.files[revision] else {
+            return Ok(None);
+        };
+        let root = self.scratch.0.join("leaf");
+        if self.installed != Some(revision) {
+            if self.installed.is_some() {
+                fs::remove_dir_all(&root)?;
+            }
+            fs::create_dir(&root)?;
+            for (name, data) in files {
+                let path = root.join(name);
+                fs::create_dir_all(path.parent().ok_or("missing file parent")?)?;
+                fs::write(path, data)?;
+            }
+            self.installed = Some(revision);
+        }
+        Ok(Some(root))
+    }
+
+    pub fn lookup(&mut self, r: usize, t: usize, mask: u64, q: Option<usize>) -> Option<usize> {
+        let proof = self.record.observations.iter().find(|o| {
+            o.target == t && o.mask == mask && o.queries.contains(&q) && o.valid.contains(&r)
+        })?;
+        self.record.reused += 1;
+        Some(proof.run)
+    }
+
+    pub fn publish(
+        &mut self,
+        f: &Family,
+        runner: &Runner,
+        run: usize,
+        mask: u64,
+        queries: Vec<Option<usize>>,
+    ) {
+        let Some(r) = self.installed else { return };
+        let checked = &runner.runs[run];
+        if checked.status != Status::Pass
+            || checked.role != "batch"
+            || checked.compiler_reads.is_none()
+            || checked.revision != f.plan.revisions[r].id
+        {
+            return;
+        }
+        let Some(inputs) = runner.input_log(run).and_then(|raw| receipt(&raw)) else {
+            self.record.untracked += 1;
+            return;
+        };
+        let Some(group) = self.record.cohorts.iter().find(|g| g.contains(&r)) else {
+            return;
+        };
+        let first = self.files[r].as_ref().unwrap();
+        let mut valid = vec![];
+        let mut differences = Map::new();
+        for &v in group {
+            let candidate = self.files[v].as_ref().unwrap();
+            if let Some(path) = changed(first, candidate, &inputs, &f.paths[v]) {
+                differences.insert(v, path.to_owned());
+            } else {
+                valid.push(v);
+            }
+        }
+        if !valid.contains(&r) {
+            self.record.untracked += 1;
+            return;
+        }
+        let t = f
+            .plan
+            .targets
+            .iter()
+            .position(|t| *t == checked.target)
+            .unwrap();
+        self.record.observations.push(Observation {
+            run,
+            revision: r,
+            target: t,
+            mask,
+            queries,
+            inputs,
+            valid,
+            changed: differences,
+        });
+    }
+
+    pub fn finish(self, f: &Family) -> Result<Revisions> {
+        // Catch ordinary edits while the campaign ran. Immutability remains
+        // a requirement: this cannot detect a change that has been undone.
+        let mut budget = FAMILY;
+        for (i, tree) in self.files.iter().enumerate() {
+            if let Some(tree) = tree {
+                if *tree != snapshot(&f.paths[i], &mut budget)? {
+                    return Err("revision changed during conditional analysis".into());
+                }
+            }
+        }
+        Ok(self.record)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn negative_lookup_is_a_dependency() {
+        let dir = Scratch::new().unwrap();
+        let mut tree = Files::from([("src/lib.rs".into(), vec![1]), ("src/x.rs".into(), vec![2])]);
+        let reads = receipt(
+            "branchline-inputs-v1\nT\tsrc/lib.rs\nT\tsrc/x.rs\n-\tsrc/x/mod.rs\ncomplete\t3\n",
+        )
+        .unwrap();
+        assert_eq!(changed(&tree, &tree, &reads, &dir.0), None);
+        let old = tree.clone();
+        tree.insert("src/x/mod.rs".into(), vec![3]);
+        assert_eq!(changed(&old, &tree, &reads, &dir.0), Some("src/x/mod.rs"));
+        tree.remove("src/x/mod.rs");
+        tree.insert("src/unrelated.rs".into(), vec![0]);
+        assert_eq!(changed(&old, &tree, &reads, &dir.0), None);
+        tree.insert("src/x.rs".into(), vec![4]);
+        assert_eq!(changed(&old, &tree, &reads, &dir.0), Some("src/x.rs"));
+    }
+
+    #[test]
+    fn require_complete_observations() {
+        for body in ["opaque\t1\n", "complete\t2\n", "complete\t1\nunused\n", ""] {
+            assert!(receipt(&format!("branchline-inputs-v1\nT\tsrc/lib.rs\n{body}")).is_none());
+        }
+        assert!(receipt("branchline-inputs-v1\nT\tsrc/lib.rs\n-\t../x\ncomplete\t2\n").is_none());
+    }
+}

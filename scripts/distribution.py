@@ -227,6 +227,7 @@ def binaries(path, host, commit):
             "LICENSE-APACHE",
             "src/web/OFL.txt",
             "evaluation/verify.py",
+            "evaluation/conditional_records.py",
             "evaluation/project_owners.py",
             "evaluation/owner_events.py",
             "evaluation/profile.py",

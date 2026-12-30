@@ -20,6 +20,8 @@ const REQUEST: &str = "BRANCHLINE_COMPILER_REQUEST";
 
 #[derive(Serialize, Deserialize)]
 struct Request {
+    #[serde(default)]
+    inputs: bool,
     selected: Vec<usize>,
     family_cache: bool,
     driver: Option<PathBuf>,
@@ -70,6 +72,18 @@ pub fn wrapper() -> Result<Option<i32>> {
             .iter()
             .any(|a| a.to_string_lossy().starts_with("--extern"))
         && args.iter().any(|a| a == "--emit=dep-info,metadata");
+    if leaf && req.inputs && !subject {
+        let driver = req
+            .driver
+            .as_ref()
+            .ok_or("missing input observation driver")?;
+        let log = req.receipt.with_file_name("source-inputs.tsv");
+        cmd = Command::new(driver);
+        cmd.env_remove(REQUEST)
+            .env_remove("BRANCHLINE_QUERY_DIR")
+            .env("BRANCHLINE_INPUT_ROOT", &req.package)
+            .env("BRANCHLINE_INPUT_LOG", log);
+    }
     let mut rewrote = false;
     for (i, arg) in args.iter().enumerate() {
         let input = arg.to_string_lossy();
@@ -315,6 +329,7 @@ pub struct Settings {
     pub online: bool,
     pub direct: bool,
     pub share_features: bool,
+    pub share_revisions: bool,
     pub audit: bool,
     pub attribute: bool,
     pub repair: bool,
@@ -340,6 +355,7 @@ impl Default for Settings {
             online: false,
             direct: false,
             share_features: false,
+            share_revisions: false,
             audit: false,
             attribute: false,
             repair: false,
@@ -500,6 +516,8 @@ pub fn cargo_command(online: bool, target_dir: &Path, lock_root: &Path) -> Resul
         .env("RUSTC_WRAPPER", "")
         .env_remove(REQUEST)
         .env_remove(owners::REQUEST)
+        .env_remove("BRANCHLINE_INPUT_ROOT")
+        .env_remove("BRANCHLINE_INPUT_LOG")
         .env("CARGO_TERM_COLOR", "never")
         .env("CARGO_NET_OFFLINE", if online { "false" } else { "true" })
         .env("CARGO_ENCODED_RUSTFLAGS", "")
@@ -880,6 +898,9 @@ impl Runner {
         Ok(calls)
     }
 
+    pub(crate) fn input_log(&self, id: usize) -> Option<String> {
+        fs::read_to_string(self.scratch.0.join(format!("unit{id}/source-inputs.tsv"))).ok()
+    }
     pub fn cargo_checks(&self) -> usize {
         self.runs
             .iter()
@@ -1001,6 +1022,7 @@ impl Runner {
                 }
             }
             let request = Request {
+                inputs: self.settings.share_revisions && b.package.is_some(),
                 selected: b.items.clone(),
                 family_cache: self.settings.family_cache,
                 driver: self.settings.driver.clone(),
@@ -1012,7 +1034,12 @@ impl Runner {
             };
             let file = dir.join("request.json");
             fs::write(&file, serde_json::to_vec(&request)?)?;
-            if self.settings.incremental {
+            if request.inputs {
+                // The tracked dependency and carrier both need the wrapper.
+                // Never reuse Cargo outputs or incremental state for a trace.
+                cmd.env("RUSTC_WRAPPER", env::current_exe()?)
+                    .env("CARGO_INCREMENTAL", "0");
+            } else if self.settings.incremental {
                 let private = self.scratch.0.join("private-checks");
                 fs::create_dir_all(&private)?;
                 cmd.env("CARGO_TARGET_DIR", &private)

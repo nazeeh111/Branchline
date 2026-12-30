@@ -4,6 +4,7 @@ mod init;
 pub mod model;
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 pub mod compiler;
+pub mod conditional;
 pub mod engine;
 pub mod evidence;
 

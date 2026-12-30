@@ -231,6 +231,9 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
     require(d["schema"] == "branchline/1", "unknown report")
     family, study, runs = d["family"], d["study"], d["runs"]
     plan = family["plan"]
+    from conditional_records import validate as revision_grants
+
+    transfers = revision_grants(d)
     version = d.get("evidence_version", 1)
     require(version in (1, 2), "unknown evidence version")
     if version == 2:
@@ -450,7 +453,8 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
                 )
                 require(
                     plan["revisions"][revs.index(r["revision"])]["path"]
-                    == plan["revisions"][ri]["path"],
+                    == plan["revisions"][ri]["path"]
+                    or (r["id"], ri, fact["query"]) in transfers,
                     "cross-revision evidence",
                 )
                 demanded = sorted(
@@ -611,7 +615,8 @@ def validate(root, controls, execute, policy_limit=1_000_000, *, edits=False, ar
         )
         if a["predicted"] != "unknown" and a["observed"] != a["predicted"]:
             mismatches += int(a["observed"] != "unknown")
-            disputed.add((plan["revisions"][ri]["path"], ti, tuple(r["requested"])))
+            for rev in plan["revisions"] if study.get("revisions") else [plan["revisions"][ri]]:
+                disputed.add((rev["path"], ti, tuple(r["requested"])))
     require(
         study["skipped_audits"] == len(audit_expected - audit_keys), "incorrect skipped audit count"
     )

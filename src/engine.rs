@@ -113,6 +113,8 @@ pub struct Study {
     pub skipped_audits: u64,
     pub disagreements: usize,
     pub contexts: Vec<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub revisions: Option<crate::conditional::Revisions>,
 }
 
 #[derive(Clone)]
@@ -154,9 +156,8 @@ impl Proof {
 fn fused(
     f: &Family,
     runner: &mut Runner,
-    r: usize,
-    t: usize,
-    mask: u64,
+    (r, t, mask): (usize, usize, u64),
+    mount: Option<&std::path::Path>,
     ids: Vec<usize>,
     demands: &[(usize, Option<usize>, Id)],
 ) -> Result<BTreeMap<Option<usize>, Proof>> {
@@ -165,19 +166,36 @@ fn fused(
     let mut work: Vec<_> = ids.chunks(128).map(|s| s.to_vec()).collect();
     let mut pass = None;
     while let Some(batch) = work.pop() {
-        let mut build = Build::new(r, t, mask, batch.clone(), "batch");
-        if runner.settings.driver.is_some() {
-            for &(client, item, guard) in demands {
-                if let Some(query) = item.filter(|q| batch.contains(q)) {
-                    build.demands.push(crate::compiler::native::Demand {
-                        query,
-                        client,
-                        guard,
-                    });
+        let check =
+            |runner: &mut Runner, package: Option<&std::path::Path>| -> Result<Option<usize>> {
+                let mut build = Build::new(r, t, mask, batch.clone(), "batch");
+                build.package = package;
+                if runner.settings.driver.is_some() {
+                    for &(client, item, guard) in demands {
+                        if let Some(query) = item.filter(|q| batch.contains(q)) {
+                            build.demands.push(crate::compiler::native::Demand {
+                                query,
+                                client,
+                                guard,
+                            });
+                        }
+                    }
                 }
+                runner.check(f, build)
+            };
+        let mut run = check(runner, mount)?;
+        if let Some(id) = run.filter(|_| mount.is_some()) {
+            if runner.runs[id].status != Status::Pass
+                || runner
+                    .input_log(id)
+                    .and_then(|s| crate::conditional::receipt(&s))
+                    .is_none()
+            {
+                // Never derive a failure from a mirror or trust an opaque
+                // trace. Retry on the actual path and isolate normally.
+                run = check(runner, None)?;
             }
         }
-        let run = runner.check(f, build)?;
         let mut proof = Proof::new(runner, run);
         if proof.status == Status::Fail {
             let diagnostics = &runner.runs[run.unwrap()].diagnostics;
@@ -363,6 +381,11 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
             }
         }
     }
+    let mut versions = if runner.settings.share_revisions && !groups.is_empty() {
+        Some(crate::conditional::Table::new(f, runner)?)
+    } else {
+        None
+    };
     for t in 0..f.plan.targets.len() {
         // Distinct immutable paths are different compiler environments. The
         // same revision selected by several proposals is evaluated only once.
@@ -389,7 +412,49 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
                 .map(|(ci, c)| World::new(ci, r, t, c.support))
                 .collect();
             for (mask, items, demands) in &groups {
-                let proofs = fused(f, runner, r, t, *mask, items.clone(), demands)?;
+                let mut proofs = BTreeMap::new();
+                let mut pending = vec![];
+                let mut replaced = BTreeSet::new();
+                for (_, q, _) in demands {
+                    if !replaced.insert(*q) {
+                        continue;
+                    }
+                    if let Some(id) = versions.as_mut().and_then(|v| v.lookup(r, t, *mask, *q)) {
+                        proofs.insert(*q, Proof::new(runner, Some(id)));
+                    }
+                }
+                let mut observed = BTreeMap::<usize, Vec<Option<usize>>>::new();
+                for item in demands {
+                    if !proofs.contains_key(&item.1) {
+                        pending.push(*item);
+                    }
+                }
+                if !pending.is_empty() {
+                    let ids = items
+                        .iter()
+                        .filter(|i| !proofs.contains_key(&Some(**i)))
+                        .copied()
+                        .collect();
+                    let mount = match versions.as_mut() {
+                        Some(v) => v.install(r)?,
+                        None => None,
+                    };
+                    let fresh = fused(f, runner, (r, t, *mask), mount.as_deref(), ids, &pending)?;
+                    for (q, p) in fresh {
+                        if let Some(id) = p
+                            .run
+                            .filter(|_| mount.is_some() && p.status == Status::Pass)
+                        {
+                            observed.entry(id).or_default().push(q);
+                        }
+                        proofs.insert(q, p);
+                    }
+                }
+                if let Some(v) = versions.as_mut() {
+                    for (id, qs) in observed {
+                        v.publish(f, runner, id, *mask, qs);
+                    }
+                }
                 for &(ci, q, g) in demands {
                     let kind = if q.is_some() { "item" } else { "empty" };
                     worlds[ci].facts.push(proofs[&q].fact(g, q, kind));
@@ -410,6 +475,9 @@ pub fn analyze(f: &mut Family, runner: &mut Runner) -> Result<Study> {
             }
             study.worlds.extend(worlds);
         }
+    }
+    if let Some(versions) = versions {
+        study.revisions = Some(versions.finish(f)?);
     }
     Ok(study)
 }
@@ -481,7 +549,9 @@ fn reconcile(f: &mut Family, study: &mut Study) {
             "audit incomplete"
         };
         for w in &mut study.worlds {
-            if w.target == target && f.paths[w.revision] == f.paths[revision] {
+            if w.target == target
+                && (study.revisions.is_some() || f.paths[w.revision] == f.paths[revision])
+            {
                 w.quarantine(&mut f.bdd, context, reason);
             }
         }

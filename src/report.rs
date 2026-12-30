@@ -141,6 +141,9 @@ fn summary(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> R
     }
     writeln!(&mut out,"\n## Evidence\n\n{} checks including reduction and replay. {} independent audit checks, {} disagreements, {} skipped audits. Query guard IDs refer to `report.json`. The `@n` notation abbreviates long expressions.\n",
         runner.runs.len(),study.audit.len(),study.disagreements,study.skipped_audits)?;
+    if let Some(v) = &study.revisions {
+        writeln!(out,"\n**Observed revision reuse** · {} successful input traces · {} query or empty-carrier reuses · {} excluded revisions. The membership lists and first invalidating paths are in `study.revisions`.\n",v.observations.len(),v.reused,v.excluded.len())?;
+    }
     let mut details = std::collections::BTreeSet::new();
     for w in &study.worlds {
         for fact in &w.facts {
@@ -256,7 +259,7 @@ pub fn save(f: &Family, runner: &Runner, study: &Study, rows: &[Comparison]) -> 
         "inputs":{"revisions":revisions,"clients":clients},
         "schema":"branchline/1","evidence_version":2,"version":env!("CARGO_PKG_VERSION"),"exit":exit,
         "toolchain":{"rustc":runner.rustc_version,"cargo":version("cargo")?},
-        "mode":{"reduction_ranges":true,"cargo_incremental":cargo_incremental,"share_features":ctrl.share_features,"native_driver":ctrl.driver.is_some(),"observe_types":ctrl.observe_types,"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"trace_queries":ctrl.trace_queries,"trace_projects":ctrl.trace_projects,"locality":ctrl.locality,"refine":ctrl.refine,"incremental":ctrl.incremental,"family_cache":ctrl.family_cache,"attribute":ctrl.attribute,"repair":ctrl.repair,"online":ctrl.online,
+        "mode":{"reduction_ranges":true,"cargo_incremental":cargo_incremental,"share_features":ctrl.share_features,"share_revisions":ctrl.share_revisions,"native_driver":ctrl.driver.is_some(),"observe_types":ctrl.observe_types,"direct":ctrl.direct,"audit":ctrl.audit,"profile_queries":ctrl.query_profile,"trace_queries":ctrl.trace_queries,"trace_projects":ctrl.trace_projects,"locality":ctrl.locality,"refine":ctrl.refine,"incremental":ctrl.incremental,"family_cache":ctrl.family_cache,"attribute":ctrl.attribute,"repair":ctrl.repair,"online":ctrl.online,
             "max_checks":ctrl.max_checks,"max_direct":ctrl.max_direct,"max_contexts":ctrl.max_contexts,
             "max_witnesses":ctrl.max_witnesses,"max_reductions":ctrl.max_reductions,"timeout_seconds":ctrl.timeout},
         "family":plan(f),"study":study,"comparisons":rows,"runs":runner.runs,

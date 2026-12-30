@@ -39,6 +39,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
 
   --direct              Check each assignment with ordinary Cargo
   --share-features      Group equivalent Cargo and single-file feature requests
+  --share-revisions     Validate generated queries on leaf revisions from rustc reads (--driver)
   --audit               Cross-check projections with ordinary Cargo
   --attribute           Test candidate edits in an isolated copy
   --repair              Test qualified trait calls and lost dependency features
@@ -189,6 +190,7 @@ fn run() -> Result<i32> {
                     "--direct" => s.direct = true,
                     "--audit" => s.audit = true,
                     "--share-features" => s.share_features = true,
+                    "--share-revisions" => s.share_revisions = true,
                     "--profile-queries" => s.query_profile = true,
                     "--trace-queries" => s.trace_queries = true,
                     "--trace-projects" => s.trace_projects = true,
@@ -223,6 +225,19 @@ fn run() -> Result<i32> {
                 return Err(
                     "--direct excludes --share-features, --audit, --driver, --incremental, --family-cache and --profile-queries"
                         .into(),
+                );
+            }
+            if s.share_revisions
+                && (s.driver.is_none()
+                    || s.incremental
+                    || s.family_cache
+                    || s.trace_queries
+                    || s.trace_projects
+                    || s.observe_types
+                    || s.direct)
+            {
+                return Err(
+                    "--share-revisions needs --driver and ordinary non-incremental batches".into(),
                 );
             }
             if s.locality && (!s.trace_projects || !s.family_cache) {

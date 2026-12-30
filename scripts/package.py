@@ -108,6 +108,7 @@ def main():
         "releases/v0.5.0/owners.json",
         "releases/v0.5.0/timing.json",
         "evaluation/verify.py",
+        "evaluation/conditional_records.py",
         "evaluation/project_owners.py",
         "evaluation/owner_events.py",
         "evaluation/profile.py",
