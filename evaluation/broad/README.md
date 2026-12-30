@@ -6,7 +6,7 @@ Four plans keep the client's defaults. Most requested switches are already on th
 
 We use the [unmodified project harness](../projects/) on a fresh target directory for each arm and trial. Each compares identical wrapper requests against both libraries. Cargo-hack exhausts the powerset with a shared target. Grouped Cargo receives a complete, separately observed partition of the Cargo feature trees for free, then checks a representative per group. Branchline pays for its own discovery. Compare CPU time of the entire timed command and its descendants, then take the median of the paired ratios across three rotating orders. Compiler builds, registry downloads, independent graph enumeration and replay are outside all timers.
 
-The [workflow](../../.github/workflows/broad.yml) pins the toolchain, checks cargo-hack bytes and runs the controls. A push smoke run checks every mask once. Use the full input on manual dispatch for all rotations. To reproduce a single full case with the listed tools and environment variables, start in the repository root with a fresh output path.
+The [workflow](../../.github/workflows/broad.yml) pins the toolchain, checks cargo-hack bytes and runs the controls. The first smoke run checks every mask once. Subsequent pushes on the study branch and a full manual dispatch measure all rotations. To reproduce a single full case with the listed tools and environment variables, start in the repository root with a fresh output path.
 
 ```sh
 cargo build --release --locked --bin branchline
