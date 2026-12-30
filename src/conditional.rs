@@ -12,11 +12,48 @@ use std::{
     collections::{BTreeMap as Map, BTreeSet as Set},
     fs,
     path::{Component, Path, PathBuf},
+    sync::Arc,
 };
 
 const PER_TREE: u64 = 32 * 1024 * 1024;
 const FAMILY: u64 = 256 * 1024 * 1024;
-type Files = Map<String, Vec<u8>>;
+type Files = Map<String, Arc<[u8]>>;
+
+/// Compare bytes, not hash guesses. Alternative versions of an unchanged
+/// file share one allocation. Account for every path on every revision.
+#[derive(Default)]
+struct Storage {
+    by_path: Map<String, Vec<Arc<[u8]>>>,
+    bytes: u64,
+}
+
+impl Storage {
+    fn admit(&mut self, tree: &mut Files) -> Result<()> {
+        let mut cost = 0u64;
+        let mut new = Vec::new();
+        for (name, data) in tree {
+            cost += 256 + name.len() as u64;
+            if let Some(prior) = self
+                .by_path
+                .get(name)
+                .and_then(|versions| versions.iter().find(|x| x.as_ref() == data.as_ref()))
+            {
+                *data = Arc::clone(prior);
+            } else {
+                cost += data.len() as u64;
+                new.push((name.clone(), Arc::clone(data)));
+            }
+        }
+        if self.bytes + cost > FAMILY {
+            return Err("revision family storage limit reached".into());
+        }
+        for (name, data) in new {
+            self.by_path.entry(name).or_default().push(data);
+        }
+        self.bytes += cost;
+        Ok(())
+    }
+}
 
 fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Result<()> {
     if rel.components().count() > 48 {
@@ -51,7 +88,10 @@ fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Resul
             if bytes.len() as u64 != size {
                 return Err("revision changed during snapshot".into());
             }
-            files.insert(path.to_str().ok_or("non UTF-8 path")?.to_owned(), bytes);
+            files.insert(
+                path.to_str().ok_or("non UTF-8 path")?.to_owned(),
+                bytes.into(),
+            );
         } else {
             return Err("symlink or special revision input".into());
         }
@@ -59,12 +99,10 @@ fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Resul
     Ok(())
 }
 
-fn snapshot(root: &Path, budget: &mut u64) -> Result<Files> {
-    let initial = PER_TREE.min(*budget);
-    let mut limit = initial;
+fn snapshot(root: &Path) -> Result<Files> {
+    let mut limit = PER_TREE;
     let mut files = Files::new();
     collect(root, Path::new(""), &mut files, &mut limit)?;
-    *budget -= initial - limit;
     if !files.contains_key("src/lib.rs")
         || !files.contains_key("Cargo.toml")
         || files.contains_key("build.rs")
@@ -115,7 +153,11 @@ fn leaf(root: &Path, package: &str, timeout: u64) -> Result<bool> {
     };
     Ok(data["workspace_root"].as_str().map(Path::new) == Some(root)
         && pkg["name"] == package
-        && deps.iter().all(|d| d["kind"] == "dev")
+        // A dormant optional edge does not make a non-leaf. The wrapper
+        // independently requires an invocation without --extern and the
+        // receipt reader rejects any third compiler artifact.
+        && deps.iter().all(|d| d["kind"] == "dev" ||
+            (d["optional"] == true && d["kind"].is_null() && d["source"].as_str().is_some_and(|s|s.starts_with("registry+"))))
         && targets
             .iter()
             .all(|t| t["kind"][0] != "custom-build" && t["kind"][0] != "proc-macro")
@@ -209,6 +251,7 @@ pub struct Revisions {
     pub cohorts: Vec<Vec<usize>>,
     pub observations: Vec<Observation>,
     pub reused: usize,
+    pub stored_bytes: u64,
     pub untracked: usize,
     pub excluded: Map<usize, String>,
 }
@@ -223,11 +266,12 @@ pub(crate) struct Table {
 impl Table {
     pub fn new(f: &Family, runner: &Runner) -> Result<Self> {
         let mut record = Revisions::default();
-        let mut budget = FAMILY;
+        let mut pool = Storage::default();
         let mut files: Vec<Option<Files>> = vec![];
         for (i, root) in f.paths.iter().enumerate() {
-            let result = snapshot(root, &mut budget).and_then(|tree| {
+            let result = snapshot(root).and_then(|mut tree| {
                 if leaf(root, &f.plan.package, runner.settings.timeout)? {
+                    pool.admit(&mut tree)?;
                     Ok(tree)
                 } else {
                     Err("not a standalone dependency-free library".into())
@@ -261,6 +305,7 @@ impl Table {
             }
         }
         record.cohorts.retain(|g| g.len() > 1);
+        record.stored_bytes = pool.bytes;
         Ok(Self {
             files,
             scratch: Scratch::new()?,
@@ -357,10 +402,9 @@ impl Table {
     pub fn finish(self, f: &Family) -> Result<Revisions> {
         // Catch ordinary edits while the campaign ran. Immutability remains
         // a requirement: this cannot detect a change that has been undone.
-        let mut budget = FAMILY;
         for (i, tree) in self.files.iter().enumerate() {
             if let Some(tree) = tree {
-                if *tree != snapshot(&f.paths[i], &mut budget)? {
+                if *tree != snapshot(&f.paths[i])? {
                     return Err("revision changed during conditional analysis".into());
                 }
             }
@@ -375,20 +419,41 @@ mod tests {
     #[test]
     fn negative_lookup_is_a_dependency() {
         let dir = Scratch::new().unwrap();
-        let mut tree = Files::from([("src/lib.rs".into(), vec![1]), ("src/x.rs".into(), vec![2])]);
+        let mut tree = Files::from([
+            ("src/lib.rs".into(), vec![1].into()),
+            ("src/x.rs".into(), vec![2].into()),
+        ]);
         let reads = receipt(
             "branchline-inputs-v1\nT\tsrc/lib.rs\nT\tsrc/x.rs\n-\tsrc/x/mod.rs\ncomplete\t3\n",
         )
         .unwrap();
         assert_eq!(changed(&tree, &tree, &reads, &dir.0), None);
         let old = tree.clone();
-        tree.insert("src/x/mod.rs".into(), vec![3]);
+        tree.insert("src/x/mod.rs".into(), vec![3].into());
         assert_eq!(changed(&old, &tree, &reads, &dir.0), Some("src/x/mod.rs"));
         tree.remove("src/x/mod.rs");
-        tree.insert("src/unrelated.rs".into(), vec![0]);
+        tree.insert("src/unrelated.rs".into(), vec![0].into());
         assert_eq!(changed(&old, &tree, &reads, &dir.0), None);
-        tree.insert("src/x.rs".into(), vec![4]);
+        tree.insert("src/x.rs".into(), vec![4].into());
         assert_eq!(changed(&old, &tree, &reads, &dir.0), Some("src/x.rs"));
+    }
+
+    #[test]
+    fn exact_common_bytes_share_storage() {
+        let mut storage = Storage::default();
+        let make = |value: u8| {
+            Files::from([
+                ("a".into(), vec![7; 1000].into()),
+                ("b".into(), vec![value; 10].into()),
+            ])
+        };
+        let mut first = make(1);
+        let mut other = make(2);
+        storage.admit(&mut first).unwrap();
+        storage.admit(&mut other).unwrap();
+        assert!(Arc::ptr_eq(&first["a"], &other["a"]));
+        assert!(!Arc::ptr_eq(&first["b"], &other["b"]));
+        assert_eq!(storage.bytes, 4 * 257 + 1020);
     }
 
     #[test]

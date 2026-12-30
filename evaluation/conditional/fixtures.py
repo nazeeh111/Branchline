@@ -4,6 +4,7 @@
 import argparse
 import copy
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from conditional_records import require
 from conditional_records import validate as certificate
+from diagnose.fixture import publish
 from verify import validate
 
 
@@ -116,6 +118,81 @@ def reject(report, mutate):
     except ValueError:
         return
     raise ValueError("accepted mutated source record")
+
+
+def optional(args, root):
+    """An inactive edge is harmless. Once activated, it must block transfer."""
+    home = root / "home"
+    home.mkdir(parents=True)
+    publish(root, "helper", code="pub const VALUE: u8 = 7;\n")
+    (home / "config.toml").write_text(
+        '[source.crates-io]\nreplace-with="test"\n[source.test]\ndirectory='
+        + json.dumps(str(root / "registry"))
+        + "\n"
+    )
+    versions = ["first", "second"]
+    for i, name in enumerate(versions):
+        folder = root / name
+        (folder / "src").mkdir(parents=True)
+        (folder / "Cargo.toml").write_text(
+            '[package]\nname="consumer-api"\nversion="0.1.0"\nedition="2021"\n'
+            '[dependencies]\nhelper={version="1",optional=true}\n'
+        )
+        (folder / "src/lib.rs").write_text(
+            '#[cfg(feature="helper")] mod active;\n#[cfg(feature="helper")] pub use active::read;\n'
+            '#[cfg(not(feature="helper"))] pub fn read()->u8 { 8 }\n'
+        )
+        (folder / "src/active.rs").write_text(
+            "pub fn read()->" + ("u16" if i else "u8") + " { helper::VALUE.into() }\n"
+        )
+    plan = root / "plan.json"
+    plan.write_text(
+        json.dumps(
+            dict(
+                schema=1,
+                package="consumer-api",
+                revisions=[dict(id=n, path=n) for n in versions],
+                features=["on"],
+                forward={"helper": "on"},
+                default_features=False,
+                probes=[dict(id="read", body="let _: u8 = api::read();")],
+                consumers=[dict(id="reader", probes=["read"])],
+            )
+        )
+    )
+    out = root / "result"
+    proc = subprocess.run(
+        [
+            args.binary,
+            "check",
+            plan,
+            "--out",
+            out,
+            "--driver",
+            args.driver,
+            "--share-revisions",
+            "--audit",
+        ],
+        env=dict(os.environ, CARGO_HOME=str(home)),
+        timeout=180,
+    )
+    require(proc.returncode == 1, "failed to expose active dependency")
+    report = json.loads((out / "report.json").read_text())
+    rec = report["study"]["revisions"]
+    print("optional edges", rec, report["counts"])
+    require(rec["cohorts"] == [[0, 1]] and rec["reused"] == 1, "dormant optional edge")
+    require(
+        len(rec["observations"]) == 1 and rec["observations"][0]["mask"] == 0,
+        "promoted dependency-active result",
+    )
+    require(
+        report["counts"]["regressions"] == 1
+        and not report["study"]["disagreements"]
+        and len(report["study"]["audit"]) == 4,
+        "active fallback missed regression",
+    )
+    verify_reads(plan, report)
+    validate(out, [], False)
 
 
 def check(args, root):
@@ -223,3 +300,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="revision observations ") as t:
         check(args, Path(t).resolve())
+        optional(args, Path(t).resolve() / "optional")

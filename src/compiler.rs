@@ -570,6 +570,31 @@ pub(crate) fn execute_at(
     }
 }
 
+// A candidate receipt must come from a fresh two-library build. In
+// particular, do not transfer through a build script, proc macro or an
+// activated optional dependency, even if a plausible input trace exists.
+fn leaf_artifacts(log: &str, root: &Path) -> bool {
+    let mut counts = [0, 0];
+    for line in log.lines() {
+        let Ok(v) = serde_json::from_str::<serde_json::Value>(line) else {
+            return false;
+        };
+        match v["reason"].as_str() {
+            Some("compiler-artifact") => {
+                if v["fresh"] != false
+                    || !matches!(v["target"]["kind"][0].as_str(), Some("lib" | "rlib"))
+                {
+                    return false;
+                }
+                counts[usize::from(same_manifest(&v, root))] += 1;
+            }
+            Some("build-finished" | "compiler-message") => {}
+            _ => return false,
+        }
+    }
+    counts == [1, 1]
+}
+
 fn library(event: &serde_json::Value) -> bool {
     event["target"]["kind"].as_array().is_some_and(|kinds| {
         kinds
@@ -899,7 +924,13 @@ impl Runner {
     }
 
     pub(crate) fn input_log(&self, id: usize) -> Option<String> {
-        fs::read_to_string(self.scratch.0.join(format!("unit{id}/source-inputs.tsv"))).ok()
+        let dir = self.scratch.0.join(format!("unit{id}"));
+        let raw = fs::read_to_string(dir.join("source-inputs.tsv")).ok()?;
+        let logs = fs::read_to_string(dir.join("stdout")).ok()?;
+        if !leaf_artifacts(&logs, &dir) {
+            return None;
+        }
+        Some(raw)
     }
     pub fn cargo_checks(&self) -> usize {
         self.runs
