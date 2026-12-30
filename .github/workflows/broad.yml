@@ -1,0 +1,69 @@
+name: Wide downstream library comparisons
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Rotate all three measurement arms three times
+        type: boolean
+        default: false
+        required: true
+  push:
+    branches: [studies/broad-projects]
+    paths:
+      - 'evaluation/broad/**'
+      - 'evaluation/fetch.py'
+      - '.github/workflows/broad.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [regex-8, regex-11, automata-11, automata-12, regex-explicit]
+    timeout-minutes: 190
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+      FULL: ${{ inputs.full && 'yes' || 'no' }}
+      CASE: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the compiler and verified cargo-hack binary
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          curl -fsSL --retry 3 https://github.com/taiki-e/cargo-hack/releases/download/v0.6.39/cargo-hack-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/hack.tgz"
+          echo "365eef9498e73f04851d0ed413888e347c2fc5db1323d1af1499965021c77acb  $RUNNER_TEMP/hack.tgz" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/hack.tgz" -C "$HOME/.cargo/bin" cargo-hack
+          cargo hack --version
+          cargo build --release --locked --bin branchline
+          echo "$(dirname "$(rustup which rustc)")" >> "$GITHUB_PATH"
+      - name: Compare unmodified libraries and replay the generated witnesses
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$FULL" != yes ]; then opts+=(--quick); fi
+          python3 -u evaluation/broad/run.py "$CASE" work/results --binary target/release/branchline --cache "$RUNNER_TEMP/archives" "${opts[@]}"
+          git rev-parse HEAD > work/results/commit.txt
+      - name: Independently reconstruct every verdict from saved events
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$FULL" != yes ]; then opts+=(--quick); fi
+          python3 -u evaluation/broad/run.py "$CASE" work/results "${opts[@]}"
+          python3 evaluation/broad/run.py --controls "$CASE" work/results
+          if [ "$FULL" != yes ]; then
+            python3 evaluation/broad/run.py "$CASE" work/results --cache "$RUNNER_TEMP/archives" --quick --replay
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: broad-${{ matrix.case }}
+          path: work/results/
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,115 @@
+{
+  "automata-11": {
+    "api": "regex-syntax",
+    "client": "regex-automata",
+    "cohort": "regex-automata",
+    "defaults": true,
+    "flags": [
+      "syntax",
+      "nfa",
+      "dfa-search",
+      "hybrid",
+      "meta",
+      "std",
+      "unicode-perl",
+      "unicode-bool",
+      "unicode-case",
+      "logging",
+      "internal-instrument-pikevm"
+    ],
+    "version": "0.4.13",
+    "versions": [
+      "0.8.6",
+      "0.8.8"
+    ]
+  },
+  "automata-12": {
+    "api": "regex-syntax",
+    "client": "regex-automata",
+    "cohort": "regex-automata",
+    "defaults": true,
+    "flags": [
+      "syntax",
+      "nfa",
+      "dfa-search",
+      "hybrid",
+      "meta",
+      "std",
+      "unicode-perl",
+      "unicode-bool",
+      "unicode-case",
+      "unicode-gencat",
+      "logging",
+      "internal-instrument-pikevm"
+    ],
+    "version": "0.4.13",
+    "versions": [
+      "0.8.6",
+      "0.8.8"
+    ]
+  },
+  "regex-11": {
+    "api": "regex-syntax",
+    "client": "regex",
+    "cohort": "regex",
+    "defaults": true,
+    "flags": [
+      "std",
+      "perf-dfa",
+      "perf-onepass",
+      "perf-inline",
+      "unicode-case",
+      "unicode-age",
+      "unicode-bool",
+      "unicode-perl",
+      "unicode-gencat",
+      "logging",
+      "perf-dfa-full"
+    ],
+    "version": "1.12.2",
+    "versions": [
+      "0.8.6",
+      "0.8.8"
+    ]
+  },
+  "regex-8": {
+    "api": "regex-syntax",
+    "client": "regex",
+    "cohort": "regex",
+    "defaults": true,
+    "flags": [
+      "std",
+      "perf-dfa",
+      "perf-onepass",
+      "perf-inline",
+      "unicode-case",
+      "unicode-age",
+      "logging",
+      "perf-dfa-full"
+    ],
+    "version": "1.12.2",
+    "versions": [
+      "0.8.6",
+      "0.8.8"
+    ]
+  },
+  "regex-explicit": {
+    "api": "regex-syntax",
+    "client": "regex",
+    "cohort": "regex",
+    "defaults": false,
+    "flags": [
+      "std",
+      "perf-cache",
+      "perf-inline",
+      "unicode-case",
+      "unicode-age",
+      "unicode-bool"
+    ],
+    "version": "1.12.2",
+    "versions": [
+      "0.8.6",
+      "0.8.8"
+    ]
+  }
+}
