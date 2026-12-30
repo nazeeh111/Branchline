@@ -31,6 +31,14 @@ fn diagnosis(report: &Value) -> Result<String> {
 }
 
 pub fn render(report: &Value) -> Result<String> {
+    if report["schema"] == "branchline-isolate/1" {
+        return page(
+            report,
+            include_str!("web/isolate.html"),
+            include_str!("web/isolate.css"),
+            include_str!("web/isolate.js"),
+        );
+    }
     if report["schema"] == "branchline-diagnose/1" {
         return diagnosis(report);
     }
@@ -129,7 +137,13 @@ mod tests {
     #[test]
     fn inert_json_with_markup_and_placeholder_tokens() {
         let data = serde_json::json!({"schema":"branchline/1","detail":"</script><b>&__FONT__"});
-        for page in [render(&data).unwrap(), trace_page(&data).unwrap()] {
+        let mut edit = data.clone();
+        edit["schema"] = "branchline-isolate/1".into();
+        for (page, expected) in [
+            (render(&data).unwrap(), &data),
+            (trace_page(&data).unwrap(), &data),
+            (render(&edit).unwrap(), &edit),
+        ] {
             let encoded = page
                 .split("id=\"data\">")
                 .nth(1)
@@ -138,7 +152,7 @@ mod tests {
                 .next()
                 .unwrap();
             assert!(!encoded.contains('<'));
-            assert_eq!(serde_json::from_str::<Value>(encoded).unwrap(), data);
+            assert_eq!(serde_json::from_str::<Value>(encoded).unwrap(), *expected);
             assert_eq!(page.matches("</script>").count(), 2);
             assert!(!page.contains(".innerHTML"));
         }

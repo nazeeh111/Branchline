@@ -50,6 +50,7 @@ pub(super) fn export(
                                 reads.text.contains(k)
                                     || reads.binary.contains(k)
                                     || reads.present.contains(k)
+                                    || reads.dependencies.contains(k)
                             },
                         )
                 });
@@ -150,7 +151,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         .iter()
         .filter(|a| a["confirmed"] == true)
         .count();
-    if found > 0 {
+    if found > 0 && data["export"] == true {
         writeln!(
             md,
             "Verified {verified} of {found} minimal failures in exported Cargo projects.\n"
@@ -164,7 +165,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
     {
         let path = case["directory"].as_str().unwrap();
         let p = &data["profiles"][case["profile"].as_u64().unwrap() as usize];
-        let target = p["target"].as_str().unwrap();
+        let target = p["actual_target"].as_str().unwrap();
         let target = if target == "host" {
             String::new()
         } else {
@@ -174,6 +175,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
     }
     md.push_str("Only complete files are switched. Minimal means no strict subset has the same effect. The conclusions apply to this probe, toolchain, target, environment and feature selection. Unobserved choices stay unresolved.\n");
     fs::write(out.join("summary.md"), &md)?;
-    println!("{md}\n{}", out.join("summary.md").display());
+    fs::write(out.join("index.html"), crate::web::render(data)?)?;
+    println!("{md}\n{}", out.join("index.html").display());
     Ok(())
 }

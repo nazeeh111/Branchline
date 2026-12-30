@@ -21,7 +21,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
     [--target TRIPLE] [--driver PATH | --direct] [--audit] [--budget N]
     [--out DIR] [--no-projects] [--timeout SECONDS] [--online]
     Find minimal breaking file combinations and rollbacks. Defaults to HEAD vs current src/.
-    Use api:: to refer to the library. A matching colocated driver enables source sharing.
+    Use api:: to refer to the library. Uses rustc dependency records or a matching driver.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline diagnose [--workspace DIR] [--from GIT_REF | --base-lock FILE]
     [--all-targets] [--all-features] [--client NAME[@VERSION]] [--patch] [--out DIR]

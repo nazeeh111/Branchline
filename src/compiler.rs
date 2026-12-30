@@ -1,5 +1,6 @@
 //! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
 //! Probes such as rustc -vV are passed through without instrumentation.
+mod depinfo;
 pub mod graph;
 pub mod native;
 pub mod owners;
@@ -328,6 +329,7 @@ pub struct Settings {
     pub family_cache: bool,
     pub online: bool,
     pub direct: bool,
+    pub isolate: bool,
     pub share_features: bool,
     pub share_revisions: bool,
     pub audit: bool,
@@ -354,6 +356,7 @@ impl Default for Settings {
             family_cache: false,
             online: false,
             direct: false,
+            isolate: false,
             share_features: false,
             share_revisions: false,
             audit: false,
@@ -377,7 +380,8 @@ pub struct Runner {
     pub out: PathBuf,
     pub settings: Settings,
     pub rustc_version: String,
-    host: String,
+    pub(crate) pinned_cargo: Option<String>,
+    pub(crate) host: String,
     pub runs: Vec<Run>,
     lanes: BTreeMap<Lane, usize>,
 }
@@ -816,13 +820,22 @@ impl Runner {
             .find_map(|line| line.strip_prefix("host: "))
             .ok_or("rustc did not report a host triple")?
             .to_owned();
+        let scratch = Scratch::new()?;
+        let pinned_cargo = if settings.isolate || settings.share_revisions {
+            let cargo = version("cargo")?;
+            verify_tools(&rustc_version, &cargo, &scratch.0)?;
+            Some(cargo)
+        } else {
+            None
+        };
         let lease = crate::output::Lease::acquire(out)?;
         let out = out.canonicalize()?;
         Ok(Self {
             _lease: lease,
             rustc_version,
             host,
-            scratch: Scratch::new()?,
+            scratch,
+            pinned_cargo,
             out,
             settings,
             runs: vec![],
@@ -935,14 +948,27 @@ impl Runner {
         Ok(calls)
     }
 
-    pub(crate) fn input_log(&self, id: usize) -> Option<String> {
+    // A driver must agree with rustc's own dependency record. In particular
+    // an env! or option_env! read can expose the observer, working directory
+    // or output paths. The strict dep-info reader rejects every env record.
+    pub(crate) fn observed_inputs(
+        &self,
+        id: usize,
+        package: &Path,
+    ) -> Option<crate::conditional::Reads> {
         let dir = self.scratch.0.join(format!("unit{id}"));
         let raw = fs::read_to_string(dir.join("source-inputs.tsv")).ok()?;
-        let logs = fs::read_to_string(dir.join("stdout")).ok()?;
-        if !leaf_artifacts(&logs, &dir, self.runs[id].status) {
+        let reads = crate::conditional::receipt(&raw)?;
+        let deps = self.source_dependencies(id, package)?;
+        let observed = reads
+            .text
+            .union(&reads.binary)
+            .cloned()
+            .collect::<std::collections::BTreeSet<_>>();
+        if deps.dependencies != observed {
             return None;
         }
-        Some(raw)
+        Some(reads)
     }
     pub fn cargo_checks(&self) -> usize {
         self.runs
@@ -975,7 +1001,7 @@ impl Runner {
             .api_features
             .clone()
             .unwrap_or_else(|| f.dependency_features(b.mask));
-        let local = if b.role == "batch" {
+        let local = if b.role == "batch" || self.settings.isolate {
             vec![]
         } else {
             f.bdd.features(b.mask)
@@ -1041,10 +1067,20 @@ impl Runner {
         ]);
         let target = &f.plan.targets[b.target];
         if exported {
+            verify_tools(
+                &self.rustc_version,
+                self.pinned_cargo
+                    .as_deref()
+                    .ok_or("missing replay toolchain")?,
+                &dir,
+            )?;
+        }
+        if exported || self.settings.isolate && b.lock_from.is_some() {
             cmd.arg("--locked");
         }
-        if target != "host" {
-            cmd.arg("--target").arg(target);
+        if target != "host" || self.settings.isolate || self.settings.share_revisions {
+            cmd.arg("--target")
+                .arg(if target == "host" { &self.host } else { target });
         }
         if !local.is_empty() {
             cmd.arg("--features").arg(local.join(","));
@@ -1273,6 +1309,13 @@ impl Runner {
         self.runs.push(run);
         Ok(Some(id))
     }
+}
+
+fn verify_tools(rustc: &str, cargo: &str, dir: &Path) -> Result<()> {
+    if version_at("rustc", dir)? != rustc || version_at("cargo", dir)? != cargo {
+        return Err("Rust toolchain changes between the caller and the build directory. Set RUSTUP_TOOLCHAIN to a single installed toolchain and retry.".into());
+    }
+    Ok(())
 }
 
 pub fn version(command: &str) -> Result<String> {

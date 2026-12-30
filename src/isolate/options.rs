@@ -25,6 +25,7 @@ pub(super) struct Options {
     pub out: PathBuf,
     pub driver: Option<PathBuf>,
     pub audit: bool,
+    pub direct: bool,
     pub projects: bool,
     pub online: bool,
     pub defaults: bool,
@@ -107,7 +108,7 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
     let mut files = conditional::snapshot(root)?;
     files.retain(|p, _| !p.starts_with("src/") && p != "Cargo.toml");
     let mut entries = vec![];
-    let mut left = 32 * 1024 * 1024usize;
+    let mut left = conditional::PER_TREE as usize;
     for line in list.split(|b| *b == 0).filter(|l| !l.is_empty()) {
         let line = std::str::from_utf8(line)?;
         let (header, path) = line.split_once('\t').ok_or("invalid Git entry")?;
@@ -121,7 +122,7 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
         left = left
             .checked_sub(size)
             .and_then(|v| v.checked_sub(256))
-            .ok_or("Git sources exceed 32 MiB")?;
+            .ok_or("Git sources exceed 64 MiB")?;
         entries.push((fields[2], size, path));
     }
     let mut child = Command::new("git")
@@ -212,8 +213,6 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         let candidate = env::current_exe()?.with_file_name("branchline-driver");
         if candidate.is_file() && check_driver(&candidate).is_ok() {
             driver = Some(candidate);
-        } else {
-            eprintln!("No matching compiler extension. Checking individual selections with ordinary Cargo. Use the pinned toolchain and --driver for conditional sharing.");
         }
     }
     let mut snapshot = None;
@@ -246,6 +245,7 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         probe,
         out,
         driver,
+        direct,
         audit,
         projects,
         online,

@@ -6,13 +6,13 @@ mod trees;
 
 use crate::{
     compiler::{native::Demand, Build, Run, Runner, Settings, Status},
-    conditional::{self, Reads},
+    conditional::Reads,
     model::Family,
     Result,
 };
 use region::{complement, count, frontier, Region};
 use serde::Serialize;
-use std::{collections::BTreeMap, fs};
+use std::{collections::BTreeMap, fs, path::Path};
 use trees::Trees;
 
 const MAX_PENDING: usize = 8192;
@@ -33,6 +33,14 @@ struct Control {
 }
 
 #[derive(Serialize)]
+struct Trial {
+    run: usize,
+    selected: Vec<usize>,
+    lock_from: Option<usize>,
+    result: Status,
+}
+
+#[derive(Serialize)]
 struct Finding {
     paths: Vec<usize>,
     check: usize,
@@ -43,6 +51,12 @@ struct Finding {
 struct Profile {
     target: String,
     features: Vec<String>,
+    actual_target: String,
+    manifest: String,
+    caller: String,
+    trials: Vec<Trial>,
+    resolved: Option<Vec<String>>,
+    lock: Option<String>,
     cells: Vec<Cell>,
     controls: Vec<Control>,
     pending: Vec<Region>,
@@ -67,6 +81,10 @@ struct Search<'a> {
     mask: u64,
     demand: Demand,
     controls: BTreeMap<Vec<usize>, usize>,
+    trace_deps: bool,
+    anchor: Option<usize>,
+    trials: Vec<Trial>,
+    dependencies: BTreeMap<usize, (Reads, Region)>,
     cells: Vec<Cell>,
     pending: Vec<Region>,
     disagreement: Option<String>,
@@ -113,6 +131,7 @@ impl Search<'_> {
             if native { "batch" } else { "isolate-control" },
         );
         build.package = Some(&package);
+        build.lock_from = self.anchor;
         build.client = Some(0);
         if native {
             build.demands.push(self.demand);
@@ -121,6 +140,40 @@ impl Search<'_> {
             return Ok(None);
         };
         self.runner.runs[id].revision = "overlay".to_owned();
+        let result = outcome(&self.runner.runs[id]);
+        self.trials.push(Trial {
+            run: id,
+            selected: selected.to_vec(),
+            lock_from: self.anchor,
+            result,
+        });
+        if result != Status::Unknown {
+            if let Some(origin) = self.anchor {
+                if !self.runner.same_lock(id, origin)
+                    || self.runner.runs[id].resolved != self.runner.runs[origin].resolved
+                {
+                    self.disagreement = Some(format!(
+                        "lock or library features changed between checks {origin} and {id}"
+                    ));
+                }
+            } else if !native && self.runner.lock(id).is_ok() {
+                self.anchor = Some(id);
+            } else if !native {
+                self.disagreement = Some(format!("ordinary check {id} has no lockfile"));
+            }
+            let observed = if native {
+                self.runner.observed_inputs(id, &package)
+            } else if self.trace_deps {
+                self.runner.source_dependencies(id, &package)
+            } else {
+                None
+            };
+            if let Some(inputs) = observed {
+                if let Some(guard) = self.trees.guard(&inputs) {
+                    self.dependencies.insert(id, (inputs, guard));
+                }
+            }
+        }
         self.runner.discard_private_target(id)?;
         if !native {
             self.controls.insert(selected.to_vec(), id);
@@ -139,41 +192,30 @@ impl Search<'_> {
             .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))
     }
 
-    // Only an observed, successful *dependency* can support a region.
-    // After a caller error require an independent matching stock replay
-    // before extending that result to any other edit selection.
+    // Only transfer if the native observation has the same outcome, lock
+    // and resolved features as an ordinary build of this representative.
     fn sample(&mut self, selected: Vec<usize>) -> Result<Option<Cell>> {
         let point = Region::point(self.trees.width(), &selected);
-        if self.runner.settings.driver.is_some() {
+        if self.runner.settings.driver.is_some() && self.anchor.is_some() {
             if let Some(run) = self.check(&selected, true)? {
-                let status = outcome(&self.runner.runs[run]);
-                let trace = self
-                    .runner
-                    .input_log(run)
-                    .and_then(|s| conditional::receipt(&s));
-                if let Some((inputs, guard)) =
-                    trace.and_then(|reads| self.trees.guard(&reads).map(|r| (reads, r)))
-                {
-                    if status != Status::Unknown {
-                        if status == Status::Fail {
-                            let Some(control) = self.check(&selected, false)? else {
-                                return Ok(None);
-                            };
-                            if !matches(self.runner, run, control) {
-                                self.disagreement = Some(format!(
-                                    "ordinary check {control} did not confirm failing check {run}"
-                                ));
-                                return Ok(None);
-                            }
-                        }
-                        return Ok(Some(Cell {
-                            guard,
-                            selected,
-                            status,
-                            run,
-                            inputs: Some(inputs),
-                        }));
+                if let Some((inputs, guard)) = self.dependencies.remove(&run) {
+                    let Some(control) = self.check(&selected, false)? else {
+                        return Ok(None);
+                    };
+                    if !matches(self.runner, run, control) {
+                        self.disagreement = Some(format!(
+                            "ordinary check {control} did not confirm native check {run}"
+                        ));
+                        return Ok(None);
                     }
+                    let status = outcome(&self.runner.runs[run]);
+                    return Ok(Some(Cell {
+                        guard,
+                        selected,
+                        status,
+                        run,
+                        inputs: Some(inputs),
+                    }));
                 }
             }
         }
@@ -181,6 +223,15 @@ impl Search<'_> {
         let Some(run) = self.check(&selected, false)? else {
             return Ok(None);
         };
+        if let Some((inputs, guard)) = self.dependencies.remove(&run) {
+            return Ok(Some(Cell {
+                guard,
+                selected,
+                status: outcome(&self.runner.runs[run]),
+                run,
+                inputs: Some(inputs),
+            }));
+        }
         Ok(Some(Cell {
             guard: point,
             selected,
@@ -214,6 +265,9 @@ impl Search<'_> {
             };
             self.pending = next;
             self.cells.push(cell);
+            if self.disagreement.is_some() {
+                break;
+            }
         }
         Ok(())
     }
@@ -309,6 +363,8 @@ impl Search<'_> {
             .map(|i| outcome(&self.runner.runs[i]))
             .unwrap_or(Status::Unknown);
         self.observe()?;
+        self.trace_deps = false;
+        self.dependencies.clear();
         self.validate_controls();
         let mut minimal_failures = vec![];
         let mut minimal_rollbacks = vec![];
@@ -361,9 +417,35 @@ impl Search<'_> {
                 ),
             )
         };
+        let features = self.family.dependency_features(self.mask);
+        let target = self.family.plan.targets[self.target].clone();
+        let manifest = crate::compiler::manifest(
+            self.family,
+            Path::new("../api"),
+            Path::new("src/lib.rs"),
+            &features,
+            self.family.plan.default_features,
+        )?;
+        let caller = crate::compiler::emit_item(0, &self.family.queries[0].body);
+        let lock = self
+            .anchor
+            .map(|id| self.runner.lock(id))
+            .transpose()?
+            .map(String::from_utf8)
+            .transpose()?;
         Ok(Profile {
-            target: self.family.plan.targets[self.target].clone(),
-            features: self.family.dependency_features(self.mask),
+            actual_target: if target == "host" {
+                self.runner.host.clone()
+            } else {
+                target.clone()
+            },
+            target,
+            features,
+            manifest,
+            caller,
+            lock,
+            trials: self.trials,
+            resolved: self.anchor.map(|id| self.runner.runs[id].resolved.clone()),
             controls: self
                 .controls
                 .into_iter()
@@ -395,6 +477,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         max_checks: opt.budget,
         timeout: opt.timeout,
         share_revisions: opt.driver.is_some(),
+        isolate: true,
         audit: opt.audit,
         online: opt.online,
         refine: false,
@@ -422,6 +505,10 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
                 mask,
                 demand,
                 controls: BTreeMap::new(),
+                anchor: None,
+                trials: vec![],
+                trace_deps: !opt.direct && opt.driver.is_none(),
+                dependencies: BTreeMap::new(),
                 cells: vec![],
                 pending: vec![Region::any(width)],
                 disagreement: None,
@@ -447,7 +534,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     } else {
         0
     };
-    trees.assert_unchanged(&opt.before, &opt.after)?;
+    trees.assert_unchanged(&opt.before, &opt.after, &runner.out)?;
     if !profiles
         .iter()
         .flat_map(|p| &p.cells)
@@ -458,16 +545,18 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     }
     let projects = present::export(&trees, &family, &profiles, &mut runner, opt.projects)?;
     let record = serde_json::json!({
-        "schema":"branchline-isolate/1","git_base":opt.commit,"package":trees.package,"probe":opt.probe,
-        "driver":opt.driver.is_some(),"rustc":runner.rustc_version,"cargo":crate::compiler::version("cargo")?,
+        "schema":"branchline-isolate/1","evidence_version":2,"git_base":opt.commit,"package":trees.package,"probe":opt.probe,
+        "source_mode":if opt.driver.is_some() {"file-loader"} else if opt.direct {"direct"} else {"dep-info"},
+        "driver":opt.driver.is_some(),"export":opt.projects,"rustc":runner.rustc_version,"cargo":runner.pinned_cargo,
         "defaults":opt.defaults,"audit":opt.audit,"budget":opt.budget,"edits":trees.edits,
         "selections":count(std::iter::once(&Region::any(trees.width()))),
         "profiles":profiles,"runs":runner.runs,"projects":projects,"exit":code
     });
-    present::save(&runner.out, &record)?;
+
     fs::write(
         runner.out.join("report.json"),
         serde_json::to_vec_pretty(&record)?,
     )?;
+    present::save(&runner.out, &record)?;
     Ok(code)
 }

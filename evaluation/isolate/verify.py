@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import tempfile
+import tomllib
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,9 +29,92 @@ def paths(values, n):
     return frozenset(values)
 
 
+def outcome(run):
+    if run["status"] == "fail" and not any(d["query"] == 0 for d in run["diagnostics"]):
+        return "unknown"
+    return run["status"]
+
+
+def verify_profile(data, p, run, n, used):
+    """Check that the trial log, control map, and input contract agree."""
+    (host,) = [
+        line.split(": ", 1)[1] for line in data["rustc"].splitlines() if line.startswith("host: ")
+    ]
+    require(
+        p["actual_target"] == (host if p["target"] == "host" else p["target"]), "effective target"
+    )
+    require(p["caller"] == "pub fn __bl_q0() {\n" + data["probe"] + "\n}\n", "changed caller")
+    manifest = tomllib.loads(p["manifest"])
+    require(
+        manifest["dependencies"]
+        == {
+            "api": {
+                "path": "../api",
+                "package": data["package"],
+                "features": p["features"],
+                "default-features": data["defaults"],
+            }
+        }
+        and manifest["lib"] == {"path": "src/lib.rs"}
+        and manifest["package"]
+        == dict(name="branchline_subject", edition="2021", version="0.0.0", publish=False)
+        and set(manifest) == {"workspace", "package", "dependencies", "lib", "features"}
+        and not manifest["workspace"]
+        and all(v == [] for v in manifest["features"].values()),
+        "changed dependency contract",
+    )
+    if p["lock"] is not None:
+        lock = tomllib.loads(p["lock"])
+        packages = {v["name"] for v in lock["package"] if "source" not in v}
+        require({"branchline_subject", data["package"]} <= packages, "unbound lockfile")
+    bindings = {}
+    ordinary_ids = set()
+    anchor = None
+    for trial in p["trials"]:
+        i = trial["run"]
+        require(
+            type(i) is int and i == len(used) and i < len(data["runs"]),
+            "duplicated or reordered trial",
+        )
+        r = data["runs"][i]
+        role = r["role"]
+        require(
+            role == "isolate-control" or (role == "batch" and data["driver"]), "invalid trial role"
+        )
+        run(i, role, p)
+        require(
+            not r["local"] and trial["result"] == outcome(r) and trial["lock_from"] == anchor,
+            "wrong eligibility or lock binding",
+        )
+        bindings[i] = paths(trial["selected"], n)
+        used.add(i)
+        if role == "isolate-control":
+            ordinary_ids.add(i)
+        if outcome(r) != "unknown" and not p["disagreement"]:
+            if anchor is None:
+                require(
+                    role == "isolate-control" and p["lock"] is not None, "no ordinary resolution"
+                )
+                anchor = i
+            require(r["resolved"] == p["resolved"], "feature drift")
+    require(
+        ordinary_ids == {c["run"] for c in p["controls"]}
+        and len(ordinary_ids) == len(p["controls"]),
+        "missing, repeated or unused ordinary trial",
+    )
+    for item in p["controls"] + p["cells"]:
+        require(bindings.get(item["run"]) == paths(item["selected"], n), "selection mismatch")
+    require(len({c["run"] for c in p["cells"]}) == len(p["cells"]), "repeated representative")
+    if not p["disagreement"]:
+        require((anchor is None) == (p["lock"] is None) == (p["resolved"] is None), "lock origin")
+
+
 def ordinary(e, f):
-    require(e["status"] == f["status"] and e["resolved"] == f["resolved"], "different verdicts")
-    if e["status"] == "fail":
+    require(
+        outcome(e) == outcome(f) and (outcome(e) == "unknown" or e["resolved"] == f["resolved"]),
+        "different verdicts",
+    )
+    if outcome(e) == "fail":
 
         def diagnostics(run):
             return {
@@ -68,6 +152,12 @@ def expected(cells, rollback):
 
 def validate(data, *, complete=False):
     require(data["schema"] == "branchline-isolate/1", "schema")
+    require(data["evidence_version"] == 2, "missing trial log")
+    mode = data["source_mode"]
+    require(
+        mode in ("file-loader", "dep-info", "direct") and data["driver"] == (mode == "file-loader"),
+        "compiler mode",
+    )
     files = data["edits"]
     n = len(files)
     full = frozenset(range(n))
@@ -112,7 +202,9 @@ def validate(data, *, complete=False):
         )
         return r
 
+    used = set()
     for p in data["profiles"]:
+        verify_profile(data, p, run, n, used)
         controls = {}
         for c in p["controls"]:
             point = paths(c["selected"], n)
@@ -126,7 +218,7 @@ def validate(data, *, complete=False):
             )
         for pt, field in [(frozenset(), "baseline"), (full, "candidate")]:
             require(
-                p[field] == controls.get(pt, {"status": "unknown"})["status"], "incorrect endpoint"
+                p[field] == outcome(controls.get(pt, {"status": "unknown"})), "incorrect endpoint"
             )
         regions = []
         for cell in p["cells"]:
@@ -134,15 +226,27 @@ def validate(data, *, complete=False):
             point = paths(cell["selected"], n)
             require(contains(key, point), "uncovered representative")
             reads = cell["inputs"]
-            r = run(cell["run"], "batch" if reads else "isolate-control", p)
-            require(r["status"] == cell["status"], "changed status")
+            r = run(cell["run"], "batch" if reads and data["driver"] else "isolate-control", p)
+            require(outcome(r) == cell["status"], "changed status")
+            require(not reads or point in controls, "missing representative control")
             if reads:
-                require(
-                    data["driver"]
-                    and set(reads) == {"text", "binary", "present", "missing", "missing_library"}
-                    and "src/lib.rs" in reads["text"],
-                    "missing inputs",
-                )
+                kinds = {"text", "binary", "present", "missing", "missing_library"}
+                if mode == "dep-info":
+                    require(
+                        set(reads) == kinds | {"dependencies"}
+                        and not any(reads[k] for k in kinds)
+                        and "src/lib.rs" in reads["dependencies"]
+                        and controls.get(point) == r
+                        and cell["status"] != "unknown",
+                        "invalid Cargo dependencies",
+                    )
+                else:
+                    require(
+                        mode == "file-loader"
+                        and set(reads) == kinds
+                        and "src/lib.rs" in reads["text"],
+                        "missing inputs",
+                    )
                 for seq in reads.values():
                     require(
                         seq == sorted(set(seq))
@@ -153,12 +257,14 @@ def validate(data, *, complete=False):
                         ),
                         "invalid read record",
                     )
-                active = set(reads["text"] + reads["binary"])
+                active = set(reads["text"] + reads["binary"] + reads.get("dependencies", []))
                 require(
                     not (active | set(reads["present"])) & set(reads["missing"]),
                     "contradictory reads",
                 )
-                if cell["status"] == "pass":
+                if mode == "dep-info":
+                    ordinary(r, controls[point])
+                elif cell["status"] == "pass":
                     require(
                         r["compiler_reads"]
                         and all(x["query"] == 0 and x["client"] == 0 for x in r["compiler_reads"]),
@@ -179,7 +285,7 @@ def validate(data, *, complete=False):
                 fixed = full
             expected_key = "".join(str(int(i in point)) if i in fixed else "*" for i in range(n))
             require(key == expected_key, "unlicensed source projection")
-            regions.append((key, r["status"]))
+            regions.append((key, outcome(r)))
         regions.extend((k, "unknown") for k in p["pending"])
         scales = []
         totals = dict(pass_count=0, fail=0, unknown=0)
@@ -226,13 +332,21 @@ def validate(data, *, complete=False):
                     s = full - group if rollback else group
                     require(
                         controls[s]["id"] == i
-                        and controls[s]["status"]
+                        and outcome(controls[s])
                         == ("pass" if bool(rollback) == (group == selected) else "fail"),
                         "incorrect control",
                     )
             missing += len(candidates - found)
         require(p["controls_missing"] == missing, "dropped certified combination")
+    seen_projects = set()
     for case in data["projects"]:
+        key = (case["profile"], case["failure"])
+        require(key not in seen_projects and data["export"], "duplicate or unwanted project")
+        seen_projects.add(key)
+        for attempt in case["attempts"]:
+            require(attempt["run"] == len(used), "duplicate or out of order replay")
+            used.add(attempt["run"])
+            run(attempt["run"], "isolate-project", data["profiles"][case["profile"]])
         if not case["confirmed"]:
             continue
         pi, fi = case["profile"], case["failure"]
@@ -243,6 +357,7 @@ def validate(data, *, complete=False):
         require([a["side"] for a in case["attempts"]] == ["before", "break"], "incomplete replay")
         for a, control in zip(case["attempts"], [base, item["check"]], strict=True):
             ordinary(run(a["run"], "isolate-project", p), runs[control])
+    require(used == set(range(len(runs))), "unaccounted evidence")
     code = (
         4
         if any(p["disagreement"] for p in data["profiles"])
@@ -269,9 +384,25 @@ def replay(root, data):
         p = data["profiles"][case["profile"]]
         for attempt in case["attempts"]:
             path = root / case["directory"] / attempt["side"] / "client"
-            cmd = ["cargo", "check", "--lib", "--locked", "--offline", "--message-format=json"]
-            if p["target"] != "host":
-                cmd += ["--target", p["target"]]
+            require(
+                (path / "src/lib.rs").read_text() == p["caller"]
+                and (path / "Cargo.toml").read_text() == p["manifest"]
+                and (path / "Cargo.lock").read_text() == p["lock"],
+                "export changed",
+            )
+            cmd = [
+                "cargo",
+                "--config",
+                "resolver.lockfile-path=" + json.dumps(str(path / "Cargo.lock")),
+                "check",
+                "--lib",
+                "--locked",
+                "--offline",
+                "--no-default-features",
+                "--message-format=json",
+                "--target",
+                p["actual_target"],
+            ]
             with tempfile.TemporaryDirectory(prefix="replay selection ") as tmp:
                 env = dict(
                     os.environ,
@@ -279,7 +410,16 @@ def replay(root, data):
                     CARGO_BUILD_BUILD_DIR=tmp,
                     RUSTC_WRAPPER="",
                     RUSTC_WORKSPACE_WRAPPER="",
+                    CARGO_ENCODED_RUSTFLAGS="",
                 )
+                for key in (
+                    "CARGO_RESOLVER_LOCKFILE_PATH",
+                    "RUSTFLAGS",
+                    "BRANCHLINE_INPUT_LOG",
+                    "BRANCHLINE_INPUT_ROOT",
+                    "CARGO_BUILD_TARGET",
+                ):
+                    env.pop(key, None)
                 proc = subprocess.run(
                     cmd, cwd=path, env=env, text=True, capture_output=True, timeout=600
                 )
@@ -289,15 +429,27 @@ def replay(root, data):
             else:
                 errors = [json.loads(s) for s in proc.stdout.splitlines()]
                 messages = {
-                    e["message"]["message"]
+                    (
+                        (e["message"].get("code") or {}).get("code"),
+                        e["message"]["message"],
+                        span.get("label") or "",
+                        span["line_start"],
+                        span["column_start"],
+                    )
                     for e in errors
                     if e["reason"] == "compiler-message"
                     and e["message"]["level"] == "error"
                     and Path(e["manifest_path"]).parent == path
+                    for span in e["message"]["spans"]
+                    if span["is_primary"] and span["file_name"] == "src/lib.rs"
                 }
                 require(
                     proc.returncode == 101
-                    and any(d["message"] in messages for d in run["diagnostics"]),
+                    and any(
+                        (d["code"], d["message"], d["label"], d["line"], d["column"]) in messages
+                        for d in run["diagnostics"]
+                        if d["query"] == 0
+                    ),
                     "different client error",
                 )
 
@@ -342,6 +494,17 @@ def test_dispatch(data):
     reject(data, lambda d: d["profiles"][1].update(failed="0"))
     reject(data, lambda d: d["projects"][0].update(directory="../not-a-case"))
     reject(data, lambda d: d["runs"][0].update(target="unobserved"))
+    reject(data, lambda d: d.update(probe="let unrelated=();"))
+    reject(data, lambda d: d.update(defaults=not d["defaults"]))
+    reject(data, lambda d: d["runs"][2].update(resolved=["unexpected"]))
+    reject(data, lambda d: d["profiles"][0]["trials"][1].update(lock_from=None))
+
+    def reuse(d):
+        p = d["profiles"][0]
+        for c in p["controls"] + p["cells"]:
+            c.update(run=0)
+
+    reject(data, reuse)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,53 @@
+name: File selection throughput
+on:
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: One rotation and seven files
+        type: boolean
+        default: false
+        required: true
+  push:
+    branches: [studies/conditional-revisions]
+    paths: ['.github/workflows/file-throughput.yml', 'evaluation/isolate/benchmark.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [plain, inference]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 165
+    env:
+      RUSTUP_TOOLCHAIN: 1.94.0
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '2'
+      QUICK: ${{ inputs.quick }}
+      PROBE: ${{ matrix.probe }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build optimized Branchline and avoid rustup proxy overhead
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo build --release --locked --bin branchline
+          echo "$(dirname "$(rustup which rustc)")" >> "$GITHUB_PATH"
+      - name: Compare exact outcomes against warmed incremental Cargo
+        run: |
+          set -euo pipefail
+          opts=()
+          if [ "$QUICK" = true ]; then opts+=(--quick --small); fi
+          python3 -Bu evaluation/isolate/benchmark.py work/test --case "$PROBE" \
+            --binary target/release/branchline --cache "$RUNNER_TEMP/archives" "${opts[@]}"
+          python3 -B evaluation/isolate/benchmark.py work/test/measurements.json.xz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: selection-throughput-${{ matrix.probe }}
+          path: work/test/measurements.json.xz
+          retention-days: 30
+          if-no-files-found: error

@@ -127,6 +127,40 @@ def reject(report, mutate):
     raise ValueError("accepted mutated source record")
 
 
+def environment(args, root):
+    """The dependency must never learn a reusable pass from observer-only state."""
+    plan = create(root)
+    plan["revisions"] = plan["revisions"][:2]
+    for i, item in enumerate(plan["revisions"]):
+        lib = root / item["path"] / "src/lib.rs"
+        lib.write_text(
+            "pub const N:usize=if "
+            + ("true" if i else "false")
+            + ' && option_env!("BRANCHLINE_INPUT_LOG").is_none() {2} else {1};\n'
+        )
+    plan.update(
+        features=[],
+        forward={},
+        probes=[dict(id="size", body="let _: [u8;1]=[0;api::N];")],
+        consumers=[dict(id="user", probes=["size"])],
+    )
+    path = root / "plan.json"
+    path.write_text(json.dumps(plan))
+    out = root / "results"
+    result = subprocess.run(
+        [args.binary, "check", path, "--driver", args.driver, "--share-revisions", "--out", out],
+        timeout=200,
+    )
+    require(result.returncode == 1, "observer changed a real regression into a pass")
+    data = json.loads((out / "report.json").read_text())
+    state = data["study"]["revisions"]
+    require(
+        data["counts"]["regressions"] == 1 and not state["observations"] and not state["reused"],
+        "an environment-dependent trace was shared",
+    )
+    validate(out, [], True)
+
+
 def optional(args, root):
     """An inactive edge is harmless. Once activated, it must block transfer."""
     home = root / "home"
@@ -308,3 +342,4 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="revision observations ") as t:
         check(args, Path(t).resolve())
         optional(args, Path(t).resolve() / "optional")
+        environment(args, Path(t).resolve() / "environment")

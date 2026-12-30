@@ -124,8 +124,22 @@ impl Trees {
         self.edits.len()
     }
 
-    pub fn assert_unchanged(&self, before: &Path, after: &Path) -> Result<()> {
-        if self.old != conditional::snapshot(before)? || self.new != conditional::snapshot(after)? {
+    pub fn assert_unchanged(&self, before: &Path, after: &Path, out: &Path) -> Result<()> {
+        // The lease is the only output written before this check. Permit
+        // --out inside a checkout without suppressing any user file there.
+        let current = |root: &Path| -> Result<Files> {
+            let mut files = conditional::snapshot(root)?;
+            if let Some(owned) = out
+                .join(".branchline-running")
+                .strip_prefix(root)
+                .ok()
+                .and_then(Path::to_str)
+            {
+                files.remove(owned);
+            }
+            Ok(files)
+        };
+        if self.old != current(before)? || self.new != current(after)? {
             return Err("source inputs changed during the investigation".into());
         }
         Ok(())
@@ -171,6 +185,7 @@ impl Trees {
                 .iter()
                 .chain(&inputs.binary)
                 .chain(&inputs.present)
+                .chain(&inputs.dependencies)
                 .all(available)
             || !inputs
                 .missing
@@ -185,6 +200,7 @@ impl Trees {
                 || e.after_bytes.is_none()
                 || inputs.text.contains(&e.path)
                 || inputs.binary.contains(&e.path)
+                || inputs.dependencies.contains(&e.path)
             {
                 region.fix(i, self.selected.binary_search(&i).is_ok());
             }

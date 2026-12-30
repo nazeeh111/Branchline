@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Branchline · File combinations</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></g></svg>Branchline</div>
+    <span class="kind">File combinations</span><span id="compiler"></span>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1 id="title">File combinations</h1><p id="overview"></p></div>
+    <div class="context">
+      <label for="profile">Build configuration</label>
+      <select id="profile"></select>
+    </div>
+  </section>
+  <section aria-label="Selection coverage" class="coverage">
+    <div class="summary" id="summary"></div>
+    <div id="bar" aria-hidden="true"><i class="pass"></i><i class="fail"></i><i class="unknown"></i></div>
+    <div id="counts"></div>
+  </section>
+  <div id="problem" role="alert" hidden></div>
+  <div class="columns">
+    <section class="panel" aria-labelledby="editing">
+      <div class="heading">
+        <h2 id="editing">Choose edits</h2><span id="count"></span>
+      </div>
+      <div class="actions" id="presets">
+        <button id="base">Baseline</button><button id="all">All changes</button>
+        <button id="cause">Smallest known failure</button>
+      </div>
+      <label hidden id="filter">Find a file<input id="find" type="search" placeholder="Filter by path"></label>
+      <div id="files"></div>
+      <p id="hint">Select a file to use its proposed contents. Unchecked files keep their baseline contents.</p>
+    </section>
+    <section class="panel" aria-labelledby="result">
+      <div class="heading"><h2 id="result">Selected build</h2><span role="status" id="verdict"></span></div>
+      <div id="reading" aria-live="polite"></div>
+      <div id="source"><h3>Downstream Rust</h3><pre id="probe"></pre></div>
+      <div id="neighbors"></div>
+      <div id="project" hidden>
+        <div class="heading"><h3>Replay with Cargo</h3><button id="copy">Copy commands</button></div>
+        <pre id="command"></pre><p id="feedback" role="status"></p>
+      </div>
+    </section>
+  </div>
+  <section class="panel" id="explanations" aria-labelledby="why">
+    <div class="heading"><h2 id="why">Minimal combinations</h2><span id="proven"></span></div>
+    <div id="sets"></div>
+    <p id="minimality"></p>
+  </section>
+  <section class="panel" id="impact" aria-labelledby="matrix">
+    <div class="heading"><h2 id="matrix">Compare configurations</h2><span id="same">Same edits in every row</span></div>
+    <div class="line legend"><span>Target · Features</span><span>Baseline</span><span>Selected</span><span>All edits</span></div>
+    <div id="worlds"></div>
+  </section>
+  <details class="panel" id="proof">
+    <summary>Evidence for the selected build</summary>
+    <p id="coverageNote"></p><p id="origin"></p><div id="inputs"></div>
+    <p id="limits"></p><pre id="toolchain"></pre>
+  </details>
+  <footer>Branchline · Offline report. Selecting files reads saved results only. Review code and dependencies before running Cargo.</footer>
+</main>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!--
+__LICENSE__
+-->
+</body>
+</html>

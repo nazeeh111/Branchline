@@ -184,12 +184,9 @@ fn fused(
                 runner.check(f, build)
             };
         let mut run = check(runner, mount)?;
-        if let Some(id) = run.filter(|_| mount.is_some()) {
+        if let (Some(id), Some(package)) = (run, mount) {
             if runner.runs[id].status != Status::Pass
-                || runner
-                    .input_log(id)
-                    .and_then(|s| crate::conditional::receipt(&s))
-                    .is_none()
+                || runner.observed_inputs(id, package).is_none()
             {
                 // Never derive a failure from a mirror or trust an opaque
                 // trace. Retry on the actual path and isolate normally.

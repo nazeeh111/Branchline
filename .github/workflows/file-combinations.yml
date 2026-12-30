@@ -1,0 +1,59 @@
+name: File combinations on Cargo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, studies/conditional-revisions]
+    paths:
+      - 'src/isolate/**'
+      - 'src/isolate.rs'
+      - 'src/conditional.rs'
+      - 'src/compiler/depinfo.rs'
+      - 'src/compiler.rs'
+      - 'src/web/isolate.*'
+      - 'evaluation/isolate/test.py'
+      - 'evaluation/isolate/verify.py'
+      - 'tests/isolate.cjs'
+      - 'examples/dispatch/**'
+      - '.github/workflows/file-combinations.yml'
+permissions:
+  contents: read
+jobs:
+  ordinary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check a stable Rust installation without the compiler extension
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          export RUSTUP_TOOLCHAIN=stable
+          cargo build --locked --bin branchline
+          cargo test --locked --lib
+          python3 -Bu evaluation/isolate/test.py target/debug/branchline work/edits --cache "$RUNNER_TEMP/archives"
+          python3 -Bu evaluation/isolate/test.py target/debug/branchline work/direct --direct
+          target/debug/branchline render work/edits/dispatch --out work/view.html
+          cmp work/view.html work/edits/dispatch/index.html
+      - name: Exercise the offline report at four widths
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/isolate.cjs work/edits work/screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: cargo-file-combinations
+          path: |
+            work/screens/
+            work/edits/dispatch/
+            work/edits/budget/
+            work/edits/arrayvec/
+            work/edits/lookup/
+            work/edits/env/
+            work/edits/wide/
+          retention-days: 30
+          if-no-files-found: warn

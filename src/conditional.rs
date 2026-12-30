@@ -15,7 +15,7 @@ use std::{
     sync::Arc,
 };
 
-const PER_TREE: u64 = 32 * 1024 * 1024;
+pub(crate) const PER_TREE: u64 = 64 * 1024 * 1024;
 const FAMILY: u64 = 256 * 1024 * 1024;
 pub(crate) type Files = Map<String, Arc<[u8]>>;
 
@@ -195,6 +195,8 @@ pub struct Reads {
     pub(crate) present: Set<String>,
     pub(crate) missing: Set<String>,
     missing_library: Set<String>,
+    #[serde(skip_serializing_if = "Set::is_empty")]
+    pub(crate) dependencies: Set<String>,
 }
 
 // This is also checked when parsing the driver's receipt. Accept only an
@@ -213,6 +215,13 @@ fn missing_library(name: &str) -> bool {
 }
 
 impl Reads {
+    pub(crate) fn from_dependencies(dependencies: Set<String>) -> Self {
+        Self {
+            dependencies,
+            ..Self::default()
+        }
+    }
+
     pub(crate) fn library_unchanged(&self) -> bool {
         self.missing_library.iter().all(|p| missing_library(p))
     }
@@ -409,7 +418,7 @@ impl Table {
         {
             return;
         }
-        let Some(inputs) = runner.input_log(run).and_then(|raw| receipt(&raw)) else {
+        let Some(inputs) = runner.observed_inputs(run, &self.scratch.0.join("leaf")) else {
             self.record.untracked += 1;
             return;
         };
