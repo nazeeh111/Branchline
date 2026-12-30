@@ -1,6 +1,9 @@
 //! Run real workspace targets without checking out a commit or replacing Cargo.lock.
 //! The two endpoint checks require exact resolution. Only mixed locks can be normalized,
 //! and they must retain the complete proposed registry inventory.
+mod manifest;
+mod patch;
+mod snapshot;
 use super::{
     axes::{Graph, Space},
     build::{ErrorSite, Outcome},
@@ -503,6 +506,7 @@ fn reduce(ctx: &Context<'_>, rows: &[Check], space: &Space) -> Result<Option<Val
     options.client = Some(name.clone());
     options.features.clear();
     options.defaults = true;
+    options.patch = false;
     options.all_targets = false;
     options.all_features = false;
     options.out = options.out.join("isolated");
@@ -666,8 +670,27 @@ pub fn run(options: Options) -> Result<i32> {
                 "Reduced to one published client · {}",
                 proof["client"].as_str().unwrap_or_default()
             );
-            writeln!(md,"\n[The same diagnostic occurs in an empty project](isolated/index.html). A proposed request there still needs to be checked in the complete workspace.")?;
+            writeln!(md,"\n[The same diagnostic occurs in an empty project](isolated/index.html). The isolated report checks its own dependency requests.")?;
         }
+    }
+    if options.patch {
+        let patch = patch::investigate(&ctx, &rows, &space, isolated.as_ref())?;
+        if patch["verified"] == true {
+            let path = options.out.join("workspace.patch");
+            println!(
+                "Verified workspace patch · {}\n  git apply --check '{}'",
+                path.display(),
+                path.canonicalize()?
+                    .display()
+                    .to_string()
+                    .replace('\'', "'\\''")
+            );
+            writeln!(md,"\n## Keep the updated versions\n\n[Review the workspace patch](workspace.patch). It passed a clean build after Git applied it in a private copy. Reversing it restored the recorded errors. The registry versions and checksums stayed fixed. The working files have not been edited.")?;
+        } else if let Some(reason) = patch["reason"].as_str() {
+            println!("No verified workspace patch · {reason}");
+            writeln!(md, "\nNo verified workspace patch. {reason}")?;
+        }
+        doc["patch"] = patch;
     }
     for mask in &coverage.minimal_failures {
         let line = format!(

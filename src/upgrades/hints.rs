@@ -5,7 +5,7 @@ use crate::model::valid_name;
 use proc_macro2::{TokenStream, TokenTree};
 use quote::ToTokens;
 use serde::Serialize;
-use std::collections::BTreeSet as Set;
+use std::collections::{BTreeMap, BTreeSet as Set};
 use std::path::Path;
 use syn::visit::Visit;
 
@@ -187,11 +187,19 @@ fn eligible(unit: &Unit, name: &String) -> bool {
 }
 
 pub fn candidates(before: &Trial, after: &Trial) -> Vec<Candidate> {
-    let names = terms(&after.result.errors);
+    ranked(&before.units, &after.units, &after.result.errors)
+}
+
+pub fn ranked(
+    before: &BTreeMap<Package, Unit>,
+    after: &BTreeMap<Package, Unit>,
+    errors: &[ErrorSite],
+) -> Vec<Candidate> {
+    let names = terms(errors);
     let mut result = vec![];
     let mut remaining = 10;
-    for (p, new) in &after.units {
-        let old = before.units.get(p);
+    for (p, new) in after {
+        let old = before.get(p);
         let mut hints = Set::new();
         if let Some(u) = old {
             for f in &u.enabled {

@@ -43,6 +43,7 @@ struct Options {
     from: Option<String>,
     base_lock: Option<PathBuf>,
     all_targets: bool,
+    patch: bool,
     all_features: bool,
     out: PathBuf,
     client: Option<String>,
@@ -72,6 +73,7 @@ impl Options {
         let mut from = None;
         let mut base_lock = None;
         let mut all_targets = false;
+        let mut patch = false;
         let mut all_features = false;
         let mut out = None;
         let mut client = None;
@@ -113,6 +115,7 @@ impl Options {
                 }
                 "--online" => online = true,
                 "--audit" => audit = true,
+                "--patch" => patch = true,
                 "--target" => {
                     let v = value()?;
                     ensure(valid_name(&v), "invalid target triple")?;
@@ -160,6 +163,10 @@ impl Options {
             workspace.is_some() && client.is_none() || (!all_targets && !all_features),
             "--all-targets and --all-features require a workspace check",
         )?;
+        ensure(
+            !patch || (workspace.is_some() && client.is_none() && repair_budget > 0),
+            "--patch requires a workspace check and a positive repair budget",
+        )?;
         let out = out.unwrap_or_else(|| {
             PathBuf::from(format!(
                 ".branchline/diagnose-{}",
@@ -175,6 +182,7 @@ impl Options {
             from,
             base_lock,
             all_targets,
+            patch,
             all_features,
             out,
             client,
