@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/workspace.yml'
       - 'evaluation/diagnose/workspace.py'
+      - 'evaluation/diagnose/published.py'
       - 'tests/workspace.cjs'
       - 'src/upgrades*'
       - 'src/upgrades/**'
@@ -42,3 +43,44 @@ jobs:
           python3 -Bu evaluation/diagnose/workspace.py target/debug/branchline --preview work/pages
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/workspace.cjs work/pages
+  published:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        case: [duo-auth, bombay-grid, wayland-client, cairo-lang-casm, ghapi]
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+      TOOLCHAIN: 1.97.0
+      CASE_ID: ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build with case data removed
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          image=rust@sha256:365468470075493dc4583f47387001854321c5a8583ea9604b297e67f01c5a4f
+          docker pull "$image"
+          mkdir -p work "$RUNNER_TEMP/cli"
+          echo '{"schema":"branchline-examples/1","cases":[],"blocks":[]}' > work/empty.json
+          cargo vendor --locked work/vendor-cli > work/config.toml
+          docker run --rm --pull=never --network=none --read-only --cap-drop=ALL \
+            --user "$(id -u):$(id -g)" --security-opt=no-new-privileges \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/cli:/build" -w /src \
+            -v "$PWD/work/empty.json:/src/src/cases.json:ro" \
+            -e HOME=/build -e TMPDIR=/build -e CARGO_HOME=/build/cargo -e CARGO_TARGET_DIR=/build/target \
+            "$image" cargo --config /src/work/config.toml build --locked --offline --bin branchline
+          cp "$RUNNER_TEMP/cli/target/debug/branchline" work/branchline
+      - name: Require exact agreement with withheld locks and stock Cargo
+        run: python3 -Bu evaluation/diagnose/published.py work/branchline "$CASE_ID" work/results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: workspace-${{ matrix.case }}
+          path: work/results
+          retention-days: 30
+          if-no-files-found: warn

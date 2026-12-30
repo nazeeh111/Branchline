@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Withhold intermediate selections and compare a workspace diagnosis to fresh stock Cargo."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from study import DATA, cargo, collect, command, inventory, notice, read, require
+from verify_locked import coverage, primary_error, saved_errors, verify
+
+CASES = ("duo-auth", "bombay-grid", "wayland-client", "cairo-lang-casm", "ghapi")
+CONFIG = """set -eu
+mkdir /tmp/cargo
+cp /input/cargo-config /tmp/cargo/config.toml
+cd /input/app
+"""
+ANALYZE = (
+    CONFIG
+    + """
+code=0
+/input/branchline diagnose --base-lock /input/before.lock --out /tmp/report --audit "$@" >&2 || code=$?
+test "$code" = 1
+cd /tmp/report
+tar -cf - .
+"""
+)
+STOCK = (
+    CONFIG
+    + """
+exec cargo --config 'resolver.lockfile-path="/input/selected.lock"' check --locked --offline --workspace --keep-going --message-format=json "$@"
+"""
+)
+
+
+def independent(base, runtime, flags, row, client):
+    # This invocation has no access to the report, target directory, cache,
+    # or scratch volume used for the diagnosis.
+    proc = subprocess.run(
+        [*command(base, runtime), "sh", "-ec", STOCK, "control", *flags],
+        text=True,
+        capture_output=True,
+        timeout=1100,
+    )
+    errors = set()
+    finished = []
+    built = False
+    for line in proc.stdout.splitlines():
+        e = json.loads(line)
+        if e["reason"] == "build-finished":
+            finished.append(e["success"])
+        if e["reason"] == "compiler-artifact" and e["manifest_path"] == "/input/app/Cargo.toml":
+            built = True
+        if e["reason"] == "compiler-message" and e["message"]["level"] == "error":
+            require(
+                e["manifest_path"] == f"/input/vendor/{client}/Cargo.toml",
+                "different failing package",
+            )
+            msg = e["message"]
+            for span in msg["spans"]:
+                if span["is_primary"] and (msg.get("code") or {}).get("code"):
+                    errors.add(primary_error(e, span))
+    passing = row["status"] == "pass"
+    require(
+        proc.returncode == (0 if passing else 101)
+        and finished == [passing]
+        and built == passing
+        and bool(errors) != passing
+        and errors == saved_errors(row),
+        "ordinary Cargo disagreed with workspace result " + proc.stderr[-500:],
+    )
+
+
+def compare(entry, binary, blocks, runtime, output):
+    cells = entry["projects"][: 4 if entry["kind"] == "interaction" else 2]
+    flags = [] if entry["target"] == "host" else ["--target", entry["target"]]
+    locks = ["[[package]]".join(blocks[n] for n in cell["lock"]) for cell in cells]
+    client = entry["client"] + "-" + entry["version"]
+    with tempfile.TemporaryDirectory(prefix="workspace-controls-") as tmp:
+        base = Path(tmp).resolve()
+        app = base / "app"
+        (app / "src").mkdir(parents=True)
+        (app / "src/lib.rs").touch()
+        require(len({x["manifest"] for x in cells}) == 1, "different client manifests")
+        (app / "Cargo.toml").write_text(cells[0]["manifest"])
+        (base / "before.lock").write_text(locks[0])
+        vendor = base / "vendor"
+        vendor.mkdir()
+        for lock in (locks[0], locks[-1]):
+            (app / "Cargo.lock").write_text(lock)
+            cargo(
+                app, "vendor", "--quiet", "--versioned-dirs", "--locked", "--no-delete", str(vendor)
+            )
+            require((app / "Cargo.lock").read_text() == lock, "vendor changed a reference")
+        shutil.copy(binary, base / "branchline")
+        (base / "cargo-config").write_text(
+            '[source.crates-io]\nreplace-with="frozen"\n[source.frozen]\ndirectory="/input/vendor"\n'
+        )
+        # Only the input directory is mounted. No expected outcomes, unused
+        # mixed locks, or named case catalog are present in this process.
+        proc = subprocess.run(
+            [*command(base, runtime), "sh", "-ec", ANALYZE, "workspace", *flags],
+            capture_output=True,
+            timeout=2600,
+        )
+        log = proc.stderr.decode(errors="replace")
+        require(proc.returncode == 0, "workspace diagnosis failed " + log[-1400:])
+        collect(proc.stdout, output)
+        doc = read(output / "diagnosis.json")
+        require(
+            doc["audit"]
+            and doc["exit"] == 1
+            and doc["workspace"]["offline"]
+            and "1.97.0 " in doc["toolchain"]["rustc"],
+            "unexpected build settings",
+        )
+        rows = {r["mask"]: r for r in doc["trials"]}
+        coverage(doc, rows)
+        require(
+            len(rows) == len(cells) == len(doc["trials"])
+            and not doc["coverage"]["unresolved"]["count"],
+            "partial matrix",
+        )
+        if len(cells) == 4:
+            require(
+                doc["coverage"]["names"] == ["serde_with", "url"]
+                and doc["coverage"]["minimal_failures"] == [3]
+                and set(doc["coverage"]["minimal_rollbacks"]) == {1, 2},
+                "wrong joint change",
+            )
+        (base / "branchline").unlink()
+        for cell, lock in zip(cells, locks, strict=True):
+            mask = sum(1 << i for i, s in enumerate(cell["name"].split("-")) if s == "after")
+            row = rows[mask]
+            require(
+                row["paired"] and row["status"] == ("fail" if cell["diagnostic"] else "pass"),
+                "client outcome differs from historical case",
+            )
+            require(row["project"] == f"cases/{mask:04x}", "unexpected selection path")
+            require(
+                inventory((output / row["project"] / "Cargo.lock").read_text()) == inventory(lock),
+                "different registry release",
+            )
+            (base / "selected.lock").write_text(lock)
+            independent(base, runtime, flags, row, client)
+        isolated, count = verify(output / "isolated")
+        proof = isolated["investigation"]["repair"]
+        require(
+            doc["isolated"]["matched"]
+            and proof
+            and doc["isolated"]["request"] == proof["request"]
+            and doc["isolated"]["client"] == entry["client"] + "@" + entry["version"]
+            and isolated["toolchain"] == doc["toolchain"]
+            and saved_errors(isolated["trials"][1]) == saved_errors(rows[len(cells) - 1]),
+            "isolated diagnostic or repair mismatch",
+        )
+        notice(
+            "Workspace controls",
+            [entry["id"], len(cells), doc["coverage"]["names"], count, proof["request"]],
+        )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("binary", type=Path)
+    p.add_argument("case", choices=CASES)
+    p.add_argument("output", type=Path)
+    args = p.parse_args()
+    binary = args.binary.resolve()
+    require(
+        json.loads(subprocess.check_output([binary, "reproduce", "--json"])) == [],
+        "case catalog present",
+    )
+    os.environ.update(RUSTUP_TOOLCHAIN="1.97.0", RUSTC_WRAPPER="", RUSTC_WORKSPACE_WRAPPER="")
+    runtime = Path(
+        subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip()
+    ).resolve()
+    data = read(DATA)
+    (entry,) = [e for e in data["cases"] if e["id"] == args.case]
+    args.output.parent.mkdir(exist_ok=True, parents=True)
+    compare(entry, binary, data["blocks"], runtime, args.output)
+
+
+if __name__ == "__main__":
+    main()
