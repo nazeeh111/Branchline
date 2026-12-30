@@ -10,6 +10,7 @@ import tomllib
 from pathlib import Path
 
 from fixture import publish, require
+from verify_locked import coverage
 
 from workspace import contents, git, run
 
@@ -36,7 +37,8 @@ def sandbox(base, mode):
     (root / "screen/src").mkdir(parents=True)
     (root / "background/src").mkdir(parents=True)
     local = mode == "local"
-    conflict = mode == "conflict"
+    interior = mode == "interior"
+    conflict = mode in ("conflict", "interior")
     (root / "Cargo.toml").write_text(
         '[workspace]\nmembers=["background","screen"]\nresolver="2"\n'
         + (
@@ -69,12 +71,23 @@ def sandbox(base, mode):
     (root / "background/src/lib.rs").write_text(
         "pub fn task() { codec::stable() }\n" if conflict else "pub fn task() {}\n"
     )
+    codec = (
+        '#[cfg(feature="emit")] pub fn emit() {}\n#[cfg(feature="parse")] pub fn parse() {}\n'
+        '#[cfg(not(all(feature="strict",feature="emit")))] pub fn stable() {}\n'
+    )
+    if interior:
+        # Only the mixed lock with adapter new and mode old is healthy
+        # before the patch and broken after it. Endpoints alone miss this.
+        codec = (
+            '#[cfg(any(feature="emit",not(feature="strict")))] pub fn emit() {}\n'
+            '#[cfg(any(feature="parse",not(feature="strict")))] pub fn parse() {}\n'
+            '#[cfg(not(all(feature="emit",feature="boost",not(feature="strict"))))] pub fn stable() {}\n'
+        )
     publish(
         base,
         "codec",
-        extra='[features]\ndefault=["unused"]\nunused=[]\nemit=[]\nparse=[]\nstrict=[]\n',
-        code='#[cfg(feature="emit")] pub fn emit() {}\n#[cfg(feature="parse")] pub fn parse() {}\n'
-        '#[cfg(not(all(feature="strict",feature="emit")))] pub fn stable() {}\n',
+        extra='[features]\ndefault=["unused"]\nunused=[]\nemit=[]\nparse=[]\nstrict=[]\nboost=[]\n',
+        code=codec,
     )
     publish(
         base, "paint", extra="[features]\nhex=[]\n", code='#[cfg(feature="hex")] pub fn hex() {}\n'
@@ -86,7 +99,7 @@ def sandbox(base, mode):
         code="pub fn render() { codec::emit(); codec::parse() }\n",
     )
     for rev in (0, 1):
-        flags = [] if rev else ["emit", "parse"]
+        flags = (["boost"] if interior else []) if rev else ["emit", "parse"]
         deps = (
             '[dependencies]\ncodec={version="1",default-features=false,features='
             + json.dumps(flags)
@@ -106,7 +119,7 @@ def sandbox(base, mode):
             )
         run(["cargo", "generate-lockfile", "--offline"], root, env)
         if not rev:
-            git(root, env, "init", "--quiet")
+            git(base if local else root, env, "init", "--quiet")
             git(root, env, "add", "-f", ".")
             git(root, env, "commit", "-qm", "before update")
             shutil.copyfile(root / "Cargo.lock", base / "before.lock")
@@ -127,7 +140,7 @@ def inventory(root):
     )
 
 
-def invoke(binary, root, env, out, budget=16):
+def invoke(binary, root, env, out, budget=16, selections=2):
     before = contents(root)
     status = git(root, env, "status", "--porcelain", "--untracked-files=all")
     p = run(
@@ -137,7 +150,7 @@ def invoke(binary, root, env, out, budget=16):
             "--patch",
             "--audit",
             "--budget",
-            "2",
+            str(selections),
             "--repair-budget",
             str(budget),
             "--out",
@@ -159,16 +172,52 @@ def invoke(binary, root, env, out, budget=16):
         and doc["trials"][1]["status"] == "fail",
         "lost original regression",
     )
-    print(root.parent.name, p.stdout.splitlines()[-4:], json.dumps(doc["patch"])[:1700], flush=True)
+    if doc["patch"]["verified"]:
+        line = next(x.strip() for x in p.stdout.splitlines() if x.strip().startswith("git -C "))
+        run(["sh", "-ec", line], root, env)
+        require(
+            "--directory=" in line if root.parent.name == "local" else "--directory=" not in line,
+            "missing Git prefix",
+        )
+    print(
+        root.parent.name,
+        "patch",
+        doc["patch"]["verified"],
+        doc["patch"].get("reason", ""),
+        [r.get("reason", r["status"]) for r in doc["patch"]["attempts"]][:8],
+        flush=True,
+    )
     return doc
 
 
 def check(binary, base, mode):
     root, env = sandbox(base, mode)
     out = base / "report"
-    doc = invoke(binary, root, env, out)
+    doc = invoke(binary, root, env, out, selections=4 if mode == "interior" else 2)
     proof = doc["patch"]
     patch = out / "workspace.patch"
+    if mode == "interior":
+        require(
+            not proof["verified"] and not patch.exists() and not (out / "patched").exists(),
+            "exported a regressing intervention",
+        )
+        rejected = proof["rejected"][0]["validation"]
+        require(
+            rejected["regressed"] == [1]
+            and rejected["fixed"] == [3]
+            and sorted(rejected["retained"]) == [0, 2],
+            "missed the one unsafe mixed selection",
+        )
+        table = {t["mask"]: t for t in rejected["trials"]}
+        coverage(rejected, table)
+        require(
+            table[1]["errors"][0]["package"] == "assistant" and table[1]["original"] == "pass",
+            "missing counterexample",
+        )
+        print(
+            "Withheld a patch that passed both endpoints but failed a previously passing mixed lock."
+        )
+        return
     if mode == "conflict":
         require(
             doc["isolated"]["matched"] and doc["isolated"]["request"]["package"] == "codec",
@@ -207,6 +256,16 @@ def check(binary, base, mode):
         ),
         "wrong features or member",
     )
+    mapped = proof["validation"]
+    views = {r["mask"]: r for r in mapped["trials"]}
+    coverage(mapped, views)
+    require(
+        mapped["regressed"] == []
+        and mapped["fixed"] == [1]
+        and mapped["retained"] == [0]
+        and mapped["coverage"]["unresolved"]["count"] == 0,
+        "incomplete post-patch evidence",
+    )
     omitted = set()
     for index in proof["omissions"]:
         p = proof["attempts"][index]
@@ -219,6 +278,8 @@ def check(binary, base, mode):
     require(omitted == expected, "incomplete omissions")
     replay = base / "replay"
     shutil.copytree(root, replay)
+    if mode == "local":
+        git(replay, env, "init", "--quiet")
     git(replay, env, "apply", "--check", patch)
     git(replay, env, "apply", patch)
     require(inventory(replay) == inventory(root), "changed a registry coordinate")
@@ -239,6 +300,16 @@ def check(binary, base, mode):
         )
     command = ["cargo", "check", "--workspace", "--locked", "--offline", "--keep-going"]
     run(command, replay, dict(env, CARGO_TARGET_DIR=str(base / "pass-target")))
+    for mask, row in views.items():
+        require(
+            row["paired"] and row["status"] == "pass" and row["project"] == f"patched/{mask:04x}",
+            "wrong edited row",
+        )
+        run(["sh", "-ec", row["command"]], replay, env)
+        require(
+            inventory(out / row["project"]) == inventory(out / f"cases/{mask:04x}"),
+            "changed mixed selection",
+        )
     git(replay, env, "apply", "--reverse", patch)
     require(contents(replay) == contents(root), "reverse patch did not restore exact source")
     run(command, replay, dict(env, CARGO_TARGET_DIR=str(base / "fail-target")), 101)
@@ -263,8 +334,8 @@ def check(binary, base, mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
-    parser.add_argument("--only", choices=("local", "registry", "conflict"))
+    parser.add_argument("--only", choices=("local", "registry", "conflict", "interior"))
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="branchline-patch-") as t:
-        for mode in [args.only] if args.only else ["local", "registry", "conflict"]:
+        for mode in [args.only] if args.only else ["local", "registry", "conflict", "interior"]:
             check(args.binary.resolve(), Path(t).resolve() / mode, mode)

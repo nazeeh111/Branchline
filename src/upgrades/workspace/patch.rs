@@ -1,5 +1,6 @@
 //! Check feature repairs on an uncommitted application. No Git or Cargo
 //! operation that can write source runs against the user's workspace here.
+mod validation;
 use super::{
     ensure,
     manifest::{self, Edit},
@@ -149,6 +150,9 @@ struct Experiment<'a> {
     lock: Lock,
     out: PathBuf,
     original: &'a Observation,
+    baseline: &'a Observation,
+    rows: &'a [Check],
+    space: &'a Space,
 }
 
 impl Experiment<'_> {
@@ -185,8 +189,9 @@ impl Experiment<'_> {
         // fresh target for each control and an exact Git round trip.
         let (first, edited) = self.edit(edits)?;
         ensure(
-            first.observation.status == Status::Pass,
-            "fresh edit no longer passes",
+            first.observation.status == Status::Pass
+                && first.observation.artifacts == self.baseline.artifacts,
+            "fresh edit changed the target scope or no longer passes",
         )?;
         let tmp = Scratch::new()?;
         let root = tmp.0.join("workspace");
@@ -204,14 +209,23 @@ impl Experiment<'_> {
             "Git-applied patch disagrees with original probe",
         )?;
         edited.check(&root, &self.out)?;
+        let validation = self.validate_family(&edited, &replay.observation, &root, edits)?;
         snapshot::apply(&root, &patch, true)?;
         self.control(&root)?;
         self.initial.check(&self.live.root, &self.out)?;
+        if validation["regressed"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty())
+        {
+            return Ok(
+                json!({"verified":false,"validation":validation,"reason":"the edit broke a previously passing release selection"}),
+            );
+        }
         fs::write(self.out.join("workspace.patch"), &bytes)?;
         Ok(
             json!({"verified":true,"path":"workspace.patch","edits":edits,"scope":"updated",
             "registry_packages":self.lock.packages.len(),"enabled":replay.enabled,
-            "applied":replay.observation,"withdrawal":self.original,"omissions":omissions}),
+            "applied":replay.observation,"withdrawal":self.original,"omissions":omissions,"validation":validation}),
         )
     }
 }
@@ -329,12 +343,14 @@ fn search(
     lab: &Experiment<'_>,
     proposals: Vec<Vec<Edit>>,
     attempts: &mut Vec<Value>,
+    rejected: &mut Vec<Value>,
 ) -> Result<Value> {
     ensure(
         !proposals.is_empty(),
         "no supported feature request reaches the failing unit",
     )?;
     let mut keys = Map::new();
+    let mut checked = Set::new();
     'next: for mut specs in proposals {
         let i = probe(lab, attempts, &mut keys, &specs)?;
         if attempts[i]["status"] != "pass" {
@@ -353,10 +369,22 @@ fn search(
                     _ => continue 'next,
                 }
             }
-            return lab.confirm(&specs, controls);
+            if !checked.insert(specs.clone()) {
+                continue 'next;
+            }
+            let proof = lab.confirm(&specs, controls)?;
+            if proof["verified"] == true {
+                return Ok(proof);
+            }
+            rejected.push(proof);
+            continue 'next;
         }
     }
-    Err("no fully verified workspace patch in the tested requests".into())
+    if rejected.is_empty() {
+        Err("no fully verified workspace patch in the tested requests".into())
+    } else {
+        Err("withheld edits that broke a previously passing release selection".into())
+    }
 }
 
 pub(super) fn investigate(
@@ -367,6 +395,7 @@ pub(super) fn investigate(
 ) -> Result<Value> {
     let out = ctx.options.out.canonicalize()?;
     let mut attempts = vec![];
+    let mut rejected = vec![];
     let result = (|| -> Result<Value> {
         let first = rows
             .iter()
@@ -384,8 +413,11 @@ pub(super) fn investigate(
             lock: Lock::read(&ctx.root.join("Cargo.lock"))?,
             out,
             original: &last.observation,
+            baseline: &first.observation,
+            rows,
+            space,
         };
-        let result = search(&lab, choices, &mut attempts);
+        let result = search(&lab, choices, &mut attempts, &mut rejected);
         lab.initial.check(&ctx.root, &lab.out)?;
         result
     })();
@@ -394,6 +426,7 @@ pub(super) fn investigate(
         |e| json!({"verified":false,"reason":e.to_string().chars().take(480).collect::<String>()}),
     );
     proof["attempts"] = json!(attempts);
+    proof["rejected"] = json!(rejected);
     proof["budget"] = json!(ctx.options.repair_budget);
     Ok(proof)
 }

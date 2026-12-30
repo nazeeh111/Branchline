@@ -6,7 +6,8 @@ on:
     paths:
       - '.github/workflows/source-repairs.yml'
       - 'evaluation/diagnose/client_source.py'
-      - 'src/upgrades/workspace/*.rs'
+      - 'src/upgrades/workspace/**'
+      - 'examples/duo-auth/workspace.patch'
 permissions:
   contents: read
 jobs:

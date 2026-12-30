@@ -180,6 +180,14 @@ def compare(base, entry, blocks, runtime, binary, output):
             "missing intervention",
         )
         return
+    validation = proof["validation"]
+    coverage(validation, {row["mask"]: row for row in validation["trials"]})
+    require(
+        validation["retained"] == [0]
+        and validation["fixed"] == [1]
+        and validation["coverage"]["unresolved"]["count"] == 0,
+        "source repair did not pass on both selections",
+    )
     (edit,) = proof["edits"]
     require(
         not edit["introduced"]
@@ -190,6 +198,12 @@ def compare(base, entry, blocks, runtime, binary, output):
         "unexpected direct edit",
     )
     patch = output / "workspace.patch"
+    if entry["id"] == "duo-auth":
+        require(
+            patch.read_bytes()
+            == (DATA.parents[1] / "examples/duo-auth/workspace.patch").read_bytes(),
+            "different patch on author sources",
+        )
     shutil.copyfile(patch, base / "workspace.patch")
     stock = subprocess.run(
         [*command(base, runtime), "sh", "-ec", CHECK_PATCH, "apply", *flags],

@@ -107,7 +107,7 @@ struct Problem {
     site: ErrorSite,
 }
 
-#[derive(Serialize, PartialEq, Eq, Debug)]
+#[derive(Clone, Serialize, PartialEq, Eq, Debug)]
 struct Observation {
     status: Status,
     errors: Vec<Problem>,
@@ -375,6 +375,26 @@ impl Context<'_> {
         .map_err(|e| format!("{e}. {}", detail(dir)).into())
     }
 
+    fn save_case(&self, sub: &str, lock: &str) -> Result<String> {
+        let folder = self.options.out.join(sub);
+        fs::create_dir_all(&folder)?;
+        let file = folder.join("Cargo.lock");
+        fs::write(&file, lock)?;
+        let destination = folder.canonicalize()?.join("target");
+        let target = path_string(&destination)?.replace('\'', "'\\''");
+        let arg = lock_config(&file.canonicalize()?)?.replace('\'', "'\\''");
+        let flags = self
+            .args
+            .iter()
+            .filter(|x| *x != "--message-format=json")
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let offline = !self.options.online;
+        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' cargo --config '{arg}' {flags}");
+        Ok(command)
+    }
+
     fn run(&self, a: &Graph, b: &Graph, space: &Space, m: u64) -> Result<Check> {
         let (seed, want) = space.assemble(a, b, m);
         let sub = format!("cases/{m:04x}");
@@ -397,22 +417,7 @@ impl Context<'_> {
             let second = self.build(&dir, &data, &clean.0.join("target"), &graph.lock.text)?;
             ensure(first == second, "a fresh workspace build disagreed")?;
         }
-        let folder = self.options.out.join(&sub);
-        fs::create_dir_all(&folder)?;
-        let file = folder.join("Cargo.lock");
-        fs::write(&file, &graph.lock.text)?;
-        let destination = folder.canonicalize()?.join("target");
-        let target = path_string(&destination)?.replace('\'', "'\\''");
-        let arg = lock_config(&file.canonicalize()?)?.replace('\'', "'\\''");
-        let flags = self
-            .args
-            .iter()
-            .filter(|x| *x != "--message-format=json")
-            .cloned()
-            .collect::<Vec<_>>()
-            .join(" ");
-        let offline = !self.options.online;
-        let command = format!("{REPLAY_ENV} CARGO_NET_OFFLINE={offline} CARGO_TARGET_DIR='{target}' cargo --config '{arg}' {flags}");
+        let command = self.save_case(&sub, &graph.lock.text)?;
         Ok(Check {
             mask: m,
             changed: selection(space, m),
@@ -422,6 +427,33 @@ impl Context<'_> {
             observation: first,
         })
     }
+}
+
+fn apply_command(root: &Path, patch: &Path) -> Result<String> {
+    let quote = |s: &Path| -> Result<String> {
+        Ok(format!("'{}'", path_string(s)?.replace('\'', "'\\''")))
+    };
+    let git_root = git(root, &["rev-parse", "--show-toplevel"])
+        .ok()
+        .and_then(|raw| String::from_utf8(raw).ok())
+        .and_then(|s| {
+            Path::new(s.trim_end_matches(['\r', '\n']))
+                .canonicalize()
+                .ok()
+        })
+        .filter(|top| root.starts_with(top))
+        .unwrap_or_else(|| root.to_owned());
+    let sub = root.strip_prefix(&git_root)?;
+    let prefix = if sub.as_os_str().is_empty() {
+        String::new()
+    } else {
+        format!(" --directory={}", quote(sub)?)
+    };
+    Ok(format!(
+        "git -C {} apply --check{prefix} {}",
+        quote(&git_root)?,
+        quote(&patch.canonicalize()?)?
+    ))
 }
 
 fn scope(options: &Options) -> Vec<String> {
@@ -677,14 +709,16 @@ pub fn run(options: Options) -> Result<i32> {
         let patch = patch::investigate(&ctx, &rows, &space, isolated.as_ref())?;
         if patch["verified"] == true {
             let path = options.out.join("workspace.patch");
-            println!(
-                "Verified workspace patch · {}\n  git apply --check '{}'",
-                path.display(),
-                path.canonicalize()?
-                    .display()
-                    .to_string()
-                    .replace('\'', "'\\''")
+            let command = apply_command(&ctx.root, &path)?;
+            let checked = &patch["validation"]["coverage"];
+            let counts = format!(
+                "{} passed · {} failed · {} unresolved",
+                checked["passed"]["count"],
+                checked["failed"]["count"],
+                checked["unresolved"]["count"]
             );
+            println!("Verified patch for the full update · {}\n  {command}\nWith edited manifests · {counts}",path.display());
+            writeln!(md,"\n## Keep the updated versions\n\n[Review the workspace patch](workspace.patch). It passed a clean build after Git applied it in a private copy. Reversing it restored the recorded errors. The registry versions and checksums stayed fixed. The working files have not been edited.\n\nWith edited manifests · {counts}. Only the full update was tested by applying the entire diff. Other selections use the edited manifests with their own locks.\n\nCheck whether the diff still applies before reviewing it.\n\n```sh\n{command}\n```")?;
             writeln!(md,"\n## Keep the updated versions\n\n[Review the workspace patch](workspace.patch). It passed a clean build after Git applied it in a private copy. Reversing it restored the recorded errors. The registry versions and checksums stayed fixed. The working files have not been edited.")?;
         } else if let Some(reason) = patch["reason"].as_str() {
             println!("No verified workspace patch · {reason}");
@@ -707,7 +741,7 @@ pub fn run(options: Options) -> Result<i32> {
             .find(|r| r.mask == *mask)
             .ok_or("missing rollback case")?;
         let command = case.command.as_ref().ok_or("missing rollback command")?;
-        println!("Verified rollback · {change}\n  {command}");
+        println!("Verified rollback · {change} · cases/{mask:04x}/Cargo.lock");
         writeln!(md,"\n## Revert {change}\n\nRun this check from the workspace root without changing the current lockfile.\n\n```sh\n{command}\n```")?;
     }
     writeln!(md, "\n## Recorded checks\n")?;

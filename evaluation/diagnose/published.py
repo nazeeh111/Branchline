@@ -69,6 +69,35 @@ def exercise_patch(base, runtime, flags, output, doc, expected, last):
         and patch["withdrawal"]["errors"] == last["errors"],
         "wrong release or withdrawal",
     )
+    mapped = patch["validation"]
+    table = {r["mask"]: r for r in mapped["trials"]}
+    coverage(mapped, table)
+    require(
+        not mapped["regressed"] and mapped["fixed"] == [last["mask"]], "wrong repaired selection"
+    )
+    for row in doc["trials"]:
+        m = row["mask"]
+        t = table[m]
+        if t["status"] == "unknown":
+            require(row["status"] == "pass" and t["reason"], "missing reason for a bound")
+        else:
+            require(
+                t["status"] == "pass"
+                and t["paired"]
+                and t["project"] == f"patched/{m:04x}"
+                and inventory((output / t["project"] / "Cargo.lock").read_text())
+                == inventory((output / row["project"] / "Cargo.lock").read_text()),
+                "selection or evidence drift",
+            )
+    notice(
+        "Manifest replay",
+        [
+            doc["isolated"]["client"],
+            mapped["retained"],
+            mapped["fixed"],
+            mapped["coverage"]["unresolved"]["count"],
+        ],
+    )
     (edit,) = patch["edits"]
     require(
         edit["manifest"] == "Cargo.toml"
