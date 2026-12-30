@@ -2,11 +2,12 @@ name: Test the lockfile action
 on:
   workflow_dispatch:
   push:
-    branches: [main, studies/locked-upgrades]
+    branches: [main, studies/locked-upgrades, studies/workspace-repair]
     paths:
       - 'workspace/action.yml'
       - '.github/workflows/workspace-action.yml'
       - 'evaluation/diagnose/fixture.py'
+      - 'evaluation/diagnose/patch.py'
 permissions:
   contents: read
 jobs:
@@ -66,4 +67,43 @@ jobs:
           assert doc["audit"] and "--all-targets" in doc["workspace"]["args"]
           assert doc["coverage"]["minimal_failures"] == [3,12]
           assert set(doc["coverage"]["minimal_rollbacks"]) == {7,9,10}
+          PY
+      - name: Create an application that lost three features on two dependencies
+        run: |
+          python3 -B - <<'PY'
+          import shutil, sys
+          from pathlib import Path
+          sys.path.insert(0,"evaluation/diagnose")
+          from patch import sandbox
+          project, env = sandbox(Path("work/local").resolve(),"local")
+          (project/".cargo").mkdir()
+          shutil.copyfile(Path(env["CARGO_HOME"])/"config.toml",project/".cargo/config.toml")
+          PY
+          cp "work/local/app with ' quotes/screen/Cargo.toml" "$RUNNER_TEMP/unchanged-member.toml"
+      - id: patched
+        uses: ./workspace
+        continue-on-error: true
+        with:
+          workspace: "work/local/app with ' quotes"
+          from: HEAD
+          output: work/fixed
+          patch: 'true'
+      - name: Confirm the application remains unchanged and the original gate still fails
+        env:
+          CODE: ${{ steps.patched.outputs.exit-code }}
+          VERIFIED: ${{ steps.patched.outputs.patch-verified }}
+          GAPS: ${{ steps.patched.outputs.patch-unresolved }}
+        run: |
+          set -euo pipefail
+          test "$CODE" = 1
+          test "$VERIFIED" = true
+          test "$GAPS" = 0
+          git -C work/local apply --check --directory="app with ' quotes" "$PWD/work/fixed/workspace.patch"
+          cmp "$RUNNER_TEMP/unchanged-member.toml" "work/local/app with ' quotes/screen/Cargo.toml"
+          python3 -B - <<'PY'
+          import json, pathlib
+          proof = json.load(open("work/fixed/diagnosis.json"))["patch"]
+          assert proof["diff"] == pathlib.Path("work/fixed/workspace.patch").read_text()
+          assert len(proof["edits"]) == 2 and len(proof["omissions"]) == 3
+          assert proof["validation"]["exit"] == 0
           PY

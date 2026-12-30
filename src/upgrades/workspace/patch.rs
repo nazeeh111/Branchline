@@ -223,7 +223,7 @@ impl Experiment<'_> {
         }
         fs::write(self.out.join("workspace.patch"), &bytes)?;
         Ok(
-            json!({"verified":true,"path":"workspace.patch","edits":edits,"scope":"updated",
+            json!({"verified":true,"path":"workspace.patch","diff":std::str::from_utf8(&bytes)?,"edits":edits,"scope":"updated",
             "registry_packages":self.lock.packages.len(),"enabled":replay.enabled,
             "applied":replay.observation,"withdrawal":self.original,"omissions":omissions,"validation":validation}),
         )

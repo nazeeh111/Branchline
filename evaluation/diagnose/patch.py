@@ -192,12 +192,18 @@ def invoke(binary, root, env, out, budget=16, selections=2):
     return doc
 
 
-def check(binary, base, mode):
+def check(binary, base, mode, preview):
     root, env = sandbox(base, mode)
     out = base / "report"
     doc = invoke(binary, root, env, out, selections=4 if mode == "interior" else 2)
     proof = doc["patch"]
     patch = out / "workspace.patch"
+    if preview:
+        dest = preview / mode
+        dest.mkdir(parents=True)
+        shutil.copyfile(out / "index.html", dest / "index.html")
+        if patch.is_file():
+            shutil.copyfile(patch, dest / "workspace.patch")
     if mode == "interior":
         require(
             not proof["verified"] and not patch.exists() and not (out / "patched").exists(),
@@ -337,7 +343,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--only", choices=("local", "registry", "conflict", "interior"))
+    parser.add_argument("--preview", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="branchline-patch-") as t:
         for mode in [args.only] if args.only else ["local", "registry", "conflict", "interior"]:
-            check(args.binary.resolve(), Path(t).resolve() / mode, mode)
+            check(args.binary.resolve(), Path(t).resolve() / mode, mode, args.preview)
