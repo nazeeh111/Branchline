@@ -209,6 +209,7 @@ def binaries(path, host, commit):
         for f in [
             "evaluation/diagnose/verify_locked.py",
             "docs/workspace-patches.md",
+            "docs/diagnose.md",
             "examples/duo-auth/workspace.patch",
             "compiler/driver.rs",
             "compiler/graph.rs",
@@ -248,9 +249,15 @@ def binaries(path, host, commit):
                 )
             ),
         ]:
-            require(
-                archive.extractfile(prefix + f).read() == (ROOT / f).read_bytes(), f"stale file {f}"
-            )
+            expected = (ROOT / f).read_bytes()
+            if f.endswith(".md"):
+                # Packaged guides link to this exact source revision when a
+                # reference is deliberately outside the extracted archive.
+                from package import resolve_links
+
+                members = {item.name[len(prefix) :] for item in entries}
+                expected = resolve_links(f, expected.decode(), members, commit, root=ROOT).encode()
+            require(archive.extractfile(prefix + f).read() == expected, f"stale file {f}")
     print("Verified", host, commit, digest(path))
 
 
