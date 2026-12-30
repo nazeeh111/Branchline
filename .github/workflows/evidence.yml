@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/evidence.yml'
       - 'evaluation/diagnose/*.xz'
+      - 'evaluation/broad/**'
       - 'evaluation/diagnose/verify_locked.py'
 permissions:
   contents: read
@@ -25,3 +26,4 @@ jobs:
           python3 -B evaluation/unification/catalog.py
           python3 -B evaluation/unification/test_control_inputs.py
           python3 -B compiler/aggregate.py
+          python3 -B evaluation/broad/evidence.py
