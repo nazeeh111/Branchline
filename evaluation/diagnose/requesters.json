@@ -1,0 +1,254 @@
+{
+  "commit": "222b86d0932770634740d45b2eed115249d85364",
+  "run": 52639592144,
+  "records": {
+    "axum_rate_limiter": {
+      "job": 162897784257,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "config feature \"json5\""
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "bombay": {
+      "job": 162897784382,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "url v2.5.7"
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "bombay-grid": {
+      "job": 162897784382,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "serde_with v3.6.0",
+            "url v2.5.7"
+          ]
+        ],
+        [
+          3,
+          "derive",
+          false,
+          []
+        ],
+        [
+          2,
+          "derive",
+          true,
+          [
+            "serde_with v3.6.0"
+          ]
+        ],
+        [
+          1,
+          "derive",
+          true,
+          [
+            "url v2.5.7"
+          ]
+        ]
+      ]
+    },
+    "cairo-lang-casm": {
+      "job": 162897784104,
+      "requests": [
+        [
+          0,
+          "parity-scale-codec",
+          null,
+          []
+        ],
+        [
+          0,
+          "schemars",
+          null,
+          []
+        ],
+        [
+          1,
+          "parity-scale-codec",
+          false,
+          []
+        ],
+        [
+          1,
+          "schemars",
+          false,
+          []
+        ]
+      ]
+    },
+    "duo-auth": {
+      "job": 162897784155,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "serde_with v3.6.0"
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "fireblocks-config": {
+      "job": 162897784257,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "config feature \"json5\""
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "ghapi": {
+      "job": 162897784249,
+      "requests": [
+        [
+          0,
+          "form",
+          null,
+          []
+        ],
+        [
+          1,
+          "form",
+          false,
+          []
+        ]
+      ]
+    },
+    "optify": {
+      "job": 162897784257,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "config feature \"json5\""
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "utapi-rs": {
+      "job": 162897784155,
+      "requests": [
+        [
+          0,
+          "derive",
+          true,
+          [
+            "serde_with v3.6.0"
+          ]
+        ],
+        [
+          1,
+          "derive",
+          false,
+          []
+        ]
+      ]
+    },
+    "wayland-client": {
+      "job": 162897784249,
+      "requests": [
+        [
+          0,
+          "fs",
+          true,
+          [
+            "wayland-backend v0.3.2"
+          ]
+        ],
+        [
+          0,
+          "poll",
+          true,
+          [
+            "wayland-backend v0.3.2"
+          ]
+        ],
+        [
+          1,
+          "fs",
+          false,
+          []
+        ],
+        [
+          1,
+          "poll",
+          false,
+          []
+        ]
+      ]
+    },
+    "wayland-server": {
+      "job": 162897784452,
+      "requests": [
+        [
+          0,
+          "fs",
+          true,
+          [
+            "wayland-backend v0.3.2"
+          ]
+        ],
+        [
+          1,
+          "fs",
+          false,
+          []
+        ]
+      ]
+    }
+  }
+}

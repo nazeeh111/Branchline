@@ -41,24 +41,27 @@ def main():
     parser.add_argument("--bin-dir", type=Path, default=Path("target/release"))
     parser.add_argument("--driver-dir", type=Path, default=Path("target/portable"))
     parser.add_argument("--out", type=Path, default=Path("dist"))
-    parser.add_argument("--tested-native", type=Path)
+    parser.add_argument("--apple-driver", type=Path)
     args = parser.parse_args()
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-    if args.tested_native:
-        from native_package import native
+    import apple_driver
 
-        payload, tools = native(args.tested_native)
-        rustc = tools.split("\ncargo ", 1)[0]
+    rustc = read("rustc", "-vV")
+    triple = next(line.split(": ")[1] for line in rustc.splitlines() if line.startswith("host: "))
+    tools = rustc + "\n" + read("cargo", "-Vv")
+    if args.apple_driver:
+        if triple != "x86_64-apple-darwin":
+            raise ValueError("expected an Intel Mac builder")
+        triple = apple_driver.TARGET
+        payload = apple_driver.contents(args.apple_driver, args.bin_dir)
+        tools = "target: " + triple + "\n" + tools
     else:
         payload = {}
-        rustc = read("rustc", "-vV")
-        tools = rustc + "\n" + read("cargo", "-Vv")
-    triple = next(line.split(": ")[1] for line in rustc.splitlines() if line.startswith("host: "))
     revision = read("git", "rev-parse", "HEAD")
     name = f"branchline-{version}-{triple}"
     args.out.mkdir(exist_ok=True, parents=True)
     dest = args.out / (name + ".tar.gz")
-    if not args.tested_native:
+    if not args.apple_driver:
         for binary in ["branchline", "cargo-branchline"]:
             path = args.bin_dir / binary
             assert read(path, "--version") == "branchline " + version
@@ -79,6 +82,9 @@ def main():
         "LICENSE-APACHE",
         "LICENSE-MIT",
         "docs/plans.md",
+        "docs/diagnose.md",
+        "evaluation/diagnose/verify_locked.py",
+        "examples/duo-auth",
         "docs/feature-repairs.md",
         "docs/design.md",
         "docs/frontier.md",
@@ -144,6 +150,12 @@ together. Use the pinned Rust nightly for that extension only.
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
 
+## Diagnose a lockfile update
+
+In a trusted Git project with Cargo 1.97 or later, run `branchline diagnose`
+to compare the current Cargo.lock to HEAD. Inspect the resulting `index.html`.
+[Read about controls and the two-file mode](docs/diagnose.md).
+
 ## Inspect a downstream failure
 
 Run these commands outside the Branchline checkout. Exporting never builds packages or contacts a registry.
@@ -204,11 +216,11 @@ The public historical data and experiment scripts live in the repository.
 
 [Source, evaluation and full documentation](https://github.com/nazeeh111/Branchline/tree/{revision})
 """.encode()
-    if args.tested_native:
+    if args.apple_driver:
         payload["START.md"] += (
-            "\nThe four Apple Silicon executables were compiled and tested in the native workflow recorded "
-            "in `NATIVE-SOURCE.json`. The distribution commit in `BUILD.txt` repackages them with "
-            "the current documentation and verification scripts. The binary inputs are unchanged.\n"
+            "\nThe two CLI commands were cross-compiled on an Intel Mac for Apple Silicon. "
+            "The pinned nightly driver and launcher are unchanged from the native 0.5.0 package. "
+            "See `DRIVER-SOURCE.json` for their hashes and provenance.\n"
         ).encode()
     with dest.open("xb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
         with tarfile.open(mode="w", fileobj=gz, format=tarfile.PAX_FORMAT) as archive:

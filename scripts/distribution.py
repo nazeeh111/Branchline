@@ -29,9 +29,9 @@ HOSTS = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
 ]
-KINDS = release_studies.KINDS
+KINDS = release_studies.KINDS  # Historic 0.5.0 compiler evidence
 ASSETS = sorted(
-    [f"{PREFIX}-{k}.zip" for k in ["demo", "cases", *KINDS]]
+    [f"{PREFIX}-{k}.zip" for k in ["demo", "cases", "diagnoses"]]
     + [f"{PREFIX}-{target}.tar.gz" for target in HOSTS]
 )
 
@@ -113,7 +113,7 @@ def verify_reports(root):
 
 def evidence(kind, path, commit=None):
     require(kind in KINDS, "unknown study")
-    manifest = read(ROOT / "releases" / ("v" + VERSION) / "studies.json")
+    manifest = read(ROOT / "releases/v0.5.0" / "studies.json")
     expected = manifest["studies"][kind]
     source = expected["commit"]
     require(
@@ -126,7 +126,7 @@ def evidence(kind, path, commit=None):
         tree = Path(tmp) / "study"
         extract(path, tree)
         source_commit(tree / "commit.txt", source)
-        release_studies.verify(tree, kind, ROOT / "releases" / ("v" + VERSION))
+        release_studies.verify(tree, kind, ROOT / "releases/v0.5.0")
         print("Verified", kind, source, digest(path))
         return source
 
@@ -152,7 +152,12 @@ def binaries(path, host, commit):
             require(item.name.startswith(prefix) and item.isfile(), "unexpected source tree member")
         build = archive.extractfile(prefix + "BUILD.txt").read().decode()
         require(
-            build.splitlines()[0] == commit and f"host: {host}" in build,
+            build.splitlines()[0] == commit
+            and (
+                f"target: {host}" in build.splitlines()
+                if "target: " in build
+                else f"host: {host}" in build.splitlines()
+            ),
             "wrong binary host or commit",
         )
         for binary in [
@@ -182,23 +187,27 @@ def binaries(path, host, commit):
                     symbols and max(tuple(map(int, s.split(b"."))) for s in symbols) <= (2, 36),
                     "unexpected Linux runtime baseline",
                 )
-        if prefix + "NATIVE-SOURCE.json" in {i.name for i in entries}:
-            import native_package
+        if prefix + "DRIVER-SOURCE.json" in {i.name for i in entries}:
+            import apple_driver
 
-            proof = json.loads(archive.extractfile(prefix + "NATIVE-SOURCE.json").read())
+            proof = json.loads(archive.extractfile(prefix + "DRIVER-SOURCE.json").read())
             require(
-                host == native_package.HOST
-                and all(proof[k] == v for k, v in native_package.PIN.items())
-                and proof["original_build"].splitlines()[0] == proof["commit"]
-                and proof["original_build"].splitlines()[1:] == build.splitlines()[1:]
-                and proof["sha256"]
-                == {
-                    f: hashlib.sha256(archive.extractfile(prefix + f).read()).hexdigest()
-                    for f in native_package.EXES
-                },
-                "native archive differs from source receipt",
+                host == apple_driver.TARGET
+                and proof == apple_driver.PIN
+                and all(
+                    hashlib.sha256(archive.extractfile(prefix + f).read()).hexdigest() == sha
+                    for f, sha in proof["driver"].items()
+                )
+                and all(
+                    hashlib.sha256((ROOT / f).read_bytes()).hexdigest() == sha
+                    for f, sha in proof["sources"].items()
+                ),
+                "unexpected Apple driver provenance",
             )
+        else:
+            require("target: " not in build, "missing cross-build source record")
         for f in [
+            "evaluation/diagnose/verify_locked.py",
             "compiler/driver.rs",
             "compiler/graph.rs",
             "compiler/owners.rs",
@@ -288,6 +297,14 @@ def demo(path, commit):
     print("Verified", path.name)
 
 
+def check_diagnoses(folder, commit):
+    import diagnoses
+
+    with tempfile.TemporaryDirectory(prefix="bl-locked-") as t:
+        extract(folder / f"{PREFIX}-diagnoses.zip", Path(t))
+        diagnoses.verify(Path(t) / diagnoses.NAME, commit)
+
+
 def inventory(folder, commit):
     require(re.fullmatch("[a-f0-9]{40}", commit), "expected full release commit")
     require(
@@ -301,8 +318,7 @@ def inventory(folder, commit):
         binaries(folder / f"{PREFIX}-{host}.tar.gz", host, commit)
     demo(folder / f"{PREFIX}-demo.zip", commit)
     registry_cases(folder / f"{PREFIX}-cases.zip", commit)
-    for kind in KINDS:
-        evidence(kind, folder / f"{PREFIX}-{kind}.zip")
+    check_diagnoses(folder, commit)
     return sums
 
 
@@ -327,6 +343,7 @@ if __name__ == "__main__":
         if args.host == "x86_64-unknown-linux-gnu":
             demo(args.folder / f"{PREFIX}-demo.zip", args.commit)
             registry_cases(args.folder / f"{PREFIX}-cases.zip", args.commit)
+            check_diagnoses(args.folder, args.commit)
     elif args.mode == "evidence":
         evidence(args.kind, args.archive, args.commit)
     else:

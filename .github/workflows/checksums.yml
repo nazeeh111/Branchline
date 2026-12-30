@@ -20,21 +20,21 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.5.0 --json isDraft --jq .isDraft)" = true
-          test "$(gh release view v0.5.0 --json assets --jq '.assets|length')" = 14
+          test "$(gh release view v0.6.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.6.0 --json assets --jq '.assets|length')" = 7
           mkdir "$RUNNER_TEMP/bundles"
-          gh release download v0.5.0 --dir "$RUNNER_TEMP/bundles"
+          gh release download v0.6.0 --dir "$RUNNER_TEMP/bundles"
           cd "$RUNNER_TEMP/bundles"
-          sha256sum branchline-0.5.0-*.tar.gz branchline-0.5.0-*.zip | LC_ALL=C sort -k2 > SHA256SUMS
-          cmp SHA256SUMS "$GITHUB_WORKSPACE/releases/v0.5.0/SHA256SUMS"
+          sha256sum branchline-0.6.0-*.tar.gz branchline-0.6.0-*.zip | LC_ALL=C sort -k2 > SHA256SUMS
+          cmp SHA256SUMS "$GITHUB_WORKSPACE/releases/v0.6.0/SHA256SUMS"
           sha256sum --check SHA256SUMS
-          release_commit=$(gh release view v0.5.0 --json targetCommitish --jq .targetCommitish)
+          release_commit=$(gh release view v0.6.0 --json targetCommitish --jq .targetCommitish)
           [[ "$release_commit" =~ ^[a-f0-9]{40}$ ]]
-          for file in *.tar.gz *-demo.zip *-cases.zip; do
+          for file in *.tar.gz *.zip; do
             gh attestation verify "$file" --repo "$GH_REPO" --source-digest "$release_commit" \
               --signer-workflow "$GH_REPO/.github/workflows/release.yml" --deny-self-hosted-runners
           done
           python3 "$GITHUB_WORKSPACE/scripts/distribution.py" release "$release_commit" .
           digest="sha256:$(sha256sum SHA256SUMS | cut -d ' ' -f 1)"
-          gh release upload v0.5.0 SHA256SUMS
-          test "$(gh release view v0.5.0 --json assets --jq '.assets[]|select(.name=="SHA256SUMS")|.digest')" = "$digest"
+          gh release upload v0.6.0 SHA256SUMS
+          test "$(gh release view v0.6.0 --json assets --jq '.assets[]|select(.name=="SHA256SUMS")|.digest')" = "$digest"

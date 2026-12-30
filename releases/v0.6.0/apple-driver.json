@@ -1,0 +1,19 @@
+{
+  "archive": "branchline-0.5.0-aarch64-apple-darwin.tar.gz",
+  "driver": {
+    "bin/branchline-driver": "f0572abef343bcb4de1b23d1bb288b486c254361b957dd7c38ee39a8ef8d7b36",
+    "libexec/branchline-rustc": "c24eb2898ffbebba25070aa186a399ef3e983ade929fbdc83932c16b8835d0f8"
+  },
+  "job": 162556191471,
+  "native_commit": "82380c87b5600c4d7cd9af98f5c0382e51917584",
+  "release": "v0.5.0",
+  "sha256": "623f498aa00ad57971c642ff511ac3b02e1e9f8ffa7fec4b739ef250e3cd4c2b",
+  "sources": {
+    "compiler/driver.rs": "def1325704d84304bc50730205534ac7abc531afd0d2f3d42127db1c5daafa12",
+    "compiler/graph.rs": "17c7d78b950e3f8c7307b988bbfcafa1019994327dcfe103450ba6eb7aea963d",
+    "compiler/launcher.rs": "802a19b8b1a13961bac09861b762d52854f4037fcce582bbd82c6c2cb8b90d89",
+    "compiler/owners.rs": "ec309f7fd2840f4364c0f3c6377a3320576fd45a89e599b8d845dd459492d5dc",
+    "compiler/portable.sh": "509c208a3196786d6bb7704c9d59615b4099d208bd7016ae4c11ec87cead3e97"
+  },
+  "target": "aarch64-apple-darwin"
+}
