@@ -34,6 +34,19 @@ For shorter [tag pairs](history.py) we requested one ordinary check per source s
 
 This audit used whole files for `itoa`, grouped line changes for `bytes` and `once_cell`, and only split `array_string.rs` in `arrayvec`. A line range, declaration and whole file are different units. Edit counts from the two tables are not interchangeable. The original [arrayvec issue](https://github.com/bluss/arrayvec/issues/276) is public. This table evaluates attribution.
 
+## Inspect the frozen studies
+
+[The frozen evidence](results/source-studies.json.xz) preserves the nine Apple Silicon reports and their exported project files. The records include 269 Cargo checks. The five bounded searches account for 37, and the shorter audits used 212 individual selections plus 20 export and reversal checks. The first command below validates the reports and project inventory. Supplying `--cache` additionally verifies each input archive and reconstructs selections in the opposite direction from the producer. Add `--replay` on the recorded target to recompile both sides and independently test the Git patches. Only replay trusted code, including the semver build script.
+
+```sh
+python3 -B evaluation/isolate/gallery.py check
+python3 -B evaluation/isolate/gallery.py check --cache work/archives --replay
+cargo build --release --locked --bin branchline
+python3 -B evaluation/isolate/gallery.py build --out work/download
+```
+
+Extract the resulting ZIP and open `index.html`. The builder independently renders each record from the checked-in template and compares it byte for byte with the compiled CLI. The archive includes the original license notices and tag digests. The Python checker does not need a compiler for its default structural checks.
+
 ## Repeat the historical experiments
 
 From a clean Branchline checkout with Git, Python 3.12 or newer and a supported Rust installation, run the following commands. The initial downloads use checked upstream archive hashes. Subsequent runs can reuse the cache. Use new output directories for new experiments. Only build trusted dependencies.

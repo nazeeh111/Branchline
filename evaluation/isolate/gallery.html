@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Branchline · Source investigations</title>
+  <style>
+    @font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+    :root{--ink:#182137;--quiet:#526174;--rose:#9d2853;--green:#006350;--line:#d7dfe4;--paper:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f6f8fa;color:var(--ink);font:16px/1.52 "DM Sans",system-ui,sans-serif}
+    header{background:var(--paper);border-bottom:1px solid var(--line)}
+    header div,main,footer{width:min(1060px,100% - 64px);margin:auto}
+    header div{display:flex;gap:10px;align-items:center;min-height:72px;letter-spacing:-.035em;font-size:22px;font-weight:750}
+    header svg{color:var(--rose);flex:none}
+    header span{font-size:14px;letter-spacing:0;color:var(--quiet);font-weight:500;border-left:1px solid var(--line);padding-left:19px;margin-left:9px}
+    a{color:var(--rose);text-underline-offset:4px}
+    a:focus-visible,input:focus-visible+label{outline:3px solid #b43762;outline-offset:3px}
+    h1,h2,h3,p,pre{margin:0}
+    h1{font-size:clamp(38px,4.6vw,56px);line-height:1.03;letter-spacing:-.055em;max-width:15ch;font-weight:740}
+    h2{font-size:28px;line-height:1.18;letter-spacing:-.04em;margin-bottom:7px;overflow-wrap:anywhere}
+    p,small{color:var(--quiet)}
+    .intro{display:grid;grid-template-columns:1fr 1.08fr;gap:56px;align-items:center;margin:52px 0 48px}
+    .intro>div>p{font-size:18px;max-width:42ch;margin:18px 0 16px;line-height:1.5}
+    .intro a{font-size:15px;font-weight:650}
+    .intro>*{min-width:0}
+    .example{border:1px solid var(--line);background:var(--paper);padding:20px 22px;border-radius:14px}
+    .example h3{font-size:17px;font-weight:700;display:flex;align-items:baseline;gap:5px 10px;flex-wrap:wrap}
+    .example h3 small{font-weight:500;font-size:14px}
+    .example p{font-size:14px}
+    code,pre{font:13px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    pre{border-radius:7px;padding:13px 16px;background:#202b40;color:#f5f7fe;margin:14px 0}
+    pre em{font-style:normal;color:#ffd294}
+    fieldset{margin:12px 0;padding:0;border:0;min-width:0}
+    legend{padding:0;font-size:14px;color:var(--quiet);margin-bottom:8px}
+    .example input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    .choices{display:flex;gap:6px;flex-wrap:wrap}
+    label{border:1px solid #c7d1d7;border-radius:7px;padding:8px 11px;font-size:14px;font-weight:600;cursor:pointer}
+    label:hover{background:#f7f8fc}
+    input:checked+label{color:var(--rose);background:#fff3f7;border-color:#cd7294}
+    #without:checked+label{background:#ebf7f3;border-color:#60aa96;color:var(--green)}
+    .outcome{width:100%;font-size:14px;display:none;padding:8px 0 1px}
+    .outcome strong{font-weight:700;color:var(--rose)}
+    #without:checked~.ok strong{color:var(--green)}
+    #with:checked~.error,#without:checked~.ok{display:block}
+    section>p{max-width:83ch}
+    .list{margin:18px 0 46px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    .entry{color:var(--ink);display:grid;grid-template-columns:165px minmax(0,1fr) 150px 22px;align-items:center;gap:22px;padding:19px 23px;text-decoration:none;overflow-wrap:anywhere}
+    .entry+.entry{border-top:1px solid #e0e5e9}
+    .entry:first-child{border-radius:12px 12px 0 0}
+    .entry:last-child{border-radius:0 0 12px 12px}
+    .entry:hover{background:#fcf5f9}
+    .lib{font-size:18px;letter-spacing:-.02em;font-weight:680}
+    .entry small{display:block;font-size:13px;font-weight:450;margin-top:3px;letter-spacing:0}
+    .entry code{font-weight:500;font-size:14px}
+    .result{font-size:14px;text-align:right}
+    .result b,.arrow{color:var(--rose)}
+    .arrow{font-size:22px;text-align:right}
+    footer{margin-bottom:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--quiet);font-size:14px}
+    @media(max-width:870px){
+      .intro{gap:24px}.entry{gap:12px;grid-template-columns:137px minmax(0,1fr) 125px 15px;padding:17px}
+    }
+    @media(max-width:720px){
+      header div,main,footer{width:calc(100% - 34px)}
+      header div{min-height:62px;font-size:20px}
+      header span{font-size:12px;padding-left:10px;margin-left:0}
+      .intro{display:flex;flex-direction:column;align-items:stretch;gap:22px;margin:32px 0}
+      h1{max-width:18ch}.intro>div>p{font-size:16px;margin:14px 0 10px}
+      h2{font-size:24px}
+      .entry{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:12px;padding:16px}
+      .change{grid-column:1/-1;grid-row:2}
+      .arrow{display:none}
+      .result small{font-size:12px}
+      .example{padding:15px}.list{margin-bottom:35px}
+      pre{font-size:12px;padding:12px}
+    }
+    @media(max-width:370px){header span{display:none}.entry{padding:13px}.entry small{font-size:12px}}
+  </style>
+</head>
+<body>
+<header><div>
+  <svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></svg>
+  Branchline <span>Source investigations</span>
+</div></header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>One edit changes the build</h1>
+      <p>Explore nine Rust release comparisons. Switch between passing and failing callers, inspect the changed declaration and replay the evidence with Cargo.</p>
+      <a href="START.md">How to run the projects</a>
+    </div>
+    <section class="example" aria-label="Try the bytes example">
+      <h3>bytes <small>1.4.0 → 1.10.1</small></h3>
+      <pre>use api::BufMut;
+let mut buf = &amp;mut [<em>Default::default()</em>; 8][..];
+buf.put_u8(1);</pre>
+      <fieldset>
+        <legend>Change only the new BufMut implementation</legend>
+        <div class="choices">
+          <input type="radio" id="with" name="preview" checked><label for="with">With implementation</label>
+          <input type="radio" id="without" name="preview"><label for="without">Without</label>
+          <span class="outcome error"><strong>Fails · E0790</strong> &nbsp;The element type is ambiguous.</span>
+          <span class="outcome ok"><strong>Passes</strong> &nbsp;The compiler can infer the element type.</span>
+        </div>
+      </fieldset>
+      <a href="bounded/bytes/index.html">Inspect the two Cargo checks</a>
+    </section>
+  </div>
+  <section>
+    <h2>Which declaration tipped the build?</h2>
+    <p>Each search checked three source selections. All other selections remain unresolved. The counts below include the exported client checks and, where applicable, tests of the rollback and its reversal.</p>
+    <div class="list">__BOUNDED__</div>
+  </section>
+  <section>
+    <h2>What if we check every combination?</h2>
+    <p>Four smaller comparisons cover 212 individual selections. Some mixed libraries cannot compile. Those outcomes stay unresolved for the caller.</p>
+    <div class="list">__HISTORY__</div>
+  </section>
+</main>
+<footer>Offline evidence · Source comparisons hold the baseline package fixed. Each verified patch was also applied and reversed on a private copy of the full proposal. A rollback can remove a useful API. Only replay code you trust.</footer>
+<!-- __LICENSE__ -->
+</body>
+</html>

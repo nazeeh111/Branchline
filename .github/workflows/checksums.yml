@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh release view v0.8.0 --json isDraft --jq .isDraft)" = true
-          test "$(gh release view v0.8.0 --json assets --jq '.assets|length')" = 7
+          test "$(gh release view v0.8.0 --json assets --jq '.assets|length')" = 8
           mkdir "$RUNNER_TEMP/bundles"
           gh release download v0.8.0 --dir "$RUNNER_TEMP/bundles"
           cd "$RUNNER_TEMP/bundles"

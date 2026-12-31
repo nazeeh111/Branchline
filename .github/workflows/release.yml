@@ -134,6 +134,9 @@ jobs:
         if: matrix.host == 'x86_64-unknown-linux-gnu'
         run: |
           set -euo pipefail
+          python3 -B evaluation/isolate/gallery.py build
+          python3 -B evaluation/isolate/gallery.py build --out "$RUNNER_TEMP/repacked"
+          cmp dist/branchline-0.8.0-edits.zip "$RUNNER_TEMP/repacked/branchline-0.8.0-edits.zip"
           python3 -B scripts/diagnoses.py
           python3 -B scripts/diagnoses.py --out "$RUNNER_TEMP/repacked"
           cmp dist/branchline-0.8.0-diagnoses.zip "$RUNNER_TEMP/repacked/branchline-0.8.0-diagnoses.zip"
@@ -187,7 +190,8 @@ jobs:
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
           test "$(gh release view v0.8.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
-          test "$(find . -type f | wc -l)" -eq 7
+          test "$(find . -type f | wc -l)" -eq 8
+          test "$(unzip -p branchline-0.8.0-edits.zip branchline-0.8.0-edits/commit.txt)" = "$GITHUB_SHA"
           test "$(unzip -p branchline-0.8.0-diagnoses.zip branchline-0.8.0-diagnoses/commit.txt)" = "$GITHUB_SHA"
           test "$(unzip -p branchline-0.8.0-demo.zip branchline-0.8.0-demo/commit.txt)" = "$GITHUB_SHA"
           test "$(unzip -p branchline-0.8.0-cases.zip branchline-0.8.0-cases/commit.txt)" = "$GITHUB_SHA"
@@ -198,12 +202,12 @@ jobs:
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
           done
           sha256sum *.tar.gz *.zip
-      - name: Attest the four binary bundles, demo, diagnoses and Cargo examples
+      - name: Attest the four binary bundles and four example archives
         id: provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: packages/*
-      - name: Verify the provenance bundle before uploading the seven tested packages
+      - name: Verify the provenance bundle before uploading the eight tested packages
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

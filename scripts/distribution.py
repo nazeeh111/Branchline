@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import stat
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -31,7 +32,7 @@ HOSTS = [
 ]
 KINDS = release_studies.KINDS  # Historic 0.5.0 compiler evidence
 ASSETS = sorted(
-    [f"{PREFIX}-{k}.zip" for k in ["demo", "cases", "diagnoses"]]
+    [f"{PREFIX}-{k}.zip" for k in ["demo", "cases", "diagnoses", "edits"]]
     + [f"{PREFIX}-{target}.tar.gz" for target in HOSTS]
 )
 
@@ -322,6 +323,23 @@ def check_diagnoses(folder, commit):
         diagnoses.verify(Path(t) / diagnoses.NAME, commit)
 
 
+def check_edits(folder, commit):
+    # Isolate the two unrelated modules named verify. Only the trusted
+    # repository verifier runs. No archive code is executed or imported.
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            ROOT / "evaluation/isolate/gallery.py",
+            "verify",
+            folder / f"{PREFIX}-edits.zip",
+            commit,
+        ],
+        timeout=180,
+        check=True,
+    )
+
+
 def inventory(folder, commit):
     require(re.fullmatch("[a-f0-9]{40}", commit), "expected full release commit")
     require(
@@ -336,6 +354,7 @@ def inventory(folder, commit):
     demo(folder / f"{PREFIX}-demo.zip", commit)
     registry_cases(folder / f"{PREFIX}-cases.zip", commit)
     check_diagnoses(folder, commit)
+    check_edits(folder, commit)
     return sums
 
 
@@ -365,6 +384,7 @@ if __name__ == "__main__":
             demo(args.folder / f"{PREFIX}-demo.zip", args.commit)
             registry_cases(args.folder / f"{PREFIX}-cases.zip", args.commit)
             check_diagnoses(args.folder, args.commit)
+            check_edits(args.folder, args.commit)
     elif args.mode == "cli":
         binaries(args.folder / f"{PREFIX}-cli-{args.host}.tar.gz", args.host, args.commit, cli=True)
     elif args.mode == "evidence":
