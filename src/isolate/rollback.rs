@@ -23,7 +23,7 @@ pub(super) struct Patch {
     pub reason: Option<String>,
 }
 
-fn delta(root: &Path, before: &Files, after: &Files) -> Result<String> {
+pub(super) fn delta(root: &Path, before: &Files, after: &Files) -> Result<String> {
     let paths: BTreeSet<_> = before
         .keys()
         .chain(after.keys())
@@ -68,6 +68,24 @@ fn delta(root: &Path, before: &Files, after: &Files) -> Result<String> {
         return Err("could not generate a text patch below 128 KiB".into());
     }
     Ok(String::from_utf8(result.stdout)?)
+}
+
+pub(super) fn reverted(trees: &Trees, edits: &[usize]) -> Files {
+    let original = &trees.original;
+    let keep = complement(trees.width(), edits);
+    let fixed = trees.materialize(&keep);
+    // Retain all candidate package inputs, even when they differed
+    // between releases. Replace only the specific reverted paths.
+    let mut repaired = original.clone();
+    for i in edits {
+        let path = &trees.edits[*i].path;
+        if let Some(data) = fixed.get(path) {
+            repaired.insert(path.clone(), data.clone());
+        } else {
+            repaired.remove(path);
+        }
+    }
+    repaired
 }
 
 struct Replay<'a> {
@@ -115,19 +133,7 @@ impl Replay<'_> {
 
     fn verify(&mut self, attempt: &mut Patch) -> Result<String> {
         let original = &self.trees.original;
-        let keep = complement(self.trees.width(), &attempt.edits);
-        let fixed = self.trees.materialize(&keep);
-        // Retain all candidate package inputs, even when they differed
-        // between releases. Replace only the specific reverted paths.
-        let mut repaired = original.clone();
-        for i in &attempt.edits {
-            let path = &self.trees.edits[*i].path;
-            if let Some(data) = fixed.get(path) {
-                repaired.insert(path.clone(), data.clone());
-            } else {
-                repaired.remove(path);
-            }
-        }
+        let repaired = reverted(self.trees, &attempt.edits);
         let scratch = Scratch::new()?;
         let diff = delta(&scratch.0, original, &repaired)?;
         let file = scratch.0.join("change.patch");

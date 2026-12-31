@@ -54,7 +54,9 @@ impl Witness {
         // to its exact recorded body and to both ordinary replay runs.
         let whole = case.get("query").is_some_and(Value::is_null);
         let query = if whole {
-            0
+            case["diagnostic"]["query"]
+                .as_u64()
+                .ok_or("expected a diagnostic on one generated function")?
         } else {
             case["query"]
                 .as_u64()
@@ -113,6 +115,14 @@ impl Witness {
         ] {
             let i = case[side].as_u64().ok_or("missing witness run")?;
             let run = &report["runs"][i as usize];
+            let client = run["client"].as_u64().ok_or("missing witness client")?;
+            let recorded = &report["family"]["clients"][client as usize];
+            if recorded["id"] != row["client"]
+                || recorded["source"] == true
+                || recorded["project"] == true
+            {
+                return Err("expected a generated function from the selected consumer".into());
+            }
             if run["id"] != i
                 || run["status"] != status
                 || &run["revision"] != revision
@@ -143,7 +153,7 @@ impl Witness {
             .ok_or("unexpected witness source format")?
             .to_owned();
         let original = &report["family"]["queries"][query as usize];
-        if original["id"] != query || whole && !original["barrier"].is_string() {
+        if original["id"] != query {
             return Err("unbound generated function".into());
         }
         let mut expected = string(&original["body"])?;

@@ -4,6 +4,7 @@ mod hunks;
 mod items;
 mod joint;
 mod options;
+pub(crate) mod preflight;
 mod present;
 mod region;
 mod rollback;
@@ -542,7 +543,10 @@ impl Search<'_> {
 }
 
 pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
-    let opt = options::parse(args)?;
+    investigate(options::parse(args)?, false).map(|(code, _, _)| code)
+}
+
+fn investigate(opt: options::Options, quiet: bool) -> Result<(i32, serde_json::Value, Trees)> {
     let mut trees = Trees::open(&opt)?;
     let mut family = opt.family(&trees.package)?;
     let requests = family.bdd.count(family.support) as usize * family.plan.targets.len();
@@ -560,7 +564,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     let project_hold = if !opt.audit
         && opt.projects
         && opt.budget - reserve >= 5 * requests
-        && exceeds((opt.budget - reserve) / requests)
+        && exceeds((opt.budget - reserve - 2 * requests.min(24)) / requests)
     {
         2 * requests.min(24)
     } else {
@@ -601,7 +605,8 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
             let left = checks.saturating_sub(runner.runs.len());
             let quota = left.div_ceil(requests - profiles.len()).max(2).min(left);
             runner.settings.max_checks = runner.runs.len() + quota;
-            let guidance = (trees.width() >= 4 && exceeds(quota)).then_some(priority.as_slice());
+            let guidance = ((opt.items || trees.width() >= 4) && exceeds(quota))
+                .then_some(priority.as_slice());
             let guard = family.context(mask);
             let width = trees.width();
             let demand = Demand {
@@ -679,6 +684,6 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         runner.out.join("report.json"),
         serde_json::to_vec_pretty(&record)?,
     )?;
-    present::save(&runner.out, &record)?;
-    Ok(code)
+    present::save(&runner.out, &record, quiet)?;
+    Ok((code, record, trees))
 }

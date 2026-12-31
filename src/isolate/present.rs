@@ -163,7 +163,7 @@ fn condition(data: &Value, guard: &str) -> String {
     }
 }
 
-pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
+pub(super) fn save(out: &Path, data: &Value, quiet: bool) -> Result<()> {
     let mut md = format!(
         "# File combinations in {}\n\n{} edits give {} possible selections per configuration.\n\n",
         data["package"].as_str().unwrap_or_default(),
@@ -378,6 +378,8 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
     md.push_str("Minimal means no strict subset of the listed edits has the same effect. The conclusions apply to this probe, toolchain, target, environment and feature selection. Unobserved choices stay unresolved.\n");
     fs::write(out.join("summary.md"), &md)?;
     fs::write(out.join("index.html"), crate::web::render(data)?)?;
-    println!("{md}\n{}", out.join("index.html").display());
+    if !quiet {
+        println!("{md}\n{}", out.join("index.html").display());
+    }
     Ok(())
 }

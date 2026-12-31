@@ -31,6 +31,14 @@ fn diagnosis(report: &Value) -> Result<String> {
 }
 
 pub fn render(report: &Value) -> Result<String> {
+    if report["schema"] == "branchline-preflight/1" {
+        return page(
+            report,
+            include_str!("web/preflight.html"),
+            include_str!("web/preflight.css"),
+            include_str!("web/preflight.js"),
+        );
+    }
     if report["schema"] == "branchline-isolate/1" {
         return page(
             report,
@@ -71,7 +79,9 @@ fn page(report: &Value, template: &str, styles: &str, script: &str) -> Result<St
 pub fn from_saved(path: &Path, out: &Path) -> Result<()> {
     let file = if path.is_dir() {
         let primary = path.join("report.json");
-        if !primary.exists() && path.join("diagnosis.json").is_file() {
+        if !primary.exists() && path.join("preflight.json").is_file() {
+            path.join("preflight.json")
+        } else if !primary.exists() && path.join("diagnosis.json").is_file() {
             path.join("diagnosis.json")
         } else {
             primary

@@ -90,7 +90,12 @@ fn object_id(s: &str) -> bool {
 // No Git checkout, worktree registration, smudge filters or archive extraction.
 // The comparison varies only src/. Cargo.toml must be byte-identical. All
 // non-source inputs outside this scope stay at their working-tree values.
-fn from_commit(root: &Path, reference: &str, allow_script: bool) -> Result<(Scratch, String)> {
+pub(super) fn from_commit(
+    root: &Path,
+    reference: &str,
+    allow_script: bool,
+    complete: bool,
+) -> Result<(Scratch, String)> {
     let id = String::from_utf8(git(
         root,
         &[
@@ -104,12 +109,22 @@ fn from_commit(root: &Path, reference: &str, allow_script: bool) -> Result<(Scra
     if !object_id(id) {
         return Err("invalid Git object identity".into());
     }
-    let list = git(
-        root,
-        &["ls-tree", "-rlz", id, "--", "src", "Cargo.toml", "build.rs"],
-    )?;
-    let mut files = conditional::isolation_snapshot(root, allow_script)?;
-    files.retain(|p, _| !p.starts_with("src/") && p != "Cargo.toml" && p != "build.rs");
+    let (list, mut files) = if complete {
+        (
+            git(root, &["ls-tree", "-rlz", id, "--", "."])?,
+            conditional::Files::new(),
+        )
+    } else {
+        let mut working = conditional::isolation_snapshot(root, allow_script)?;
+        working.retain(|p, _| !p.starts_with("src/") && p != "Cargo.toml" && p != "build.rs");
+        (
+            git(
+                root,
+                &["ls-tree", "-rlz", id, "--", "src", "Cargo.toml", "build.rs"],
+            )?,
+            working,
+        )
+    };
     let mut entries = vec![];
     let mut left = conditional::PER_TREE as usize;
     for line in list.split(|b| *b == 0).filter(|l| !l.is_empty()) {
@@ -118,7 +133,8 @@ fn from_commit(root: &Path, reference: &str, allow_script: bool) -> Result<(Scra
         let fields: Vec<_> = header.split_whitespace().collect();
         if fields.len()!=4 || !matches!(fields[0],"100644"|"100755") || fields[1]!="blob" || !object_id(fields[2])
             || path.chars().any(char::is_control) || !Path::new(path).components().all(|c|matches!(c, Component::Normal(s) if !matches!(s.to_str(),Some(".git"|".cargo"|".branchline"|".env")) && !s.to_string_lossy().starts_with(".env.")))
-            || !(path.starts_with("src/") || path=="Cargo.toml" || allow_script && path=="build.rs") {
+            || path.contains('\\') || path.starts_with("target/") || path=="build.rs" && !allow_script
+            || !(complete || path.starts_with("src/") || path=="Cargo.toml" || allow_script && path=="build.rs") {
             return Err("unsupported Git source, build script or path".into());
         }
         let size: usize = fields[3].parse()?;
@@ -260,8 +276,12 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         [a, b] if reference.is_none() => (a.clone(), b.clone(), None),
         [] | [_] => {
             let root = inputs.pop().unwrap_or(env::current_dir()?.canonicalize()?);
-            let (saved, id) =
-                from_commit(&root, reference.as_deref().unwrap_or("HEAD"), allow_script)?;
+            let (saved, id) = from_commit(
+                &root,
+                reference.as_deref().unwrap_or("HEAD"),
+                allow_script,
+                false,
+            )?;
             let path = saved.0.join("before");
             snapshot = Some(saved);
             (path, root, Some(id))
