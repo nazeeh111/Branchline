@@ -10,9 +10,13 @@ on:
       - 'src/compiler/depinfo.rs'
       - 'src/compiler.rs'
       - 'src/web/isolate.*'
+      - 'evaluation/isolate/sources.py'
+      - 'evaluation/isolate/history.py'
       - 'evaluation/isolate/test.py'
       - 'evaluation/isolate/verify.py'
       - 'tests/isolate.cjs'
+      - 'isolate/**'
+      - 'evaluation/isolate/action.py'
       - 'examples/dispatch/**'
       - '.github/workflows/file-combinations.yml'
 permissions:
@@ -36,8 +40,13 @@ jobs:
           cargo test --locked --lib
           python3 -Bu evaluation/isolate/test.py target/debug/branchline work/edits --cache "$RUNNER_TEMP/archives"
           python3 -Bu evaluation/isolate/test.py target/debug/branchline work/direct --direct
+          python3 -Bu evaluation/isolate/action.py target/debug/branchline
           target/debug/branchline render work/edits/dispatch --out work/view.html
           cmp work/view.html work/edits/dispatch/index.html
+      - name: Verify transitions on four historical source pairs
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/isolate/history.py work/history --binary target/debug/branchline --cache "$RUNNER_TEMP/archives"
       - name: Exercise the offline report at four widths
         run: |
           set -euo pipefail
@@ -49,9 +58,16 @@ jobs:
           name: cargo-file-combinations
           path: |
             work/screens/
+            work/history/*/report.json
+            work/history/*/summary.md
+            work/history/*/*.patch
             work/edits/dispatch/
             work/edits/budget/
             work/edits/arrayvec/
+            work/edits/imported/
+            work/edits/hunks/
+            work/edits/joint/
+            work/edits/masked-error/
             work/edits/lookup/
             work/edits/env/
             work/edits/wide/

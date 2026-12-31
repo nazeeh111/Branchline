@@ -8,14 +8,13 @@ on:
         options:
           - macos-15
           - macos-26
-          - cross-compile
-        default: cross-compile
+        default: macos-15
       apple_only:
         description: Check release packages on Apple Silicon alone without publishing
         type: boolean
         default: false
       attach:
-        description: Attach verified archives to the existing v0.7.0 draft
+        description: Attach verified archives to the existing v0.8.0 draft
         default: false
         required: true
         type: boolean
@@ -26,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(inputs.apple_only && '[{"os":"macos-15","host":"aarch64-apple-darwin"}]' || '[{"os":"ubuntu-24.04","host":"x86_64-unknown-linux-gnu"},{"os":"ubuntu-24.04-arm","host":"aarch64-unknown-linux-gnu"},{"os":"macos-15","host":"aarch64-apple-darwin"},{"os":"macos-26-intel","host":"x86_64-apple-darwin"}]') }}
-    runs-on: ${{ matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'cross-compile' && 'macos-26-intel' || matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'macos-26' && 'macos-26' || matrix.os }}
+    runs-on: ${{ matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'macos-26' && 'macos-26' || matrix.os }}
     timeout-minutes: 55
     permissions:
       contents: read
@@ -42,26 +41,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Cross-compile the CLI for Apple Silicon with its verified pinned driver
-        if: matrix.host == 'aarch64-apple-darwin' && inputs.apple_image == 'cross-compile'
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = x86_64
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$EXPECTED_HOST"
-          cargo build --locked --bins --release --target "$EXPECTED_HOST"
-          input="$RUNNER_TEMP/driver.tar.gz"
-          curl -fsSL --retry 4 --max-time 120 https://github.com/nazeeh111/Branchline/releases/download/v0.5.0/branchline-0.5.0-aarch64-apple-darwin.tar.gz -o "$input"
-          for file in target/"$EXPECTED_HOST"/release/{branchline,cargo-branchline}; do
-            test "$(lipo -archs "$file")" = arm64
-            codesign --verify --strict "$file"
-          done
-          opts=(--apple-driver "$input" --bin-dir "target/$EXPECTED_HOST/release")
-          python3 -B scripts/package.py "${opts[@]}"
-          python3 -B scripts/package.py "${opts[@]}" --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.7.0-$EXPECTED_HOST.tar.gz
-          cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Test, compile and package binaries
-        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'cross-compile'
         run: |
           set -euo pipefail
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -76,10 +56,9 @@ jobs:
           fi
           python3 scripts/package.py
           python3 scripts/package.py --out "$RUNNER_TEMP/repacked"
-          file=branchline-0.7.0-$EXPECTED_HOST.tar.gz
+          file=branchline-0.8.0-$EXPECTED_HOST.tar.gz
           cmp "dist/$file" "$RUNNER_TEMP/repacked/$file"
       - name: Run both installed commands with no network and replay the packaged example
-        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'cross-compile'
         run: |
           set -euo pipefail
           folder="$RUNNER_TEMP/extracted distribution"
@@ -89,7 +68,14 @@ jobs:
           test "$(head -1 BUILD.txt)" = "$GITHUB_SHA"
           export PATH="$PWD/bin:$PATH"
           export CARGO_NET_OFFLINE=true
-          test "$(cargo branchline --version)" = "branchline 0.7.0"
+          test "$(cargo branchline --version)" = "branchline 0.8.0"
+          code=0
+          cargo branchline isolate examples/dispatch/before examples/dispatch/after \
+            --probe 'let _: String = api::Packet.to_string();' --vary fast,rescue \
+            --patch --audit --out edits || code=$?
+          test "$code" = 1
+          python3 -B evaluation/isolate/verify.py edits --dispatch --replay
+          python3 -B evaluation/isolate/sources.py edits examples/dispatch/before examples/dispatch/after --replay
           branchline reproduce bombay-grid --out "Cargo interaction"
           branchline reproduce wayland-client --out "Cargo client"
           python3 -c 'import json; assert len(json.load(open("Cargo interaction/case.json"))["projects"])==4 and len(json.load(open("Cargo client/case.json"))["projects"])==5'
@@ -121,7 +107,6 @@ jobs:
           assert pathlib.Path("queries.html").stat().st_size > 100000
           PY
       - name: Test the installed compiler extension against a fresh minimal runtime
-        if: matrix.host != 'aarch64-apple-darwin' || inputs.apple_image != 'cross-compile'
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/extracted distribution"/branchline-*
@@ -137,6 +122,13 @@ jobs:
           if grep -E '^(rustc-dev|llvm-tools)' "$RUNNER_TEMP/components"; then exit 1; fi
           bash scripts/test_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/portable case"
           bash scripts/test_project_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/project check"
+          python3 -B compiler/test_inputs.py bin/branchline-driver
+          code=0
+          bin/branchline isolate examples/dispatch/before examples/dispatch/after \
+            --probe 'let _: String = api::Packet.to_string();' --vary fast,rescue \
+            --driver bin/branchline-driver --audit --out observed || code=$?
+          test "$code" = 1
+          python3 -B evaluation/isolate/verify.py observed --dispatch --replay
           python3 -B compiler/aggregate.py
       - name: Validate an offline demonstration after relocation
         if: matrix.host == 'x86_64-unknown-linux-gnu'
@@ -144,10 +136,10 @@ jobs:
           set -euo pipefail
           python3 -B scripts/diagnoses.py
           python3 -B scripts/diagnoses.py --out "$RUNNER_TEMP/repacked"
-          cmp dist/branchline-0.7.0-diagnoses.zip "$RUNNER_TEMP/repacked/branchline-0.7.0-diagnoses.zip"
+          cmp dist/branchline-0.8.0-diagnoses.zip "$RUNNER_TEMP/repacked/branchline-0.8.0-diagnoses.zip"
           python3 scripts/reproduce.py
           python3 scripts/reproduce.py --out "$RUNNER_TEMP/repacked"
-          cmp dist/branchline-0.7.0-cases.zip "$RUNNER_TEMP/repacked/branchline-0.7.0-cases.zip"
+          cmp dist/branchline-0.8.0-cases.zip "$RUNNER_TEMP/repacked/branchline-0.8.0-cases.zip"
           if ! python3 scripts/demo.py > "$RUNNER_TEMP/demo.log" 2>&1; then
             cat "$RUNNER_TEMP/demo.log"
             echo "::error title=Demo::$(tail -c 1800 "$RUNNER_TEMP/demo.log" | tr '\n' ' ')"
@@ -191,16 +183,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test "$(gh release view v0.7.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v0.8.0 --json isDraft --jq .isDraft)" = true
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          test "$(gh release view v0.7.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          test "$(gh release view v0.8.0 --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
           cd packages
           test "$(find . -type f | wc -l)" -eq 7
-          test "$(unzip -p branchline-0.7.0-diagnoses.zip branchline-0.7.0-diagnoses/commit.txt)" = "$GITHUB_SHA"
-          test "$(unzip -p branchline-0.7.0-demo.zip branchline-0.7.0-demo/commit.txt)" = "$GITHUB_SHA"
-          test "$(unzip -p branchline-0.7.0-cases.zip branchline-0.7.0-cases/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.8.0-diagnoses.zip branchline-0.8.0-diagnoses/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.8.0-demo.zip branchline-0.8.0-demo/commit.txt)" = "$GITHUB_SHA"
+          test "$(unzip -p branchline-0.8.0-cases.zip branchline-0.8.0-cases/commit.txt)" = "$GITHUB_SHA"
           for host in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin; do
-            base="branchline-0.7.0-$host"
+            base="branchline-0.8.0-$host"
             test -f "$base.tar.gz"
             tar xOzf "$base.tar.gz" "$base/BUILD.txt" > "$RUNNER_TEMP/verified-build"
             test "$(head -1 "$RUNNER_TEMP/verified-build")" = "$GITHUB_SHA"
@@ -224,9 +216,9 @@ jobs:
               --source-digest "$GITHUB_SHA" --signer-workflow "$GH_REPO/.github/workflows/release.yml" \
               --deny-self-hosted-runners
           done
-          test "$(gh release view v0.7.0 --json isDraft --jq .isDraft)" = true
-          gh release upload v0.7.0 ./*.tar.gz ./*.zip
-          gh release view v0.7.0 --json assets > "$RUNNER_TEMP/digests.json"
+          test "$(gh release view v0.8.0 --json isDraft --jq .isDraft)" = true
+          gh release upload v0.8.0 ./*.tar.gz ./*.zip
+          gh release view v0.8.0 --json assets > "$RUNNER_TEMP/digests.json"
           for asset in *.tar.gz *.zip; do
             digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f 1)"
             jq -e --arg name "$asset" --arg digest "$digest" \

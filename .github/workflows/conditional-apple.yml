@@ -7,6 +7,10 @@ on:
       - '.github/workflows/conditional-apple.yml'
       - 'compiler/driver.rs'
       - 'compiler/inputs.rs'
+      - 'src/isolate.rs'
+      - 'src/isolate/**'
+      - 'src/compiler/depinfo.rs'
+      - 'evaluation/isolate/test.py'
       - 'compiler/launcher.rs'
       - 'compiler/portable.sh'
 permissions:

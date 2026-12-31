@@ -130,6 +130,7 @@ pub(crate) fn boundary(a: &Files, b: &Files) -> bool {
 pub(crate) struct Package {
     pub name: String,
     pub targets: Set<String>,
+    pub can_share: bool,
 }
 
 pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
@@ -148,9 +149,21 @@ pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
         return Ok(None);
     }
     let data: Value = serde_json::from_slice(&fs::read(scratch.0.join("stdout"))?)?;
-    let Some([pkg]) = data["packages"].as_array().map(Vec::as_slice) else {
+    // Auxiliary workspace packages such as xtask can coexist with a
+    // library at the workspace root. Select by manifest, never position.
+    let Some(packages) = data["packages"].as_array() else {
         return Ok(None);
     };
+    let root_manifest = root.join("Cargo.toml");
+    let mut roots = packages
+        .iter()
+        .filter(|p| p["manifest_path"].as_str().map(Path::new) == Some(root_manifest.as_path()));
+    let Some(pkg) = roots.next() else {
+        return Ok(None);
+    };
+    if roots.next().is_some() {
+        return Ok(None);
+    }
     let Some(targets) = pkg["targets"].as_array() else {
         return Ok(None);
     };
@@ -158,11 +171,10 @@ pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
         return Ok(None);
     };
     let eligible = data["workspace_root"].as_str().map(Path::new) == Some(root)
-        // A dormant optional edge does not make a non-leaf. The wrapper
-        // independently requires an invocation without --extern and the
-        // receipt reader rejects any third compiler artifact.
-        && deps.iter().all(|d| d["kind"] == "dev" ||
-            (d["optional"] == true && d["kind"].is_null() && d["source"].as_str().is_some_and(|s|s.starts_with("registry+"))))
+        // The isolation command can still check a registry client
+        // directly. Sharing needs a leaf and two fresh compiler artifacts.
+        && deps.iter().all(|d|d["kind"]=="dev" || (d["kind"].is_null() &&
+           d["source"].as_str().is_some_and(|s|s.starts_with("registry+"))))
         && targets
             .iter()
             .all(|t| t["kind"][0] != "custom-build" && t["kind"][0] != "proc-macro")
@@ -174,17 +186,39 @@ pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
         return Ok(None);
     };
     let mut paths = Set::new();
-    for t in targets {
-        let path =
-            Path::new(t["src_path"].as_str().ok_or("invalid Cargo target")?).strip_prefix(root)?;
-        if !path.components().all(|c| matches!(c, Component::Normal(_))) {
+    for member in packages {
+        let Some(manifest) = member["manifest_path"]
+            .as_str()
+            .and_then(|s| Path::new(s).strip_prefix(root).ok())
+        else {
+            return Ok(None);
+        };
+        if manifest.starts_with("src") {
             return Ok(None);
         }
-        paths.insert(path.to_str().ok_or("invalid target path")?.to_owned());
+        let Some(entries) = member["targets"].as_array() else {
+            return Ok(None);
+        };
+        for path in std::iter::once(manifest).chain(entries.iter().map(|t| {
+            t["src_path"]
+                .as_str()
+                .and_then(|s| Path::new(s).strip_prefix(root).ok())
+                .unwrap_or(Path::new(""))
+        })) {
+            if path.as_os_str().is_empty()
+                || !path.components().all(|c| matches!(c, Component::Normal(_)))
+            {
+                return Ok(None);
+            }
+            paths.insert(path.to_str().ok_or("invalid target path")?.to_owned());
+        }
     }
     Ok(Some(Package {
         name: name.to_owned(),
         targets: paths,
+        can_share: deps
+            .iter()
+            .all(|d| d["kind"] == "dev" || d["optional"] == true),
     }))
 }
 
@@ -324,7 +358,9 @@ impl Table {
         for (i, root) in f.paths.iter().enumerate() {
             let result = snapshot(root).and_then(|mut tree| {
                 if standalone(root, runner.settings.timeout)?.is_some_and(|p| {
-                    p.name == f.plan.package && p.targets.iter().all(|k| tree.contains_key(k))
+                    p.can_share
+                        && p.name == f.plan.package
+                        && p.targets.iter().all(|k| tree.contains_key(k))
                 }) {
                     pool.admit(&mut tree)?;
                     Ok(tree)

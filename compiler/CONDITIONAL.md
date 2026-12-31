@@ -1,0 +1,37 @@
+# Sharing compiler observations across revisions
+
+The question for each query is whether the compiler could see a difference in the proposed input. A false condition skips no work. A missing justification cannot authorize a result.
+
+## Query and source conditions
+
+For a generated caller, the demand is the intersection of the consumer's support, the probe condition and a fixed vector of dependency feature requests. The compiler extension invokes rustc's type-check and borrow-check queries for the exact live owner. When the successful batch covers several queries, each individual answer keeps its own demand. If a batch fails, splitting can still establish the unaffected items.
+
+The separate **validity condition** for an observed answer fixes the target, library features, query body, package boundary and relevant compiler inputs. A reused answer needs both conditions. A common caller alone is insufficient. Adding an implementation can change the candidate set of an otherwise unchanged method call.
+
+`branchline check PLAN --share-revisions --driver PATH` groups immutable standalone library trees by equal manifests and equal package inputs outside the allowed part of `src/`. The private package path stays fixed. Exact source bytes are interned by path and equality. The table caps stored input cost at 256 MiB. A successful fresh trace partitions each group by the observed read responses. The report identifies the origin run, individual queries, matching revisions and first invalidating path per excluded revision. Failing or opaque mirror runs retry on the original path. Ordinary witness replays are still required. A disputed audit quarantines all potentially affected revisions of that feature context.
+
+`branchline isolate` works with the implicit product of the edits. It installs one concrete selection at a time, records ordinary endpoints, and holds a lock and feature resolution fixed per build configuration. It extends a result only after a successful dependency compilation. A downstream failure must have a caller-local primary diagnostic. The ordinary build supplies the verdict and exact diagnostic. When an extension trace supplies the guard, its input names must equal the ordinary dep-info set, its status must agree and a failure must refer to the same Rust error code, caller location and trait candidates. Rustc can render an extra crate qualifier under instrumentation. The stable path reads the ordinary build's own dependency record. Empty, ineligible or inconsistent evidence never grants broader coverage.
+
+## What is observed
+
+The [pinned FileLoader](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_span/src/source_map.rs#L96-L139) delegates to rustc's real loader. [The observer](inputs.rs) records text reads, binary reads and true and false file-existence answers. The process publishes its record only after successful exit. A new `mod.rs` can invalidate a positive lookup of an existing sibling `.rs`. Source equality alone would miss this change.
+
+Rustc can also [try to recover dependency source for spans](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_span/src/source_map.rs#L1081-L1105). An ordinary missing-file response under the exact pinned compiler's virtual `/rustc/<commit>/library/` prefix is recorded and rechecked. Other external or invalid reads are opaque.
+
+For both source modes, the coordinator checks fresh library artifacts, the exact manifest identity and the [dep-info emitted by rustc](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_interface/src/passes.rs#L581-L750). It checks the two output rules and each individual input rule. Every input must be a package-local file. Environment dependencies, unknown formats and ambiguous paths disable transfer. An instrumented run can expose environment variables to `option_env!`. The extension must never reuse that outcome as an ordinary build. A native file set must match the positive dependency record.
+
+Ordinary dependency records omit negative module lookups. In the edit product, every addition and deletion is therefore fixed, even if the file appears unused. The remaining free variables change only contents of files outside the recorded input set. A read of a file fixes every hunk in it. Prototype source sharing is intentionally conservative for active files.
+
+## Why the partition works
+
+Suppose the build is deterministic and relocatable, all non-file inputs and package resolution are fixed, and all source observations that can affect the result are represented. For any selection satisfying the guard, the initial state agrees. At the first potential divergence, the next file operation has the same argument by equality of prior observations. Successful reads return identical bytes and presence checks return the same answer. Therefore that operation cannot distinguish the selections. Induction preserves the successful library input to the same downstream query. The assumptions matter. This argument does not cover arbitrary compiler effects, generated files or untracked external state.
+
+A region is a vector of fixed and free choices. To subtract another region, Branchline assigns each remaining point to its first incompatible bit. This yields disjoint pieces. Each compiler observation removes its region from pending work. Any overlap between purportedly different observations is a conflict. Each region contains two to the power of its number of free choices. The counts use decimal arithmetic, including dimensions beyond the width of a machine integer. A large symbolic count never denotes that many Cargo executions.
+
+Each failing region has a unique least edit set, obtained by keeping only required new choices. If a smaller failing or unresolved selection exists, the corresponding region has a least set contained in it. Testing required sets against both failed and unresolved regions therefore suffices to certify all strict subsets, without a monotonicity assumption. The rollback proof is dual. Intersecting the disjoint regions of all profiles yields joint success only where all profiles pass. A known failure in any profile rules out joint success. All remaining points are unresolved.
+
+For one-edit comparisons, take the disjoint passing and failing regions. A pair can contain selections differing in one choice exactly when the regions disagree on one fixed bit and all other constraints are compatible. Intersect the other literals and leave that bit free. Each setting of the remaining variables gives a passing and a failing neighbor. Sibling regions merge only when both branches have the same outcome. No transition is inferred across an unknown endpoint.
+
+## What remains open
+
+The [query design](../docs/upstream.md) proposes an upstream interface for transparent dependency validation. The present extension shares successful generated item outcomes under a library-wide read guard. This is coarser than a separate read set for every internal rustc provider. It does not transport type contexts, inference variables, pointers or private cache entries between processes. Reuse within a compiler session, rustc incremental revalidation and avoidance of an entire compilation are distinct measurements. Arbitrary workspaces, proc-macro inputs and reproducible build-script effects need further work.

@@ -21,15 +21,20 @@ pub(super) struct Edit {
     pub path: String,
     pub before_bytes: Option<usize>,
     pub after_bytes: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hunk: Option<super::hunks::Hunk>,
 }
 
 pub(super) struct Trees {
     pub edits: Vec<Edit>,
+    pub frozen: Vec<String>,
+    pub original: Files,
     old: Files,
     new: Files,
     checkout: Scratch,
     selected: Vec<usize>,
     pub package: String,
+    pub can_share: bool,
     pub targets: BTreeSet<String>,
 }
 
@@ -50,21 +55,38 @@ pub(super) fn write(root: &Path, tree: &Files) -> Result<()> {
 }
 
 impl Trees {
-    pub fn open(before: &Path, after: &Path, timeout: u64) -> Result<Self> {
+    pub fn open(opt: &super::options::Options) -> Result<Self> {
+        let (before, after, timeout, source_only) =
+            (&opt.before, &opt.after, opt.timeout, opt.source_only);
+        let mut split: BTreeSet<_> = opt.split.iter().collect();
         let old = conditional::snapshot(before)?;
-        let new = conditional::snapshot(after)?;
+        let original = conditional::snapshot(after)?;
+        let mut new = original.clone();
+        let mut frozen = vec![];
         if !conditional::boundary(&old, &new) {
             let names: BTreeSet<_> = old
                 .keys()
                 .chain(new.keys())
                 .filter(|s| !conditional::variable(s) && old.get(*s) != new.get(*s))
+                .cloned()
                 .collect();
-            return Err(format!("isolate requires identical package inputs outside library sources. Differing paths include {:?}. Compare complete releases with 'branchline check'.", names.iter().take(4).collect::<Vec<_>>()).into());
+            if !source_only {
+                return Err(format!("package inputs differ outside the library. Examples {:?}. Use --source-only to freeze the baseline manifest and non-library files, or 'branchline check' to compare full releases.", names.iter().take(4).collect::<Vec<_>>()).into());
+            }
+            frozen = names.into_iter().collect();
+            new.retain(|name, _| conditional::variable(name));
+            for (name, data) in &old {
+                if !conditional::variable(name) {
+                    new.insert(name.clone(), data.clone());
+                }
+            }
         }
         let package = conditional::standalone(before, timeout)?.ok_or(
-            "isolate needs a standalone library without active external dependencies or build scripts"
+            "isolate needs a package-root library with registry dependencies and no build script",
         )?;
-        if conditional::standalone(after, timeout)?.as_ref() != Some(&package) {
+        let other = conditional::standalone(after, timeout)?
+            .ok_or("expected a standalone library as the donor")?;
+        if other.name != package.name || (!source_only && other != package) {
             return Err("expected a matching standalone library".into());
         }
         let names: BTreeSet<_> = old.keys().chain(new.keys()).collect();
@@ -80,12 +102,43 @@ impl Trees {
                 {
                     return Err("file/directory swaps are not independent file choices".into());
                 }
-                edits.push(Edit {
-                    path: (*name).clone(),
-                    before_bytes: a.map(|v| v.len()),
-                    after_bytes: b.map(|v| v.len()),
-                });
+                let mut add = |hunk| {
+                    edits.push(Edit {
+                        path: (*name).clone(),
+                        before_bytes: a.map(|v| v.len()),
+                        after_bytes: b.map(|v| v.len()),
+                        hunk,
+                    })
+                };
+                let explicit = split.remove(*name);
+                if explicit || opt.hunks && name.ends_with(".rs") && a.is_some() && b.is_some() {
+                    let (Some(a), Some(b)) = (a, b) else {
+                        return Err(format!(
+                            "splitting requires an existing file on both sides: {name}"
+                        )
+                        .into());
+                    };
+                    if !name.ends_with(".rs") {
+                        return Err("only changed Rust source files can be split".into());
+                    }
+                    for h in super::hunks::split(a, b)? {
+                        add(Some(h));
+                    }
+                } else {
+                    add(None);
+                }
+                if edits.len() > MAX_EDITS {
+                    return Err(
+                        "more than 512 independent edits, select fewer files with --split".into(),
+                    );
+                }
             }
+        }
+        if !split.is_empty() {
+            return Err(format!(
+                "--split expects changed relative paths under src/. Unmatched paths {split:?}"
+            )
+            .into());
         }
         if edits.is_empty() || edits.len() > MAX_EDITS {
             return Err(format!(
@@ -111,10 +164,13 @@ impl Trees {
         }
         Ok(Self {
             edits,
+            frozen,
+            original,
             old,
             new,
             checkout,
             selected: vec![],
+            can_share: package.can_share,
             package: package.name,
             targets: package.targets,
         })
@@ -139,7 +195,7 @@ impl Trees {
             }
             Ok(files)
         };
-        if self.old != current(before)? || self.new != current(after)? {
+        if self.old != current(before)? || self.original != current(after)? {
             return Err("source inputs changed during the investigation".into());
         }
         Ok(())
@@ -147,19 +203,21 @@ impl Trees {
 
     pub fn select(&mut self, next: &[usize]) -> Result<PathBuf> {
         let root = self.checkout.0.join("api");
-        for (i, edit) in self.edits.iter().enumerate() {
-            let is_new = next.binary_search(&i).is_ok();
-            let was_new = self.selected.binary_search(&i).is_ok();
-            if is_new == was_new {
-                continue;
+        let changed: BTreeSet<_> = self
+            .edits
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| {
+                next.binary_search(i).is_ok() != self.selected.binary_search(i).is_ok()
+            })
+            .map(|(_, e)| e.path.as_str())
+            .collect();
+        for path in changed {
+            if root.join(path).is_file() {
+                remove(&root, path)?;
             }
-            let first = if was_new { &self.new } else { &self.old };
-            let second = if is_new { &self.new } else { &self.old };
-            if first.contains_key(&edit.path) {
-                remove(&root, &edit.path)?;
-            }
-            if let Some(data) = second.get(&edit.path) {
-                copy_file(&root, &edit.path, data)?;
+            if let Some(data) = self.contents(path, next) {
+                copy_file(&root, path, &data)?;
             }
         }
         self.selected = next.to_vec();
@@ -208,14 +266,37 @@ impl Trees {
         Some(region)
     }
 
+    fn contents(&self, name: &str, selected: &[usize]) -> Option<std::sync::Arc<[u8]>> {
+        let mut chosen = selected
+            .iter()
+            .map(|&i| &self.edits[i])
+            .filter(|e| e.path == name)
+            .peekable();
+        match chosen.peek() {
+            None => self.old.get(name).cloned(),
+            Some(edit) if edit.hunk.is_none() => self.new.get(name).cloned(),
+            Some(_) => Some(
+                super::hunks::apply(
+                    &self.old[name],
+                    &self.new[name],
+                    chosen.map(|e| e.hunk.expect("one edit granularity per path")),
+                )
+                .into(),
+            ),
+        }
+    }
+
     pub fn materialize(&self, selected: &[usize]) -> Files {
         let mut files = self.old.clone();
-        for &i in selected {
-            let p = &self.edits[i].path;
-            if let Some(v) = self.new.get(p) {
-                files.insert(p.clone(), v.clone());
+        let paths: BTreeSet<_> = selected
+            .iter()
+            .map(|&i| self.edits[i].path.as_str())
+            .collect();
+        for path in paths {
+            if let Some(v) = self.contents(path, selected) {
+                files.insert(path.to_owned(), v);
             } else {
-                files.remove(p);
+                files.remove(path);
             }
         }
         files

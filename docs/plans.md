@@ -1,5 +1,11 @@
 # Write a Branchline plan
 
+## Share results across proposed source trees
+
+For independent revisions of a standalone library with the same manifest, use `branchline check plan.json --driver path/to/branchline-driver --share-revisions --audit`. This mode accepts generated probes. It needs the [pinned extension](../compiler/README.md) and excludes incremental lanes. If the driver cannot certify a reusable region, Branchline retries on the actual library path. The report records incoming observations, validity lists and the first input that differed. [Read the exact conditions](../compiler/CONDITIONAL.md).
+
+To examine combinations of changes within a revision pair, use [`branchline isolate`](isolate.md). It accepts an ordinary Rust caller or a generated witness from this report.
+
 ## Start from Cargo manifests
 
 `branchline init` reads the baseline, candidates and downstream manifests using `cargo metadata --no-deps --frozen`. It writes `inventory.json` with each package’s declared normal edges and reasons for exclusions, then `plan.json` for review. The command needs no downloaded dependencies and does not run build scripts. Use a fresh output directory.

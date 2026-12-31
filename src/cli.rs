@@ -16,12 +16,16 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline init --baseline DIR --candidate DIR --downstream DIR --out DIR
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
-  branchline isolate [BEFORE AFTER | ROOT --from REF] --probe 'RUST STATEMENTS'
+  branchline isolate [BEFORE AFTER | ROOT --from REF] [--source-only]
+    (--probe 'RUST STATEMENTS' | --witness DIR) [--split src/FILE.rs | --hunks] [--patch]
     [--features A,B] [--vary C,D] [--support EXPR] [--no-default-features]
     [--target TRIPLE] [--driver PATH | --direct] [--audit] [--budget N]
     [--out DIR] [--no-projects] [--timeout SECONDS] [--online]
     Find minimal breaking file combinations and rollbacks. Defaults to HEAD vs current src/.
-    Use api:: to refer to the library. Uses rustc dependency records or a matching driver.
+    Use api:: to refer to the library or import a witnesses/0000 directory.
+    --source-only holds the baseline manifest and non-library files fixed.
+    Repeat --split for finer choices, or use --hunks on every changed Rust file.
+    --patch rechecks joint rollbacks against the actual candidate and exports Git diffs.
   branchline reproduce [--json | --html FILE | CASE --out DIR]
   branchline diagnose [--workspace DIR] [--from GIT_REF | --base-lock FILE]
     [--all-targets] [--all-features] [--client NAME[@VERSION]] [--patch] [--out DIR]

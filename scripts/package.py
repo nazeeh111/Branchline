@@ -41,31 +41,32 @@ def main():
     parser.add_argument("--bin-dir", type=Path, default=Path("target/release"))
     parser.add_argument("--driver-dir", type=Path, default=Path("target/portable"))
     parser.add_argument("--out", type=Path, default=Path("dist"))
-    parser.add_argument("--apple-driver", type=Path)
+    parser.add_argument(
+        "--cli-only",
+        action="store_true",
+        help="Build a native CLI preview without the optional nightly extension",
+    )
     args = parser.parse_args()
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-    import apple_driver
 
     rustc = read("rustc", "-vV")
     triple = next(line.split(": ")[1] for line in rustc.splitlines() if line.startswith("host: "))
     tools = rustc + "\n" + read("cargo", "-Vv")
-    if args.apple_driver:
-        if triple != "x86_64-apple-darwin":
-            raise ValueError("expected an Intel Mac builder")
-        triple = apple_driver.TARGET
-        payload = apple_driver.contents(args.apple_driver, args.bin_dir)
-        tools = "target: " + triple + "\n" + tools
-    else:
-        payload = {}
+    payload = {}
     revision = read("git", "rev-parse", "HEAD")
-    name = f"branchline-{version}-{triple}"
+    name = f"branchline-{version}-" + ("cli-" if args.cli_only else "") + triple
     args.out.mkdir(exist_ok=True, parents=True)
     dest = args.out / (name + ".tar.gz")
-    if not args.apple_driver:
-        for binary in ["branchline", "cargo-branchline"]:
-            path = args.bin_dir / binary
-            assert read(path, "--version") == "branchline " + version
-            payload["bin/" + binary] = path.read_bytes()
+    for binary in ["branchline", "cargo-branchline"]:
+        path = args.bin_dir / binary
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or read(path, "--version") != "branchline " + version
+        ):
+            raise ValueError("missing or mismatched native CLI binary")
+        payload["bin/" + binary] = path.read_bytes()
+    if not args.cli_only:
         for name_in_archive in ("bin/branchline-driver", "libexec/branchline-rustc"):
             path = args.driver_dir / name_in_archive
             if path.is_symlink() or not path.is_file():
@@ -77,6 +78,13 @@ def main():
         "--",
         "examples/pulse",
         "examples/dial",
+        "examples/dispatch",
+        "docs/isolate.md",
+        "compiler/CONDITIONAL.md",
+        "compiler/inputs.rs",
+        "compiler/test_inputs.py",
+        "evaluation/isolate/verify.py",
+        "evaluation/isolate/sources.py",
         "examples/feature-loss",
         "evaluation/results/dependencies",
         "LICENSE-APACHE",
@@ -152,6 +160,20 @@ together. Use the pinned Rust nightly for that extension only.
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
 
+## Isolate a breaking source edit
+
+The following example checks a client with a hidden regression. Exit 1 is expected.
+
+```sh
+branchline isolate examples/dispatch/before examples/dispatch/after \\
+  --probe 'let _: String = api::Packet.to_string();' \\
+  --vary fast,rescue --audit --patch --out edits
+python3 -B evaluation/isolate/verify.py edits --dispatch --replay
+```
+
+Open `edits/index.html`. See [the source guide](docs/isolate.md) to replay an
+existing witness, split a file into edits, or test a rollback on your own release.
+
 ## Diagnose a lockfile update
 
 In a trusted Git project with Cargo 1.97 or later, run `branchline diagnose`
@@ -220,12 +242,15 @@ The public historical data and experiment scripts live in the repository.
 
 [Source, evaluation and full documentation](https://github.com/nazeeh111/Branchline/tree/{revision})
 """.encode()
-    if args.apple_driver:
-        payload["START.md"] += (
-            "\nThe two CLI commands were cross-compiled on an Intel Mac for Apple Silicon. "
-            "The pinned nightly driver and launcher are unchanged from the native 0.5.0 package. "
-            "See `DRIVER-SOURCE.json` for their hashes and provenance.\n"
-        ).encode()
+    if args.cli_only:
+        intro = payload["START.md"].decode().split("## Follow a real Rust compiler query")[0]
+        intro = intro.replace(
+            "The optional compiler extension is already built. Keep `bin` and `libexec`\ntogether. Use the pinned Rust nightly for that extension only.",
+            "This preview contains the two native command-line tools. Rustc dependency files support source isolation on ordinary Cargo. The optional nightly driver requires a separate build. See [the compiler guide](compiler/README.md).",
+        )
+        if "already built" in intro:
+            raise ValueError("CLI-only instructions mention a bundled driver")
+        payload["START.md"] = intro.encode()
     with dest.open("xb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
         with tarfile.open(mode="w", fileobj=gz, format=tarfile.PAX_FORMAT) as archive:
             for path, data in sorted(payload.items()):

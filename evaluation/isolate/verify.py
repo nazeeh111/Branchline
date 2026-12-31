@@ -107,6 +107,7 @@ def verify_profile(data, p, run, n, used):
     require(len({c["run"] for c in p["cells"]}) == len(p["cells"]), "repeated representative")
     if not p["disagreement"]:
         require((anchor is None) == (p["lock"] is None) == (p["resolved"] is None), "lock origin")
+    return bindings
 
 
 def ordinary(e, f):
@@ -150,8 +151,255 @@ def expected(cells, rollback):
     }
 
 
+def check_edits(files):
+    """Validate ordering, matching unchanged gaps and half-open byte offsets."""
+    names = [e["path"] for e in files]
+    require(names == sorted(names), "unsorted source paths")
+    for path, block in itertools.groupby(files, key=lambda e: e["path"]):
+        group = list(block)
+        if len(group) == 1 and not group[0].get("hunk"):
+            continue
+        require(path.endswith(".rs"), "non-Rust fragment")
+        prior = [0, 0]
+        last = [1, 1]
+        lengths = [group[0][k + "_bytes"] for k in ("before", "after")]
+        for j, edit in enumerate(group):
+            require(edit.get("hunk"), "full-file edit overlaps a fragment")
+            gaps = []
+            lines = []
+            for i, side in enumerate(("before", "after")):
+                r = edit["hunk"][side]
+                require(
+                    lengths[i] == edit[side + "_bytes"]
+                    and 0 <= prior[i] <= r["start"] <= r["end"] <= lengths[i]
+                    and last[i] <= r["line"]
+                    and r["count"] >= 0
+                    and ((r["end"] == r["start"]) == (r["count"] == 0)),
+                    "invalid source range",
+                )
+                gaps.append(r["start"] - prior[i])
+                lines.append(r["line"] - last[i])
+                prior[i] = r["end"]
+                last[i] = r["line"] + r["count"]
+            require(
+                gaps[0] == gaps[1] and lines[0] == lines[1] and (not j or lines[0] > 6),
+                "overlapping or inconsistent line groups",
+            )
+        require(lengths[0] - prior[0] == lengths[1] - prior[1], "unmatched suffix")
+
+
+def overlaps(a, b):
+    return not (a[0] & ~b[1] or b[0] & ~a[1])
+
+
+def intersection_size(query, regions):
+    return sum(
+        1 << ((query[1] & hi) ^ (query[0] | lo)).bit_count()
+        for lo, hi in regions
+        if overlaps(query, (lo, hi))
+    )
+
+
+def check_switches(profile, n, regions, controls):
+    switches = profile.get("switches")
+    if switches is None:
+        return
+    outcomes = {s: [subcube(g) for g, status in regions if status == s] for s in ("pass", "fail")}
+    actual = {}
+    for edge in switches:
+        edit = edge["edit"]
+        key = (edit, edge["breaks"])
+        require(type(edit) is int and 0 <= edit < n and key not in actual, "duplicate switch")
+        bit = 1 << (n - 1 - edit)
+        extent = 0
+        seen = []
+        before = paths(edge["passing"], n)
+        after = paths(edge["failing"], n)
+        require(
+            before ^ after == {edit} and (edit in after) == edge["breaks"],
+            "not a one-edit comparison",
+        )
+        for group, k in [(before, "pass_check"), (after, "fail_check")]:
+            require(edge[k] == controls.get(group, {}).get("id"), "wrong transition control")
+        require(edge["when"] and any(contains(g, before) for g in edge["when"]), "missing example")
+        for guard in edge["when"]:
+            require(
+                len(guard) == n and guard[edit] == "*" and set(guard) <= set("01*"), "missing pivot"
+            )
+            lo, hi = subcube(guard)
+            require(
+                not any(overlaps((lo, hi), other) for other in seen), "overlapping switch context"
+            )
+            seen.append((lo, hi))
+            size = 1 << (guard.count("*") - 1)
+            extent += size
+            for is_on in [False, True]:
+                desired = "fail" if is_on == edge["breaks"] else "pass"
+                side = (lo | bit, hi) if is_on else (lo, hi ^ bit)
+                require(
+                    intersection_size(side, outcomes[desired]) == size, "invalid causal contrast"
+                )
+        require(str(extent) == edge["contexts"], "switch count")
+        actual[key] = extent
+    # Independent complete enumeration for the small audit profiles.
+    if n <= 14:
+        expected = {}
+        table = [None] * (1 << n)
+        for guard, state in regions:
+            lo, hi = subcube(guard)
+            free = hi ^ lo
+            mask = free
+            while True:
+                table[lo | mask] = state
+                if not mask:
+                    break
+                mask = (mask - 1) & free
+        for j in range(n):
+            bit = 1 << (n - 1 - j)
+            for m, v in enumerate(table):
+                if not m & bit and {v, table[m | bit]} == {"pass", "fail"}:
+                    key = (j, v == "pass")
+                    expected[key] = expected.get(key, 0) + 1
+        require(expected == actual, "omitted transitions")
+
+
+def joint_regions(data, n):
+    """Recompute the joint outcome with integer intervals in the Boolean lattice."""
+    summary = data["joint"]
+    if summary["stopped"]:
+        require(
+            [summary[k] for k in ("passed", "failed", "unresolved", "minimal_rollbacks")]
+            == ["0", "0", str(1 << n), []],
+            "combined limit",
+        )
+        return
+    full = (1 << n) - 1
+    regions = [(0, full, "pass")]
+    for p in data["profiles"]:
+        require(p["disagreement"] is None, "combined quarantined runs")
+        cells = [(*subcube(c["guard"]), c["status"]) for c in p["cells"]]
+        cells.extend((*subcube(g), "unknown") for g in p["pending"])
+        merged = []
+        for lo, hi, prev in regions:
+            if prev == "fail":
+                merged.append((lo, hi, prev))
+                continue
+            for a, b, status in cells:
+                lower, upper = a | lo, b & hi
+                if lower & ~upper:
+                    continue
+                merged.append(
+                    (lower, upper, status if prev == "pass" or status == "fail" else "unknown")
+                )
+        require(len(merged) <= 8192, "combined evidence exceeds domain")
+        regions = merged
+    for label, k in [("pass", "passed"), ("fail", "failed"), ("unknown", "unresolved")]:
+        count = sum(1 << (lo ^ hi).bit_count() for lo, hi, state in regions if state == label)
+        require(summary[k] == str(count), "incorrect joint count")
+    ok = all(p["baseline"] == "pass" for p in data["profiles"]) and any(
+        p["candidate"] == "fail" for p in data["profiles"]
+    )
+    best = []
+    if ok:
+        for lo, hi, state in regions:
+            if state != "pass" or any(
+                hi != v and (hi | v) == v and outcome != "fail" for u, v, outcome in regions
+            ):
+                continue
+            best.append([i for i in range(n) if not hi & (1 << (n - 1 - i))])
+    require(
+        sorted(best, key=lambda x: (len(x), x)) == summary["minimal_rollbacks"],
+        "wrong joint rollback set",
+    )
+
+
+def check_patches(data, run, used):
+    ps = data["profiles"]
+    width = len(ps)
+    roles = ["isolate-original", "isolate-rollback", "isolate-reverse"]
+    for i, patch in enumerate(data["patches"]):
+        require(
+            data["patch_requested"]
+            and i < 8
+            and patch["edits"] == data["joint"]["minimal_rollbacks"][i],
+            "unlicensed patch",
+        )
+        steps = []
+        for j, k in enumerate(patch["trials"]):
+            require(k == len(used) and j < 3 * width, "duplicate patch control")
+            used.add(k)
+            steps.append(run(k, roles[j // width], ps[j % width]))
+        if patch["reason"]:
+            require(patch["file"] is None and patch["diff"] is None, "unverified patch exposed")
+            continue
+        require(
+            patch["file"] == f"rollback-{i + 1}.patch"
+            and patch["diff"].startswith("diff --git ")
+            and len(steps) == 3 * width
+            and len(patch["locks"]) == width,
+            "incomplete rollback check",
+        )
+        require(any(outcome(r) == "fail" for r in steps[:width]), "no reproduced failure")
+        for j, p in enumerate(ps):
+            a, b, c = steps[j::width]
+            ordinary(a, c)
+            require(
+                outcome(a) != "unknown" and outcome(b) == "pass" and a["resolved"] == b["resolved"],
+                "unverified profile",
+            )
+            packages = tomllib.loads(patch["locks"][j])["package"]
+            require(
+                {data["package"], "branchline_subject"} <= {q["name"] for q in packages},
+                "unbound patch lock",
+            )
+            if outcome(a) == "fail":
+                require(p["candidate"] == "fail", "candidate discrepancy")
+                endpoint = next(
+                    r["run"] for r in p["controls"] if len(r["selected"]) == len(data["edits"])
+                )
+                orig = data["runs"][endpoint]
+                require(
+                    any(
+                        d["query"] == e["query"] == 0
+                        and all(d[k] == e[k] for k in ("code", "label", "message"))
+                        for d in a["diagnostics"]
+                        for e in orig["diagnostics"]
+                    ),
+                    "unrelated candidate failure",
+                )
+
+
 def validate(data, *, complete=False):
     require(data["schema"] == "branchline-isolate/1", "schema")
+    if data.get("frozen"):
+        require(
+            data["source_only"] and data["frozen"] == sorted(set(data["frozen"])), "ignored inputs"
+        )
+    witness = data.get("witness")
+    if witness:
+        (p,) = data["profiles"]
+        require(
+            witness["caller"] == data["probe"]
+            and witness["defaults"] == data["defaults"]
+            and witness["package"] == data["package"]
+            and witness["target"] == p["target"]
+            and witness["features"] == p["features"],
+            "different witness contract",
+        )
+        expect = witness["diagnostic"]
+        for r in data["runs"]:
+            if r["status"] != "fail" or r["role"] == "batch":
+                continue
+            require(
+                any(
+                    d["query"] == 0
+                    and d["line"] == expect["line"] + int(r["role"] == "batch")
+                    and all(d[k] == expect[k] for k in ("code", "message", "label", "column"))
+                    and d.get("trait_candidates", []) == expect.get("trait_candidates", [])
+                    for d in r["diagnostics"]
+                ),
+                "different witness error",
+            )
     require(data["evidence_version"] == 2, "missing trial log")
     mode = data["source_mode"]
     require(
@@ -163,7 +411,7 @@ def validate(data, *, complete=False):
     full = frozenset(range(n))
     require(0 < n <= 512 and data["selections"] == str(1 << n), "width or decimal count")
     names = [e["path"] for e in files]
-    require(names == sorted(set(names)), "file names not unique")
+    check_edits(files)
     for s in names:
         p = PurePosixPath(s)
         require(
@@ -204,7 +452,7 @@ def validate(data, *, complete=False):
 
     used = set()
     for p in data["profiles"]:
-        verify_profile(data, p, run, n, used)
+        bindings = verify_profile(data, p, run, n, used)
         controls = {}
         for c in p["controls"]:
             point = paths(c["selected"], n)
@@ -226,27 +474,64 @@ def validate(data, *, complete=False):
             point = paths(cell["selected"], n)
             require(contains(key, point), "uncovered representative")
             reads = cell["inputs"]
-            r = run(cell["run"], "batch" if reads and data["driver"] else "isolate-control", p)
-            require(outcome(r) == cell["status"], "changed status")
-            require(not reads or point in controls, "missing representative control")
+            r = run(cell["run"], "isolate-control", p)
+            require(
+                controls.get(point) == r and outcome(r) == cell["status"], "wrong representative"
+            )
+            observer = cell.get("observer")
+            require(
+                (observer is not None) == bool(reads and data["driver"]),
+                "unbound native observation",
+            )
             if reads:
                 kinds = {"text", "binary", "present", "missing", "missing_library"}
+                require(
+                    set(reads) == kinds | {"dependencies"}
+                    and "src/lib.rs" in reads["dependencies"]
+                    and cell["status"] != "unknown",
+                    "invalid Cargo dependencies",
+                )
                 if mode == "dep-info":
-                    require(
-                        set(reads) == kinds | {"dependencies"}
-                        and not any(reads[k] for k in kinds)
-                        and "src/lib.rs" in reads["dependencies"]
-                        and controls.get(point) == r
-                        and cell["status"] != "unknown",
-                        "invalid Cargo dependencies",
-                    )
+                    require(not any(reads[k] for k in kinds), "unexpected observer events")
                 else:
                     require(
                         mode == "file-loader"
-                        and set(reads) == kinds
-                        and "src/lib.rs" in reads["text"],
-                        "missing inputs",
+                        and "src/lib.rs" in reads["text"]
+                        and set(reads["text"] + reads["binary"]) == set(reads["dependencies"]),
+                        "different dependency sets",
                     )
+                    native = run(observer, "batch", p)
+                    require(
+                        bindings.get(observer) == point
+                        and outcome(native) == outcome(r)
+                        and native["resolved"] == r["resolved"],
+                        "wrong native selection",
+                    )
+                    if cell["status"] == "pass":
+                        require(
+                            native["compiler_reads"]
+                            and all(
+                                x["query"] == 0 and x["client"] == 0
+                                for x in native["compiler_reads"]
+                            ),
+                            "no successful rustc query",
+                        )
+                    else:
+
+                        def site(d, offset):
+                            return (
+                                d["code"],
+                                d["file"],
+                                d["line"] - offset,
+                                d["column"],
+                                tuple(d.get("trait_candidates", [])),
+                            )
+
+                        require(
+                            {site(d, 0) for d in r["diagnostics"] if d["query"] == 0}
+                            & {site(d, 1) for d in native["diagnostics"] if d["query"] == 0},
+                            "wrong native failure site",
+                        )
                 for seq in reads.values():
                     require(
                         seq == sorted(set(seq))
@@ -262,19 +547,6 @@ def validate(data, *, complete=False):
                     not (active | set(reads["present"])) & set(reads["missing"]),
                     "contradictory reads",
                 )
-                if mode == "dep-info":
-                    ordinary(r, controls[point])
-                elif cell["status"] == "pass":
-                    require(
-                        r["compiler_reads"]
-                        and all(x["query"] == 0 and x["client"] == 0 for x in r["compiler_reads"]),
-                        "no successful rustc query",
-                    )
-                elif cell["status"] == "fail":
-                    require(point in controls, "no ordinary failing replay")
-                    ordinary(r, controls[point])
-                else:
-                    raise ValueError("transferred opaque result")
                 fixed = {
                     i
                     for i, e in enumerate(files)
@@ -312,6 +584,7 @@ def validate(data, *, complete=False):
             for c in p["cells"]:
                 if contains(c["guard"], point):
                     ordinary(r, runs[c["run"]])
+        check_switches(p, n, regions, controls)
         missing = 0
         for rollback, key in enumerate(["minimal_failures", "minimal_rollbacks"]):
             admissible = p["baseline"] == "pass" and (not rollback or p["candidate"] == "fail")
@@ -338,9 +611,12 @@ def validate(data, *, complete=False):
                     )
             missing += len(candidates - found)
         require(p["controls_missing"] == missing, "dropped certified combination")
+    if "joint" in data:
+        joint_regions(data, n)
+        check_patches(data, run, used)
     seen_projects = set()
     for case in data["projects"]:
-        key = (case["profile"], case["failure"])
+        key = (case["profile"], case["failure"], case.get("switch"))
         require(key not in seen_projects and data["export"], "duplicate or unwanted project")
         seen_projects.add(key)
         for attempt in case["attempts"]:
@@ -350,12 +626,26 @@ def validate(data, *, complete=False):
         if not case["confirmed"]:
             continue
         pi, fi = case["profile"], case["failure"]
-        require(case["directory"] == f"cases/p{pi + 1}-{fi + 1}", "unexpected project path")
         p = data["profiles"][pi]
-        item = p["minimal_failures"][fi]
-        base = next(c["run"] for c in p["controls"] if not c["selected"])
+        if fi is None:
+            switch = p["switches"][case["switch"]]
+            require(
+                switch["breaks"]
+                and not p["minimal_failures"]
+                and case["directory"] == f"cases/p{pi + 1}-1",
+                "unbound conditional pair",
+            )
+            base = switch["pass_check"]
+            after = switch["fail_check"]
+        else:
+            require(
+                case.get("switch") is None and case["directory"] == f"cases/p{pi + 1}-{fi + 1}",
+                "unexpected project path",
+            )
+            after = p["minimal_failures"][fi]["check"]
+            base = next(c["run"] for c in p["controls"] if not c["selected"])
         require([a["side"] for a in case["attempts"]] == ["before", "break"], "incomplete replay")
-        for a, control in zip(case["attempts"], [base, item["check"]], strict=True):
+        for a, control in zip(case["attempts"], [base, after], strict=True):
             ordinary(run(a["run"], "isolate-project", p), runs[control])
     require(used == set(range(len(runs))), "unaccounted evidence")
     code = (
@@ -367,6 +657,8 @@ def validate(data, *, complete=False):
         if any(
             int(p["unresolved"])
             or p["baseline"] != "pass"
+            or bool(witness)
+            and p["candidate"] != "fail"
             or p["controls_missing"]
             or data["audit"]
             and not p["ordinary_complete"]
@@ -459,7 +751,7 @@ def reject(data, mutate):
     mutate(bad)
     try:
         validate(bad)
-    except (ValueError, KeyError, StopIteration):
+    except (ValueError, KeyError, StopIteration, IndexError):
         return
     raise AssertionError("accepted altered record")
 

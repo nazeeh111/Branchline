@@ -2,6 +2,8 @@
 
 **Status.** The current source observes actual provider calls and [propagates guards through retained compiler dependency graphs](query-graph.md). The [family cache experiment](../evaluation/results/cache/README.md) measures rustc revalidation across changing Cargo feature requests. The CLI also shares isolated downstream items and groups equivalent complete builds. General reuse of arbitrary compiler answers across contexts remains a proposal. There has been no upstream submission or approval.
 
+The [source observation experiment](../compiler/CONDITIONAL.md) narrows this gap for standalone libraries. It reuses a successful generated query when an alternative revision preserves the complete observed input set. The source selector also computes exact single-edit transitions and joint rollbacks over a family of file choices. The library-wide input guard remains a conservative approximation to a provider-specific read set.
+
 ## The operational problem
 
 Consider the [bytes witness](../evaluation/findings/bytes/check/witnesses/0000/after/src/lib.rs). The downstream source and the previously selected implementation can be unchanged. A second implementation can still make inference ambiguous. A cache that checks only the selected method or compares exported signatures is insufficient. It must know that the set of candidates seen by resolution is unchanged, including the absence of alternatives.

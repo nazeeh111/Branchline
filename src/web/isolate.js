@@ -35,7 +35,12 @@
     $('problem').textContent='No file comparison is available.';
     return;
   }
-  const files = d.edits.map(e=>e.path);
+  const files = d.edits.map(e=>{
+    if(!e.hunk) return e.path;
+    const {line,count}=e.hunk.after;
+    return e.path+(count?' · L'+line+'–'+(line+count-1):' · deletion before L'+line);
+  });
+  const hasHunks=d.edits.some(e=>e.hunk);
   const all = files.map((_,i)=>i);
   const paths = indices => indices.map(i=>files[i]).join(' + ');
   const masked = p => !p.disagreement && p.baseline==='pass' && p.candidate==='pass' && p.minimal_failures.length;
@@ -43,7 +48,8 @@
     d.profiles.findIndex(p=>!p.disagreement && p.minimal_failures.length),
     d.profiles.findIndex(p=>p.candidate==='fail')].find(i=>i>=0) ?? 0);
   let index = initial;
-  let selected = new Set(d.profiles[index].minimal_failures[0]?.paths || all);
+  const first=d.profiles[index];
+  let selected = new Set(first.minimal_failures[0]?.paths || first.switches?.find(e=>e.breaks)?.failing || all);
   const same = indices => indices.length===selected.size && indices.every(i=>selected.has(i));
   const applies = guard => guard.length===files.length && Array.from(guard).every(
     (c,i)=>c==='*' || (c==='1' && selected.has(i)) || (c==='0' && !selected.has(i)));
@@ -110,13 +116,13 @@
     $('overview').textContent=p.disagreement ? 'Compiler evidence conflicted. This configuration is unresolved.' :
       masked(p) ? 'The baseline and full proposal both pass. A partial change breaks the client.' :
       p.baseline!=='pass' ? 'The baseline did not compile cleanly. No regression is attributed to these edits.' :
-      p.candidate==='fail' ? 'The full proposal breaks the client. Explore the responsible files and tested rollbacks.' :
+      p.candidate==='fail' ? (d.source_only?'The proposed source breaks this client with the baseline manifest.':'The full proposal breaks the client. Explore the responsible edits and tested rollbacks.') :
       p.unresolved!=='0' ? 'Some combinations remain unresolved. Only supported results are shown.' :
       p.failed!=='0' ? 'Some partial changes break the client. The full proposal passes.' :
       'All file combinations pass for this downstream example and build configuration.';
     const summary=el('strong');
     summary.append(large(d.selections),' possible selections');
-    const note=el('span',files.length+' changed files · '+p.controls.length+' Cargo controls');
+    const note=el('span',files.length+' edits · '+p.controls.length+' Cargo controls');
     $('summary').replaceChildren(summary,note);
     $('counts').replaceChildren();
     const counted=[['pass',p.passed,'passing'],['fail',p.failed,'failing'],['unknown',p.unresolved,'unresolved']];
@@ -128,7 +134,10 @@
       bar.style.width=Number(BigInt(n)*1000000n/BigInt(d.selections))/10000+'%';
       bar.style.minWidth=n==='0'?'0':'2px';
     });
-    const warning=[p.disagreement,p.stopped,p.controls_missing? p.controls_missing+' combinations still need independent control builds':null,
+    const warning=[p.disagreement,p.stopped,
+      d.source_only?'Baseline manifest and non-library files held fixed. '+d.frozen.length+' differing inputs excluded from the edit set':null,
+      d.witness && p.candidate!=='fail'?'The full source change did not reproduce '+d.witness.diagnostic.code:null,
+      p.controls_missing? p.controls_missing+' combinations still need independent control builds':null,
       d.audit && !p.ordinary_complete ? 'Ordinary Cargo replay did not cover every selection' : null].filter(Boolean);
     $('problem').hidden=warning.length===0;
     $('problem').textContent=warning.join(' · ');
@@ -153,9 +162,10 @@
   }
   function project(p) {
     const fi=p.minimal_failures.findIndex(a=>same(a.paths));
-    const item=d.projects.find(a=>a.confirmed && a.profile===index && a.failure===fi);
+    const item=d.projects.find(a=>a.confirmed && a.profile===index &&
+      (a.failure===fi || (a.failure===null && p.switches?.[a.switch] && same(p.switches[a.switch].failing))));
     $('project').hidden=true;
-    if(!item || fi<0 || p.disagreement || item.directory!=='cases/p'+(index+1)+'-'+(fi+1) ||
+    if(!item || p.disagreement || item.directory!=='cases/p'+(index+1)+'-'+(item.failure===null?1:fi+1) ||
        !/^[A-Za-z0-9][A-Za-z0-9_+.-]*$/.test(p.target)) return;
     $('project').hidden=false;
     const triple=p.actual_target || p.target;
@@ -178,10 +188,120 @@
       $('feedback').textContent='Commands selected. Copy using the keyboard or system menu.';
     }
   };
+  function switches(p) {
+    const section=$('transitions'), board=$('toggles');
+    section.hidden=!p.switches?.length || !!p.disagreement;
+    board.replaceChildren();
+    if(section.hidden)return;
+    $('edges').textContent=config(p);
+    const condition=guard=>{
+      const on=[],off=[];
+      Array.from(guard).forEach((c,i)=>{if(c==='1')on.push(i);if(c==='0')off.push(i);});
+      const parts=[];
+      if(on.length)parts.push('Applied · '+paths(on));
+      if(off.length)parts.push('Kept at baseline · '+paths(off));
+      return parts.join(' / ') || 'Any selection of other edits';
+    };
+    let limit=6;
+    const paint=()=>{
+      board.replaceChildren();
+      p.switches.slice(0,limit).forEach(edge=>{
+        const block=el('article');
+        const head=el('div',undefined,'heading');
+        head.append(el('strong',files[edge.edit],'code'),
+          el('b',edge.breaks?'Introduces failure':'Restores build','chip '+(edge.breaks?'fail':'pass')));
+        const line=el('p');
+        line.append('Changes the result in ',large(edge.contexts),edge.contexts==='1'?' selection of the other edits.':' selections of the other edits.');
+        block.append(head,line);
+        if(edge.when.length===1)block.append(el('p',condition(edge.when[0])));
+        else {
+          const details=el('details'),list=el('ol');
+          edge.when.forEach(g=>list.append(el('li',condition(g))));
+          details.append(el('summary','Show '+edge.when.length+' conditions'),list);
+          block.append(details);
+        }
+        const actions=el('div',undefined,'actions');
+        for(const [label,point] of [['Passing example',edge.passing],['Failing example',edge.failing]]) {
+          const b=button(label,()=>choose(point));
+          b.setAttribute('aria-pressed',same(point));
+          actions.append(b);
+        }
+        block.append(actions);
+        board.append(block);
+      });
+      if(limit<p.switches.length) {
+        const b=button('Show more transitions',()=>{limit+=12;paint();});
+        b.className='truncate';
+        board.append(b);
+      }
+    };
+    paint();
+  }
+  function release() {
+    if(!d.joint)return;
+    const section=$('release'),board=$('rollbacks');
+    const joint=d.joint;
+    const confirmed=(d.patches||[]).filter(p=>p.file && p.diff && !p.reason);
+    section.hidden=d.profiles.length===1 && !d.patch_requested && !confirmed.length;
+    if(section.hidden)return;
+    section.className=confirmed.length?'panel release verified':'panel release';
+    $('across').textContent=confirmed.length?'Verified rollback'+(confirmed.length===1?'':'s'):'All configurations';
+    $('scope').textContent=d.profiles.length+(d.profiles.length===1?' configuration':' configurations');
+    if(joint.stopped) {
+      $('combined').textContent='Combined comparison unavailable · '+joint.stopped;
+      return;
+    }
+    $('combined').replaceChildren(large(joint.passed),' selections pass everywhere. ',large(joint.failed),
+       ' fail in at least one configuration. ',large(joint.unresolved),' remain unresolved.');
+    if(confirmed.length) {
+      $('combined').append(' Each exported patch passed on a private copy with the candidate manifest. Reversing it restored the original results. A rollback can remove a new API.');
+    } else if(d.patch_requested) {
+      $('combined').append(' No rollback patch was verified.');
+    }
+    let limit=8;
+    const paint=()=>{
+      board.replaceChildren();
+      joint.minimal_rollbacks.slice(0,limit).forEach((edits,i)=>{
+        const block=el('div',undefined,'patch');
+        const fixed=all.filter(j=>!edits.includes(j));
+        block.append(el('h3','Revert '+paths(edits),'code'));
+        const actions=el('div',undefined,'actions');
+        const b=button('Select rollback',()=>choose(fixed));
+        b.setAttribute('aria-pressed',same(fixed));
+        actions.append(b);
+        const patch=d.patches?.[i];
+        block.append(actions);
+        if(patch?.file==='rollback-'+(i+1)+'.patch' && patch.diff && !patch.reason) {
+          const a=el('a','Download '+patch.file);
+          a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(patch.diff);
+          a.download=patch.file;
+          actions.append(a);
+          const review=el('details');
+          review.append(el('summary','Review diff and checks'),el('pre',patch.diff));
+          d.profiles.forEach((p,k)=>{
+            const status=[0,1,2].map(j=>{
+              const id=patch.trials[j*d.profiles.length+k];
+              return labels[d.runs[id].status]+' #'+id;
+            });
+            review.append(el('p',config(p)+' · '+status.join(' → ')));
+          });
+          block.append(review);
+        } else if(patch?.reason)block.append(el('p',patch.reason));
+        else block.append(el('p','Minimal for the analyzed selections. No verified diff for the full candidate.'));
+        board.append(block);
+      });
+      if(joint.minimal_rollbacks.length>limit){
+        const more=button('Show more rollbacks',()=>{limit+=12;paint();});
+        more.className='truncate';
+        board.append(more);
+      }
+    };
+    paint();
+  }
   function findings(p) {
     const board=$('sets');
     board.replaceChildren();
-    $('proven').textContent='Whole files · Every smaller subset considered';
+    $('proven').textContent=(hasHunks?'Source edits':'Whole files')+' · Every smaller subset considered';
     for(const rollback of [false,true]) {
       const cases=rollback?p.minimal_rollbacks:p.minimal_failures;
       const panel=el('div');
@@ -198,7 +318,7 @@
       }
       board.append(panel);
     }
-    $('minimality').textContent='Each listed combination was checked with Cargo. Removing any number of its edits loses that effect. Minimality applies to these files and this configuration.';
+    $('minimality').textContent='Each listed combination was checked with Cargo. No strict subset has the same effect. Unresolved smaller subsets prevent a minimality claim.';
   }
   const worldRows=d.profiles.map((p,i)=>{
     const b=button('',()=>{index=i;$('profile').value=i;render();});
@@ -214,6 +334,7 @@
     $('origin').textContent=c ? 'Representative build #'+c.run+(control?' · Ordinary check #'+control.run:'')+
       ' · '+c.guard.split('').filter(b=>b==='*').length+' edits may vary in this region.' : 'No usable region for this selection.';
     $('inputs').replaceChildren();
+    if(d.frozen?.length){const s=el('div'),list=el('ul');d.frozen.forEach(v=>list.append(el('li',v)));s.append(el('h3','Fixed package inputs · '+d.frozen.length),list);$('inputs').append(s);}
     const names={text:'Rust sources',binary:'Embedded inputs',present:'Present files',missing:'Missing paths',missing_library:'Missing compiler sources',dependencies:'Recorded dependencies'};
     if(c?.inputs) for(const [k,name] of Object.entries(names)) {
       const values=c.inputs[k];
@@ -233,8 +354,9 @@
     const control=p.controls.find(a=>same(a.selected));
     const status=c?.status || 'unknown';
     const run=c && d.runs[control?.run ?? c.run];
-    const diag=run?.diagnostics.find(x=>x.query===0);
+    const diag=run?.diagnostics.find(x=>x.query===0 && (!d.witness || x.code===d.witness.diagnostic.code));
     overview(p);
+    if(hasHunks) $('hint').textContent='Choose a source edit or a whole file. Line numbers refer to the proposed source. Unchecked edits use baseline bytes.';
     $('count').textContent=selected.size+' of '+files.length+' applied';
     $('cause').hidden=p.disagreement || !p.minimal_failures.length;
     $('base').setAttribute('aria-pressed',selected.size===0);
@@ -260,6 +382,8 @@
     neighbors(p,status);
     project(p);
     findings(p);
+    switches(p);
+    release();
     $('impact').hidden=worldRows.length===1;
     worldRows.forEach((b,i)=>{
       b.setAttribute('aria-current',i===index);

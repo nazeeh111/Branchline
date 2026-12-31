@@ -137,8 +137,8 @@ def registry_cases(path, commit):
         reproduce.verify(Path(tmp) / reproduce.DIRECTORY, commit)
 
 
-def binaries(path, host, commit):
-    prefix = f"{PREFIX}-{host}/"
+def binaries(path, host, commit, *, cli=False):
+    prefix = PREFIX + "-" + ("cli-" if cli else "") + host + "/"
     with tarfile.open(path, "r:gz") as archive:
         entries = archive.getmembers()
         require(
@@ -153,19 +153,23 @@ def binaries(path, host, commit):
         build = archive.extractfile(prefix + "BUILD.txt").read().decode()
         require(
             build.splitlines()[0] == commit
-            and (
-                f"target: {host}" in build.splitlines()
-                if "target: " in build
-                else f"host: {host}" in build.splitlines()
-            ),
+            and f"host: {host}" in build.splitlines()
+            and "target: " not in build,
             "wrong binary host or commit",
         )
-        for binary in [
-            "bin/branchline",
-            "bin/cargo-branchline",
-            "bin/branchline-driver",
-            "libexec/branchline-rustc",
-        ]:
+        commands = ["bin/branchline", "bin/cargo-branchline"]
+        if not cli:
+            commands += ["bin/branchline-driver", "libexec/branchline-rustc"]
+        require(
+            {
+                item.name[len(prefix) :]
+                for item in entries
+                if item.name.startswith((prefix + "bin/", prefix + "libexec/"))
+            }
+            == set(commands),
+            "wrong executable inventory",
+        )
+        for binary in commands:
             item = archive.getmember(prefix + binary)
             require(item.size > 50000 and item.mode == 0o755, "missing executable")
             header = archive.extractfile(item).read(20)
@@ -187,31 +191,34 @@ def binaries(path, host, commit):
                     symbols and max(tuple(map(int, s.split(b"."))) for s in symbols) <= (2, 36),
                     "unexpected Linux runtime baseline",
                 )
-        if prefix + "DRIVER-SOURCE.json" in {i.name for i in entries}:
-            import apple_driver
-
-            proof = json.loads(archive.extractfile(prefix + "DRIVER-SOURCE.json").read())
-            require(
-                host == apple_driver.TARGET
-                and proof == apple_driver.PIN
-                and all(
-                    hashlib.sha256(archive.extractfile(prefix + f).read()).hexdigest() == sha
-                    for f, sha in proof["driver"].items()
-                )
-                and all(
-                    hashlib.sha256((ROOT / f).read_bytes()).hexdigest() == sha
-                    for f, sha in proof["sources"].items()
-                ),
-                "unexpected Apple driver provenance",
-            )
-        else:
-            require("target: " not in build, "missing cross-build source record")
+        require(
+            prefix + "DRIVER-SOURCE.json" not in {i.name for i in entries},
+            "expected a new native compiler build",
+        )
+        start = archive.extractfile(prefix + "START.md").read().decode()
+        require(
+            "branchline isolate " in start and ("This preview contains" in start) == cli,
+            "wrong quickstart",
+        )
         for f in [
             "evaluation/diagnose/verify_locked.py",
             "docs/workspace-patches.md",
             "docs/diagnose.md",
             "examples/duo-auth/workspace.patch",
             "compiler/driver.rs",
+            "compiler/inputs.rs",
+            "compiler/test_inputs.py",
+            "compiler/CONDITIONAL.md",
+            "docs/isolate.md",
+            "evaluation/isolate/verify.py",
+            "evaluation/isolate/sources.py",
+            *(
+                p.relative_to(ROOT).as_posix()
+                for p in sorted((ROOT / "examples/dispatch").rglob("*"))
+                if p.is_file()
+                and (p.suffix == ".rs" or p.name in ("Cargo.toml", "README.md"))
+                and "target" not in p.parts
+            ),
             "compiler/graph.rs",
             "compiler/owners.rs",
             "compiler/build.sh",
@@ -339,6 +346,10 @@ if __name__ == "__main__":
     bundle.add_argument("commit")
     bundle.add_argument("folder", type=Path)
     bundle.add_argument("host", choices=HOSTS)
+    preview = classes.add_parser("cli")
+    preview.add_argument("commit")
+    preview.add_argument("folder", type=Path)
+    preview.add_argument("host", choices=HOSTS)
     single = classes.add_parser("evidence")
     single.add_argument("kind", choices=KINDS)
     single.add_argument("commit")
@@ -354,6 +365,8 @@ if __name__ == "__main__":
             demo(args.folder / f"{PREFIX}-demo.zip", args.commit)
             registry_cases(args.folder / f"{PREFIX}-cases.zip", args.commit)
             check_diagnoses(args.folder, args.commit)
+    elif args.mode == "cli":
+        binaries(args.folder / f"{PREFIX}-cli-{args.host}.tar.gz", args.host, args.commit, cli=True)
     elif args.mode == "evidence":
         evidence(args.kind, args.archive, args.commit)
     else:

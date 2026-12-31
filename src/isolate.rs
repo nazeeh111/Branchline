@@ -1,8 +1,13 @@
 //! Conditional evaluation of all combinations of non-conflicting file edits.
+mod hunks;
+mod joint;
 mod options;
 mod present;
 mod region;
+mod rollback;
+mod switches;
 mod trees;
+mod witness;
 
 use crate::{
     compiler::{native::Demand, Build, Run, Runner, Settings, Status},
@@ -23,6 +28,8 @@ struct Cell {
     selected: Vec<usize>,
     status: Status,
     run: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    observer: Option<usize>,
     inputs: Option<Reads>,
 }
 
@@ -58,6 +65,7 @@ struct Profile {
     resolved: Option<Vec<String>>,
     lock: Option<String>,
     cells: Vec<Cell>,
+    switches: Option<Vec<switches::Switch>>,
     controls: Vec<Control>,
     pending: Vec<Region>,
     baseline: Status,
@@ -75,6 +83,7 @@ struct Profile {
 
 struct Search<'a> {
     family: &'a Family,
+    witness: Option<&'a witness::Witness>,
     trees: &'a mut Trees,
     runner: &'a mut Runner,
     target: usize,
@@ -112,6 +121,20 @@ fn matches(runner: &Runner, a: usize, b: usize) -> bool {
             }))
 }
 
+fn matching_site(native: &Run, plain: &Run) -> bool {
+    native.diagnostics.iter().any(|d| {
+        d.query == Some(0)
+            && plain.diagnostics.iter().any(|e| {
+                e.query == Some(0)
+                    && d.code == e.code
+                    && d.file == e.file
+                    && d.line == e.line.saturating_add(1)
+                    && d.column == e.column
+                    && d.trait_candidates == e.trait_candidates
+            })
+    })
+}
+
 impl Search<'_> {
     fn check(&mut self, selected: &[usize], native: bool) -> Result<Option<usize>> {
         if !native {
@@ -140,6 +163,9 @@ impl Search<'_> {
             return Ok(None);
         };
         self.runner.runs[id].revision = "overlay".to_owned();
+        if let Some(w) = self.witness.filter(|_| !native) {
+            w.restrict(&mut self.runner.runs[id]);
+        }
         let result = outcome(&self.runner.runs[id]);
         self.trials.push(Trial {
             run: id,
@@ -182,63 +208,71 @@ impl Search<'_> {
     }
 
     fn next(&self) -> Option<Vec<usize>> {
-        let whole = (0..self.trees.width()).collect::<Vec<_>>();
-        if !self.cells.is_empty() && self.pending.iter().any(|r| r.corner(true).is_empty()) {
-            return Some(whole);
-        }
-        self.pending
+        // Approach from both ends. A one-edit rollback can be certified
+        // under a tight budget even when the failure requires many edits.
+        let rollback = self.cells.len() % 2 == 1;
+        let best = self
+            .pending
             .iter()
-            .map(|r| r.corner(false))
-            .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))
+            .map(|r| r.corner(rollback))
+            .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))?;
+        Some(self.point(&best, rollback))
     }
 
-    // Only transfer if the native observation has the same outcome, lock
-    // and resolved features as an ordinary build of this representative.
+    // Stock Cargo owns the verdict and diagnostic. An optional native run
+    // supplies the FileLoader trace. Both dep-info sets must agree exactly.
     fn sample(&mut self, selected: Vec<usize>) -> Result<Option<Cell>> {
-        let point = Region::point(self.trees.width(), &selected);
-        if self.runner.settings.driver.is_some() && self.anchor.is_some() {
-            if let Some(run) = self.check(&selected, true)? {
-                if let Some((inputs, guard)) = self.dependencies.remove(&run) {
-                    let Some(control) = self.check(&selected, false)? else {
-                        return Ok(None);
-                    };
-                    if !matches(self.runner, run, control) {
-                        self.disagreement = Some(format!(
-                            "ordinary check {control} did not confirm native check {run}"
-                        ));
-                        return Ok(None);
-                    }
-                    let status = outcome(&self.runner.runs[run]);
-                    return Ok(Some(Cell {
-                        guard,
-                        selected,
-                        status,
-                        run,
-                        inputs: Some(inputs),
-                    }));
-                }
-            }
-        }
-        // A missing or opaque trace cannot even supply a negative fact.
         let Some(run) = self.check(&selected, false)? else {
             return Ok(None);
         };
-        if let Some((inputs, guard)) = self.dependencies.remove(&run) {
-            return Ok(Some(Cell {
-                guard,
-                selected,
-                status: outcome(&self.runner.runs[run]),
-                run,
-                inputs: Some(inputs),
-            }));
-        }
-        Ok(Some(Cell {
+        let status = outcome(&self.runner.runs[run]);
+        let point = Region::point(self.trees.width(), &selected);
+        let mut cell = Cell {
             guard: point,
             selected,
-            status: outcome(&self.runner.runs[run]),
+            status,
             run,
+            observer: None,
             inputs: None,
-        }))
+        };
+        let Some((stock, guard)) = self.dependencies.remove(&run) else {
+            return Ok(Some(cell));
+        };
+        if self.runner.settings.driver.is_none() {
+            cell.guard = guard;
+            cell.inputs = Some(stock);
+            return Ok(Some(cell));
+        }
+        let Some(observer) = self.check(&cell.selected, true)? else {
+            return Ok(Some(cell));
+        };
+        let Some((mut inputs, native_guard)) = self.dependencies.remove(&observer) else {
+            return Ok(Some(cell));
+        };
+        let native = &self.runner.runs[observer];
+        // The renderer may spell a type as Compact or dispatch::Compact.
+        // Check the same compiler code and source location, retaining the
+        // exact ordinary diagnostic for every witness and subsequent check.
+        let ordinary = &self.runner.runs[run];
+        let agree = outcome(native) == status
+            && (status != Status::Fail || matching_site(native, ordinary));
+        if !agree
+            || native_guard != guard
+            || inputs
+                .text
+                .union(&inputs.binary)
+                .ne(stock.dependencies.iter())
+        {
+            self.disagreement = Some(format!(
+                "ordinary check {run} did not confirm native check {observer}"
+            ));
+            return Ok(None);
+        }
+        inputs.dependencies = stock.dependencies;
+        cell.observer = Some(observer);
+        cell.guard = guard;
+        cell.inputs = Some(inputs);
+        Ok(Some(cell))
     }
 
     fn observe(&mut self) -> Result<()> {
@@ -433,7 +467,13 @@ impl Search<'_> {
             .transpose()?
             .map(String::from_utf8)
             .transpose()?;
+        let switches = if quarantined {
+            None
+        } else {
+            switches::derive(&self.cells, n, &self.controls)
+        };
         Ok(Profile {
+            switches,
             actual_target: if target == "host" {
                 self.runner.host.clone()
             } else {
@@ -470,11 +510,17 @@ impl Search<'_> {
 
 pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     let opt = options::parse(args)?;
-    let mut trees = Trees::open(&opt.before, &opt.after, opt.timeout)?;
+    let mut trees = Trees::open(&opt)?;
     let mut family = opt.family(&trees.package)?;
+    let requests = family.bdd.count(family.support) as usize * family.plan.targets.len();
+    let reserve = if opt.patch && opt.budget >= requests * 7 {
+        requests * 3
+    } else {
+        0
+    };
     let settings = Settings {
         driver: opt.driver.clone(),
-        max_checks: opt.budget,
+        max_checks: opt.budget - reserve,
         timeout: opt.timeout,
         share_revisions: opt.driver.is_some(),
         isolate: true,
@@ -483,6 +529,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         refine: false,
         ..Settings::default()
     };
+    let can_share = trees.can_share && !opt.direct;
     let mut runner = Runner::new(&opt.out, settings)?;
     let mut profiles = vec![];
     for target in 0..family.plan.targets.len() {
@@ -499,6 +546,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
             };
             let search = Search {
                 family: &family,
+                witness: opt.witness.as_ref(),
                 trees: &mut trees,
                 runner: &mut runner,
                 target,
@@ -507,7 +555,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
                 controls: BTreeMap::new(),
                 anchor: None,
                 trials: vec![],
-                trace_deps: !opt.direct && opt.driver.is_none(),
+                trace_deps: can_share,
                 dependencies: BTreeMap::new(),
                 cells: vec![],
                 pending: vec![Region::any(width)],
@@ -527,6 +575,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     } else if profiles.iter().any(|p| {
         p.unresolved != "0"
             || p.baseline != Status::Pass
+            || opt.witness.is_some() && p.candidate != Status::Fail
             || p.controls_missing > 0
             || opt.audit && !p.ordinary_complete
     }) {
@@ -543,14 +592,18 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     {
         return Err("standard library source lookup changed during isolation".into());
     }
-    let projects = present::export(&trees, &family, &profiles, &mut runner, opt.projects)?;
+    let joint = joint::Joint::for_profiles(trees.width(), &profiles);
+    runner.settings.max_checks = opt.budget;
+    let patches = rollback::export(&mut runner, &trees, &family, &profiles, &joint, &opt)?;
+    let projects = present::export(&trees, &family, &profiles, &mut runner, &opt)?;
     let record = serde_json::json!({
         "schema":"branchline-isolate/1","evidence_version":2,"git_base":opt.commit,"package":trees.package,"probe":opt.probe,
-        "source_mode":if opt.driver.is_some() {"file-loader"} else if opt.direct {"direct"} else {"dep-info"},
-        "driver":opt.driver.is_some(),"export":opt.projects,"rustc":runner.rustc_version,"cargo":runner.pinned_cargo,
+        "witness":opt.witness,"source_only":opt.source_only,"frozen":trees.frozen,
+        "source_mode":if !can_share {"direct"} else if opt.driver.is_some() {"file-loader"} else {"dep-info"},
+        "driver":can_share && opt.driver.is_some(),"export":opt.projects,"rustc":runner.rustc_version,"cargo":runner.pinned_cargo,
         "defaults":opt.defaults,"audit":opt.audit,"budget":opt.budget,"edits":trees.edits,
         "selections":count(std::iter::once(&Region::any(trees.width()))),
-        "profiles":profiles,"runs":runner.runs,"projects":projects,"exit":code
+        "patch_requested":opt.patch,"patches":patches,"joint":joint,"profiles":profiles,"runs":runner.runs,"projects":projects,"exit":code
     });
 
     fs::write(

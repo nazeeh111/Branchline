@@ -15,10 +15,10 @@ pub(super) fn export(
     family: &Family,
     profiles: &[Profile],
     runner: &mut Runner,
-    enabled: bool,
+    opt: &super::options::Options,
 ) -> Result<Vec<Value>> {
     let mut result = vec![];
-    if !enabled {
+    if !opt.projects {
         return Ok(result);
     }
     let mut left = 96 * 1024 * 1024usize;
@@ -26,14 +26,31 @@ pub(super) fn export(
         if p.disagreement.is_some() || p.baseline != Status::Pass {
             continue;
         }
-        for (fi, failure) in p.minimal_failures.iter().enumerate() {
+        // Prefer baseline witnesses. If an invalid proper subset blocks
+        // absolute minimality, keep a checked one-edit contrast instead.
+        let mut pairs: Vec<_> = p
+            .minimal_failures
+            .iter()
+            .enumerate()
+            .map(|(fi, f)| (Some(fi), None, &[][..], f.paths.as_slice()))
+            .collect();
+        if pairs.is_empty() {
+            if let Some((i, s)) = p.switches.as_ref().and_then(|v| {
+                v.iter()
+                    .enumerate()
+                    .find(|(_, s)| s.breaks && s.pass_check.is_some() && s.fail_check.is_some())
+            }) {
+                pairs.push((None, Some(i), s.passing.as_slice(), s.failing.as_slice()));
+            }
+        }
+        for (seq, (failure, switch, before, after)) in pairs.into_iter().enumerate() {
             if runner.left() < 2 || result.len() == 24 {
                 return Ok(result);
             }
-            let dir = format!("cases/p{}-{}", pi + 1, fi + 1);
+            let dir = format!("cases/p{}-{}", pi + 1, seq + 1);
             let mut attempts = vec![];
             let mut matched = true;
-            for (name, point) in [("before", &[][..]), ("break", failure.paths.as_slice())] {
+            for (name, point) in [("before", before), ("break", after)] {
                 let key = Region::point(trees.width(), point);
                 let Some(cell) = p.cells.iter().find(|c| c.guard.intersects(&key)) else {
                     return Err("missing project evidence".into());
@@ -80,19 +97,98 @@ pub(super) fn export(
                 b.save = Some(root.join("client"));
                 let id = runner.check(family, b)?.ok_or("project budget changed")?;
                 runner.runs[id].revision = "overlay".into();
+                if let Some(w) = &opt.witness {
+                    w.restrict(&mut runner.runs[id]);
+                }
                 runner.discard_private_target(id)?;
                 matched &= matches(runner, cell.run, id);
                 attempts.push(json!({"side":name,"run":id,"files":files.keys().collect::<Vec<_>>(),"bytes":size}));
             }
-            result.push(json!({"profile":pi,"failure":fi,"directory":dir,"confirmed":matched,"attempts":attempts}));
+            result.push(json!({"profile":pi,"failure":failure,"switch":switch,"directory":dir,"confirmed":matched,"attempts":attempts}));
         }
     }
     Ok(result)
 }
 
+fn label(edit: &Value) -> String {
+    let path = edit["path"].as_str().unwrap().replace('`', "'");
+    let h = &edit["hunk"]["after"];
+    match (h["line"].as_u64(), h["count"].as_u64()) {
+        (Some(i), Some(0)) => format!("`{path}` at deletion before line {i}"),
+        (Some(i), Some(n)) => format!("`{path}` lines {i}–{}", i + n - 1),
+        _ => format!("`{path}`"),
+    }
+}
+
+fn list(data: &Value, ids: &Value) -> String {
+    ids.as_array()
+        .unwrap()
+        .iter()
+        .map(|i| label(&data["edits"][i.as_u64().unwrap() as usize]))
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+fn condition(data: &Value, guard: &str) -> String {
+    let mut clauses = vec![];
+    for (i, c) in guard.bytes().enumerate() {
+        if c == b'*' {
+            continue;
+        }
+        let action = if c == b'1' { "apply" } else { "omit" };
+        clauses.push(format!("{action} {}", label(&data["edits"][i])));
+    }
+    if clauses.is_empty() {
+        "no other edits required".into()
+    } else {
+        clauses.join(", ")
+    }
+}
+
 pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
-    let mut md=format!("# File combinations in {}\n\n{} changed files give {} possible selections per configuration.\n\n",
-        data["package"].as_str().unwrap_or_default(),data["edits"].as_array().unwrap().len(),data["selections"].as_str().unwrap());
+    let mut md = format!(
+        "# File combinations in {}\n\n{} edits give {} possible selections per configuration.\n\n",
+        data["package"].as_str().unwrap_or_default(),
+        data["edits"].as_array().unwrap().len(),
+        data["selections"].as_str().unwrap()
+    );
+    if data["source_only"] == true {
+        writeln!(md,"Source comparison with the baseline manifest and non-library files fixed. {} differing package files were held constant.\n",data["frozen"].as_array().unwrap().len())?;
+    }
+    if let Some(code) = data["witness"]["diagnostic"]["code"].as_str() {
+        writeln!(md,"Tracking {code} from the supplied downstream witness. A different error stays unresolved.\n")?;
+    }
+    let joint = &data["joint"];
+    writeln!(md,"## Across all requested configurations\n\n{} selections pass everywhere, {} fail somewhere and {} are unresolved.\n",
+        joint["passed"].as_str().unwrap(),joint["failed"].as_str().unwrap(),joint["unresolved"].as_str().unwrap())?;
+    if let Some(reason) = joint["stopped"].as_str() {
+        writeln!(md, "Combined analysis unavailable. {reason}.\n")?;
+    }
+    for (i, ids) in joint["minimal_rollbacks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .take(12)
+        .enumerate()
+    {
+        writeln!(md, "- Revert {}", list(data, ids))?;
+        if let Some(patch) = data["patches"].get(i) {
+            if let Some(name) = patch["file"].as_str() {
+                writeln!(md,"  [Verified rollback]({name}) passed with the proposed manifest for every requested build. Reversing it restored the original results.")?;
+            } else {
+                writeln!(
+                    md,
+                    "  No verified diff. {}.",
+                    patch["reason"].as_str().unwrap_or("Incomplete check")
+                )?;
+            }
+        } else if data["patch_requested"] == true {
+            writeln!(md, "  Patch verification budget reached.")?;
+        }
+    }
+    if data["patch_requested"] == true {
+        writeln!(md,"\nA rollback can remove an intended API. Review any exported diff before applying it.\n")?;
+    }
     for p in data["profiles"].as_array().unwrap() {
         let target = p["target"].as_str().unwrap();
         let names = p["features"]
@@ -110,20 +206,36 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
             ("minimal_rollbacks", "Minimal rollback"),
         ] {
             for item in p[key].as_array().unwrap() {
-                let names = item["paths"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|i| {
-                        let n = i.as_u64().unwrap() as usize;
-                        format!(
-                            "`{}`",
-                            data["edits"][n]["path"].as_str().unwrap().replace('`', "'")
-                        )
-                    })
-                    .collect::<Vec<_>>();
-                writeln!(md, "- {title} with {}", names.join(" + "))?;
+                let names = list(data, &item["paths"]);
+                writeln!(md, "- {title} with {names}")?;
             }
+        }
+        if let Some(edges) = p["switches"].as_array() {
+            for edge in edges.iter().take(12) {
+                let edit = &data["edits"][edge["edit"].as_u64().unwrap() as usize];
+                let action = if edge["breaks"] == true {
+                    "breaks"
+                } else {
+                    "restores"
+                };
+                writeln!(
+                    md,
+                    "- Applying {} {action} this build in {} selections of the other edits.",
+                    label(edit),
+                    edge["contexts"].as_str().unwrap()
+                )?;
+                for g in edge["when"].as_array().unwrap().iter().take(4) {
+                    writeln!(md, "  - {}", condition(data, g.as_str().unwrap()))?;
+                }
+            }
+        } else if p["disagreement"].is_null() {
+            writeln!(md,"- Single-edit contrast limit reached. The individual build results remain available.")?;
+        }
+        if data["witness"].is_object() && p["candidate"] != "fail" {
+            writeln!(
+                md,
+                "- The full source change did not reproduce the requested failure."
+            )?;
         }
         if p["baseline"] != "pass" {
             writeln!(md, "- A passing baseline was not established.")?;
@@ -149,7 +261,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|a| a["confirmed"] == true)
+        .filter(|a| a["confirmed"] == true && a["failure"].is_number())
         .count();
     if found > 0 && data["export"] == true {
         writeln!(
@@ -165,6 +277,9 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
     {
         let path = case["directory"].as_str().unwrap();
         let p = &data["profiles"][case["profile"].as_u64().unwrap() as usize];
+        if case["switch"].is_number() {
+            writeln!(md,"\nThis pair differs by one edit in a fixed context. A smaller selection remains unresolved.")?;
+        }
         let target = p["actual_target"].as_str().unwrap();
         let target = if target == "host" {
             String::new()
@@ -173,7 +288,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         };
         writeln!(md,"### Replay {path} from this directory\n\n```sh\ncargo check --locked --manifest-path {path}/before/client/Cargo.toml{target}\ncargo check --locked --manifest-path {path}/break/client/Cargo.toml{target}\n```\n")?;
     }
-    md.push_str("Only complete files are switched. Minimal means no strict subset has the same effect. The conclusions apply to this probe, toolchain, target, environment and feature selection. Unobserved choices stay unresolved.\n");
+    md.push_str("Minimal means no strict subset of the listed edits has the same effect. The conclusions apply to this probe, toolchain, target, environment and feature selection. Unobserved choices stay unresolved.\n");
     fs::write(out.join("summary.md"), &md)?;
     fs::write(out.join("index.html"), crate::web::render(data)?)?;
     println!("{md}\n{}", out.join("index.html").display());

@@ -6,6 +6,23 @@
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
+## Which edits can ship together?
+
+A baseline and a proposed release can both pass while a cherry-pick breaks the client. The new [source investigation](docs/isolate.md) checks combinations of whole files or changed lines. In a trusted library checkout, give it a downstream call.
+
+```sh
+cargo branchline isolate --from origin/main \
+  --probe 'let _: u8 = api::read();' --vary fast,rescue --patch
+```
+
+Open the printed `index.html`. Compare two builds that differ by one edit, see which other changes are required, and inspect verified Git diffs. The command keeps your working tree intact. The default uses rustc dependency records or a matching compiler extension. An optional `--audit` asks Cargo to build every selection.
+
+- [Try the three-edit example](examples/dispatch/README.md). One pair of edits breaks the client. A third hides the failure. Two different rollbacks work across all four feature configurations.
+- [Trace a historical witness back to seven changed lines](docs/isolate.md#trace-a-published-change-down-to-its-lines). An existing `arrayvec` client revealed an inference break. Branchline distinguishes the 16 selections that reproduce it from another 16 where the library itself cannot compile.
+- [Inspect the compiler evidence](compiler/CONDITIONAL.md). For a plan of independent proposals, `check --share-revisions --driver PATH` reuses successful generated queries when the compiler sees identical inputs. The report records which changes invalidated each observation.
+
+These commands are available in this source tree. The v0.7 binary downloads predate source isolation.
+
 ## My build broke after `cargo update`
 
 In the affected Git workspace, with both dependency sets cached and Cargo 1.97 or later, run one command.

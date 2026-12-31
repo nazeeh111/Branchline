@@ -18,6 +18,7 @@ mod history;
 mod observe;
 mod output;
 mod owners;
+mod patch;
 mod repair;
 pub mod report;
 pub mod source;

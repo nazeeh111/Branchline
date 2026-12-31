@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from sources import verify as verify_sources
 from verify import ROOT, reject, replay, require, test_dispatch, validate
 
 sys.path.insert(0, str(ROOT / "evaluation"))
@@ -19,7 +20,9 @@ PROBE = "let _: String = api::Packet.to_string();"
 
 def execute(args, name, folders, probe, extra, expected, direct=False):
     out = args.out / name
-    cmd = [args.binary, "isolate", *folders, "--out", out, "--probe", probe, *extra]
+    cmd = [args.binary, "isolate", *folders, "--out", out, *extra]
+    if probe is not None:
+        cmd += ["--probe", probe]
     if direct or args.direct:
         cmd.append("--direct")
     elif args.driver:
@@ -56,6 +59,11 @@ def dispatch(args):
         require(
             [len(p["cells"]) for p in d["profiles"]] == [2, 4, 4, 8], "unused files were not shared"
         )
+        if d["driver"]:
+            reject(d, lambda record: record["profiles"][1]["cells"][0].update(observer=0))
+            reject(
+                d, lambda record: record["profiles"][1]["cells"][0]["inputs"]["dependencies"].pop()
+            )
         key = "text" if d["driver"] else "dependencies"
         reject(d, lambda d: d["profiles"][0]["cells"][0]["inputs"][key].remove("src/display.rs"))
         reject(d, lambda d: d["profiles"][1]["cells"][-1].update(inputs=None))
@@ -273,6 +281,101 @@ def toolchain(args):
     )
 
 
+def registry_client(args):
+    from diagnose.fixture import publish
+
+    root = args.out / "registry test"
+    home = root / "home"
+    home.mkdir(parents=True)
+    publish(root, "ordinary-helper", code="pub fn read()->u8 { 1 }\n")
+    outside = root / "must remain absent.lock"
+    (home / "config.toml").write_text(
+        "[resolver]\nlockfile-path="
+        + json.dumps(str(outside))
+        + '\n[source.crates-io]\nreplace-with="fixture"\n[source.fixture]\ndirectory='
+        + json.dumps(str(root / "registry"))
+        + "\n"
+    )
+    pair = []
+    for i in range(2):
+        folder = root / str(i)
+        pair.append(folder)
+        (folder / "src").mkdir(parents=True)
+        (folder / "Cargo.toml").write_text(
+            '[package]\nname="other-leaf"\nversion="0.2.0"\nedition="2021"\n'
+            '[workspace]\nmembers=["xtask"]\n[dependencies]\nordinary-helper="1"\n'
+        )
+        (folder / "src/lib.rs").write_text(
+            "pub fn count()->" + ("u16" if i else "u8") + " {ordinary_helper::read().into()}\n"
+        )
+        (folder / "xtask/src").mkdir(parents=True)
+        (folder / "xtask/src/main.rs").write_text("fn main() {}\n")
+        (folder / "xtask/Cargo.toml").write_text(
+            '[package]\nname="other-task"\nversion="1.0.0"\nedition="2021"\n'
+        )
+    original = os.environ.get("CARGO_HOME")
+    try:
+        os.environ["CARGO_HOME"] = str(home)
+        data = execute(args, "registry", pair, "let _: u8 = api::count();", ["--audit"], 1)
+        require(
+            data["source_mode"] == "direct"
+            and all(c["inputs"] is None for c in data["profiles"][0]["cells"]),
+            "external sharing",
+        )
+        require(not outside.exists(), "replay changed a lockfile outside the test")
+    finally:
+        if original is None:
+            os.environ.pop("CARGO_HOME", None)
+        else:
+            os.environ["CARGO_HOME"] = original
+
+
+def combined(args):
+    pair = []
+    for i in range(2):
+        root = args.out / f"complement-{i}"
+        src = root / "src"
+        src.mkdir(parents=True)
+        pair.append(root)
+        (root / "Cargo.toml").write_text(
+            '[package]\nname="complement"\nversion="0.1.0"\nedition="2021"\n[features]\na=[]\nb=[]\n'
+        )
+        (src / "lib.rs").write_text(
+            '#[cfg(feature="a")] mod left;\n#[cfg(feature="a")] pub use left::value;\n'
+            '#[cfg(feature="b")] mod right;\n#[cfg(feature="b")] pub use right::value;\n'
+        )
+        for name in ["left", "right"]:
+            (src / (name + ".rs")).write_text(
+                "pub fn value()->" + ("u16" if i else "u8") + " { 7 }\n"
+            )
+    d = execute(
+        args,
+        "joint",
+        pair,
+        "let _: u8 = api::value();",
+        ["--vary", "a,b", "--support", "(a && !b) || (b && !a)", "--audit", "--patch"],
+        1,
+    )
+    require(
+        d["joint"]["minimal_rollbacks"] == [[0, 1]]
+        and d["joint"]["passed"] == "1"
+        and d["joint"]["failed"] == "3",
+        "joint rollback required",
+    )
+    require(
+        [p["minimal_rollbacks"][0]["paths"] for p in d["profiles"]] == [[0], [1]],
+        "a different rollback for each build",
+    )
+    require(
+        len(d["patches"]) == 1 and d["patches"][0]["file"] == "rollback-1.patch",
+        "joint verification failed",
+    )
+    reject(d, lambda data: data["joint"].update(minimal_rollbacks=[[0]]))
+    reject(d, lambda data: data["patches"][0]["trials"].pop())
+    reject(d, lambda data: data["profiles"][0]["switches"][0].update(contexts="999"))
+    verify_sources(args.out / "joint", *pair, True)
+
+
 def actual(args):
     pins = json.loads((ROOT / "evaluation/corpus.lock.json").read_text())
     releases = args.out / "releases"
@@ -312,6 +415,113 @@ def actual(args):
             "required files missing",
         )
 
+    witness = ROOT / "evaluation/results/linux/arrayvec-branchline-1/witnesses/0000"
+    imported = execute(
+        args,
+        "imported",
+        [before, donor],
+        None,
+        ["--source-only", "--witness", witness, "--audit"],
+        1,
+    )
+    validate(imported, complete=True)
+    require(
+        imported["witness"]["diagnostic"]["code"] == "E0282"
+        and imported["probe"] == probe
+        and imported["source_only"]
+        and "Cargo.toml" in imported["frozen"]
+        and not imported["defaults"]
+        and imported["profiles"][0]["features"] == ["std"]
+        and imported["profiles"][0]["minimal_failures"][0]["paths"] == [0],
+        "failed to repeat the historical witness",
+    )
+    reject(imported, lambda d: d["witness"]["diagnostic"].update(code="E0000"))
+    detailed = execute(
+        args,
+        "hunks",
+        [before, donor],
+        None,
+        [
+            "--source-only",
+            "--witness",
+            witness,
+            "--audit",
+            "--split",
+            "src/array_string.rs",
+            "--patch",
+            "--budget",
+            "512",
+        ],
+        1,
+    )
+    p = detailed["profiles"][0]
+    require(
+        [p["passed"], p["failed"], p["unresolved"]] == ["32", "16", "16"]
+        and p["ordinary_complete"],
+        "expected 64 audited selections",
+    )
+    require(
+        not p["minimal_failures"] and p["minimal_rollbacks"][0]["paths"] == [3],
+        "an invalid subset must block absolute minimality",
+    )
+    (edge,) = p["switches"]
+    require(
+        edge["edit"] == 3
+        and edge["breaks"]
+        and edge["when"] == ["1*****"]
+        and edge["contexts"] == "16"
+        and edge["passing"] == [0]
+        and edge["failing"] == [0, 3],
+        "missing import prerequisite",
+    )
+    require(
+        detailed["projects"][0]["switch"] == 0 and detailed["projects"][0]["confirmed"],
+        "missing conditional reproduction",
+    )
+    require(
+        detailed["patches"][0]["file"] == "rollback-1.patch"
+        and "AsRef<Path>" in detailed["patches"][0]["diff"],
+        "missing candidate rollback",
+    )
+    reject(detailed, lambda data: data["profiles"][0]["switches"][0].update(when=["******"]))
+    reject(detailed, lambda data: data["edits"][2]["hunk"]["before"].update(start=0))
+    reject(detailed, lambda data: data["projects"][0].update(switch=3))
+    verify_sources(args.out / "hunks", before, donor, True)
+    wrong = args.out / "different"
+    shutil.copytree(before, wrong)
+    (wrong / "src/lib.rs").write_text("pub struct Unrelated;\n")
+    mismatch = execute(
+        args, "masked-error", [before, wrong], None, ["--witness", witness, "--audit"], 3
+    )
+    require(
+        mismatch["profiles"][0]["unresolved"] == "1"
+        and not mismatch["profiles"][0]["minimal_failures"],
+        "attributed a different diagnostic to the witness",
+    )
+    altered = args.out / "altered"
+    shutil.copytree(witness.parent.parent, altered)
+    project = altered / "witnesses/0000"
+    (project / "after/src/lib.rs").write_text("fn different() {}\n")
+    result = subprocess.run(
+        [
+            args.binary,
+            "isolate",
+            before,
+            donor,
+            "--source-only",
+            "--witness",
+            project,
+            "--out",
+            altered / "result",
+        ],
+        text=True,
+        capture_output=True,
+        timeout=180,
+    )
+    require(
+        result.returncode == 2 and "callers differ" in result.stderr, "accepted a changed witness"
+    )
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -334,6 +544,8 @@ if __name__ == "__main__":
     dispatch(args)
     absence(args)
     environment(args)
+    combined(args)
+    registry_client(args)
     if not args.direct:
         wide(args)
     if args.cache:

@@ -1,0 +1,99 @@
+name: Branchline source combinations
+description: Check file or hunk combinations against a trusted downstream Rust caller.
+inputs:
+  library:
+    description: Candidate library root
+    default: .
+  from:
+    description: Git revision containing the baseline library (requires fetched history)
+    default: ''
+  baseline:
+    description: Baseline library directory instead of a Git revision
+    default: ''
+  probe:
+    description: Rust caller statements that access the dependency as api
+    default: ''
+  witness:
+    description: A trusted generated witnesses/0000 directory within an existing Branchline report
+    default: ''
+  features:
+    description: Comma-separated feature requests enabled in every build
+    default: ''
+  vary:
+    description: Comma-separated features whose combinations to test
+    default: ''
+  support:
+    description: Boolean expression over varying features
+    default: ''
+  target:
+    description: Compiler target triple
+    default: ''
+  no-default-features:
+    description: Disable the library default features
+    default: 'false'
+  source-only:
+    description: Hold package inputs outside library sources at baseline
+    default: 'false'
+  split:
+    description: Changed Rust sources to split into hunks, one path per line relative to the crate
+    default: ''
+  hunks:
+    description: Split every modified Rust source into hunks
+    default: 'false'
+  patch:
+    description: Test joint rollbacks against the candidate and verify Git diffs
+    default: 'false'
+  driver:
+    description: Optional matching Branchline compiler extension path
+    default: ''
+  audit:
+    description: Require ordinary Cargo controls for every individual selection
+    default: 'false'
+  budget:
+    description: Maximum Cargo checks including verified exports
+    default: '256'
+  output:
+    description: New report directory
+    default: branchline-edits
+outputs:
+  exit-code:
+    description: CLI result code
+    value: ${{ steps.check.outputs.exit-code }}
+  verified-patches:
+    description: Count of successfully replayed Git diffs
+    value: ${{ steps.check.outputs.verified-patches }}
+runs:
+  using: composite
+  steps:
+    - name: Compile Branchline in a private target directory
+      id: build
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache=$(mktemp -d "$RUNNER_TEMP/branchline-cli.XXXXXXXX")
+        (cd "$GITHUB_ACTION_PATH/.." && cargo build --locked --release --bin branchline --target-dir "$cache")
+        echo "bin=$cache/release/branchline" >> "$GITHUB_OUTPUT"
+    - name: Locate breaking edits and verify controls
+      id: check
+      shell: bash
+      env:
+        BINARY: ${{ steps.build.outputs.bin }}
+        LIBRARY: ${{ inputs.library }}
+        REVISION: ${{ inputs.from }}
+        BASELINE: ${{ inputs.baseline }}
+        PROBE: ${{ inputs.probe }}
+        WITNESS: ${{ inputs.witness }}
+        FEATURES: ${{ inputs.features }}
+        VARY: ${{ inputs.vary }}
+        SUPPORT: ${{ inputs.support }}
+        TRIPLE: ${{ inputs.target }}
+        WITHOUT_DEFAULTS: ${{ inputs.no-default-features }}
+        SOURCE_ONLY: ${{ inputs.source-only }}
+        SPLIT: ${{ inputs.split }}
+        HUNKS: ${{ inputs.hunks }}
+        PATCH: ${{ inputs.patch }}
+        DRIVER: ${{ inputs.driver }}
+        AUDIT: ${{ inputs.audit }}
+        BUDGET: ${{ inputs.budget }}
+        OUTPUT: ${{ inputs.output }}
+      run: bash "$GITHUB_ACTION_PATH/check.sh"

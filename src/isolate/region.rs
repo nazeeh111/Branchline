@@ -6,7 +6,7 @@ use serde::{Serialize, Serializer};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) struct Region(Vec<u8>);
+pub(super) struct Region(pub(super) Vec<u8>);
 
 impl Serialize for Region {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -29,6 +29,19 @@ impl Region {
 
     pub(super) fn fix(&mut self, i: usize, new: bool) {
         self.0[i] = if new { b'1' } else { b'0' };
+    }
+
+    pub(super) fn intersection(&self, other: &Self) -> Option<Self> {
+        if !self.intersects(other) {
+            return None;
+        }
+        Some(Self(
+            self.0
+                .iter()
+                .zip(&other.0)
+                .map(|(&a, &b)| if a == b'*' { b } else { a })
+                .collect(),
+        ))
     }
 
     pub(super) fn intersects(&self, other: &Self) -> bool {

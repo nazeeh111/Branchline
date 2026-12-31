@@ -84,6 +84,24 @@ summary{font-weight:620;font-size:16px}
 #inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;margin:20px 0}
 #inputs ul{margin:5px 0 0;padding-left:17px;color:var(--quiet);max-height:210px;overflow:auto}
 footer{padding:26px 0 40px}
+
+#release,#transitions{margin-top:20px}
+#release.verified{border-color:#a9d4bf;background:#fbfefc}
+#release.verified h2,#release.verified #scope{color:var(--green)}
+#combined,#transitions>p,#rollbacks p{font-size:14px}
+#rollbacks .patch,#toggles article{padding-top:16px;margin-top:16px;border-top:1px solid var(--muted)}
+#rollbacks .actions,#toggles .actions{margin-top:12px}
+#toggles .code,#rollbacks .code{color:var(--ink);font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+#toggles .chip{font-size:12px}
+#rollbacks details,#toggles details{padding-top:12px}
+#rollbacks summary,#toggles summary{font-size:14px}
+#rollbacks pre{max-height:340px;overflow:auto}
+#rollbacks a{color:#175941;font-weight:600;font-size:14px;margin-left:4px}
+#rollbacks a:focus-visible{outline:2px solid #14553f;outline-offset:3px}
+#toggles button:first-child{color:var(--green)}
+#toggles button+button{color:var(--rose)}
+#toggles ol{margin:8px 0 0;padding-left:23px;font-size:14px;color:var(--quiet)}
+#rollbacks .truncate,#toggles .truncate{margin-top:16px}
 @media(max-width:980px){.wrap{width:calc(100% - 48px)}.panel{padding:20px}.columns{gap:16px}}
 @media(max-width:780px){.intro,.columns{display:grid;grid-template-columns:minmax(0,1fr)}.intro{margin-top:26px}.context{max-width:none}#compiler{display:none}.line{grid-template-columns:1fr repeat(3,minmax(80px,15%));padding:10px 5px;gap:7px}.file{min-height:50px}.heading{gap:10px}.summary{font-size:14px}#counts{gap:6px 16px}}
 @media(max-width:570px){.wrap{width:calc(100% - 28px)}.panel{padding:17px}.brand{font-size:20px}.kind{padding-left:14px;font-size:14px}header .wrap{gap:14px;min-height:58px}#overview{font-size:15px}#sets{grid-template-columns:1fr}.columns{gap:13px}.line{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 4px;padding:10px 3px}.line>span:first-child{grid-column:1/-1}.line.legend>span:first-child{display:none}.line .chip{font-size:12px;padding:4px 7px}.line.legend{font-size:12px}.heading>span:not(#verdict){font-size:12px}h2{font-size:19px}.file small{flex-basis:60px}.file{gap:9px}#cause{flex-grow:1}#counts{font-size:13px;gap:6px 12px}#same{display:none}.coverage{margin-bottom:20px}.heading{flex-wrap:wrap}header .wrap{flex-wrap:wrap}}

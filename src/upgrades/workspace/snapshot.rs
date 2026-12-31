@@ -1,12 +1,12 @@
 //! A bounded copy of the current sources, including uncommitted files.
 //! Git is used only for a textual delta and round trip inside private storage.
 use super::{ensure, Result};
-use crate::compiler::Scratch;
+pub(super) use crate::patch::apply;
+use crate::{compiler::Scratch, patch::git};
 use std::{
     collections::BTreeMap,
     fs,
     path::{Component, Path, PathBuf},
-    process::Command,
 };
 
 const LIMIT: u64 = 96 * 1024 * 1024;
@@ -173,37 +173,6 @@ impl Snapshot {
         std::str::from_utf8(&diff.stdout)?;
         Ok(diff.stdout)
     }
-}
-
-fn git(dir: &Path) -> Command {
-    let mut command = Command::new("git");
-    command
-        .current_dir(dir)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
-        .env("GIT_CEILING_DIRECTORIES", dir.parent().unwrap_or(dir))
-        .args(["-c", "core.autocrlf=false"]);
-    command
-}
-
-pub(super) fn apply(root: &Path, file: &Path, reverse: bool) -> Result<()> {
-    for check in [true, false] {
-        let mut cmd = git(root);
-        cmd.args(["apply", "--whitespace=nowarn"]);
-        if check {
-            cmd.arg("--check");
-        }
-        if reverse {
-            cmd.arg("--reverse");
-        }
-        let response = cmd.arg(file).output()?;
-        ensure(
-            response.status.success(),
-            "private Git patch did not round-trip",
-        )?;
-    }
-    Ok(())
 }
 
 #[cfg(test)]

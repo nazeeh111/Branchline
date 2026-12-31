@@ -20,6 +20,11 @@ pub(super) struct Options {
     pub before: PathBuf,
     pub after: PathBuf,
     pub commit: Option<String>,
+    pub source_only: bool,
+    pub hunks: bool,
+    pub patch: bool,
+    pub split: Vec<String>,
+    pub witness: Option<super::witness::Witness>,
     _snapshot: Option<Scratch>,
     pub probe: String,
     pub out: PathBuf,
@@ -39,6 +44,9 @@ pub(super) struct Options {
 
 impl Options {
     pub fn family(&self, package: &str) -> Result<Family> {
+        if self.witness.as_ref().is_some_and(|w| w.package != package) {
+            return Err("the witness names another library".into());
+        }
         let mut forward = BTreeMap::new();
         for k in &self.features {
             if forward.insert(k, "true").is_some() {
@@ -163,7 +171,9 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
 }
 
 pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
+    let mut patch = false;
     let mut inputs = vec![];
+    let (mut hunks, mut split) = (false, vec![]);
     let (mut probe, mut out, mut driver, mut reference) = (None, None, None, None);
     let (mut direct, mut audit, mut online, mut projects, mut defaults) =
         (false, false, false, true, true);
@@ -172,12 +182,20 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
     let mut features = vec![];
     let mut targets = vec![];
     let mut support = String::from("true");
+    let (mut source_only, mut witness) = (false, None);
     let mut args = args.peekable();
     while let Some(a) = args.next() {
         let mut next = || args.next().ok_or_else(|| format!("expected value for {a}"));
         match a.as_str() {
             "--from" if reference.is_none() => reference = Some(next()?),
             "--probe" if probe.is_none() => probe = Some(next()?),
+            "--witness" if witness.is_none() => {
+                witness = Some(super::witness::Witness::load(&next()?)?)
+            }
+            "--source-only" => source_only = true,
+            "--hunks" => hunks = true,
+            "--patch" => patch = true,
+            "--split" => split.push(next()?),
             "--driver" if driver.is_none() => driver = Some(PathBuf::from(next()?).canonicalize()?),
             "--out" if out.is_none() => out = Some(PathBuf::from(next()?)),
             "--audit" => audit = true,
@@ -197,6 +215,21 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
     }
     if budget == 0 || budget > 4096 || timeout == 0 || vary.len() > 8 || targets.len() > 16 {
         return Err("isolate supports 1 to 4096 checks, a positive timeout, at most 8 varying features and 16 targets".into());
+    }
+    if let Some(w) = &witness {
+        if probe.is_some()
+            || !defaults
+            || !features.is_empty()
+            || !vary.is_empty()
+            || !targets.is_empty()
+            || support != "true"
+        {
+            return Err("--witness imports the failing caller, defaults, features and target. Omit overrides.".into());
+        }
+        probe = Some(w.caller.clone());
+        defaults = w.defaults;
+        features = w.features.clone();
+        targets.push(w.target.clone());
     }
     let probe = probe
         .filter(|s| !s.trim().is_empty())
@@ -241,6 +274,11 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         before,
         after,
         commit,
+        source_only,
+        hunks,
+        patch,
+        split,
+        witness,
         _snapshot: snapshot,
         probe,
         out,
