@@ -1,0 +1,172 @@
+{
+  "sha": "0aee4698de1b170b66a9b8499d3b98e010528c11",
+  "workflow": 52933678814,
+  "jobs": [
+    {
+      "job": 163882432527,
+      "artifact_id": 18316926419,
+      "zip_digest": "sha256:972d808811217b3164efe0e5828a6d42d7970c8fab2a0a4f685b67e0711e32fb",
+      "measurements": [
+        {
+          "name": "1-incremental",
+          "cpu": 34.106246999999996,
+          "wall": 34.730080963999995,
+          "code": 0
+        },
+        {
+          "name": "1-oracle",
+          "cpu": 2.634555000000006,
+          "wall": 2.6686405939999815,
+          "code": 0
+        },
+        {
+          "name": "1-branchline",
+          "cpu": 4.902522000000005,
+          "wall": 5.023420931999993,
+          "code": 0
+        },
+        {
+          "name": "2-oracle",
+          "cpu": 2.743124999999992,
+          "wall": 2.819291774000021,
+          "code": 0
+        },
+        {
+          "name": "2-branchline",
+          "cpu": 4.738268000000005,
+          "wall": 4.873598912000006,
+          "code": 0
+        },
+        {
+          "name": "2-incremental",
+          "cpu": 33.767663999999996,
+          "wall": 33.12829892100001,
+          "code": 0
+        },
+        {
+          "name": "3-branchline",
+          "cpu": 4.713461999999993,
+          "wall": 4.823325729000004,
+          "code": 0
+        },
+        {
+          "name": "3-incremental",
+          "cpu": 34.43598299999999,
+          "wall": 33.779386891,
+          "code": 0
+        },
+        {
+          "name": "3-oracle",
+          "cpu": 2.7137930000000097,
+          "wall": 2.7692474790000006,
+          "code": 0
+        }
+      ],
+      "summary": {
+        "architecture": "x86_64-unknown-linux-gnu",
+        "case": "plain",
+        "requests": 1024,
+        "passes": 1024,
+        "classes": 16,
+        "rounds": 3,
+        "cpu": {
+          "incremental": 102.30989399999999,
+          "oracle": 8.091473000000008,
+          "branchline": 14.354252000000002
+        },
+        "rate": {
+          "incremental": 108095.1,
+          "oracle": 1366772.2,
+          "branchline": 770447.7
+        },
+        "ratio": {
+          "incremental": 7.127,
+          "oracle": 0.564
+        }
+      }
+    },
+    {
+      "job": 163882432844,
+      "artifact_id": 18317001255,
+      "zip_digest": "sha256:9804ed9c8f37cc0ac22c397c2992e81beb5d44258a5e3f69beb37a53c6336e0f",
+      "measurements": [
+        {
+          "name": "1-incremental",
+          "cpu": 80.704512,
+          "wall": 78.520546803,
+          "code": 0
+        },
+        {
+          "name": "1-oracle",
+          "cpu": 3.634570999999994,
+          "wall": 3.621385825999994,
+          "code": 0
+        },
+        {
+          "name": "1-branchline",
+          "cpu": 8.384195000000005,
+          "wall": 8.481822098999999,
+          "code": 1
+        },
+        {
+          "name": "2-oracle",
+          "cpu": 3.747866000000002,
+          "wall": 3.721956927000008,
+          "code": 0
+        },
+        {
+          "name": "2-branchline",
+          "cpu": 8.384819000000007,
+          "wall": 8.481868063000007,
+          "code": 1
+        },
+        {
+          "name": "2-incremental",
+          "cpu": 80.84205999999998,
+          "wall": 78.62368554599999,
+          "code": 0
+        },
+        {
+          "name": "3-branchline",
+          "cpu": 8.33971600000001,
+          "wall": 8.432307737999963,
+          "code": 1
+        },
+        {
+          "name": "3-incremental",
+          "cpu": 80.95232299999998,
+          "wall": 78.72036309499998,
+          "code": 0
+        },
+        {
+          "name": "3-oracle",
+          "cpu": 3.649284000000023,
+          "wall": 3.62128833700001,
+          "code": 0
+        }
+      ],
+      "summary": {
+        "architecture": "x86_64-unknown-linux-gnu",
+        "case": "inference",
+        "requests": 1024,
+        "passes": 64,
+        "classes": 16,
+        "rounds": 3,
+        "cpu": {
+          "incremental": 242.49889499999995,
+          "oracle": 11.031721000000019,
+          "branchline": 25.108730000000023
+        },
+        "rate": {
+          "incremental": 45605.2,
+          "oracle": 1002490.9,
+          "branchline": 440452.4
+        },
+        "ratio": {
+          "incremental": 9.658,
+          "oracle": 0.439
+        }
+      }
+    }
+  ]
+}

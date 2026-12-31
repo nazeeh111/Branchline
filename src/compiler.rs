@@ -374,7 +374,14 @@ enum Lane {
     Project(usize, usize, Option<usize>),
 }
 
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct CallerFeatures {
+    pub declared: Vec<String>,
+    pub active: Vec<String>,
+}
+
 pub struct Runner {
+    pub(crate) fixed_caller: Option<CallerFeatures>,
     _lease: crate::output::Lease,
     scratch: Scratch,
     pub out: PathBuf,
@@ -451,11 +458,29 @@ pub fn manifest(
     requested: &[String],
     default_features: bool,
 ) -> Result<String> {
+    manifest_for(
+        f,
+        dep,
+        source,
+        requested,
+        default_features,
+        &f.plan.features,
+    )
+}
+
+fn manifest_for(
+    f: &Family,
+    dep: &Path,
+    source: &Path,
+    requested: &[String],
+    default_features: bool,
+    declared: &[String],
+) -> Result<String> {
     let mut s = format!(
         "[workspace]\n\n[package]\nname = \"{SUBJECT}\"\nversion = \"0.0.0\"\nedition = \"2021\"\npublish = false\n\n[lib]\npath = {}\n\n[dependencies]\napi = {{ package = {}, path = {}, default-features = {}, features = {} }}\n\n[features]\n",
         quoted(path_string(source)?), quoted(&f.plan.package), quoted(path_string(dep)?),
         default_features,serde_json::to_string(requested)?);
-    for feature in &f.plan.features {
+    for feature in declared {
         s.push_str(&format!("{} = []\n", quoted(feature)));
     }
     Ok(s)
@@ -807,6 +832,21 @@ fn classify(
 }
 
 impl Runner {
+    pub(crate) fn caller_manifest(
+        &self,
+        f: &Family,
+        dep: &Path,
+        source: &Path,
+        requested: &[String],
+        defaults: bool,
+    ) -> Result<String> {
+        let names = self
+            .fixed_caller
+            .as_ref()
+            .map_or(&f.plan.features, |c| &c.declared);
+        manifest_for(f, dep, source, requested, defaults, names)
+    }
+
     pub fn new(out: &Path, mut settings: Settings) -> Result<Self> {
         if settings.family_cache {
             if settings.direct {
@@ -832,6 +872,7 @@ impl Runner {
         let out = out.canonicalize()?;
         Ok(Self {
             _lease: lease,
+            fixed_caller: None,
             rustc_version,
             host,
             scratch,
@@ -1001,7 +1042,9 @@ impl Runner {
             .api_features
             .clone()
             .unwrap_or_else(|| f.dependency_features(b.mask));
-        let local = if b.role == "batch" || self.settings.isolate {
+        let local = if let Some(caller) = &self.fixed_caller {
+            caller.active.clone()
+        } else if b.role == "batch" || self.settings.isolate {
             vec![]
         } else {
             f.bdd.features(b.mask)
@@ -1027,7 +1070,7 @@ impl Runner {
             } else {
                 dep.to_owned()
             };
-            alias(manifest(f, &location, src, &requested, defaults)?)
+            alias(self.caller_manifest(f, &location, src, &requested, defaults)?)
         };
         let toml = if let Some(request) = b.request {
             request.augment(&toml)?
@@ -1296,7 +1339,7 @@ impl Runner {
             } else {
                 let dep = crate::project::relative(&save, dep);
                 let source = crate::project::relative(&save, src);
-                alias(manifest(f, &dep, &source, &run.requested, defaults)?)
+                alias(self.caller_manifest(f, &dep, &source, &run.requested, defaults)?)
             };
             fs::write(save.join("Cargo.toml"), saved)?;
             if b.source.is_none() {

@@ -40,6 +40,12 @@ inputs:
   hunks:
     description: Split every modified Rust source into hunks
     default: 'false'
+  allow-build-script:
+    description: Allow trusted build.rs execution in separate direct builds
+    default: 'false'
+  items:
+    description: Separate changed Rust declarations and the source between them
+    default: 'false'
   patch:
     description: Test joint rollbacks against the candidate and verify Git diffs
     default: 'false'
@@ -91,6 +97,8 @@ runs:
         SOURCE_ONLY: ${{ inputs.source-only }}
         SPLIT: ${{ inputs.split }}
         HUNKS: ${{ inputs.hunks }}
+        ITEMS: ${{ inputs.items }}
+        BUILD_SCRIPT: ${{ inputs.allow-build-script }}
         PATCH: ${{ inputs.patch }}
         DRIVER: ${{ inputs.driver }}
         AUDIT: ${{ inputs.audit }}

@@ -8,7 +8,7 @@ Branchline is an experimental Rust compiler extension and local CLI. Stable Rust
 
 ## Which edits can ship together?
 
-A baseline and a proposed release can both pass while a cherry-pick breaks the client. The new [source investigation](docs/isolate.md) checks combinations of whole files or changed lines. In a trusted library checkout, give it a downstream call.
+A baseline and a proposed release can both pass while a cherry-pick breaks the client. The new [source investigation](docs/isolate.md) checks combinations of whole files, Rust declarations or changed lines. In a trusted library checkout, give it a downstream call.
 
 ```sh
 cargo branchline isolate --from origin/main \
@@ -17,6 +17,7 @@ cargo branchline isolate --from origin/main \
 
 Open the printed `index.html`. Compare two builds that differ by one edit, see which other changes are required, and inspect verified Git diffs. The command keeps your working tree intact. The default uses rustc dependency records or a matching compiler extension. An optional `--audit` asks Cargo to build every selection.
 
+- [Find the decisive edit in a large release](docs/isolate.md#find-a-change-in-a-large-release). In five historical comparisons, three ordinary Cargo selections per pair isolated a change that flipped the build. Four complete candidates also yielded tested rollback diffs. The fifth passed at both endpoints.
 - [Try the three-edit example](examples/dispatch/README.md). One pair of edits breaks the client. A third hides the failure. Two different rollbacks work across all four feature configurations.
 - [Trace a historical witness back to seven changed lines](docs/isolate.md#trace-a-published-change-down-to-its-lines). An existing `arrayvec` client revealed an inference break. Branchline distinguishes the 16 selections that reproduce it from another 16 where the library itself cannot compile.
 - [Inspect the compiler evidence](compiler/CONDITIONAL.md). For a plan of independent proposals, `check --share-revisions --driver PATH` reuses successful generated queries when the compiler sees identical inputs. The report records which changes invalidated each observation.

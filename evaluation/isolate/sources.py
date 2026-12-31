@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from verify import outcome, require, validate
+from verify import outcome, primary, raw_identity, require, validate
 
 
 def snapshot(root):
@@ -47,6 +47,50 @@ def variable(s):
     return s.startswith("src/") and s != "src/main.rs" and not s.startswith("src/bin/")
 
 
+def check_declaration(edit, a, b):
+    """Check that the human-readable name occurs at the selected coordinates.
+
+    This independent lexical check never grants semantic evidence. The Rust
+    producer defines the alignment. The exact byte comparisons below establish
+    what was built, including any whitespace and non-declaration fragments.
+    """
+    label = edit.get("declaration")
+    if label is None:
+        return
+    side = "after" if edit["hunk"]["after"]["count"] else "before"
+    r = edit["hunk"][side]
+    block = (b if side == "after" else a)[r["start"] : r["end"]].decode()
+    kind, _, name = label.partition(" ")
+    require(
+        kind
+        in {
+            "impl",
+            "fn",
+            "mod",
+            "const",
+            "static",
+            "trait",
+            "struct",
+            "enum",
+            "type",
+            "union",
+            "macro",
+        },
+        "unknown declaration kind",
+    )
+    tokens = re.findall(r"\w+", block)
+    if kind == "macro":
+        kind = "macro_rules"
+    require(kind in tokens, "different declaration kind")
+    tokens = iter(tokens[tokens.index(kind) + 1 :])
+    if kind in ("fn", "type", "const") and "::" in name and not label.endswith("…"):
+        name = name.rsplit("::", 1)[1]
+    terms = re.findall(r"\w+", name)
+    if label.endswith("…"):
+        terms = terms[:-1]
+    require(all(t in tokens for t in terms), "declaration label and source disagree")
+
+
 def bind(data, base, new):
     changed = sorted(s for s in base.keys() | new.keys() if base.get(s) != new.get(s))
     require(
@@ -69,6 +113,7 @@ def bind(data, base, new):
             )
             if not e.get("hunk"):
                 continue
+            check_declaration(e, a, b)
             gaps = []
             for i, (blob, side) in enumerate([(a, "before"), (b, "after")]):
                 lines = e["hunk"][side]
@@ -162,6 +207,8 @@ def check(profile, lock, root, expected):
             target,
             "--message-format=json",
         ]
+        if profile.get("local"):
+            cmd.extend(["--features", ",".join(profile["local"])])
         proc = subprocess.run(cmd, cwd=caller, env=env, capture_output=True, text=True, timeout=600)
     require(lock_path.read_text() == lock, "lock changed")
     events = [json.loads(line) for line in proc.stdout.splitlines()]
@@ -169,7 +216,10 @@ def check(profile, lock, root, expected):
     api = [
         e
         for e in events
-        if e["reason"] == "compiler-artifact" and Path(e["manifest_path"]).parent == root / "api"
+        if e["reason"] == "compiler-artifact"
+        and Path(e["manifest_path"]).parent == root / "api"
+        and Path(e["target"]["src_path"]) == root / "api/src/lib.rs"
+        and e["target"]["kind"][0] in ("lib", "rlib")
     ]
     require(
         len(api) == 1
@@ -185,13 +235,7 @@ def check(profile, lock, root, expected):
         "missing caller failure",
     )
     errors = {
-        (
-            e["message"]["code"]["code"],
-            e["message"]["message"],
-            s.get("label") or "",
-            s["line_start"],
-            s["column_start"],
-        )
+        raw_identity(e["message"], s)
         for e in events
         if e["reason"] == "compiler-message"
         and Path(e["manifest_path"]).parent == caller
@@ -201,11 +245,7 @@ def check(profile, lock, root, expected):
         if s["is_primary"] and s["file_name"] == "src/lib.rs"
     }
     require(
-        any(
-            (d["code"], d["message"], d["label"], d["line"], d["column"]) in errors
-            for d in expected["diagnostics"]
-            if d["query"] == 0
-        ),
+        primary(expected) & errors,
         "different caller failure",
     )
 

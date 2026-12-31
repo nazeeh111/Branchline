@@ -16,6 +16,7 @@ pub(super) struct Witness {
     pub defaults: bool,
     pub features: Vec<String>,
     pub caller: String,
+    pub caller_features: crate::compiler::CallerFeatures,
     pub diagnostic: Diagnostic,
 }
 
@@ -48,9 +49,17 @@ impl Witness {
         let report: Value = serde_json::from_str(&read(root, "report.json", 128 * 1024 * 1024)?)?;
         let case: Value = serde_json::from_str(&read(&dir, "replay.json", 8 * 1024 * 1024)?)?;
         let path = format!("witnesses/{number}");
-        let query = case["query"]
-            .as_u64()
-            .ok_or("use a generated single-probe witness, not a project or source file")?;
+        // Whole-consumer replays have a null query when the caller includes
+        // local definitions. Admit only a single generated function bound
+        // to its exact recorded body and to both ordinary replay runs.
+        let whole = case.get("query").is_some_and(Value::is_null);
+        let query = if whole {
+            0
+        } else {
+            case["query"]
+                .as_u64()
+                .ok_or("expected a generated single-probe witness")?
+        };
         let rows = report["comparisons"]
             .as_array()
             .ok_or("invalid comparison report")?;
@@ -74,6 +83,29 @@ impl Witness {
         {
             return Err("unbound witness".into());
         }
+        let declared: Vec<String> = serde_json::from_value(plan["features"].clone())?;
+        let active: Vec<String> = serde_json::from_value(case["features"].clone())?;
+        let mask = case["mask"].as_u64().ok_or("missing witness mask")?;
+        if declared.len() > 48
+            || mask >> declared.len() != 0
+            || declared.iter().any(|n| {
+                !crate::model::valid_name(n) || matches!(n.as_str(), "default" | "true" | "false")
+            })
+            || declared
+                .iter()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len()
+                != declared.len()
+            || declared
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| mask & (1 << i) != 0)
+                .map(|(_, s)| s)
+                .ne(&active)
+        {
+            return Err("inconsistent witness feature selection".into());
+        }
+        let local = serde_json::json!(&active);
         let mut features = None;
         for (side, status, revision) in [
             ("before", "pass", &plan["revisions"][0]["id"]),
@@ -87,6 +119,7 @@ impl Witness {
                 || run["role"] != "replay"
                 || run["items"] != serde_json::json!([query])
                 || run["target"] != target
+                || run["local"] != local
                 || (side == "after"
                     && !run["diagnostics"]
                         .as_array()
@@ -109,12 +142,59 @@ impl Witness {
             .and_then(|s| s.strip_suffix("\n}\n"))
             .ok_or("unexpected witness source format")?
             .to_owned();
+        let original = &report["family"]["queries"][query as usize];
+        if original["id"] != query || whole && !original["barrier"].is_string() {
+            return Err("unbound generated function".into());
+        }
+        let mut expected = string(&original["body"])?;
+        let removals = case["removals"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        if case["reductions"].as_u64() != Some(removals.len() as u64)
+            || whole && !removals.is_empty()
+        {
+            return Err("witness reductions lack a complete source history".into());
+        }
+        for change in removals {
+            let range: std::ops::Range<usize> = serde_json::from_value(change["range"].clone())?;
+            expected = crate::evidence::deletions(&expected)?
+                .into_iter()
+                .find_map(|(span, text)| (span == range).then_some(text))
+                .ok_or("recorded witness deletion is not a statement")?;
+            for (side, status) in [("before", "pass"), ("after", "fail")] {
+                let id = change[side].as_u64().ok_or("missing reduction check")?;
+                let trial = &report["runs"][id as usize];
+                let final_run = &report["runs"]
+                    [case[side].as_u64().ok_or("missing witness endpoint")? as usize];
+                if trial["id"] != id
+                    || trial["role"] != "reduce"
+                    || trial["status"] != status
+                    || [
+                        "revision",
+                        "items",
+                        "client",
+                        "local",
+                        "requested",
+                        "target",
+                    ]
+                    .iter()
+                    .any(|k| trial[*k] != final_run[*k])
+                {
+                    return Err("inconsistent witness reduction checks".into());
+                }
+            }
+        }
+        if expected != caller {
+            return Err("the witness caller differs from the recorded query and reductions".into());
+        }
         Ok(Self {
             package: string(&plan["package"])?,
             defaults: plan["default_features"]
                 .as_bool()
                 .ok_or("missing default feature policy")?,
             caller,
+            caller_features: crate::compiler::CallerFeatures { declared, active },
             target,
             features: features.ok_or("missing witness features")?,
             diagnostic,
@@ -128,6 +208,7 @@ impl Witness {
             && !run.diagnostics.iter().any(|d| {
                 d.query == Some(0)
                     && d.matches(&self.diagnostic)
+                    && d.file == self.diagnostic.file
                     && d.line
                         == self
                             .diagnostic

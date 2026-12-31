@@ -38,7 +38,8 @@ pub(super) fn export(
             if let Some((i, s)) = p.switches.as_ref().and_then(|v| {
                 v.iter()
                     .enumerate()
-                    .find(|(_, s)| s.breaks && s.pass_check.is_some() && s.fail_check.is_some())
+                    .filter(|(_, s)| s.pass_check.is_some() && s.fail_check.is_some())
+                    .min_by_key(|(_, s)| !s.breaks)
             }) {
                 pairs.push((None, Some(i), s.passing.as_slice(), s.failing.as_slice()));
             }
@@ -101,6 +102,10 @@ pub(super) fn export(
                     w.restrict(&mut runner.runs[id]);
                 }
                 runner.discard_private_target(id)?;
+                if opt.allow_script && crate::conditional::isolation_snapshot(&dep, true)? != files
+                {
+                    return Err("build changed the exported library source snapshot".into());
+                }
                 matched &= matches(runner, cell.run, id);
                 attempts.push(json!({"side":name,"run":id,"files":files.keys().collect::<Vec<_>>(),"bytes":size}));
             }
@@ -112,6 +117,11 @@ pub(super) fn export(
 
 fn label(edit: &Value) -> String {
     let path = edit["path"].as_str().unwrap().replace('`', "'");
+    let path = if let Some(name) = edit["declaration"].as_str() {
+        format!("{} · {path}", name.replace('`', "'"))
+    } else {
+        path
+    };
     let h = &edit["hunk"]["after"];
     match (h["line"].as_u64(), h["count"].as_u64()) {
         (Some(i), Some(0)) => format!("`{path}` at deletion before line {i}"),
@@ -130,6 +140,14 @@ fn list(data: &Value, ids: &Value) -> String {
 }
 
 fn condition(data: &Value, guard: &str) -> String {
+    if guard.len() > 9 && guard.matches('*').count() == 1 {
+        if !guard.contains('0') {
+            return "all the other edits are applied".into();
+        }
+        if !guard.contains('1') {
+            return "all the other edits are at baseline".into();
+        }
+    }
     let mut clauses = vec![];
     for (i, c) in guard.bytes().enumerate() {
         if c == b'*' {
@@ -152,6 +170,18 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         data["edits"].as_array().unwrap().len(),
         data["selections"].as_str().unwrap()
     );
+    if let Some(reason) = data["caller_barrier"].as_str() {
+        writeln!(
+            md,
+            "This caller requires individual Cargo builds because it contains a local {reason}.\n"
+        )?;
+    }
+    if data["allow_build_script"] == true {
+        md.push_str("Trusted build scripts enabled. Each check uses a fresh copy of the package files. Scripts must depend only on those files and the fixed build environment. Only replay code you trust.\n\n");
+    }
+    if data["units"] == "items" {
+        md.push_str("Rust declarations are aligned by name and order. Changes between declarations and unsupported files also participate.\n\n");
+    }
     if data["source_only"] == true {
         writeln!(md,"Source comparison with the baseline manifest and non-library files fixed. {} differing package files were held constant.\n",data["frozen"].as_array().unwrap().len())?;
     }
@@ -171,7 +201,28 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         .take(12)
         .enumerate()
     {
-        writeln!(md, "- Revert {}", list(data, ids))?;
+        let point: Vec<_> = (0..data["edits"].as_array().unwrap().len())
+            .filter(|i| {
+                !ids.as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|x| x.as_u64() == Some(*i as u64))
+            })
+            .collect();
+        let selection = serde_json::json!(point);
+        let checked = data["profiles"].as_array().unwrap().iter().all(|p| {
+            p["controls"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["selected"] == selection)
+        });
+        let origin = if checked {
+            "Checked selection"
+        } else {
+            "Inferred selection"
+        };
+        writeln!(md, "- {origin} after reverting {}", list(data, ids))?;
         if let Some(patch) = data["patches"].get(i) {
             if let Some(name) = patch["file"].as_str() {
                 writeln!(md,"  [Verified rollback]({name}) passed with the proposed manifest for every requested build. Reversing it restored the original results.")?;
@@ -186,7 +237,11 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
             writeln!(md, "  Patch verification budget reached.")?;
         }
     }
-    if data["patch_requested"] == true {
+    if data["patch_requested"] == true
+        && joint["minimal_rollbacks"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty())
+    {
         writeln!(md,"\nA rollback can remove an intended API. Review any exported diff before applying it.\n")?;
     }
     for p in data["profiles"].as_array().unwrap() {
@@ -201,6 +256,15 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         writeln!(md,"## {target} · {}\n\n{} pass, {} fail, {} unresolved. {} compiler regions and {} ordinary checks.\n",
             if names.is_empty() {"no explicit features"} else {&names},
             p["passed"].as_str().unwrap(),p["failed"].as_str().unwrap(),p["unresolved"].as_str().unwrap(),p["cells"].as_array().unwrap().len(),p["controls"].as_array().unwrap().len())?;
+        if p["disagreement"].is_null() && p["unresolved"] != "0" {
+            let inconclusive = p["cells"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|c| c["status"] == "unknown")
+                .count();
+            writeln!(md, "{inconclusive} checked selections were inconclusive. The remaining unresolved selections have no covering result.\n")?;
+        }
         for (key, title) in [
             ("minimal_failures", "Minimal failure"),
             ("minimal_rollbacks", "Minimal rollback"),
@@ -224,6 +288,17 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
                     label(edit),
                     edge["contexts"].as_str().unwrap()
                 )?;
+                if edge["pass_check"].is_null() || edge["fail_check"].is_null() {
+                    writeln!(
+                        md,
+                        "  - The example pair relies on at least one inferred result."
+                    )?;
+                } else {
+                    writeln!(
+                        md,
+                        "  - Ordinary Cargo checked both sides of the example pair."
+                    )?;
+                }
                 for g in edge["when"].as_array().unwrap().iter().take(4) {
                     writeln!(md, "  - {}", condition(data, g.as_str().unwrap()))?;
                 }
@@ -278,7 +353,7 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         let path = case["directory"].as_str().unwrap();
         let p = &data["profiles"][case["profile"].as_u64().unwrap() as usize];
         if case["switch"].is_number() {
-            writeln!(md,"\nThis pair differs by one edit in a fixed context. A smaller selection remains unresolved.")?;
+            writeln!(md,"\nThe two projects differ by one selected edit. This comparison establishes its effect in that context.")?;
         }
         let target = p["actual_target"].as_str().unwrap();
         let target = if target == "host" {
@@ -286,8 +361,20 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         } else {
             format!(" --target {target}")
         };
+        let flags: Vec<_> = p["local"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|n| n.as_str())
+            .collect();
+        let target = if flags.is_empty() {
+            target
+        } else {
+            format!("{target} --features {}", flags.join(","))
+        };
         writeln!(md,"### Replay {path} from this directory\n\n```sh\ncargo check --locked --manifest-path {path}/before/client/Cargo.toml{target}\ncargo check --locked --manifest-path {path}/break/client/Cargo.toml{target}\n```\n")?;
     }
+    md.push_str("Checked selections have direct Cargo controls for the listed configurations. Inferred selections rely on matching compiler inputs. Minimality can use inferred results.\n\n");
     md.push_str("Minimal means no strict subset of the listed edits has the same effect. The conclusions apply to this probe, toolchain, target, environment and feature selection. Unobserved choices stay unresolved.\n");
     fs::write(out.join("summary.md"), &md)?;
     fs::write(out.join("index.html"), crate::web::render(data)?)?;

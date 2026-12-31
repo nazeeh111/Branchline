@@ -105,12 +105,25 @@ pub(super) fn derive(
     let mut switches = vec![];
     for ((edit, breaks), group) in groups {
         let when = compress(group, n);
-        let off = when
+        let mut off = when
             .iter()
             .map(|r| r.corner(false))
             .min_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)))?;
         let mut on = off.clone();
         on.insert(on.partition_point(|&j| j < edit), edit);
+        // Prefer a pair with two ordinary controls over a representative
+        // that exists only by projection. In particular retain a directly
+        // tested rollback even if the other files can vary.
+        if !(controls.contains_key(&off) && controls.contains_key(&on))
+            && when.iter().any(|g| !g.0.contains(&b'0'))
+        {
+            let full: Vec<_> = (0..n).collect();
+            let without: Vec<_> = (0..n).filter(|&i| i != edit).collect();
+            if controls.contains_key(&full) && controls.contains_key(&without) {
+                off = without;
+                on = full;
+            }
+        }
         let (passing, failing) = if breaks { (off, on) } else { (on, off) };
         let contexts = count(
             when.iter()

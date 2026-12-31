@@ -145,12 +145,17 @@ impl Replay<'_> {
             } else {
                 original
             };
-            if &conditional::snapshot(&dir)? != goal {
+            if &conditional::isolation_snapshot(&dir, self.options.allow_script)? != goal {
                 return Err("applied source bytes differ from the intended selection".into());
             }
             for (i, profile) in self.profiles.iter().enumerate() {
                 let anchor = anchors.get(i).copied();
                 let id = self.build(&dir, profile, phase, anchor)?;
+                if self.options.allow_script
+                    && &conditional::isolation_snapshot(&dir, true)? != goal
+                {
+                    return Err("build changed the private library source snapshot".into());
+                }
                 attempt.trials.push(id);
                 let current = &self.runner.runs[id];
                 let result = outcome(current);
@@ -190,7 +195,7 @@ impl Replay<'_> {
                                     && current
                                         .diagnostics
                                         .iter()
-                                        .any(|m| m.query == Some(0) && d.matches(m))
+                                        .any(|m| m.query == Some(0) && d == m)
                             })
                         {
                             return Err(
@@ -205,7 +210,7 @@ impl Replay<'_> {
                 return Err("the original candidate did not reproduce a predicted failure".into());
             }
         }
-        if &conditional::snapshot(&dir)? != original {
+        if &conditional::isolation_snapshot(&dir, self.options.allow_script)? != original {
             return Err("candidate bytes changed during replay".into());
         }
         Ok(diff)

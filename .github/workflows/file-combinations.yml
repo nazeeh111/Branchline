@@ -12,6 +12,9 @@ on:
       - 'src/web/isolate.*'
       - 'evaluation/isolate/sources.py'
       - 'evaluation/isolate/history.py'
+      - 'evaluation/isolate/bounded.py'
+      - 'evaluation/isolate/measurements.py'
+      - 'evaluation/isolate/results/**'
       - 'evaluation/isolate/test.py'
       - 'evaluation/isolate/verify.py'
       - 'tests/isolate.cjs'
@@ -24,7 +27,7 @@ permissions:
 jobs:
   ordinary:
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 42
     env:
       CARGO_INCREMENTAL: '0'
     steps:
@@ -47,6 +50,32 @@ jobs:
         run: |
           set -euo pipefail
           python3 -Bu evaluation/isolate/history.py work/history --binary target/debug/branchline --cache "$RUNNER_TEMP/archives"
+          python3 -Bu evaluation/isolate/bounded.py work/bounded --binary target/debug/branchline --cache "$RUNNER_TEMP/archives"
+          python3 -Bu evaluation/isolate/measurements.py
+      - name: Run the published action on a masked regression
+        id: regression
+        continue-on-error: true
+        uses: ./isolate
+        with:
+          baseline: examples/dispatch/before
+          library: examples/dispatch/after
+          probe: 'let _: String = api::Packet.to_string();'
+          vary: fast,rescue
+          audit: 'true'
+          patch: 'true'
+          output: work/action
+      - name: Check the composite gate and actual patch bytes
+        env:
+          OUTCOME: ${{ steps.regression.outcome }}
+          CODE: ${{ steps.regression.outputs.exit-code }}
+          PATCHES: ${{ steps.regression.outputs.verified-patches }}
+        run: |
+          set -euo pipefail
+          test "$OUTCOME" = failure
+          test "$CODE" = 1
+          test "$PATCHES" = 2
+          python3 -B evaluation/isolate/verify.py work/action --dispatch --replay
+          python3 -B evaluation/isolate/sources.py work/action examples/dispatch/before examples/dispatch/after --replay
       - name: Exercise the offline report at four widths
         run: |
           set -euo pipefail
@@ -62,6 +91,12 @@ jobs:
             work/history/*/summary.md
             work/history/*/*.patch
             work/edits/dispatch/
+            work/edits/items/
+            work/edits/scripted/
+            work/action/
+            work/bounded/*/report.json
+            work/bounded/*/summary.md
+            work/bounded/*/*.patch
             work/edits/budget/
             work/edits/arrayvec/
             work/edits/imported/

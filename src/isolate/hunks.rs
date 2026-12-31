@@ -19,7 +19,7 @@ pub(super) struct Hunk {
     pub after: Lines,
 }
 
-fn positions(bytes: &[u8]) -> Vec<usize> {
+pub(super) fn positions(bytes: &[u8]) -> Vec<usize> {
     let mut out = vec![0];
     for (i, &c) in bytes.iter().enumerate() {
         if c == b'\n' {

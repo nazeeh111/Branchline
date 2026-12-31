@@ -125,7 +125,7 @@ fn same_failure(runner: &Runner, index: usize, d: &Diagnostic) -> bool {
 
 type Candidate = (std::ops::Range<usize>, String);
 
-fn deletions(body: &str) -> Result<Vec<Candidate>> {
+pub(crate) fn deletions(body: &str) -> Result<Vec<Candidate>> {
     let mut proposals = vec![];
     for statement in parse_body(body)?.stmts {
         let range = statement.span().byte_range();

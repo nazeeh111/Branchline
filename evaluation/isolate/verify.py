@@ -6,6 +6,7 @@ import copy
 import itertools
 import json
 import os
+import re
 import subprocess
 import tempfile
 import tomllib
@@ -83,20 +84,22 @@ def verify_profile(data, p, run, n, used):
         )
         run(i, role, p)
         require(
-            not r["local"] and trial["result"] == outcome(r) and trial["lock_from"] == anchor,
+            trial["result"] == outcome(r) and trial["lock_from"] == anchor,
             "wrong eligibility or lock binding",
         )
         bindings[i] = paths(trial["selected"], n)
         used.add(i)
         if role == "isolate-control":
             ordinary_ids.add(i)
-        if outcome(r) != "unknown" and not p["disagreement"]:
-            if anchor is None:
+        if outcome(r) != "unknown":
+            if anchor is None and p["lock"] is not None:
                 require(
-                    role == "isolate-control" and p["lock"] is not None, "no ordinary resolution"
+                    role == "isolate-control" and r["resolved"] == p["resolved"],
+                    "no ordinary resolution",
                 )
                 anchor = i
-            require(r["resolved"] == p["resolved"], "feature drift")
+            if not p["disagreement"]:
+                require(anchor is not None and r["resolved"] == p["resolved"], "feature drift")
     require(
         ordinary_ids == {c["run"] for c in p["controls"]}
         and len(ordinary_ids) == len(p["controls"]),
@@ -105,9 +108,46 @@ def verify_profile(data, p, run, n, used):
     for item in p["controls"] + p["cells"]:
         require(bindings.get(item["run"]) == paths(item["selected"], n), "selection mismatch")
     require(len({c["run"] for c in p["cells"]}) == len(p["cells"]), "repeated representative")
-    if not p["disagreement"]:
-        require((anchor is None) == (p["lock"] is None) == (p["resolved"] is None), "lock origin")
+    require((anchor is None) == (p["lock"] is None) == (p["resolved"] is None), "lock origin")
     return bindings
+
+
+def identity(d):
+    return tuple(d[k] for k in ("code", "message", "label", "file", "line", "column")) + (
+        tuple(d.get("trait_candidates", [])),
+    )
+
+
+def primary(run):
+    return {identity(d) for d in run["diagnostics"] if d["query"] == 0}
+
+
+def raw_identity(m, span):
+    candidates = []
+    code = (m.get("code") or {}).get("code")
+    if code == "E0034":
+        for child in m["children"]:
+            text = child["message"]
+            if child["level"] != "note" or not text.startswith("candidate #"):
+                continue
+            marker = " is defined in the trait `"
+            if marker not in text or not text.endswith("`"):
+                candidates = []
+                break
+            name = text.split(marker, 1)[1][:-1].split("::")[-1]
+            if not name.removeprefix("r#").isidentifier():
+                candidates = []
+                break
+            candidates.append(name)
+    return (
+        code,
+        m["message"],
+        span.get("label") or "",
+        "lib.rs",
+        span["line_start"],
+        span["column_start"],
+        tuple(sorted(candidates)) if len(candidates) >= 2 else (),
+    )
 
 
 def ordinary(e, f):
@@ -116,15 +156,7 @@ def ordinary(e, f):
         "different verdicts",
     )
     if outcome(e) == "fail":
-
-        def diagnostics(run):
-            return {
-                tuple(d[k] for k in ("code", "label", "message"))
-                for d in run["diagnostics"]
-                if d["query"] == 0
-            }
-
-        require(diagnostics(e) & diagnostics(f), "missing ordinary diagnostic")
+        require(primary(e) & primary(f), "missing ordinary diagnostic")
 
 
 def subcube(key):
@@ -151,7 +183,7 @@ def expected(cells, rollback):
     }
 
 
-def check_edits(files):
+def check_edits(files, units=None):
     """Validate ordering, matching unchanged gaps and half-open byte offsets."""
     names = [e["path"] for e in files]
     require(names == sorted(names), "unsorted source paths")
@@ -182,7 +214,9 @@ def check_edits(files):
                 prior[i] = r["end"]
                 last[i] = r["line"] + r["count"]
             require(
-                gaps[0] == gaps[1] and lines[0] == lines[1] and (not j or lines[0] > 6),
+                gaps[0] == gaps[1]
+                and lines[0] == lines[1]
+                and (units == "items" or not j or lines[0] > 6),
                 "overlapping or inconsistent line groups",
             )
         require(lengths[0] - prior[0] == lengths[1] - prior[1], "unmatched suffix")
@@ -357,19 +391,10 @@ def check_patches(data, run, used):
                 endpoint = next(
                     r["run"] for r in p["controls"] if len(r["selected"]) == len(data["edits"])
                 )
-                orig = data["runs"][endpoint]
-                require(
-                    any(
-                        d["query"] == e["query"] == 0
-                        and all(d[k] == e[k] for k in ("code", "label", "message"))
-                        for d in a["diagnostics"]
-                        for e in orig["diagnostics"]
-                    ),
-                    "unrelated candidate failure",
-                )
+                require(primary(a) & primary(data["runs"][endpoint]), "unrelated candidate failure")
 
 
-def validate(data, *, complete=False):
+def validate(data, *, complete=False, requests=None):
     require(data["schema"] == "branchline-isolate/1", "schema")
     if data.get("frozen"):
         require(
@@ -394,14 +419,37 @@ def validate(data, *, complete=False):
                 any(
                     d["query"] == 0
                     and d["line"] == expect["line"] + int(r["role"] == "batch")
-                    and all(d[k] == expect[k] for k in ("code", "message", "label", "column"))
+                    and all(
+                        d[k] == expect[k] for k in ("code", "message", "label", "file", "column")
+                    )
                     and d.get("trait_candidates", []) == expect.get("trait_candidates", [])
                     for d in r["diagnostics"]
                 ),
                 "different witness error",
             )
-    require(data["evidence_version"] == 2, "missing trial log")
+    require(data["evidence_version"] in (2, 3), "missing trial log")
+    observed = [dict(target=p["target"], features=p["features"]) for p in data["profiles"]]
+    if requests is not None:
+        require(observed == requests, "different expected build requests")
+    if data["evidence_version"] == 3:
+        require(data["requests"] == observed, "missing or changed requested profile")
+        for p in data["profiles"]:
+            fixed = witness["caller_features"] if witness else None
+            require(p["local"] == (fixed["active"] if fixed else []), "lost local features")
+            if fixed:
+                declared = fixed["declared"]
+                require(
+                    all(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}", f) for f in declared)
+                    and len(declared) == len(set(declared))
+                    and list(tomllib.loads(p["manifest"])["features"]) == declared
+                    and p["local"] == [f for f in declared if f in p["local"]],
+                    "inconsistent caller features",
+                )
     mode = data["source_mode"]
+    if data.get("caller_barrier") is not None:
+        require(mode == "direct" and bool(data["caller_barrier"]), "non-isolated caller was shared")
+    if data.get("allow_build_script", False):
+        require(mode == "direct", "scripted library cannot share compiler observations")
     require(
         mode in ("file-loader", "dep-info", "direct") and data["driver"] == (mode == "file-loader"),
         "compiler mode",
@@ -411,7 +459,29 @@ def validate(data, *, complete=False):
     full = frozenset(range(n))
     require(0 < n <= 512 and data["selections"] == str(1 << n), "width or decimal count")
     names = [e["path"] for e in files]
-    check_edits(files)
+    units = data.get("units")
+    require(units in (None, "items", "hunks", "files", "split"), "unknown edit units")
+    for e in files:
+        if "declaration" in e:
+            name = e["declaration"]
+            require(
+                units == "items"
+                and e.get("hunk")
+                and isinstance(name, str)
+                and 0 < len(name) <= 161
+                and not any(ord(c) < 32 for c in name),
+                "invalid declaration label",
+            )
+        if units == "files":
+            require("hunk" not in e, "unexpected fragment")
+    order = data.get("priority", [])
+    require(
+        isinstance(order, list)
+        and all(type(i) is int and 0 <= i < n for i in order)
+        and len(order) == len(set(order)),
+        "invalid search priority",
+    )
+    check_edits(files, units)
     for s in names:
         p = PurePosixPath(s)
         require(
@@ -442,6 +512,7 @@ def validate(data, *, complete=False):
             and r["role"] == kind
             and r["items"] == [0]
             and r["client"] == 0
+            and r["local"] == p.get("local", [])
             and r["revision"] == "overlay",
             "wrong run context",
         )
@@ -630,7 +701,8 @@ def validate(data, *, complete=False):
         if fi is None:
             switch = p["switches"][case["switch"]]
             require(
-                switch["breaks"]
+                switch["pass_check"] is not None
+                and switch["fail_check"] is not None
                 and not p["minimal_failures"]
                 and case["directory"] == f"cases/p{pi + 1}-1",
                 "unbound conditional pair",
@@ -695,6 +767,8 @@ def replay(root, data):
                 "--target",
                 p["actual_target"],
             ]
+            if p.get("local"):
+                cmd.extend(["--features", ",".join(p["local"])])
             with tempfile.TemporaryDirectory(prefix="replay selection ") as tmp:
                 env = dict(
                     os.environ,
@@ -721,13 +795,7 @@ def replay(root, data):
             else:
                 errors = [json.loads(s) for s in proc.stdout.splitlines()]
                 messages = {
-                    (
-                        (e["message"].get("code") or {}).get("code"),
-                        e["message"]["message"],
-                        span.get("label") or "",
-                        span["line_start"],
-                        span["column_start"],
-                    )
+                    raw_identity(e["message"], span)
                     for e in errors
                     if e["reason"] == "compiler-message"
                     and e["message"]["level"] == "error"
@@ -736,12 +804,7 @@ def replay(root, data):
                     if span["is_primary"] and span["file_name"] == "src/lib.rs"
                 }
                 require(
-                    proc.returncode == 101
-                    and any(
-                        (d["code"], d["message"], d["label"], d["line"], d["column"]) in messages
-                        for d in run["diagnostics"]
-                        if d["query"] == 0
-                    ),
+                    proc.returncode == 101 and primary(run) & messages,
                     "different client error",
                 )
 
@@ -787,6 +850,10 @@ def test_dispatch(data):
     reject(data, lambda d: d["projects"][0].update(directory="../not-a-case"))
     reject(data, lambda d: d["runs"][0].update(target="unobserved"))
     reject(data, lambda d: d.update(probe="let unrelated=();"))
+    if data["evidence_version"] == 3:
+        reject(data, lambda d: d["requests"].pop())
+        reject(data, lambda d: d["profiles"].pop())
+        reject(data, lambda d: d["profiles"][0].update(local=["std"]))
     reject(data, lambda d: d.update(defaults=not d["defaults"]))
     reject(data, lambda d: d["runs"][2].update(resolved=["unexpected"]))
     reject(data, lambda d: d["profiles"][0]["trials"][1].update(lock_from=None))
@@ -803,18 +870,27 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--dispatch", action="store_true")
+    parser.add_argument(
+        "--expect-requests",
+        type=Path,
+        help="independent JSON list of ordered target and feature requests",
+    )
     parser.add_argument("--replay", action="store_true", help="Compile trusted local projects")
     args = parser.parse_args()
-    data = validate(json.loads((args.report / "report.json").read_text()))
+    requests = json.loads(args.expect_requests.read_text()) if args.expect_requests else None
+    data = validate(json.loads((args.report / "report.json").read_text()), requests=requests)
     if args.dispatch:
         test_dispatch(data)
     if args.replay:
         replay(args.report.resolve(), data)
     print(
-        "Verified",
+        "Verified the recorded partition for",
         data["package"],
+        "across",
         len(data["profiles"]),
-        "configurations with",
-        data["selections"],
-        "selections each",
+        "configurations.",
+        sum(len(p["controls"]) for p in data["profiles"]),
+        "ordinary selections checked.",
+        sum(int(p["unresolved"]) for p in data["profiles"]),
+        "configuration and edit combinations unresolved.",
     )

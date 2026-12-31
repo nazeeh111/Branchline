@@ -23,6 +23,8 @@ pub(super) struct Edit {
     pub after_bytes: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hunk: Option<super::hunks::Hunk>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub declaration: Option<String>,
 }
 
 pub(super) struct Trees {
@@ -35,6 +37,7 @@ pub(super) struct Trees {
     selected: Vec<usize>,
     pub package: String,
     pub can_share: bool,
+    pub allow_script: bool,
     pub targets: BTreeSet<String>,
 }
 
@@ -59,8 +62,8 @@ impl Trees {
         let (before, after, timeout, source_only) =
             (&opt.before, &opt.after, opt.timeout, opt.source_only);
         let mut split: BTreeSet<_> = opt.split.iter().collect();
-        let old = conditional::snapshot(before)?;
-        let original = conditional::snapshot(after)?;
+        let old = conditional::isolation_snapshot(before, opt.allow_script)?;
+        let original = conditional::isolation_snapshot(after, opt.allow_script)?;
         let mut new = original.clone();
         let mut frozen = vec![];
         if !conditional::boundary(&old, &new) {
@@ -81,10 +84,10 @@ impl Trees {
                 }
             }
         }
-        let package = conditional::standalone(before, timeout)?.ok_or(
-            "isolate needs a package-root library with registry dependencies and no build script",
+        let package = conditional::isolation_package(before, timeout,opt.allow_script)?.ok_or(
+            "isolate needs a package-root library with registry dependencies. Only a trusted root build.rs is supported with --allow-build-script.",
         )?;
-        let other = conditional::standalone(after, timeout)?
+        let other = conditional::isolation_package(after, timeout, opt.allow_script)?
             .ok_or("expected a standalone library as the donor")?;
         if other.name != package.name || (!source_only && other != package) {
             return Err("expected a matching standalone library".into());
@@ -102,16 +105,29 @@ impl Trees {
                 {
                     return Err("file/directory swaps are not independent file choices".into());
                 }
-                let mut add = |hunk| {
+                let mut add = |hunk, declaration| {
                     edits.push(Edit {
                         path: (*name).clone(),
                         before_bytes: a.map(|v| v.len()),
                         after_bytes: b.map(|v| v.len()),
                         hunk,
+                        declaration,
                     })
                 };
                 let explicit = split.remove(*name);
-                if explicit || opt.hunks && name.ends_with(".rs") && a.is_some() && b.is_some() {
+                let modified = name.ends_with(".rs") && a.is_some() && b.is_some();
+                if opt.items && modified {
+                    let (Some(a), Some(b)) = (a, b) else {
+                        unreachable!()
+                    };
+                    if let Some(parts) = super::items::split(a, b)? {
+                        for (h, declaration) in parts {
+                            add(Some(h), declaration);
+                        }
+                    } else {
+                        add(None, None);
+                    }
+                } else if explicit || opt.hunks && modified {
                     let (Some(a), Some(b)) = (a, b) else {
                         return Err(format!(
                             "splitting requires an existing file on both sides: {name}"
@@ -122,10 +138,10 @@ impl Trees {
                         return Err("only changed Rust source files can be split".into());
                     }
                     for h in super::hunks::split(a, b)? {
-                        add(Some(h));
+                        add(Some(h), None);
                     }
                 } else {
-                    add(None);
+                    add(None, None);
                 }
                 if edits.len() > MAX_EDITS {
                     return Err(
@@ -171,9 +187,27 @@ impl Trees {
             checkout,
             selected: vec![],
             can_share: package.can_share,
+            allow_script: opt.allow_script,
             package: package.name,
             targets: package.targets,
         })
+    }
+
+    // Limit the text inspected for scheduling. This never affects what we
+    // send to rustc or use as evidence.
+    pub fn fragments(&self, i: usize) -> [&[u8]; 2] {
+        let e = &self.edits[i];
+        fn part<'a>(tree: &'a Files, path: &str, span: Option<super::hunks::Lines>) -> &'a [u8] {
+            let Some(file) = tree.get(path) else {
+                return &[];
+            };
+            let data = span.map_or(&file[..], |r| &file[r.start..r.end]);
+            &data[..data.len().min(65536)]
+        }
+        [
+            part(&self.old, &e.path, e.hunk.map(|h| h.before)),
+            part(&self.new, &e.path, e.hunk.map(|h| h.after)),
+        ]
     }
 
     pub fn width(&self) -> usize {
@@ -184,7 +218,7 @@ impl Trees {
         // The lease is the only output written before this check. Permit
         // --out inside a checkout without suppressing any user file there.
         let current = |root: &Path| -> Result<Files> {
-            let mut files = conditional::snapshot(root)?;
+            let mut files = conditional::isolation_snapshot(root, self.allow_script)?;
             if let Some(owned) = out
                 .join(".branchline-running")
                 .strip_prefix(root)

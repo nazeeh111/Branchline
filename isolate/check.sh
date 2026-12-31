@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Run with trusted checkouts and a trusted probe or generated witness.
 set -euo pipefail
-echo 'verified-patches=0' >> "$GITHUB_OUTPUT"
+verified=0
+publish_result() {
+  local status=$?
+  printf 'exit-code=%s\nverified-patches=%s\n' "$status" "$verified" >> "$GITHUB_OUTPUT"
+}
+trap publish_result EXIT
 if [[ -n "$REVISION" && -z "$BASELINE" ]]; then
   args=("$LIBRARY" --from "$REVISION")
 elif [[ -z "$REVISION" && -n "$BASELINE" ]]; then
@@ -28,6 +33,8 @@ add_boolean() {
 add_boolean "$WITHOUT_DEFAULTS" --no-default-features
 add_boolean "$SOURCE_ONLY" --source-only
 add_boolean "$HUNKS" --hunks
+add_boolean "$ITEMS" --items
+add_boolean "$BUILD_SCRIPT" --allow-build-script
 add_boolean "$PATCH" --patch
 add_boolean "$AUDIT" --audit
 [[ -z "$FEATURES" ]] || args+=(--features "$FEATURES")
@@ -40,20 +47,26 @@ while IFS= read -r line; do
 done <<< "$SPLIT"
 code=0
 "$BINARY" isolate "${args[@]}" --budget "$BUDGET" --out "$OUTPUT" || code=$?
-echo "exit-code=$code" >> "$GITHUB_OUTPUT"
 case "$code" in
   0|1|3|4)
-    cat "$OUTPUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
-    python3 -B "$GITHUB_ACTION_PATH/../evaluation/isolate/verify.py" "$OUTPUT"
-    python3 -B - "$OUTPUT" "$code" >> "$GITHUB_OUTPUT" <<'PY'
+    python3 -B "$GITHUB_ACTION_PATH/../evaluation/isolate/verify.py" "$OUTPUT" || exit 2
+    count=$(python3 -B - "$OUTPUT" "$code" <<'PY'
 import json
 import sys
 from pathlib import Path
-report = json.loads((Path(sys.argv[1]) / "report.json").read_text())
+root = Path(sys.argv[1])
+report = json.loads((root / "report.json").read_text())
 if report["exit"] != int(sys.argv[2]):
     raise ValueError("CLI and report disagree")
-print("verified-patches=" + str(sum(bool(p["file"]) for p in report["patches"])))
+confirmed = [p for p in report["patches"] if p["file"]]
+for p in confirmed:
+    if (root / p["file"]).read_bytes() != p["diff"].encode():
+        raise ValueError("verified rollback bytes changed")
+print(len(confirmed))
 PY
+    ) || exit 2
+    cat "$OUTPUT/summary.md" >> "$GITHUB_STEP_SUMMARY" || exit 2
+    verified=$count
     ;;
 esac
 exit "$code"

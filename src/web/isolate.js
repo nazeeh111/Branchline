@@ -38,18 +38,23 @@
   const files = d.edits.map(e=>{
     if(!e.hunk) return e.path;
     const {line,count}=e.hunk.after;
-    return e.path+(count?' · L'+line+'–'+(line+count-1):' · deletion before L'+line);
+    const label=e.declaration?e.declaration+' · ':'';
+    return label+e.path+(count?' · L'+line+'–'+(line+count-1):' · deletion before L'+line);
   });
   const hasHunks=d.edits.some(e=>e.hunk);
   const all = files.map((_,i)=>i);
   const paths = indices => indices.map(i=>files[i]).join(' + ');
-  const masked = p => !p.disagreement && p.baseline==='pass' && p.candidate==='pass' && p.minimal_failures.length;
+  const masked = p => !p.disagreement && p.baseline==='pass' && p.candidate==='pass' && p.failed!=='0';
   const initial = Math.max(0, [d.profiles.findIndex(masked),
     d.profiles.findIndex(p=>!p.disagreement && p.minimal_failures.length),
+    d.profiles.findIndex(p=>!p.disagreement && p.baseline==='pass' && p.failed!=='0'),
     d.profiles.findIndex(p=>p.candidate==='fail')].find(i=>i>=0) ?? 0);
   let index = initial;
   const first=d.profiles[index];
-  let selected = new Set(first.minimal_failures[0]?.paths || first.switches?.find(e=>e.breaks)?.failing || all);
+  const pair = p => p.switches?.[d.projects.find(a=>a.profile===index && a.confirmed && a.switch!=null)?.switch]
+    || p.switches?.find(e=>e.breaks) || p.switches?.[0];
+  let selected = new Set(first.minimal_failures[0]?.paths || pair(first)?.failing ||
+    first.cells.find(c=>c.status==='fail')?.selected || all);
   const same = indices => indices.length===selected.size && indices.every(i=>selected.has(i));
   const applies = guard => guard.length===files.length && Array.from(guard).every(
     (c,i)=>c==='*' || (c==='1' && selected.has(i)) || (c==='0' && !selected.has(i)));
@@ -134,13 +139,43 @@
       bar.style.width=Number(BigInt(n)*1000000n/BigInt(d.selections))/10000+'%';
       bar.style.minWidth=n==='0'?'0':'2px';
     });
+    const misses=p.cells.filter(c=>c.status==='unknown').length;
+    const incomplete=!p.disagreement && p.unresolved!=='0';
     const warning=[p.disagreement,p.stopped,
+      incomplete && misses ? misses+' checked '+(misses===1?'selection was':'selections were')+' inconclusive' : null,
+      incomplete && p.pending.length ? 'Untested combinations without evidence remain unresolved' : null,
+      d.caller_barrier?'Individual checks required by caller ('+d.caller_barrier+')':null,
+      d.allow_build_script?'Build scripts allowed. Only replay code you trust':null,
       d.source_only?'Baseline manifest and non-library files held fixed. '+d.frozen.length+' differing inputs excluded from the edit set':null,
       d.witness && p.candidate!=='fail'?'The full source change did not reproduce '+d.witness.diagnostic.code:null,
       p.controls_missing? p.controls_missing+' combinations still need independent control builds':null,
       d.audit && !p.ordinary_complete ? 'Ordinary Cargo replay did not cover every selection' : null].filter(Boolean);
     $('problem').hidden=warning.length===0;
     $('problem').textContent=warning.join(' · ');
+  }
+  function decision(p) {
+    const panel=$('decision'), edge=pair(p);
+    panel.hidden=!!p.disagreement || !edge || d.units!=='items' || p.baseline!=='pass';
+    panel.replaceChildren();
+    if(panel.hidden)return;
+    const head=el('div');
+    head.append(el('strong',edge.breaks?'This edit breaks the client':'This edit restores the build'));
+    head.append(el('code',files[edge.edit]));
+    const proof=edge.pass_check!=null && edge.fail_check!=null?
+      'Cargo checked both selections.':'At least one result uses matching compiler inputs.';
+    head.append(el('p',proof+' All other edits stay the same in this pair.'));
+    const actions=el('div',undefined,'actions');
+    for(const [title,choice] of [['Show pass',edge.passing],['Show failure',edge.failing]]) {
+      const b=button(title,()=>choose(choice));
+      b.setAttribute('aria-pressed',same(choice));
+      actions.append(b);
+    }
+    if(d.patches?.some(a=>a.file && a.diff && !a.reason)) {
+      const link=el('a','Inspect rollback');
+      link.href='#release';
+      actions.append(link);
+    }
+    panel.append(head,actions);
   }
   function neighbors(p,status) {
     const panel=$('neighbors');
@@ -170,7 +205,9 @@
     $('project').hidden=false;
     const triple=p.actual_target || p.target;
     if(!/^[A-Za-z0-9][A-Za-z0-9_+.-]*$/.test(triple)){ $('project').hidden=true;return; }
-    const target=triple==='host'?'':' --target '+triple;
+    const flags=p.local || [];
+    if(!flags.every(f=>/^[A-Za-z0-9][A-Za-z0-9_+.-]*$/.test(f)))return;
+    const target=(triple==='host'?'':' --target '+triple)+(flags.length?' --features '+flags.join(','):'');
     $('command').textContent=['before','break'].map(side=>
       'cargo check --locked --manifest-path '+item.directory+'/'+side+'/client/Cargo.toml'+target).join('\n');
     $('feedback').textContent='Run from the original report directory. The first command passes. The second reproduces the error.';
@@ -197,6 +234,8 @@
     const condition=guard=>{
       const on=[],off=[];
       Array.from(guard).forEach((c,i)=>{if(c==='1')on.push(i);if(c==='0')off.push(i);});
+      if(guard.length>9 && on.length===guard.length-1)return 'All other edits are applied.';
+      if(guard.length>9 && off.length===guard.length-1)return 'All other edits are at baseline.';
       const parts=[];
       if(on.length)parts.push('Applied · '+paths(on));
       if(off.length)parts.push('Kept at baseline · '+paths(off));
@@ -212,8 +251,10 @@
           el('b',edge.breaks?'Introduces failure':'Restores build','chip '+(edge.breaks?'fail':'pass')));
         const line=el('p');
         line.append('Changes the result in ',large(edge.contexts),edge.contexts==='1'?' selection of the other edits.':' selections of the other edits.');
+        line.append(edge.pass_check==null || edge.fail_check==null ?
+          ' At least one result in the example pair is inferred.' : ' Cargo checked both sides of the example pair.');
         block.append(head,line);
-        if(edge.when.length===1)block.append(el('p',condition(edge.when[0])));
+        if(edge.when.length===1 && (condition(edge.when[0]).length<340))block.append(el('p',condition(edge.when[0])));
         else {
           const details=el('details'),list=el('ol');
           edge.when.forEach(g=>list.append(el('li',condition(g))));
@@ -265,6 +306,10 @@
         const block=el('div',undefined,'patch');
         const fixed=all.filter(j=>!edits.includes(j));
         block.append(el('h3','Revert '+paths(edits),'code'));
+        const controlled=d.profiles.every(p=>p.controls.some(a=>
+          a.selected.length===fixed.length && a.selected.every((v,k)=>v===fixed[k])));
+        block.append(el('p',controlled?'Cargo checked this selection in each configuration.':
+          'Inferred selection. At least one configuration relies on matching compiler inputs.'));
         const actions=el('div',undefined,'actions');
         const b=button('Select rollback',()=>choose(fixed));
         b.setAttribute('aria-pressed',same(fixed));
@@ -318,7 +363,7 @@
       }
       board.append(panel);
     }
-    $('minimality').textContent='Each listed combination was checked with Cargo. No strict subset has the same effect. Unresolved smaller subsets prevent a minimality claim.';
+    $('minimality').textContent='Each listed combination was checked with Cargo. Ruling out smaller subsets can use matching compiler inputs. Unresolved smaller subsets prevent a minimality claim.';
   }
   const worldRows=d.profiles.map((p,i)=>{
     const b=button('',()=>{index=i;$('profile').value=i;render();});
@@ -356,7 +401,9 @@
     const run=c && d.runs[control?.run ?? c.run];
     const diag=run?.diagnostics.find(x=>x.query===0 && (!d.witness || x.code===d.witness.diagnostic.code));
     overview(p);
+    decision(p);
     if(hasHunks) $('hint').textContent='Choose a source edit or a whole file. Line numbers refer to the proposed source. Unchecked edits use baseline bytes.';
+    if(d.units==='items') $('hint').textContent='Select proposed declarations or surrounding source. Unchecked edits use the baseline. Each number refers to a proposed line.';
     $('count').textContent=selected.size+' of '+files.length+' applied';
     $('cause').hidden=p.disagreement || !p.minimal_failures.length;
     $('base').setAttribute('aria-pressed',selected.size===0);

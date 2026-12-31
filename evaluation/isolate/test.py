@@ -2,6 +2,7 @@
 """Check a masked interaction, ordinary rollbacks, missing modules and actual release edits."""
 
 import argparse
+import copy
 import json
 import os
 import shutil
@@ -9,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from sources import bind, snapshot
 from sources import verify as verify_sources
 from verify import ROOT, reject, replay, require, test_dispatch, validate
 
@@ -137,6 +139,311 @@ def dispatch(args):
     require(
         all(tree(pkg)[key] == digest for key, digest in old.items()), "modified original sources"
     )
+
+
+def proof_boundaries(args):
+    # The same code and label at another source site do not prove that
+    # the issue detected under the old manifest survived the transition.
+    folders = [args.out / "sites old", args.out / "sites new"]
+    for side, root in enumerate(folders):
+        (root / "src").mkdir(parents=True)
+        (root / "Cargo.toml").write_text(
+            '[workspace]\n[package]\nname="sites"\nversion="0.1.0"\nedition="2021"\n[features]\nalt=[]\n'
+            + ('default=["alt"]\n' if side else "default=[]\n")
+        )
+        (root / "src/lib.rs").write_text(
+            "pub fn first()->u8 { 1 }\npub fn other()->u8 { 2 }\n"
+            if not side
+            else '#[cfg(not(feature="alt"))]\npub fn first()->u16 {1}\npub fn other()->u8 {2}\n'.replace(
+                "pub fn other()", '#[cfg(not(feature="alt"))]\npub fn other()'
+            )
+            + '#[cfg(feature="alt")]\npub fn first()->u8 {1}\n#[cfg(feature="alt")]\npub fn other()->u16 {2}\n'
+        )
+    d = execute(
+        args,
+        "sites",
+        folders,
+        "let _: u8 = api::first();\nlet _: u8 = api::other();",
+        ["--source-only", "--audit", "--patch"],
+        1,
+        direct=True,
+    )
+    (p,) = d["patches"]
+    require(not p["file"] and "different failure" in p["reason"], "matched a different call site")
+    before = d["runs"][1]["diagnostics"][0]
+    after = d["runs"][p["trials"][0]]["diagnostics"][0]
+    require(
+        before["line"] != after["line"]
+        and all(before[k] == after[k] for k in ("message", "code", "label")),
+        "site test did not isolate the location",
+    )
+    # A new declaration with a repeated name is a separate insertion.
+    pair = [args.out / "same old", args.out / "same new"]
+    for side, root in enumerate(pair):
+        (root / "src").mkdir(parents=True)
+        (root / "Cargo.toml").write_text(
+            '[workspace]\n[package]\nname="mirror"\nversion="0.1.0"\nedition="2021"\n[features]\ncompat=[]\n'
+        )
+        (root / "src/lib.rs").write_text(
+            "pub struct Key;\nimpl Key {\n"
+            + (
+                '    #[cfg(not(feature="compat"))]\n    pub fn read(&self)->u16 {2}\n'
+                if side
+                else ""
+            )
+            + '    #[cfg(feature="compat")]\n    pub fn read(&self)->u8 {1}\n}\n'
+        )
+    probe = "trait Ext {fn read(&self)->u8;} impl Ext for api::Key {fn read(&self)->u8{0}} let _:u8=api::Key.read();"
+    d = execute(
+        args,
+        "same",
+        pair,
+        probe,
+        ["--items", "--vary", "compat", "--patch", "--audit"],
+        1,
+        direct=True,
+    )
+    validate(
+        d, requests=[{"target": "host", "features": []}, {"target": "host", "features": ["compat"]}]
+    )
+    (e,) = d["edits"]
+    (patch,) = d["patches"]
+    require(
+        e["declaration"] == "fn Key::read"
+        and e["hunk"]["before"]["count"] == 0
+        and patch["file"] == "rollback-1.patch"
+        and len(patch["trials"]) == 6,
+        "failed to isolate a cfg sibling",
+    )
+    trial = patch["trials"][0]
+    reject(d, lambda x: x["runs"][trial]["diagnostics"][0].update(line=999))
+    reject(
+        d, lambda x: x["runs"][trial]["diagnostics"][0].update(trait_candidates=["Wrong", "Set"])
+    )
+    verify_sources(args.out / "same", *pair, True)
+    fake = copy.deepcopy(d)
+    fake["edits"][0]["declaration"] = "fn Key::unrelated"
+    try:
+        bind(fake, snapshot(pair[0]), snapshot(pair[1]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted unrelated declaration")
+    # A disputed result cannot keep the conclusions, but it keeps its lock history.
+    q = copy.deepcopy(d)
+    q.update(exit=4, patches=[], projects=[])
+    q["joint"].update(
+        passed="0",
+        failed="0",
+        unresolved="2",
+        minimal_rollbacks=[],
+        stopped="a profile was quarantined",
+    )
+    q["runs"] = q["runs"][:trial]
+    q["profiles"][0].update(
+        disagreement="forced for validation",
+        passed="0",
+        failed="0",
+        unresolved="2",
+        minimal_rollbacks=[],
+        minimal_failures=[],
+        switches=None,
+    )
+    validate(q)
+    reject(q, lambda x: x["profiles"][0]["trials"][1].update(lock_from=None))
+
+
+def minimized(args):
+    roots = [args.out / "reduce before", args.out / "reduce after"]
+    for i, root in enumerate(roots):
+        (root / "src").mkdir(parents=True)
+        (root / "Cargo.toml").write_text(
+            '[workspace]\n[package]\nname="list"\nversion="0.1.0"\nedition="2021"\n'
+        )
+        (root / "src/lib.rs").write_text("pub fn read()->" + ("u16" if i else "u8") + "{2}\n")
+    plan = args.out / "seed.json"
+    plan.write_text(
+        json.dumps(
+            dict(
+                schema=1,
+                package="list",
+                targets=["host"],
+                features=["active", "inert"],
+                support="active && !inert",
+                forward={},
+                revisions=[
+                    dict(id=name, path=str(path))
+                    for name, path in zip(["old", "new"], roots, strict=True)
+                ],
+                probes=[dict(id="read", body="let _discard = 5u8;\nlet _:u8=api::read();")],
+            )
+        )
+    )
+    out = args.out / "comparison"
+    proc = subprocess.run(
+        [args.binary, "check", plan, "--out", out], capture_output=True, text=True, timeout=800
+    )
+    require(proc.returncode == 1, proc.stderr[-400:])
+    witness = out / "witnesses/0000"
+    w = json.loads((witness / "replay.json").read_text())
+    require(
+        w["reductions"] == 1 and len(w["removals"]) == 1, "expected one real statement reduction"
+    )
+    d = execute(
+        args, "reduced", roots, None, ["--witness", witness, "--patch", "--audit"], 1, direct=True
+    )
+    require(
+        d["probe"] == "let _:u8=api::read();"
+        and d["profiles"][0]["local"] == ["active"]
+        and all(r["local"] == ["active"] for r in d["runs"]),
+        "lost the minimized caller or cfg",
+    )
+    reject(d, lambda x: x["runs"][1].update(local=[]))
+    verify_sources(args.out / "reduced", *roots, True)
+    for side in ["before", "after"]:
+        path = witness / side / "src/lib.rs"
+        path.write_text(path.read_text().replace("api::read()", "api::fake()"))
+    result = subprocess.run(
+        [args.binary, "isolate", *roots, "--witness", witness, "--out", args.out / "forged"],
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
+    require(
+        result.returncode == 2 and "recorded query" in result.stderr,
+        "two changed callers were accepted",
+    )
+
+
+def scripted(args):
+    root = args.out / "scripted inputs"
+    pair = [root / "old", root / "new"]
+    for i, folder in enumerate(pair):
+        (folder / "src").mkdir(parents=True)
+        (folder / "Cargo.toml").write_text(
+            '[package]\nname="generator"\nversion="0.0.1"\nedition="2021"\n[workspace]\n'
+        )
+        (folder / "src/lib.rs").write_text('include!(concat!(env!("OUT_DIR"), "/value.rs"));\n')
+        (folder / "build.rs").write_text(
+            "fn main() {\n"
+            '    let on = |p| std::fs::read_to_string(p).unwrap() == "1";\n'
+            '    let t = if on("src/left.txt") && !on("src/right.txt") { "u16" } else { "u8" };\n'
+            '    let root = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());\n'
+            '    std::fs::write(root.join("value.rs"), format!("pub fn read()->{t} {{ 1 }}")).unwrap();\n'
+            "}\n"
+        )
+        for name in ("left", "right"):
+            (folder / f"src/{name}.txt").write_text(str(i))
+    original = tree(root)
+    probe = "let _: u8 = api::read();"
+    refused = subprocess.run(
+        [
+            args.binary,
+            "isolate",
+            *pair,
+            "--probe",
+            probe,
+            "--direct",
+            "--out",
+            args.out / "refused",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    require(
+        refused.returncode == 2 and "--allow-build-script" in refused.stderr,
+        "build script permitted without opt-in",
+    )
+    d = execute(args, "scripted", pair, probe, ["--allow-build-script", "--audit"], 1, direct=True)
+    (p,) = d["profiles"]
+    require(
+        d["allow_build_script"]
+        and d["source_mode"] == "direct"
+        and p["ordinary_complete"]
+        and (p["passed"], p["failed"], p["unresolved"]) == ("3", "1", "0")
+        and p["candidate"] == "pass"
+        and p["minimal_failures"][0]["paths"] == [0]
+        and d["projects"][0]["confirmed"]
+        and all(c["inputs"] is None for c in p["cells"]),
+        "missed an invisible build-script input",
+    )
+    reject(d, lambda x: x.update(source_mode="dep-info"))
+    verify_sources(args.out / "scripted", *pair, True)
+    require(original == tree(root), "scripted checks changed input")
+    for folder in pair:
+        (folder / "marker").mkdir()
+    result = subprocess.run(
+        [
+            args.binary,
+            "isolate",
+            *pair,
+            "--probe",
+            probe,
+            "--allow-build-script",
+            "--out",
+            args.out / "empty",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=160,
+    )
+    require(
+        result.returncode == 2 and "empty directory" in result.stderr,
+        "lost an empty marker directory",
+    )
+    for folder in pair:
+        (folder / "marker").rmdir()
+    for folder in pair:
+        (folder / "build.rs").write_text('fn main() { std::fs::write("unwanted", "x").unwrap(); }')
+    original = tree(root)
+    result = subprocess.run(
+        [
+            args.binary,
+            "isolate",
+            *pair,
+            "--probe",
+            probe,
+            "--allow-build-script",
+            "--out",
+            args.out / "mutation",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=360,
+    )
+    require(
+        result.returncode == 2
+        and "changed the private" in result.stderr
+        and original == tree(root),
+        "a source-mutating build was accepted",
+    )
+
+
+def limited(args):
+    fixture = ROOT / "examples/dispatch"
+    pair = [fixture / "before", fixture / "after"]
+    data = execute(
+        args, "fair", pair, PROBE, ["--budget", "8", "--vary", "fast,rescue"], 1, direct=True
+    )
+    require(
+        len(data["profiles"]) == 4
+        and len(data["runs"]) == 8
+        and all(len(p["controls"]) == 2 and p["unresolved"] == "6" for p in data["profiles"]),
+        "an earlier profile exhausted the budget",
+    )
+    probe = (
+        "trait Client { fn code(&self); } impl Client for api::Packet { fn code(&self) {} } "
+        + PROBE
+    )
+    d = execute(args, "local-item", pair, probe, ["--features", "fast", "--audit"], 1)
+    require(
+        d["caller_barrier"]
+        and d["source_mode"] == "direct"
+        and d["profiles"][0]["ordinary_complete"],
+        "a local trait implementation was projected",
+    )
+    reject(d, lambda x: x.update(source_mode="dep-info"))
 
 
 def wide(args):
@@ -436,6 +743,27 @@ def actual(args):
         "failed to repeat the historical witness",
     )
     reject(imported, lambda d: d["witness"]["diagnostic"].update(code="E0000"))
+    item = execute(
+        args,
+        "items",
+        [before, donor],
+        None,
+        ["--source-only", "--witness", witness, "--items", "--patch", "--budget", "8"],
+        1,
+        direct=True,
+    )
+    (choice,) = item["patches"]
+    (pivot,) = choice["edits"]
+    require(
+        len(item["runs"]) == 8
+        and item["edits"][pivot]["declaration"].startswith("impl AsRef<Path>")
+        and choice["file"] == "rollback-1.patch"
+        and item["projects"][0]["confirmed"],
+        "failed to isolate the impl within eight checks",
+    )
+    reject(item, lambda doc: doc.update(priority=[pivot, pivot]))
+    reject(item, lambda doc: doc.update(units="files"))
+    verify_sources(args.out / "items", before, donor, True)
     detailed = execute(
         args,
         "hunks",
@@ -542,6 +870,26 @@ if __name__ == "__main__":
     )
     toolchain(args)
     dispatch(args)
+    limited(args)
+    scripted(args)
+    if not args.driver and not args.direct:
+        proof_boundaries(args)
+        minimized(args)
+        p = execute(
+            args,
+            "projected",
+            [ROOT / "examples/dispatch/before", ROOT / "examples/dispatch/after"],
+            PROBE,
+            ["--features", "fast", "--budget", "4", "--no-projects"],
+            1,
+        )
+        text = (args.out / "projected/summary.md").read_text()
+        require(
+            p["profiles"][0]["controls_missing"]
+            and "Inferred selection after reverting" in text
+            and "example pair relies" in text,
+            "implied direct support for an inferred point",
+        )
     absence(args)
     environment(args)
     combined(args)

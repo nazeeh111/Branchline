@@ -55,10 +55,17 @@ impl Storage {
     }
 }
 
-fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Result<()> {
+fn collect(
+    root: &Path,
+    rel: &Path,
+    files: &mut Files,
+    limit: &mut u64,
+    script: bool,
+) -> Result<()> {
     if rel.components().count() > 48 {
         return Err("revision tree too deep".into());
     }
+    let prior = files.len();
     for item in fs::read_dir(root.join(rel))? {
         let item = item?;
         let name = item.file_name();
@@ -78,7 +85,7 @@ fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Resul
             .checked_sub(256)
             .ok_or("revision snapshot limit reached")?;
         if kind.is_dir() {
-            collect(root, &path, files, limit)?;
+            collect(root, &path, files, limit, script)?;
         } else if kind.is_file() {
             let size = item.metadata()?.len();
             *limit = limit
@@ -96,18 +103,29 @@ fn collect(root: &Path, rel: &Path, files: &mut Files, limit: &mut u64) -> Resul
             return Err("symlink or special revision input".into());
         }
     }
+    if script && !rel.as_os_str().is_empty() && files.len() == prior {
+        return Err(format!(
+            "empty directory {} cannot be represented for a build script",
+            rel.display()
+        )
+        .into());
+    }
     Ok(())
 }
 
 pub(crate) fn snapshot(root: &Path) -> Result<Files> {
+    isolation_snapshot(root, false)
+}
+
+pub(crate) fn isolation_snapshot(root: &Path, allow_script: bool) -> Result<Files> {
     let mut limit = PER_TREE;
     let mut files = Files::new();
-    collect(root, Path::new(""), &mut files, &mut limit)?;
-    if !files.contains_key("src/lib.rs")
-        || !files.contains_key("Cargo.toml")
-        || files.contains_key("build.rs")
-    {
-        return Err("requires a library at src/lib.rs without build.rs".into());
+    collect(root, Path::new(""), &mut files, &mut limit, allow_script)?;
+    if !files.contains_key("src/lib.rs") || !files.contains_key("Cargo.toml") {
+        return Err("requires Cargo.toml and a library at src/lib.rs".into());
+    }
+    if files.contains_key("build.rs") && !allow_script {
+        return Err("build.rs needs explicit trust. For a trusted library use isolate --allow-build-script for individual checks.".into());
     }
     Ok(files)
 }
@@ -134,6 +152,14 @@ pub(crate) struct Package {
 }
 
 pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
+    isolation_package(root, timeout, false)
+}
+
+pub(crate) fn isolation_package(
+    root: &Path,
+    timeout: u64,
+    allow_script: bool,
+) -> Result<Option<Package>> {
     let scratch = Scratch::new()?;
     let mut cmd = cargo_command(false, &scratch.0.join("target"), &scratch.0)?;
     cmd.args([
@@ -173,11 +199,12 @@ pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
     let eligible = data["workspace_root"].as_str().map(Path::new) == Some(root)
         // The isolation command can still check a registry client
         // directly. Sharing needs a leaf and two fresh compiler artifacts.
-        && deps.iter().all(|d|d["kind"]=="dev" || (d["kind"].is_null() &&
+        && deps.iter().all(|d|d["kind"]=="dev" || ((d["kind"].is_null() || allow_script && d["kind"]=="build") &&
            d["source"].as_str().is_some_and(|s|s.starts_with("registry+"))))
         && targets
             .iter()
-            .all(|t| t["kind"][0] != "custom-build" && t["kind"][0] != "proc-macro")
+            .all(|t| t["kind"][0] != "proc-macro" && (t["kind"][0] != "custom-build" ||
+                allow_script && t["src_path"].as_str().map(Path::new) == Some(root.join("build.rs").as_path())))
         && targets.iter().any(|t| {
             (t["kind"][0] == "lib" || t["kind"][0] == "rlib")
                 && t["src_path"].as_str().map(Path::new) == Some(root.join("src/lib.rs").as_path())
@@ -216,9 +243,10 @@ pub(crate) fn standalone(root: &Path, timeout: u64) -> Result<Option<Package>> {
     Ok(Some(Package {
         name: name.to_owned(),
         targets: paths,
-        can_share: deps
-            .iter()
-            .all(|d| d["kind"] == "dev" || d["optional"] == true),
+        can_share: !allow_script
+            && deps
+                .iter()
+                .all(|d| d["kind"] == "dev" || d["optional"] == true),
     }))
 }
 

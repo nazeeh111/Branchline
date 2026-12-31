@@ -1,5 +1,7 @@
 //! Conditional evaluation of all combinations of non-conflicting file edits.
+mod guide;
 mod hunks;
+mod items;
 mod joint;
 mod options;
 mod present;
@@ -59,6 +61,7 @@ struct Profile {
     target: String,
     features: Vec<String>,
     actual_target: String,
+    local: Vec<String>,
     manifest: String,
     caller: String,
     trials: Vec<Trial>,
@@ -85,6 +88,7 @@ struct Search<'a> {
     family: &'a Family,
     witness: Option<&'a witness::Witness>,
     trees: &'a mut Trees,
+    guidance: Option<&'a [usize]>,
     runner: &'a mut Runner,
     target: usize,
     mask: u64,
@@ -114,10 +118,7 @@ fn matches(runner: &Runner, a: usize, b: usize) -> bool {
         && (status == Status::Unknown || (x.resolved == y.resolved && runner.same_lock(a, b)))
         && (status != Status::Fail
             || x.diagnostics.iter().any(|d| {
-                d.query == Some(0)
-                    && y.diagnostics
-                        .iter()
-                        .any(|e| e.query == Some(0) && e.matches(d))
+                d.query == Some(0) && y.diagnostics.iter().any(|e| e.query == Some(0) && e == d)
             }))
 }
 
@@ -145,7 +146,22 @@ impl Search<'_> {
         if self.runner.left() == 0 {
             return Ok(None);
         }
-        let package = self.trees.select(selected)?;
+        // A trusted build script may read arbitrary package files. Use a
+        // fresh source copy for every run, disallow projections and check
+        // for writes in the tracked snapshot before accepting the result.
+        let script = if self.trees.allow_script {
+            let dir = crate::compiler::Scratch::new()?;
+            let files = self.trees.materialize(selected);
+            trees::write(&dir.0.join("api"), &files)?;
+            Some((dir, files))
+        } else {
+            None
+        };
+        let package = if let Some((dir, _)) = &script {
+            dir.0.join("api")
+        } else {
+            self.trees.select(selected)?
+        };
         let mut build = Build::new(
             0,
             self.target,
@@ -162,6 +178,11 @@ impl Search<'_> {
         let Some(id) = self.runner.check(self.family, build)? else {
             return Ok(None);
         };
+        if let Some((_, files)) = &script {
+            if &crate::conditional::isolation_snapshot(&package, true)? != files {
+                return Err("build changed the private library source snapshot".into());
+            }
+        }
         self.runner.runs[id].revision = "overlay".to_owned();
         if let Some(w) = self.witness.filter(|_| !native) {
             w.restrict(&mut self.runner.runs[id]);
@@ -208,6 +229,12 @@ impl Search<'_> {
     }
 
     fn next(&self) -> Option<Vec<usize>> {
+        if let Some(point) = self
+            .guidance
+            .and_then(|priority| guide::next(&self.cells, self.trees.width(), priority))
+        {
+            return Some(point);
+        }
         // Approach from both ends. A one-edit rollback can be certified
         // under a tight budget even when the failure requires many edits.
         let rollback = self.cells.len() % 2 == 1;
@@ -453,7 +480,7 @@ impl Search<'_> {
         };
         let features = self.family.dependency_features(self.mask);
         let target = self.family.plan.targets[self.target].clone();
-        let manifest = crate::compiler::manifest(
+        let manifest = self.runner.caller_manifest(
             self.family,
             Path::new("../api"),
             Path::new("src/lib.rs"),
@@ -474,6 +501,12 @@ impl Search<'_> {
         };
         Ok(Profile {
             switches,
+            local: self
+                .runner
+                .fixed_caller
+                .as_ref()
+                .map(|c| c.active.clone())
+                .unwrap_or_default(),
             actual_target: if target == "host" {
                 self.runner.host.clone()
             } else {
@@ -518,9 +551,25 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     } else {
         0
     };
+    if requests == 0 {
+        return Err("empty set of supported builds".into());
+    }
+    let priority = guide::priorities(&trees, &opt.probe);
+    let dimension = trees.width() as u32;
+    let exceeds = |quota: usize| 1usize.checked_shl(dimension).is_none_or(|n| n > quota);
+    let project_hold = if !opt.audit
+        && opt.projects
+        && opt.budget - reserve >= 5 * requests
+        && exceeds((opt.budget - reserve) / requests)
+    {
+        2 * requests.min(24)
+    } else {
+        0
+    };
+    let checks = opt.budget - reserve - project_hold;
     let settings = Settings {
         driver: opt.driver.clone(),
-        max_checks: opt.budget - reserve,
+        max_checks: checks,
         timeout: opt.timeout,
         share_revisions: opt.driver.is_some(),
         isolate: true,
@@ -529,14 +578,30 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         refine: false,
         ..Settings::default()
     };
-    let can_share = trees.can_share && !opt.direct;
+    let caller_barrier = family.queries[0].barrier.clone();
+    let can_share = trees.can_share && !opt.direct && caller_barrier.is_none();
     let mut runner = Runner::new(&opt.out, settings)?;
+    runner.fixed_caller = opt.witness.as_ref().map(|w| w.caller_features.clone());
+    let mut matrix = vec![];
+    for target in &family.plan.targets {
+        for mask in 0..1u64 << family.plan.features.len() {
+            if family.bdd.holds(family.support, mask) {
+                matrix.push(serde_json::json!({"target":target,"features":family.dependency_features(mask)}));
+            }
+        }
+    }
     let mut profiles = vec![];
     for target in 0..family.plan.targets.len() {
         for mask in 0..1u64 << family.plan.features.len() {
             if !family.bdd.holds(family.support, mask) {
                 continue;
             }
+            // Divide unspent checks among remaining supported profiles.
+            // Prefer a baseline/candidate pair over two unrelated baselines.
+            let left = checks.saturating_sub(runner.runs.len());
+            let quota = left.div_ceil(requests - profiles.len()).max(2).min(left);
+            runner.settings.max_checks = runner.runs.len() + quota;
+            let guidance = (trees.width() >= 4 && exceeds(quota)).then_some(priority.as_slice());
             let guard = family.context(mask);
             let width = trees.width();
             let demand = Demand {
@@ -547,6 +612,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
             let search = Search {
                 family: &family,
                 witness: opt.witness.as_ref(),
+                guidance,
                 trees: &mut trees,
                 runner: &mut runner,
                 target,
@@ -593,12 +659,15 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         return Err("standard library source lookup changed during isolation".into());
     }
     let joint = joint::Joint::for_profiles(trees.width(), &profiles);
-    runner.settings.max_checks = opt.budget;
+    runner.settings.max_checks = opt.budget - project_hold;
     let patches = rollback::export(&mut runner, &trees, &family, &profiles, &joint, &opt)?;
+    runner.settings.max_checks = opt.budget;
     let projects = present::export(&trees, &family, &profiles, &mut runner, &opt)?;
     let record = serde_json::json!({
-        "schema":"branchline-isolate/1","evidence_version":2,"git_base":opt.commit,"package":trees.package,"probe":opt.probe,
+        "schema":"branchline-isolate/1","evidence_version":3,"requests":matrix,"git_base":opt.commit,"package":trees.package,"probe":opt.probe,
         "witness":opt.witness,"source_only":opt.source_only,"frozen":trees.frozen,
+        "priority":priority,"allow_build_script":opt.allow_script,"caller_barrier":caller_barrier,
+        "units":if opt.items {"items"} else if opt.hunks {"hunks"} else if !opt.split.is_empty() {"split"} else {"files"},
         "source_mode":if !can_share {"direct"} else if opt.driver.is_some() {"file-loader"} else {"dep-info"},
         "driver":can_share && opt.driver.is_some(),"export":opt.projects,"rustc":runner.rustc_version,"cargo":runner.pinned_cargo,
         "defaults":opt.defaults,"audit":opt.audit,"budget":opt.budget,"edits":trees.edits,

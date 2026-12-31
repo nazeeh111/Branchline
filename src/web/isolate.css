@@ -48,6 +48,13 @@ header .wrap,.heading,.intro,.actions,.file,.chip,.summary,#counts,.token{displa
 .panel,#problem{min-width:0;padding:23px 24px;border:1px solid #dce1e7;border-radius:12px;background:#fff;overflow-wrap:anywhere}
 #problem{margin-bottom:18px;background:#fff6eb;border-color:#e5ca9f;color:#784a02}
 main>.panel{margin-top:20px}
+#decision{border:1px solid #bfcbd4;border-left:4px solid var(--brand);border-radius:10px;padding:16px 21px;background:white;margin-bottom:18px;overflow-wrap:anywhere}
+#decision:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+#decision code{display:block;margin:4px 0;color:var(--ink);overflow-wrap:anywhere}
+#decision p{font-size:14px;margin:0}
+#decision .actions{margin:0;flex-wrap:wrap}
+#decision a{font-size:14px;color:var(--rose);text-underline-offset:3px}
+#decision button:first-child[aria-pressed=true]{background:#e2f6ec;color:var(--green);border-color:#aacfbf}
 .actions{gap:8px;flex-wrap:wrap}
 .actions button{font-size:13px;min-height:34px}
 button[aria-pressed=true],#cause{background:#fff4f8;border-color:#df9fb9;color:#89234e}

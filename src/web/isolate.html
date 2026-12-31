@@ -31,6 +31,7 @@ __EXTRA_CSS__
     <div id="counts"></div>
   </section>
   <div id="problem" role="alert" hidden></div>
+  <section id="decision" hidden aria-label="One-edit comparison"></section>
   <div class="columns">
     <section class="panel" aria-labelledby="editing">
       <div class="heading">
@@ -40,7 +41,7 @@ __EXTRA_CSS__
         <button id="base">Baseline</button><button id="all">All changes</button>
         <button id="cause">Smallest known failure</button>
       </div>
-      <label hidden id="filter">Find a file<input id="find" type="search" placeholder="Filter by path"></label>
+      <label hidden id="filter">Find a file<input id="find" type="search" placeholder="Filter by path or declaration"></label>
       <div id="files"></div>
       <p id="hint">Select a file to use its proposed contents. Unchecked files keep their baseline contents.</p>
     </section>

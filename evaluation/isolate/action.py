@@ -32,6 +32,8 @@ def attempt(binary, base, case, expected, **options):
         SOURCE_ONLY="false",
         SPLIT="",
         HUNKS="false",
+        ITEMS="false",
+        BUILD_SCRIPT="false",
         PATCH="true",
         DRIVER="",
         AUDIT="true",
@@ -47,9 +49,10 @@ def attempt(binary, base, case, expected, **options):
     )
     require(proc.returncode == expected, proc.stderr[-760:] + proc.stdout[-300:])
     values = dict(row.split("=", 1) for row in out.read_text().splitlines())
+    require(len(out.read_text().splitlines()) == 2, "duplicate action result")
     if expected == 2:
         require(
-            values == {"verified-patches": "0"} and not summary.exists(),
+            values == {"exit-code": "2", "verified-patches": "0"} and not summary.exists(),
             "invalid command advertised success",
         )
         return
@@ -80,6 +83,7 @@ if __name__ == "__main__":
         root = Path(tmp).resolve()
         attempt(binary, root, "conflict", 2, REVISION="HEAD")
         attempt(binary, root, "flag", 2, AUDIT="sometimes")
+        attempt(binary, root, "granularity", 2, ITEMS="true", HUNKS="true")
         attempt(binary, root, "incomplete", 3, BUDGET="2")
-        attempt(binary, root, "pass", 0, VARY="", PATCH="false")
+        attempt(binary, root, "pass", 0, VARY="", PATCH="false", ITEMS="true")
         attempt(binary, root, "regression", 1)

@@ -22,6 +22,8 @@ pub(super) struct Options {
     pub commit: Option<String>,
     pub source_only: bool,
     pub hunks: bool,
+    pub items: bool,
+    pub allow_script: bool,
     pub patch: bool,
     pub split: Vec<String>,
     pub witness: Option<super::witness::Witness>,
@@ -65,14 +67,7 @@ impl Options {
             "forward":forward,"default_features":self.defaults,
             "probes":[{"id":"usage","body":self.probe}]
         }))?;
-        let family = Family::compile(plan, Path::new("."))?;
-        if let Some(reason) = &family.queries[0].barrier {
-            return Err(format!(
-                "isolate needs an independent Rust expression or statements ({reason})"
-            )
-            .into());
-        }
-        Ok(family)
+        Family::compile(plan, Path::new("."))
     }
 }
 
@@ -95,7 +90,7 @@ fn object_id(s: &str) -> bool {
 // No Git checkout, worktree registration, smudge filters or archive extraction.
 // The comparison varies only src/. Cargo.toml must be byte-identical. All
 // non-source inputs outside this scope stay at their working-tree values.
-fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
+fn from_commit(root: &Path, reference: &str, allow_script: bool) -> Result<(Scratch, String)> {
     let id = String::from_utf8(git(
         root,
         &[
@@ -113,8 +108,8 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
         root,
         &["ls-tree", "-rlz", id, "--", "src", "Cargo.toml", "build.rs"],
     )?;
-    let mut files = conditional::snapshot(root)?;
-    files.retain(|p, _| !p.starts_with("src/") && p != "Cargo.toml");
+    let mut files = conditional::isolation_snapshot(root, allow_script)?;
+    files.retain(|p, _| !p.starts_with("src/") && p != "Cargo.toml" && p != "build.rs");
     let mut entries = vec![];
     let mut left = conditional::PER_TREE as usize;
     for line in list.split(|b| *b == 0).filter(|l| !l.is_empty()) {
@@ -123,7 +118,7 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
         let fields: Vec<_> = header.split_whitespace().collect();
         if fields.len()!=4 || !matches!(fields[0],"100644"|"100755") || fields[1]!="blob" || !object_id(fields[2])
             || path.chars().any(char::is_control) || !Path::new(path).components().all(|c|matches!(c, Component::Normal(s) if !matches!(s.to_str(),Some(".git"|".cargo"|".branchline"|".env")) && !s.to_string_lossy().starts_with(".env.")))
-            || !(path.starts_with("src/") || path=="Cargo.toml") {
+            || !(path.starts_with("src/") || path=="Cargo.toml" || allow_script && path=="build.rs") {
             return Err("unsupported Git source, build script or path".into());
         }
         let size: usize = fields[3].parse()?;
@@ -173,7 +168,8 @@ fn from_commit(root: &Path, reference: &str) -> Result<(Scratch, String)> {
 pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
     let mut patch = false;
     let mut inputs = vec![];
-    let (mut hunks, mut split) = (false, vec![]);
+    let mut allow_script = false;
+    let (mut hunks, mut items, mut split) = (false, false, vec![]);
     let (mut probe, mut out, mut driver, mut reference) = (None, None, None, None);
     let (mut direct, mut audit, mut online, mut projects, mut defaults) =
         (false, false, false, true, true);
@@ -194,6 +190,11 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
             }
             "--source-only" => source_only = true,
             "--hunks" => hunks = true,
+            "--items" => items = true,
+            "--allow-build-script" => {
+                allow_script = true;
+                direct = true;
+            }
             "--patch" => patch = true,
             "--split" => split.push(next()?),
             "--driver" if driver.is_none() => driver = Some(PathBuf::from(next()?).canonicalize()?),
@@ -212,6 +213,12 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
             arg if !arg.starts_with('-') => inputs.push(PathBuf::from(arg).canonicalize()?),
             _ => return Err(format!("unknown or repeated isolate option {a}").into()),
         }
+    }
+    if items && (hunks || !split.is_empty()) {
+        return Err(
+            "--items selects Rust declarations across all changed files. Omit --hunks and --split."
+                .into(),
+        );
     }
     if budget == 0 || budget > 4096 || timeout == 0 || vary.len() > 8 || targets.len() > 16 {
         return Err("isolate supports 1 to 4096 checks, a positive timeout, at most 8 varying features and 16 targets".into());
@@ -238,7 +245,7 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         targets.push("host".into());
     }
     if direct && driver.is_some() {
-        return Err("--direct excludes --driver".into());
+        return Err("--direct and --allow-build-script exclude --driver".into());
     }
     if let Some(d) = driver.as_deref() {
         check_driver(d)?;
@@ -253,7 +260,8 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         [a, b] if reference.is_none() => (a.clone(), b.clone(), None),
         [] | [_] => {
             let root = inputs.pop().unwrap_or(env::current_dir()?.canonicalize()?);
-            let (saved, id) = from_commit(&root, reference.as_deref().unwrap_or("HEAD"))?;
+            let (saved, id) =
+                from_commit(&root, reference.as_deref().unwrap_or("HEAD"), allow_script)?;
             let path = saved.0.join("before");
             snapshot = Some(saved);
             (path, root, Some(id))
@@ -276,6 +284,8 @@ pub(super) fn parse(args: impl Iterator<Item = String>) -> Result<Options> {
         commit,
         source_only,
         hunks,
+        items,
+        allow_script,
         patch,
         split,
         witness,
