@@ -162,7 +162,7 @@ def check(path):
 
 
 def check_jobs(path):
-    """Recompute published CPU totals. This extract lacks per-selection data."""
+    """Tie the hosted job summaries to all nine per-selection trials per caller."""
     receipt = json.loads(path.read_text())
     require(
         receipt["sha"] == SNAPSHOT and receipt["workflow"] == 52933678814,
@@ -172,6 +172,22 @@ def check_jobs(path):
     require([r["job"] for r in jobs] == [163882432527, 163882432844], "missing hosted run")
     for record, case in zip(jobs, ("plain", "inference"), strict=True):
         rows = record["measurements"]
+        archive = path.parent / f"x86_64-unknown-linux-gnu-{case}.json.xz"
+        raw = lzma.decompress(archive.read_bytes())
+        measured = observation(raw)
+        require(
+            all(measured[key] == v for key, v in record["summary"].items()),
+            "job and artifact summaries differ",
+        )
+        actual = [t["timing"] for t in json.loads(raw)["trials"]]
+        require(
+            len(actual) == len(rows)
+            and all(
+                all(a[k] == r[k] for k in ("name", "cpu", "wall", "code"))
+                for a, r in zip(actual, rows, strict=True)
+            ),
+            "job and artifact rotations differ",
+        )
         totals = dict.fromkeys(ARMS, 0.0)
         require(
             len(rows) == 9 and re.fullmatch(r"sha256:[0-9a-f]{64}", record["zip_digest"]),
@@ -227,7 +243,16 @@ def main():
         )
         check_jobs(log)
         paths = sorted(ROOT.glob("*.json.xz"))
-        require(paths and set(sums) == {p.name for p in paths}, "missing or additional files")
+        require(
+            set(sums)
+            == {p.name for p in paths}
+            == {
+                f"{host}-{case}.json.xz"
+                for host in ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu")
+                for case in ("inference", "plain")
+            },
+            "missing or additional files",
+        )
     for path in paths:
         result, digest = check(path)
         if not args.paths:
