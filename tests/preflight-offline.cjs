@@ -36,7 +36,7 @@ function open(file){
   const document={getElementById:id=>els[id],createElement:t=>new Element(t)};
   vm.runInNewContext(script,{document},{timeout:15000,codeGeneration:{strings:false,wasm:false}});
   const dir=path.dirname(file);
-  for(const e of els.results.all().filter(e=>e.href)){
+  for(const e of [...els.results.all(),...(els.clientPatches?.all()||[])].filter(e=>e.href)){
     const p=path.resolve(dir,e.href);
     assert.ok(p.startsWith(dir+path.sep)&&fs.existsSync(p),e.href);
   }
@@ -70,4 +70,15 @@ assert.match(veto.alternatives.text(),/new-screen/);
 assert.match(view('absent').title.text(),/incomplete/);
 assert.match(view('limited').minimality.text(),/unresolved/);
 assert.match(view('preserved').title.text(),/No regression/);
+if(process.argv[3]){
+  const migrate=name=>open(path.join(path.resolve(process.argv[3]),name,'index.html'));
+  const q=migrate('qualify');
+  assert.equal(q.migrations.hidden,false);
+  assert.match(q.clientPatches.text(),/DisplayLevel::level\(&sensor\)/);
+  const c=migrate('clients');
+  assert.match(c.clientPatches.text(),/2 local adapters/);
+  assert.match(c.clientPatches.text(),/attribution and license/);
+  assert.equal(c.clientPatches.all().filter(e=>e.download).length,1);
+  assert.equal(migrate('blocked').clientPatches.all().filter(e=>e.href).length,0);
+}
 console.log('Checked offline preflight filtering, source controls, links, conflicts and limitations');

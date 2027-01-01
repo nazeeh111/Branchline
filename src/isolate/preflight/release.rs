@@ -20,7 +20,7 @@ pub(super) struct Goal {
     pub mask: u64,
     pub reference: usize,
     pub lock: String,
-    trials: Vec<usize>,
+    pub trials: Vec<usize>,
 }
 
 fn same_inputs(a: &Run, b: &Run) -> bool {
@@ -36,7 +36,7 @@ fn same_inputs(a: &Run, b: &Run) -> bool {
 
 /// Compare every client error, retaining multiplicity. rustc need not emit
 /// diagnostics in the same order between fresh compilations.
-fn same(a: &Run, b: &Run) -> bool {
+pub(super) fn same(a: &Run, b: &Run) -> bool {
     if a.status != b.status || a.status == Status::Unknown || !same_inputs(a, b) {
         return false;
     }
@@ -74,6 +74,16 @@ impl Goal {
         req.client = Some(self.client);
         req.project = f.clients[self.client].project.as_ref();
         req.package = Some(root);
+        self.execute(f, checks, runner, req)
+    }
+
+    pub(super) fn execute<'a>(
+        &'a self,
+        f: &Family,
+        checks: &Runner,
+        runner: &mut Runner,
+        mut req: Build<'a>,
+    ) -> Result<usize> {
         req.frozen_lock = Some(self.lock.as_bytes());
         runner.fixed_caller = Some(CallerFeatures {
             declared: f.plan.features.clone(),

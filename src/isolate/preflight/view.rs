@@ -26,7 +26,13 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
             .map(|t| t["checks"].as_u64().unwrap_or(0) as usize)
             .sum::<usize>()
         + combined["runs"].as_array().map_or(0, Vec::len)
-        + data["search"]["runs"].as_array().map_or(0, Vec::len);
+        + data["search"]["runs"].as_array().map_or(0, Vec::len)
+        + data["migrations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|m| m["runs"].as_array().map_or(0, Vec::len))
+            .sum::<usize>();
     let n = total("comparisons");
     let mut md=format!("# {package} · {label}\n\nChecked {n} caller configurations with {checks} Cargo checks. Discovery costs are separate.\n\n");
     if data["method"] == "syntax" {
@@ -77,6 +83,24 @@ pub(super) fn save(out: &Path, data: &Value) -> Result<()> {
         writeln!(md,"[Combined rollback](combined.patch) passed on {n} protected caller configurations. Reversal restored each original outcome. {scope} Review the diff for intended APIs.\n")?;
     } else if let Some(reason) = combined["reason"].as_str() {
         writeln!(md, "No combined patch was verified. {reason}\n")?;
+    }
+    for migration in data["migrations"].as_array().into_iter().flatten() {
+        let index = migration["index"].as_u64().unwrap() as usize;
+        let name = data["discovery"]["projects"][index]["package"]
+            .as_str()
+            .unwrap();
+        if let Some(path) = migration["file"].as_str() {
+            let n = migration["goals"].as_array().unwrap().len() / 2;
+            writeln!(md,"[Client migration for {name}]({path}) passed on both releases for all {n} requested client settings. Reversing the diff restored the original results.\n")?;
+            if migration["adapters"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+            {
+                md.push_str("The migration includes baseline code. Review behavior, attribution and license terms before use.\n\n");
+            }
+        } else if let Some(reason) = migration["reason"].as_str() {
+            writeln!(md, "No migration verified for {name}. {reason}\n")?;
+        }
     }
     if total("comparisons") > 0 {
         md.push_str("[Full comparison](check/report.html) · [Checked plan](plan.json)\n\n");

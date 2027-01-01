@@ -216,6 +216,7 @@ def binaries(path, host, commit, *, cli=False):
             "docs/preflight.md",
             "evaluation/isolate/preflight.py",
             "evaluation/isolate/project_evidence.py",
+            "evaluation/isolate/migration_evidence.py",
             "evaluation/isolate/verify.py",
             "evaluation/isolate/sources.py",
             *(

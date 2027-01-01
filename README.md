@@ -14,11 +14,12 @@ To protect a real package, add `--downstream`. From this repository, run the fol
 
 ```sh
 cargo branchline preflight examples/dial/original examples/dial/candidate \
-  --downstream examples/dial/display --vary panel --out work/meter
+  --downstream examples/dial/display --vary panel --migrate --out work/meter
 ```
 
 **Only the panel build breaks.** An added trait method makes a call ambiguous. The report shows the conflicting traits, a reduced caller and a tested two-edit rollback. One smaller rollback leaves the library unable to compile, so minimality stays unresolved. Exit 1 keeps the proposed release blocked.
 
+- **Keep the new release.** [Test a client migration](docs/preflight.md#keep-the-release-and-update-a-client). The example also produces a one-line change in the display that works on both releases. A separate [serializer migration](evaluation/isolate/README.md#can-the-client-keep-the-new-library) repaired eight call sites with one local adapter. Both examples have executable Cargo checks.
 - Repeat `--downstream` to test several Cargo libraries or omit it for automatic discovery. Use `--caller` for exact Rust statements.
 - If no combination of the modeled edits works, an exhaustive search can identify incompatible builds and show what works when each is left out.
 - [Read the preflight guide](docs/preflight.md) for guarantees, limits, independent replay and the [CI action](preflight/action.yml). Preflight and source isolation are available in this source tree. The v0.7 downloads predate both commands.

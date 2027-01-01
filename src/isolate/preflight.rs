@@ -1,6 +1,7 @@
 //! From source directories to generated downstream callers, ordinary Cargo
 //! witnesses and a proposed rollback checked against the whole discovered set.
 mod downstream;
+mod migration;
 mod release;
 mod syntax;
 mod view;
@@ -25,6 +26,7 @@ use std::{
 
 struct Request {
     clients: Vec<Files>,
+    migrate: bool,
     fixed: Vec<String>,
     callers: Vec<String>,
     mine: bool,
@@ -47,6 +49,7 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
     let mut paths = vec![];
     let mut callers = vec![];
     let mut clients = vec![];
+    let mut migrate = false;
     let mut mine = false;
     let mut syntax = false;
     let (mut out, mut reference, mut target) = (None, None, None);
@@ -91,6 +94,7 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
                 }
                 clients.push(path);
             }
+            "--migrate" => migrate = true,
             "--discover" => mine = true,
             "--syntax" => syntax = true,
             "--max-checks" => settings.max_checks = value()?.parse()?,
@@ -104,6 +108,9 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
         }
     }
     let projects = !clients.is_empty();
+    if migrate && !projects {
+        return Err("--migrate needs at least one --downstream library".into());
+    }
     if projects && (mine || syntax || !callers.is_empty() || settings.driver.is_some()) {
         return Err("whole downstream projects use ordinary Cargo. Supply --downstream separately from --caller, --syntax, --discover and --driver".into());
     }
@@ -175,6 +182,7 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
         })
         .collect::<Result<Vec<_>>>()?;
     Ok(Request {
+        migrate,
         clients,
         fixed,
         mine: !projects && (mine || syntax || callers.is_empty()),
@@ -474,6 +482,10 @@ fn analyze(req: &Request, out: &Path, record: &mut Value) -> Result<i32> {
                 json!({"reason":"The comparison is incomplete. A combined rollback was withheld."});
         } else {
             downstream::investigate(req, out, record, &f, &runner, &rows)?;
+            if req.migrate {
+                assert_inputs(req, out)?;
+                record["migrations"] = json!(migration::investigate(req, out, &f, &runner, &rows)?);
+            }
         }
         assert_inputs(req, out)?;
         return Ok(1);
@@ -546,7 +558,7 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
     let mut record = json!({"schema":"branchline-preflight/1","version":env!("CARGO_PKG_VERSION"),
         "package":package,"revision":request.commit,"seed":seed,"allow_build_script":request.allow_script,
         "trace_budget":request.budget,"vary":request.vary,"fixed":request.fixed,
-        "defaults":request.defaults,"automatic":request.mine,"supplied":request.callers,"checks":0,"regressions":0,"unresolved":0,"comparisons":[],"traces":[]});
+        "migrate":request.migrate,"migrations":[],"defaults":request.defaults,"automatic":request.mine,"supplied":request.callers,"checks":0,"regressions":0,"unresolved":0,"comparisons":[],"traces":[]});
     let code = analyze(&request, &out, &mut record)?;
     record["exit"] = json!(code);
     view::save(&out, &record)?;

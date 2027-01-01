@@ -32,7 +32,7 @@ def main(result):
     discovery = setting("discovery")
     if discovery != "auto":
         args.append({"syntax": "--syntax", "add": "--discover"}[discovery])
-    for flag in ("allow-build-script", "no-default-features"):
+    for flag in ("allow-build-script", "no-default-features", "migrate"):
         if setting(flag) == "true":
             args.append("--" + flag)
         elif setting(flag) != "false":
@@ -66,6 +66,7 @@ def main(result):
             "regressions": d["regressions"],
             "unresolved": d["unresolved"],
             "verified-patch": str(verified).lower(),
+            "verified-migrations": sum(1 for m in d.get("migrations", []) if m["file"]),
             "minimal": str(verified and bool(gate.get("minimal"))).lower(),
         }
     )
@@ -78,6 +79,7 @@ if __name__ == "__main__":
         "regressions": 0,
         "unresolved": 0,
         "verified-patch": "false",
+        "verified-migrations": 0,
         "minimal": "false",
     }
     try:

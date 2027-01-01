@@ -39,6 +39,32 @@
       $('diff').querySelector('pre').textContent=combined.diff;
     } else $('reason').textContent=combined.reason||'The candidate is still unverified.';
   }
+  const migrations=d.migrations||[];
+  for(const migration of migrations){
+    $('migrations').hidden=false;
+    const entry=make('article');
+    const client=d.discovery.projects[migration.index];
+    const verified=/^migration-[0-9]{3}\.patch$/.test(migration.file)&&migration.diff&&!migration.reason;
+    const head=make('div',undefined,'row');
+    head.append(make('h3',client.package));
+    entry.append(head);
+    if(verified){
+      const a=make('a','Download client patch');
+      a.href=migration.file;a.download=migration.file;
+      head.append(a);
+      const sites=migration.changes.filter(e=>e.kind!=='adapter').length;
+      entry.append(make('p',count(sites,'call site')+' changed. All '+migration.goals.length+
+        ' release builds passed. Reversal restored their previous outcomes.','ok'));
+      if(migration.adapters.length){
+        entry.append(make('p',count(migration.adapters.length,'local adapter')+' copied from the baseline. Check attribution and license terms.','gap'));
+        for(const item of migration.adapters)entry.append(make('code',item.donor+' · '+item.name+' → '+item.file));
+      }
+      const box=make('details');
+      box.append(make('summary','Review the downstream diff'),make('pre',migration.diff));
+      entry.append(box);
+    }else entry.append(make('p',migration.reason||'No migration verified.','gap'));
+    $('clientPatches').append(entry);
+  }
   const search=d.search;
   const projectName=r=>r.project?r.project.package+' · '+flags(r.features):r.client;
   const label=e=>(e.declaration?e.declaration+' · ':'')+e.path+(e.hunk?.after.line?' · L'+e.hunk.after.line:'');
@@ -162,7 +188,8 @@
   const method=d.method==='projects'?'Checked whole downstream Cargo libraries. Feature requests apply to the client.':d.method==='syntax'?'Unexpanded Rust declarations supplied the hypotheses. Macros, re-exports and generic cases can be missed.':d.automatic?'Nightly rustdoc supplied expanded API hypotheses.':'The caller set was supplied explicitly.';
   $('checks').textContent=method+' '+d.checks+' Cargo checks for comparison and witnesses, '+
     ((search?.runs?.length||0)+d.traces.reduce((sum,t)=>sum+t.checks,0))+' for source investigations and '+(combined?.runs?.length||0)+
-    ' for the combined patch. Discovery costs are separate.';
+    ' for the combined patch. '+(migrations.length?migrations.reduce((sum,m)=>sum+m.runs.length,0)+
+      ' additional client migration checks. ':'')+'Discovery costs are separate.';
   if(d.method==='projects'){
     $('discoveryTitle').textContent='Downstream packages';
     for(const c of d.discovery.projects)$('contexts').append(make('p',c.package+' · '+count(c.requests,'requested build')));

@@ -37,6 +37,9 @@ inputs:
   allow-build-script:
     description: Also allow trusted root build scripts
     default: 'false'
+  migrate:
+    description: Also verify client migrations, including possible baseline code reuse
+    default: 'false'
   max-checks:
     description: Maximum checks for comparison and witnesses
     default: '512'
@@ -62,6 +65,9 @@ outputs:
   verified-patch:
     description: Whether the combined rollback passed all controls
     value: ${{ steps.verdict.outputs.verified-patch }}
+  verified-migrations:
+    description: Number of downstream library patches tested across both releases
+    value: ${{ steps.verdict.outputs.verified-migrations }}
   minimal:
     description: Whether all strict subsets of that rollback failed
     value: ${{ steps.verdict.outputs.minimal }}
@@ -93,6 +99,7 @@ runs:
         BL_NO_DEFAULT_FEATURES: ${{ inputs.no-default-features }}
         BL_TARGET: ${{ inputs.target }}
         BL_ALLOW_BUILD_SCRIPT: ${{ inputs.allow-build-script }}
+        BL_MIGRATE: ${{ inputs.migrate }}
         BL_MAX_CHECKS: ${{ inputs.max-checks }}
         BL_MAX_WITNESSES: ${{ inputs.max-witnesses }}
         BL_TRACE_BUDGET: ${{ inputs.trace-budget }}

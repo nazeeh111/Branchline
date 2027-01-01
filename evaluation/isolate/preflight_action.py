@@ -31,6 +31,7 @@ def attempt(binary, parent, name, status, **override):
         BL_DISCOVERY="auto",
         BL_NO_DEFAULT_FEATURES="false",
         BL_ALLOW_BUILD_SCRIPT="false",
+        BL_MIGRATE="false",
         BL_MAX_CHECKS="512",
         BL_MAX_WITNESSES="8",
         BL_TRACE_BUDGET="",
@@ -56,6 +57,7 @@ def attempt(binary, parent, name, status, **override):
             "unresolved": str(2 if name == "limit" else 0),
             "verified-patch": "true" if status == 1 else "false",
             "minimal": "false",
+            "verified-migrations": "1" if name == "migration" else "0",
         },
         f"{name} action outputs {values}",
     )
@@ -89,3 +91,4 @@ if __name__ == "__main__":
             BL_CALLERS="let _ = 1;\nlet _ = 2;",
         )
         attempt(binary, root, "regression", 1)
+        attempt(binary, root, "migration", 1, BL_MIGRATE="true")

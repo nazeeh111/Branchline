@@ -6,7 +6,7 @@ const {pathToFileURL,fileURLToPath}=require('node:url');
 const {chromium}=require('playwright-core');
 
 async function main(){
-  const [root,out]=process.argv.slice(2).map(a=>path.resolve(a));
+  const [root,out,migrations]=process.argv.slice(2).map(a=>path.resolve(a));
   fs.mkdirSync(out,{recursive:true});
   const browser=await chromium.launch({channel:'chrome',headless:true});
   const errors=[];
@@ -15,8 +15,8 @@ async function main(){
     page.setDefaultTimeout(90000);
     page.on('pageerror',e=>errors.push(e.message));
     page.on('request',r=>{if(!/^(file|data):/.test(r.url()))errors.push('unexpected network request');});
-    const show=async(name,width)=>{
-      const dir=path.join(root,name);
+    const show=async(name,width,base=root)=>{
+      const dir=path.join(base,name);
       await page.setViewportSize({width,height:1060});
       await page.goto(pathToFileURL(path.join(dir,'index.html')).href);
       await page.evaluate(()=>document.fonts.ready);
@@ -63,6 +63,18 @@ async function main(){
     assert.match(await page.locator('#minimality').innerText(),/unresolved/);
     await show('preserved',390);
     assert.match(await page.locator('#title').innerText(),/No regression/);
+    if(migrations){
+      for(const width of [1440,390,320]){
+        await show('clients',width,migrations);
+        assert.equal(await page.locator('#clientPatches a').count(),1);
+        await page.locator('#clientPatches summary').click();
+        assert.match(await page.locator('#clientPatches pre').innerText(),/wire::Entry/);
+        await check(width);
+        await page.screenshot({path:path.join(out,'migration-'+width+'.png'),fullPage:true});
+      }
+      await show('blocked',390,migrations);
+      assert.equal(await page.locator('#clientPatches a').count(),0);
+    }
     assert.deepEqual(errors,[]);
     console.log('Verified rollback, retained, unresolved and incompatible project reports at four widths');
   }finally{await browser.close();}

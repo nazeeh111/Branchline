@@ -20,7 +20,7 @@ p{color:var(--body);margin-top:8px;max-width:85ch}
 section{padding:23px 26px;border:1px solid var(--line);border-radius:14px;background:white;margin-bottom:20px}
 [hidden]{display:none!important}
 #tradeoff{border-left:5px solid var(--rose)}
-#alternatives,#attempts{margin-top:14px}
+#alternatives,#attempts,#clientPatches{margin-top:14px}
 #more{margin-top:14px}
 #minimality:empty{display:none}
 #alert{background:#fff6ea;color:#764507;border-color:#e2c395}

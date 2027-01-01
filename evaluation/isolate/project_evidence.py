@@ -254,11 +254,11 @@ def manifest(project, run, package):
     return text
 
 
-def cargo_check(root, tmp, comparison, lock, run):
+def cargo_check(root, tmp, comparison, lock, run, *, client_override=None):
     plan = comparison["family"]["plan"]
     project = plan["consumers"][run["client"]]["project"]
     require(re.fullmatch("inputs/client-[0-9]{3}", project["path"]), "client path")
-    client = snapshot(root / project["path"])
+    client = snapshot(root / project["path"]) if client_override is None else client_override
     with tempfile.TemporaryDirectory(prefix="client ", dir=tmp) as work:
         folder = Path(work).resolve()
         dst = folder / "downstream"

@@ -10,7 +10,7 @@ The repository includes a small meter library and a display that uses it. From t
 
 ```sh
 cargo branchline preflight examples/dial/original examples/dial/candidate \
-  --downstream examples/dial/display --vary panel --out work/meter
+  --downstream examples/dial/display --vary panel --migrate --out work/meter
 ```
 
 The default display keeps working. With `panel` enabled, the release adds a second `level` method to a trait bound. Rust cannot choose between the two candidates. **Exit 1 is expected** even when a repair is available. Open `work/meter/index.html`. The report links the failing client to an ordinary Cargo project, a smaller Rust call when reduction succeeded, and the source rollback search.
@@ -98,6 +98,34 @@ A verified `combined.patch` has passed every protected build. It is applied in a
 
 `preflight.json` records the original comparison, links to witnesses and per-caller traces, or a joint search ledger. Edit and run numbers in the ledger are zero-based array indices. An empty list of undone edits means the proposal as submitted. Open the HTML offline to read these results without interpreting indices.
 
+## Keep the release and update a client
+
+`--migrate` asks for a second kind of patch. A file named `migration-000.patch` belongs in the first affected downstream checkout with input index 000. The index follows the order of `--downstream` arguments. A `combined.patch` belongs in the proposed library. Treat these as separate options. The CLI never applies either to the supplied trees.
+
+In the display example the migration selects the existing extension trait at the call site. It keeps the new library method available.
+
+```diff
+-    sensor.level()
++    DisplayLevel::level(&sensor)
+```
+
+Branchline constructs a proposal in two cases.
+
+- **Two traits offer the same method.** A reduced call identifies the local extension trait. The compiler must supply a matching qualification on a simple receiver. The current rule handles a single zero-argument lookup per witness.
+- **A directly qualified function disappeared.** Branchline can redirect affected calls to a private module in that client file. It can copy a small, public, top-level function from the old library, with explicit imports of surviving public types or helpers. It checks simple positive feature gates against the baseline dependency. Macros, unsafe blocks, ambiguous declarations, missing locations and unsupported attributes can prevent a proposal. At most 128 sites and 16 adapters are considered per client.
+
+**Review the source license, attribution, feature gates and behavior.** The second rule can copy third-party implementation code. The report records the original byte range, imports and locations for review. Compiler success alone cannot show that a different function or imported type preserves behavior.
+
+Each proposal is tested separately in a private copy of its client. For every requested setting, Branchline compiles the original, patched and reversed client against both releases, six extra checks per setting. A verified patch must build everywhere in that client matrix. The controls must also reproduce the original outcomes, including all recorded compiler errors, the active dependency and the same lock bytes. Incomplete comparisons withhold these migrations. A failed patch check does not change the original release verdict.
+
+Inspect the corresponding diff and confirm it applies from the correct package directory. For example, from the project root after the demo, run
+
+```sh
+git apply --no-index --check --directory=examples/dial/display work/meter/migration-000.patch
+```
+
+The [historical migration experiment](../evaluation/isolate/README.md#can-the-client-keep-the-new-library) tests a serializer against old and new releases and runs executable output checks. Those checks belong to the experiment. The CLI never runs client application code as a behavior test.
+
 ## Gate a trusted pull request
 
 Fetch the base commit, install Rust, Python 3.12+ and Git, and warm the Cargo cache for the inputs first. In a trusted checkout containing the action, a workflow step can use
@@ -118,4 +146,4 @@ Fetch the base commit, install Rust, Python 3.12+ and Git, and warm the Cargo ca
 
 The example needs the named package roots and a fetched baseline. From another repository replace `./preflight` with `nazeeh111/Branchline/preflight@<reviewed-commit>`. Pin a revision containing this action. Use `baseline` for a directory instead of `from`. Omit `downstream` for automatic discovery or supply `callers`, one complete Rust body per line. `discovery: add` adds discovery to explicit callers. `discovery: syntax` forces the source scan.
 
-The [action](../preflight/action.yml) verifies the records and emits `exit-code`, `regressions`, `unresolved`, `verified-patch` and `minimal`. It fails on every nonzero CLI code, even when a proposed rollback passed. Only a summary goes to the step summary. The action does not upload source trees, apply a patch or push a commit. Keep untrusted PR code away from credentials and privileged runners.
+The [action](../preflight/action.yml) verifies the records and emits `exit-code`, `regressions`, `unresolved`, `verified-patch`, `minimal` and `verified-migrations`. Set `migrate: 'true'` to request downstream source edits. It fails on every nonzero CLI code, even when a proposed rollback passed. Only a summary goes to the step summary. The action does not upload source trees, apply a patch or push a commit. Keep untrusted PR code away from credentials and privileged runners.

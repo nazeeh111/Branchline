@@ -78,9 +78,10 @@ jobs:
           python3 -B evaluation/isolate/sources.py edits examples/dispatch/before examples/dispatch/after --replay
           code=0
           cargo branchline preflight examples/dial/original examples/dial/candidate \
-            --downstream examples/dial/display --vary panel --out preflight || code=$?
+            --downstream examples/dial/display --vary panel --migrate --out preflight || code=$?
           test "$code" = 1
           test -s preflight/combined.patch
+          test -s preflight/migration-000.patch
           python3 -B evaluation/isolate/preflight.py preflight --replay
           branchline reproduce bombay-grid --out "Cargo interaction"
           branchline reproduce wayland-client --out "Cargo client"

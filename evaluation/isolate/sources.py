@@ -159,12 +159,31 @@ def selection(base, proposal, edits, chosen, actual):
 
 def git(root, patch, undo=False):
     flags = ["--reverse"] if undo else []
-    subprocess.run(
-        ["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", *flags, "-"],
+    # A test directory can be nested inside the checkout. Git can silently
+    # skip every path in that situation, even when called with --no-index.
+    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(root.resolve().parent), LC_ALL="C")
+    for key in ("GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"):
+        env.pop(key, None)
+    proc = subprocess.run(
+        [
+            "git",
+            "-c",
+            "core.autocrlf=false",
+            "apply",
+            "--verbose",
+            "--whitespace=nowarn",
+            *flags,
+            "-",
+        ],
         input=patch,
+        stderr=subprocess.PIPE,
         cwd=root,
-        check=True,
+        env=env,
         timeout=60,
+    )
+    require(
+        proc.returncode == 0 and b"Skipped patch" not in proc.stderr,
+        proc.stderr.decode(errors="replace")[-600:],
     )
 
 

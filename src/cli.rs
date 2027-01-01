@@ -26,6 +26,8 @@ Branchline  ·  compare downstream Rust builds across release candidates
     Repeat --caller to supply your own callers. Add --discover to check both sets.
     Or repeat --downstream for complete Cargo libraries. Feature flags then select client
     features. --trace-budget bounds the joint search (64 checks) or each caller trace (8).
+    --migrate also tests client edits across both releases. A local adapter may include
+    baseline code. Review behavior and licensing before applying any patch.
     The output includes copies of the trusted inputs. Keep private code private.
   branchline isolate [BEFORE AFTER | ROOT --from REF] [--source-only]
     (--probe 'RUST STATEMENTS' | --witness DIR) [--split src/FILE.rs | --hunks | --items] [--patch]

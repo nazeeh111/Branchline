@@ -18,6 +18,8 @@ on:
       - 'tests/preflight-offline.cjs'
       - 'evaluation/isolate/preflight*.py'
       - 'evaluation/isolate/project_evidence.py'
+      - 'evaluation/isolate/migration*.py'
+      - 'src/repair.rs'
       - 'evaluation/isolate/downstream_test.py'
       - 'evaluation/isolate/sources.py'
       - 'evaluation/isolate/history.py'
@@ -65,7 +67,8 @@ jobs:
           python3 -Bu evaluation/isolate/preflight_test.py target/debug/branchline work/callers
           python3 -Bu evaluation/isolate/downstream_test.py target/debug/branchline work/projects
           python3 -Bu evaluation/isolate/preflight_mutations.py work/projects
-          node tests/preflight-offline.cjs work/projects
+          python3 -Bu evaluation/isolate/migration_test.py target/debug/branchline work/migrations
+          node tests/preflight-offline.cjs work/projects work/migrations
           python3 -Bu evaluation/isolate/preflight_action.py target/debug/branchline
           for name in joint limited veto absent preserved; do
             python3 -Bu evaluation/isolate/preflight.py "work/projects/$name" --replay
@@ -114,6 +117,7 @@ jobs:
           library: examples/dial/candidate
           downstream: examples/dial/display
           vary: panel
+          migrate: 'true'
           output: work/preflight-action
       - name: Verify the release action failed closed
         env:
@@ -122,6 +126,7 @@ jobs:
           REGRESSED: ${{ steps.downstream.outputs.regressions }}
           VERIFIED: ${{ steps.downstream.outputs.verified-patch }}
           MINIMAL: ${{ steps.downstream.outputs.minimal }}
+          MIGRATIONS: ${{ steps.downstream.outputs.verified-migrations }}
         run: |
           set -euo pipefail
           test "$OUTCOME" = failure
@@ -129,6 +134,7 @@ jobs:
           test "$REGRESSED" = 1
           test "$VERIFIED" = true
           test "$MINIMAL" = false
+          test "$MIGRATIONS" = 1
           python3 -B evaluation/isolate/preflight.py work/preflight-action --replay
       - name: Exercise the offline report at four widths
         run: |
@@ -136,7 +142,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/isolate.cjs work/edits work/screens
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/gallery.cjs work/gallery work/screens
-          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/preflight.cjs work/projects work/screens
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/preflight.cjs work/projects work/screens work/migrations
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -147,6 +153,8 @@ jobs:
             work/preflight-action/
             work/projects/joint/
             work/projects/veto/
+            work/migrations/qualify/
+            work/migrations/clients/
             work/history/*/report.json
             work/history/*/summary.md
             work/history/*/*.patch
@@ -168,3 +176,28 @@ jobs:
             work/edits/wide/
           retention-days: 30
           if-no-files-found: warn
+  migration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check a pinned major upgrade and execute the migrated serializers
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          export RUSTUP_TOOLCHAIN=stable
+          cargo fetch --locked
+          cargo build --locked --bin branchline
+          python3 -Bu evaluation/isolate/migration_history.py target/debug/branchline work/json --cache "$RUNNER_TEMP/archives"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: client-migration-checks
+          path: |
+            work/json/compatible/summary.md
+            work/json/migration/summary.md
+            work/json/excluded/summary.md
+            work/json/runtime/results.json
+          if-no-files-found: error
+          retention-days: 30

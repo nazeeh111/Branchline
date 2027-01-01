@@ -9,6 +9,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from migration_evidence import verify_migrations
 from project_evidence import cargo_check, control_for, trial, verify_search
 from project_evidence import errors as project_errors
 from sources import check, git, restore, selection, snapshot
@@ -333,10 +334,20 @@ def verify(root, compile_projects=False):
             and not d["checks"]
             and not d["traces"]
             and not d["regressions"]
+            and not d.get("migrations")
+            and not any(root.glob("migration-*.patch"))
             and not (root / "combined.patch").exists(),
             "missing callers reported as conclusive",
         )
         return d
+    require(
+        d["seed"]["revisions"]
+        == [
+            {"id": "baseline", "path": "inputs/before"},
+            {"id": "candidate", "path": "inputs/after"},
+        ],
+        "unexpected release paths",
+    )
     comparison = read(root / "check/report.json")
     subprocess.run(
         [
@@ -363,6 +374,7 @@ def verify(root, compile_projects=False):
         require(not d.get("search"), "unbound project search")
         basis, chosen = inspect_traces(root, d, comparison, compile_projects)
     combined(root, d, comparison, basis, chosen, compile_projects)
+    verify_migrations(root, d, comparison, compile_projects)
     require((d["exit"] == 1) == (d["regressions"] > 0 and d["exit"] != 4), "invalid exit status")
     if d["exit"] == 0:
         require(

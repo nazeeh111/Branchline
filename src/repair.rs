@@ -17,11 +17,11 @@ use std::{
 #[derive(Debug, Serialize)]
 pub struct Repair {
     pub patch: String,
-    file: PathBuf,
+    pub(crate) file: PathBuf,
     line: usize,
-    range: Range<usize>,
-    original: String,
-    replacement: String,
+    pub(crate) range: Range<usize>,
+    pub(crate) original: String,
+    pub(crate) replacement: String,
     qualified_trait: String,
     /// Control before/after, patched before/after and restored candidate.
     checks: [usize; 5],
@@ -45,6 +45,10 @@ fn proposed(
     };
     if !rel.starts_with("src")
         || rel.file_name()?.to_str()? != w.diagnostic.file
+        || w.diagnostic
+            .source_path
+            .as_deref()
+            .is_some_and(|p| Path::new(p) != rel)
         || !rel.components().all(|c| matches!(c, Component::Normal(_)))
         || !rel
             .to_str()?
@@ -105,19 +109,17 @@ fn unified(repair: &Repair, source: &str, edited: &str) -> String {
     text
 }
 
-pub fn test(
+pub(crate) fn qualification(
     f: &Family,
-    runner: &mut Runner,
+    runner: &Runner,
     w: &Witness,
     client: usize,
-    revision: usize,
-    target: usize,
 ) -> Result<Option<Repair>> {
     let (Some(project), Some(slice)) = (&f.clients[client].project, &w.slice) else {
         return Ok(None);
     };
     let diag = &w.diagnostic;
-    if runner.left() < 5 || diag.code != "E0034" || diag.trait_candidates.len() != 2 {
+    if diag.code != "E0034" || diag.trait_candidates.len() != 2 {
         return Ok(None);
     }
     let method = diag.label.split('`').nth(1).ok_or("missing method name")?;
@@ -131,9 +133,6 @@ pub fn test(
     }) else {
         return Ok(None);
     };
-    let scratch = Scratch::new()?;
-    let root = scratch.0.join("client");
-    copy_package(&project.path, &root, &mut (64 * 1024 * 1024))?;
     let messages = runner.library_errors(w.after, &project.path)?;
     let mut candidates = vec![];
     for message in messages {
@@ -147,17 +146,45 @@ pub fn test(
             let Some([span]) = help["spans"].as_array().map(Vec::as_slice) else {
                 continue;
             };
-            if let Some(p) = proposed(span, project, &root, w, method, local) {
+            if let Some(p) = proposed(span, project, &project.path, w, method, local) {
                 candidates.push(p);
             }
         }
     }
-    let [mut repair]: [Repair; 1] = match candidates.try_into() {
+    let [repair]: [Repair; 1] = match candidates.try_into() {
         Ok(v) => v,
         Err(_) => return Ok(None),
     };
+    Ok(Some(repair))
+}
+
+pub fn test(
+    f: &Family,
+    runner: &mut Runner,
+    w: &Witness,
+    client: usize,
+    revision: usize,
+    target: usize,
+) -> Result<Option<Repair>> {
+    if runner.left() < 5 {
+        return Ok(None);
+    }
+    let Some(mut repair) = qualification(f, runner, w, client)? else {
+        return Ok(None);
+    };
+    let project = f.clients[client]
+        .project
+        .as_ref()
+        .ok_or("missing downstream project")?;
+    let diag = &w.diagnostic;
+    let scratch = Scratch::new()?;
+    let root = scratch.0.join("client");
+    copy_package(&project.path, &root, &mut (64 * 1024 * 1024))?;
     let path = root.join(&repair.file);
     let source = fs::read_to_string(&path)?;
+    if source.get(repair.range.clone()) != Some(repair.original.as_str()) {
+        return Ok(None);
+    }
     let mut edited = source.clone();
     edited.replace_range(repair.range.clone(), &repair.replacement);
     syn::parse_file(&edited)?;

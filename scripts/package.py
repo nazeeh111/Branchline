@@ -83,6 +83,7 @@ def main():
         "docs/preflight.md",
         "evaluation/isolate/preflight.py",
         "evaluation/isolate/project_evidence.py",
+        "evaluation/isolate/migration_evidence.py",
         "compiler/CONDITIONAL.md",
         "compiler/inputs.rs",
         "compiler/test_inputs.py",
@@ -170,12 +171,12 @@ The release comparison exits 1 even after the rollback checks succeed.
 
 ```sh
 cargo branchline preflight examples/dial/original examples/dial/candidate \\
-  --downstream examples/dial/display --vary panel --out preflight
+  --downstream examples/dial/display --vary panel --migrate --out preflight
 python3 -B evaluation/isolate/preflight.py preflight --replay
 ```
 
 Open `preflight/index.html` to inspect the affected caller, the reduced Rust
-example and the joint rollback. See [the release guide](docs/preflight.md) to
+example, the joint rollback and a tested downstream migration. See [the release guide](docs/preflight.md) to
 check your own projects or discover callers from source.
 
 ## Isolate a breaking source edit

@@ -1,6 +1,54 @@
 # Isolating a regression from source changes
 
-Three experiments answer different questions. A search can find a useful intervention with most of the space still open. A full audit describes every individual selection for a smaller diff. A throughput test asks whether matching compiler inputs lets us classify the same selections more cheaply.
+These experiments answer different questions. A search can find a useful intervention with most of the space still open. A full audit describes every individual selection for a smaller diff. A throughput test asks whether matching compiler inputs lets us classify the same selections more cheaply.
+
+## From two source trees to a verified rollback
+
+[Preflight](../../docs/preflight.md) generated the following callers with no supplied Rust snippets. Each line represents one historical release pair. The first mode examines unexpanded declarations. The second uses expanded nightly rustdoc. We ran both on the same Apple Silicon machine with rustc 1.100.0-nightly, revision `860c29730`. Forcing the source mode on this compiler tests its algorithm. The [stable CI workflow](../../.github/workflows/file-combinations.yml) runs it on a separate toolchain.
+
+| Inputs | Source scan, broken / checked | Rustdoc, broken / checked | Rollback edits |
+|---|---:|---:|---:|
+| arrayvec 0.7.4 → 0.7.6 | 3 / 5 | 3 / 3 | 3 |
+| bytes 1.4.0 → 1.5.0 | 2 / 2 | 2 / 2 | 1 |
+| once_cell 1.20.2 → 1.21.0 | 2 / 2 | 2 / 2 | 2 |
+| semver 1.0.16 → 1.0.26 | 1 / 1 | 1 / 1 | 1 |
+| byteorder 1.4.3 → 1.5.0 | No caller | No caller | Incomplete |
+
+Both modes found eight failing caller configurations. The two `bytes` clients use different public spellings for the same change. These counts describe generated programs, with no claim of eight independent causes or eight affected deployed packages. The diagnostic on the `arrayvec` inference example also depends on the generated expression. Neither mode had a caller for `byteorder`. Absence of a proposal is exit 3.
+
+[The harness](preflight_history.py) verifies each archive, every caller and each rollback on the actual candidate. Run in new output directories. Omit the second line if running stable.
+
+```sh
+python3 -Bu evaluation/isolate/preflight_history.py target/debug/branchline work/source --cache work/archives
+python3 -Bu evaluation/isolate/preflight_history.py target/debug/branchline work/expanded --cache work/archives --rustdoc
+```
+
+## Can the client keep the new library?
+
+The upstream dependency is `itoa` 0.4.8 → 1.0.1. Both `serde_json` versions studied originally require `itoa` 0.4.3 under Cargo's compatible update rule. They exclude the major upgrade. In the migration control, **only the requirement** changes to `>=0.4.3, <=1.0.1`. All Rust sources stay byte-identical until Branchline proposes a patch. This tests a deliberate migration across a major version boundary.
+
+| Client and request | Result on the proposed library |
+|---|---|
+| 1.0.72, unmodified | Both requests unresolved. The original requirement excludes 1.0.1. |
+| 1.0.72, widened | Both requests pass. |
+| 1.0.39, widened | Both fail. The compiler identifies eight uses of the removed `itoa::write` in `src/ser.rs`. |
+| 1.0.39, widened and migrated | Both requests pass on both releases. Reversal restores all eight errors per failed request. |
+
+The two requests use the defaults, first alone and then with `arbitrary_precision`. With its upstream search limited to one check, Branchline found no verified release rollback. It independently produced a client migration that redirects the eight sites through one private function adapted from the old dependency. Review the donor's license and semantics before reuse. This example uses the [archived release sources](../corpus.lock.json), a vendored dependency set from this repository's lockfile and the tagged `ryu` 0.2.8 source.
+
+The separate [runtime test](migration_runtime.py) compiles six programs in fresh targets. For each setting it runs the original baseline, migrated baseline and migrated candidate. Each program tests 554 values across eight integer widths and signedness combinations. It checks decimal text, bytes, a sink accepting one byte at a time and a sink rejecting writes. All 13,296 assertions passed locally. This finite test excludes other inputs and behaviors. The harness checks the patch changed exactly the expected bytes before building, confirms the active package artifacts and features, and reverses the diff afterward.
+
+```sh
+cargo fetch --locked
+cargo build --locked --bin branchline
+python3 -Bu evaluation/isolate/migration_history.py target/debug/branchline work/json --cache work/archives
+```
+
+Open `work/json/migration/index.html` for the two client configurations, the reduced expression and the patch. `work/json/runtime/results.json` records the six executable controls. The pinned downloads and the locally constructed source directory isolate this experiment from unrelated versions already in the registry cache. To replay the compiled evidence separately on the same machine, run
+
+```sh
+CARGO_HOME="$PWD/work/json/sources/cargo" python3 -B evaluation/isolate/preflight.py work/json/migration --replay
+```
 
 ## How much can eight checks tell us?
 
