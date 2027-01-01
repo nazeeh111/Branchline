@@ -826,6 +826,49 @@ def actual(args):
         and not mismatch["profiles"][0]["minimal_failures"],
         "attributed a different diagnostic to the witness",
     )
+    # The first-generation Linux archive omitted every run owner. Its
+    # exact replay remains usable only under the one matching consumer.
+    challenge = args.out / "legacy"
+    challenge.mkdir()
+    shutil.copytree(witness, challenge / "witnesses/0000")
+    legacy = json.loads((witness.parent.parent / "report.json").read_text())
+
+    def refuse(report, label):
+        (challenge / "report.json").write_text(json.dumps(report))
+        p = subprocess.run(
+            [
+                args.binary,
+                "isolate",
+                before,
+                donor,
+                "--witness",
+                challenge / "witnesses/0000",
+                "--source-only",
+                "--out",
+                challenge / label,
+            ],
+            text=True,
+            capture_output=True,
+            timeout=180,
+        )
+        require(
+            p.returncode == 2 and not (challenge / label / "report.json").exists(),
+            f"accepted {label}",
+        )
+
+    refuse(dict(legacy, evidence_version=2), "ownerless-modern")
+    mixed = copy.deepcopy(legacy)
+    mixed["runs"][0]["client"] = 0
+    refuse(mixed, "mixed-format")
+    other = copy.deepcopy(legacy)
+    other["family"]["plan"]["consumers"].append(
+        dict(other["family"]["plan"]["consumers"][0], id="second")
+    )
+    other["family"]["clients"].append(dict(other["family"]["clients"][0], id="second"))
+    refuse(other, "ambiguous-legacy")
+    disabled = copy.deepcopy(legacy)
+    next(p for p in disabled["family"]["plan"]["probes"] if p["id"] == "text")["when"] = "false"
+    refuse(disabled, "inactive-legacy")
     altered = args.out / "altered"
     shutil.copytree(witness.parent.parent, altered)
     project = altered / "witnesses/0000"

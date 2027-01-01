@@ -107,23 +107,65 @@ impl Witness {
         {
             return Err("inconsistent witness feature selection".into());
         }
+        // Recompute the guards from the saved plan without opening paths
+        // supplied by a report. The oldest format omitted run owners. Its
+        // single generated consumer can be identified without guessing.
+        let family = crate::model::Family::from_record(serde_json::from_value(plan.clone())?)?;
+        let clients = report["family"]["clients"]
+            .as_array()
+            .ok_or("missing consumer bindings")?;
+        let client = family
+            .clients
+            .iter()
+            .position(|c| row["client"] == c.id)
+            .ok_or("unknown witness client")?;
+        let owner = &family.plan.consumers[client];
+        let recorded = clients.get(client).ok_or("missing witness consumer")?;
+        if clients.len() != family.clients.len()
+            || recorded["id"] != owner.id
+            || owner.project.is_some()
+            || owner.source.is_some()
+            || recorded["source"] != false
+            || recorded["project"] != false
+            || !family.plan.targets.contains(&target)
+            || !family
+                .plan
+                .revisions
+                .iter()
+                .skip(1)
+                .any(|rev| row["candidate"] == rev.id)
+            || !family.active(client, mask).contains(&(query as usize))
+            || (whole && family.active(client, mask) != [query as usize])
+            || family
+                .queries
+                .get(query as usize)
+                .is_none_or(|q| report["family"]["queries"][query as usize]["body"] != q.body)
+        {
+            return Err("expected an active generated function from the declared consumer".into());
+        }
+        let legacy = match report.get("evidence_version") {
+            None => true,
+            Some(v) if v == 1 => true,
+            Some(v) if v == 2 => false,
+            _ => return Err("unknown witness evidence version".into()),
+        } && report.get("inputs").is_none()
+            && clients.len() == 1
+            && report["runs"]
+                .as_array()
+                .is_some_and(|runs| runs.iter().all(|run| run.get("client").is_none()));
         let local = serde_json::json!(&active);
-        let mut features = None;
+        let features = family.dependency_features(mask);
         for (side, status, revision) in [
             ("before", "pass", &plan["revisions"][0]["id"]),
             ("after", "fail", &row["candidate"]),
         ] {
             let i = case[side].as_u64().ok_or("missing witness run")?;
             let run = &report["runs"][i as usize];
-            let client = run["client"].as_u64().ok_or("missing witness client")?;
-            let recorded = &report["family"]["clients"][client as usize];
-            if recorded["id"] != row["client"]
-                || recorded["source"] == true
-                || recorded["project"] == true
-            {
-                return Err("expected a generated function from the selected consumer".into());
-            }
-            if run["id"] != i
+            if (!legacy && run["client"] != client)
+                || run["wrapper"] != false
+                || !run["compiler_parent"].is_null()
+                || !run["dependency_edge"].is_null()
+                || run["id"] != i
                 || run["status"] != status
                 || &run["revision"] != revision
                 || run["role"] != "replay"
@@ -138,10 +180,9 @@ impl Witness {
                 return Err("inconsistent witness runs".into());
             }
             let requests: Vec<String> = serde_json::from_value(run["requested"].clone())?;
-            if features.as_ref().is_some_and(|v| v != &requests) {
-                return Err("upstream feature requests differ across witness".into());
+            if features != requests {
+                return Err("upstream feature requests differ from the caller's plan".into());
             }
-            features = Some(requests);
         }
         let src = read(&dir, "before/src/lib.rs", 1024 * 1024)?;
         if src != read(&dir, "after/src/lib.rs", 1024 * 1024)? {
@@ -206,7 +247,7 @@ impl Witness {
             caller,
             caller_features: crate::compiler::CallerFeatures { declared, active },
             target,
-            features: features.ok_or("missing witness features")?,
+            features,
             diagnostic,
         })
     }

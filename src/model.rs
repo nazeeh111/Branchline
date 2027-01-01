@@ -208,6 +208,13 @@ impl Family {
         Self::bind(plan, Some(base), bdd)
     }
 
+    /// Validate a recorded plan without accessing any recorded filesystem path.
+    pub(crate) fn from_record(plan: Plan) -> Result<Self> {
+        plan.validate()?;
+        let bdd = Bdd::new(&plan.features);
+        Self::bind(plan, None, bdd)
+    }
+
     /// Rebuild the declared probe, support and forwarding guards in the saved
     /// BDD. Reading a trace must never follow a checkout path in the report.
     pub(crate) fn check_bindings(family: &serde_json::Value, bdd: &mut Bdd) -> Result<()> {
