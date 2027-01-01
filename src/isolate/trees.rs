@@ -57,10 +57,33 @@ pub(super) fn write(root: &Path, tree: &Files) -> Result<()> {
     Ok(())
 }
 
+pub(super) struct Alignment<'a> {
+    pub source_only: bool,
+    pub items: bool,
+    pub hunks: bool,
+    pub split: &'a [String],
+    pub allow_script: bool,
+    pub timeout: u64,
+}
+
 impl Trees {
     pub fn open(opt: &super::options::Options) -> Result<Self> {
-        let (before, after, timeout, source_only) =
-            (&opt.before, &opt.after, opt.timeout, opt.source_only);
+        Self::align(
+            &opt.before,
+            &opt.after,
+            Alignment {
+                source_only: opt.source_only,
+                items: opt.items,
+                hunks: opt.hunks,
+                split: &opt.split,
+                allow_script: opt.allow_script,
+                timeout: opt.timeout,
+            },
+        )
+    }
+
+    pub fn align(before: &Path, after: &Path, opt: Alignment<'_>) -> Result<Self> {
+        let (timeout, source_only) = (opt.timeout, opt.source_only);
         let mut split: BTreeSet<_> = opt.split.iter().collect();
         let old = conditional::isolation_snapshot(before, opt.allow_script)?;
         let original = conditional::isolation_snapshot(after, opt.allow_script)?;

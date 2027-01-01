@@ -1,5 +1,6 @@
 //! From source directories to generated downstream callers, ordinary Cargo
 //! witnesses and a proposed rollback checked against the whole discovered set.
+mod downstream;
 mod release;
 mod syntax;
 mod view;
@@ -23,6 +24,8 @@ use std::{
 };
 
 struct Request {
+    clients: Vec<Files>,
+    fixed: Vec<String>,
     callers: Vec<String>,
     mine: bool,
     syntax: bool,
@@ -43,12 +46,13 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
     let mut args = args.peekable();
     let mut paths = vec![];
     let mut callers = vec![];
+    let mut clients = vec![];
     let mut mine = false;
     let mut syntax = false;
     let (mut out, mut reference, mut target) = (None, None, None);
     let (mut features, mut vary) = (vec![], vec![]);
     let mut support = String::from("true");
-    let (mut defaults, mut allow_script, mut budget) = (true, false, 8usize);
+    let (mut defaults, mut allow_script, mut budget) = (true, false, None);
     let mut settings = Settings {
         audit: true,
         refine: false,
@@ -77,11 +81,21 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
                 }
                 callers.push(code);
             }
+            "--downstream" => {
+                if clients.len() >= 64 {
+                    return Err("supply at most 64 downstream libraries".into());
+                }
+                let path = PathBuf::from(value()?).canonicalize()?;
+                if clients.contains(&path) {
+                    return Err("repeated downstream package path".into());
+                }
+                clients.push(path);
+            }
             "--discover" => mine = true,
             "--syntax" => syntax = true,
             "--max-checks" => settings.max_checks = value()?.parse()?,
             "--max-witnesses" => settings.max_witnesses = value()?.parse()?,
-            "--trace-budget" => budget = value()?.parse()?,
+            "--trace-budget" if budget.is_none() => budget = Some(value()?.parse::<usize>()?),
             "--driver" if settings.driver.is_none() => {
                 settings.driver = Some(PathBuf::from(value()?).canonicalize()?)
             }
@@ -89,16 +103,29 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
             other => return Err(format!("unknown or repeated preflight option {other}").into()),
         }
     }
+    let projects = !clients.is_empty();
+    if projects && (mine || syntax || !callers.is_empty() || settings.driver.is_some()) {
+        return Err("whole downstream projects use ordinary Cargo. Supply --downstream separately from --caller, --syntax, --discover and --driver".into());
+    }
+    let budget = budget.unwrap_or(if projects { 64 } else { 8 });
+    if projects {
+        settings.direct = true;
+        if features.iter().chain(&vary).any(|n| n == "default") {
+            return Err("use --no-default-features to disable client defaults".into());
+        }
+    }
     if vary.len() > 8
         || !(1..=4096).contains(&settings.max_checks)
         || !(1..=32).contains(&settings.max_witnesses)
-        || !(1..=256).contains(&budget)
+        || budget == 0
+        || budget > if projects { 4096 } else { 256 }
     {
-        return Err("preflight supports up to 8 varying flags, 1–4096 comparison checks, 1–32 witnesses and 1–256 checks per trace".into());
+        return Err("preflight supports up to 8 varying flags, 1–4096 comparison checks, 1–32 witnesses and 1–256 checks per caller trace or 1–4096 checks per downstream search".into());
     }
     if let Some(driver) = &settings.driver {
         check_driver(driver)?;
     }
+    let fixed = features.clone();
     let mut forward = BTreeMap::new();
     for (name, expr) in features
         .into_iter()
@@ -136,8 +163,21 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
                 .as_nanos()
         ))
     });
+    let mut remaining = 256 * 1024 * 1024usize;
+    let clients = clients
+        .iter()
+        .map(|p| {
+            let files = snap(p)?;
+            remaining = remaining
+                .checked_sub(files.values().map(|b| b.len()).sum())
+                .ok_or("downstream snapshots exceed 256 MiB")?;
+            Ok(files)
+        })
+        .collect::<Result<Vec<_>>>()?;
     Ok(Request {
-        mine: mine || syntax || callers.is_empty(),
+        clients,
+        fixed,
+        mine: !projects && (mine || syntax || callers.is_empty()),
         syntax,
         callers,
         inputs,
@@ -262,13 +302,40 @@ fn assert_inputs(req: &Request, out: &Path) -> Result<()> {
             return Err(format!("a build changed the private {name} snapshot").into());
         }
     }
+    for (i, expected) in req.clients.iter().enumerate() {
+        let p = out.join(downstream::input(i));
+        if *expected != isolation_snapshot(&p, req.allow_script)? {
+            return Err(format!("a build changed downstream snapshot {i}").into());
+        }
+    }
     Ok(())
+}
+
+fn minterm(flags: &[String], mask: u64) -> String {
+    if flags.is_empty() {
+        return "true".into();
+    }
+    flags
+        .iter()
+        .enumerate()
+        .map(|(i, n)| {
+            if mask & (1 << i) == 0 {
+                format!("!({n})")
+            } else {
+                format!("({n})")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" && ")
 }
 
 fn prepare(req: &Request, out: &Path, record: &mut Value) -> Result<Option<Family>> {
     let paths = out.join("discovery");
     let seed = out.join("seed.json");
     let support = Family::load(&seed)?;
+    if !req.clients.is_empty() {
+        return downstream::prepare(req, out, record, &support).map(Some);
+    }
     let syntax =
         req.mine && (req.syntax || !crate::compiler::version("rustc")?.contains("-nightly"));
     let mut proposals_from_source = vec![];
@@ -343,27 +410,11 @@ fn prepare(req: &Request, out: &Path, record: &mut Value) -> Result<Option<Famil
             if !support.bdd.holds(support.support, mask) {
                 continue;
             }
-            let request = req
-                .vary
-                .iter()
-                .enumerate()
-                .map(|(k, name)| {
-                    if mask & (1 << k) == 0 {
-                        format!("!({name})")
-                    } else {
-                        format!("({name})")
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join(" && ");
+            let request = minterm(&req.vary, mask);
             plan.consumers.push(crate::model::Consumer {
                 id: format!("{id}-m{mask:03}"),
                 probes: vec![id.clone()],
-                support: if request.is_empty() {
-                    "true".into()
-                } else {
-                    request
-                },
+                support: request,
                 source: None,
                 project: None,
             });
@@ -392,9 +443,17 @@ fn analyze(req: &Request, out: &Path, record: &mut Value) -> Result<i32> {
     record["comparisons"] = json!(rows
         .iter()
         .map(|row| {
-            let probe = f.plan.consumers.iter().find(|c|c.id==row.client)
-                  .and_then(|c|f.plan.probes.iter().find(|p|c.probes.contains(&p.id)));
-            json!({"client":row.client,"target":row.target,"features":row.support.minimum,
+            let consumer=f.plan.consumers.iter().find(|c|c.id==row.client);
+            let probe = consumer.and_then(|c|f.plan.probes.iter().find(|p|c.probes.contains(&p.id)));
+            let primary=if req.clients.is_empty() {None} else {
+                f.clients.iter().position(|c|c.id==row.client)
+                    .and_then(|i|runner.runs.iter().find(|r|r.client==Some(i) && r.revision=="candidate" && r.role=="direct"))
+                    .map(|r| json!({"run":r.id,"dependency":r.dependency_edge,"errors":r.diagnostics,
+                        "reason":r.detail,"witness":row.witnesses.first().map(|w|&w.path),
+                        "reduced":row.witnesses.first().and_then(|w|w.slice.as_ref()).map(|s|&s.call)}))
+            };
+            json!({"client":row.client,"target":row.target,"features":row.support.minimum,"observation":primary,
+            "project":consumer.and_then(|c|c.project.as_ref()),
             "origin":probe.and_then(|p|p.origin.as_ref()),"caller":probe.map(|p| &p.body),"retained":row.retained.count,
             "regressed":row.regressed.count,"unresolved":row.unresolved.count,
             "still_failing":row.still_failing.count,"repaired":row.repaired.count})
@@ -407,6 +466,18 @@ fn analyze(req: &Request, out: &Path, record: &mut Value) -> Result<i32> {
             json!("The audit found conflicting observations. No combined patch was attempted.");
         return Ok(4);
     }
+    let blocked =
+        partial || study.skipped_audits != 0 || rows.iter().any(|r| r.unresolved.count != 0);
+    if !req.clients.is_empty() && result == 1 {
+        if blocked {
+            record["combined"] =
+                json!({"reason":"The comparison is incomplete. A combined rollback was withheld."});
+        } else {
+            downstream::investigate(req, out, record, &f, &runner, &rows)?;
+        }
+        assert_inputs(req, out)?;
+        return Ok(1);
+    }
     let traces = trace_witnesses(out, req, &rows)?;
     assert_inputs(req, out)?;
     record["traces"] = json!(traces.records);
@@ -415,8 +486,6 @@ fn analyze(req: &Request, out: &Path, record: &mut Value) -> Result<i32> {
         return Ok(4);
     }
     if result == 1 {
-        let blocked =
-            partial || study.skipped_audits != 0 || rows.iter().any(|r| r.unresolved.count != 0);
         record["combined"] = if blocked {
             json!({"reason":"Discovery or the comparison is incomplete. A combined rollback was withheld."})
         } else if let Some(trees) = traces.basis {
@@ -457,15 +526,27 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
         }
         package = Some(p.name);
     }
+    let projects = !request.clients.is_empty();
+    let mut support = request.support.clone();
+    let mut flags = request.vary.clone();
+    let mut forward = request.forward.clone();
+    if projects {
+        forward.clear();
+        flags.extend(request.fixed.iter().cloned());
+        if !request.fixed.is_empty() {
+            support = format!("({support}) && {}", request.fixed.join(" && "));
+        }
+    }
     let seed: Plan = serde_json::from_value(json!({"schema":1,"package":package,
         "revisions":[{"id":"baseline","path":"inputs/before"},{"id":"candidate","path":"inputs/after"}],
-        "targets":[request.target],"default_features":request.defaults,"support":request.support,
-        "features":request.vary,"forward":request.forward}))?;
+        "targets":[request.target],"default_features":projects || request.defaults,"support":support,
+        "features":flags,"forward":forward}))?;
     seed.validate()?;
     fs::write(out.join("seed.json"), serde_json::to_vec_pretty(&seed)?)?;
     let mut record = json!({"schema":"branchline-preflight/1","version":env!("CARGO_PKG_VERSION"),
         "package":package,"revision":request.commit,"seed":seed,"allow_build_script":request.allow_script,
-        "trace_budget":request.budget,"automatic":request.mine,"supplied":request.callers,"checks":0,"regressions":0,"unresolved":0,"comparisons":[],"traces":[]});
+        "trace_budget":request.budget,"vary":request.vary,"fixed":request.fixed,
+        "defaults":request.defaults,"automatic":request.mine,"supplied":request.callers,"checks":0,"regressions":0,"unresolved":0,"comparisons":[],"traces":[]});
     let code = analyze(&request, &out, &mut record)?;
     record["exit"] = json!(code);
     view::save(&out, &record)?;

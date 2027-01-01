@@ -20,7 +20,22 @@ __EXTRA_CSS__
   <section id="proposal" hidden>
     <div class="row"><h2 id="result"></h2><a href="combined.patch" download="combined.patch" id="download" hidden>Download patch</a></div>
     <p id="reason"></p>
+    <pre id="selected" hidden></pre>
+    <p id="minimality"></p>
     <details id="diff" hidden><summary>Review the combined diff</summary><pre></pre></details>
+  </section>
+  <section id="tradeoff" hidden>
+    <h2 id="tradeoffTitle"></h2>
+    <p id="tradeoffScope"></p>
+    <div id="alternatives"></div>
+  </section>
+  <section id="ledger" hidden>
+    <h2>Source rollback search</h2>
+    <p id="effort"></p>
+    <details id="explore"><summary>Which edits worked together?</summary>
+      <div id="attempts"></div>
+      <button type="button" id="more" hidden>Show more choices</button>
+    </details>
   </section>
   <section id="clients" hidden>
     <div class="row"><h2>Caller configurations</h2><a href="check/report.html">Full comparison</a></div>
@@ -31,7 +46,7 @@ __EXTRA_CSS__
     <h2>What was checked</h2>
     <p id="checks"></p>
     <p>These comparisons cover the listed callers and their recorded settings. Discovery may miss other clients. A source investigation can leave combinations unresolved even after verifying a patch.</p>
-    <details><summary>Discovery by feature request</summary><div id="contexts"></div></details>
+    <details><summary id="discoveryTitle">Discovery by feature request</summary><div id="contexts"></div></details>
     <nav><a href="discovery/discovery.json">Discovery record</a><a href="preflight.json">Run evidence</a><a href="summary.md">Summary</a></nav>
   </section>
 </main>

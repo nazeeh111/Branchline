@@ -38,6 +38,8 @@ fn statement(call: &str) -> String {
 
 struct Missing<'a> {
     line: usize,
+    column: usize,
+    typed_call: Option<(String, usize)>,
     name: &'a str,
     alias: &'a str,
     arity: Option<usize>,
@@ -62,11 +64,23 @@ impl<'ast> Visit<'ast> for Missing<'_> {
         }) {
             self.local_traits.push(node.ident.to_string());
         }
+        // Required methods have no body. Default methods can contain the
+        // failing downstream expression, including nested free functions.
+        visit::visit_item_trait(self, node);
     }
 
     fn visit_expr_call(&mut self, node: &'ast syn::ExprCall) {
         if let syn::Expr::Path(path) = &*node.func {
             let p = &path.path.segments;
+            if p.len() == 2
+                && p[0].ident == self.alias
+                && path.span().start().line == self.line
+                && path.span().start().column + 1 == self.column
+                && path.qself.is_none()
+                && p.iter().all(|i| i.arguments.is_empty())
+            {
+                self.typed_call = Some((p[1].ident.to_string(), node.args.len()));
+            }
             if p.len() == 2
                 && p[0].ident == self.alias
                 && p[1].ident == self.name
@@ -88,6 +102,8 @@ fn find_call<'a>(
 ) -> Result<Option<Missing<'a>>> {
     let mut lookup = Missing {
         line: diag.line,
+        column: diag.column,
+        typed_call: None,
         name,
         alias,
         arity: None,
@@ -116,8 +132,13 @@ fn find_call<'a>(
                 && e.file_name().to_str() == Some(diag.file.as_str())
                 && e.metadata()?.len() < 4 * 1024 * 1024
             {
-                // Diagnostics retain only the basename. Never combine a
-                // method call and trait declaration from different files.
+                // Resolve repeated basenames with the primary source span.
+                // For older or remapped paths, require a unique basename.
+                if let Some(relative) = &diag.source_path {
+                    if e.path().strip_prefix(root).ok() != Some(Path::new(relative)) {
+                        continue;
+                    }
+                }
                 if matched {
                     return Ok(None);
                 }
@@ -173,6 +194,41 @@ fn guesses(n: usize) -> Vec<&'static str> {
     }
 }
 
+// A primitive result mismatch has a compact witness when the primary
+// expression is a direct call. Never copy Rust tokens out of a diagnostic.
+// The package name in our tiny library can differ from the client's alias.
+fn expected_primitive(label: &str) -> Option<&str> {
+    let (ty, _) = label.strip_prefix("expected `")?.split_once("`, found ")?;
+    matches!(
+        ty,
+        "bool"
+            | "char"
+            | "i8"
+            | "i16"
+            | "i32"
+            | "i64"
+            | "i128"
+            | "isize"
+            | "u8"
+            | "u16"
+            | "u32"
+            | "u64"
+            | "u128"
+            | "usize"
+            | "f32"
+            | "f64"
+            | "()"
+    )
+    .then_some(ty)
+}
+
+fn alias_from_edge(line: &str) -> Option<&str> {
+    let (_, tail) = line.split_once(" -> ")?;
+    let (name, _) = tail.split_once(" (")?;
+    syn::parse_str::<syn::Ident>(name).ok()?;
+    Some(name)
+}
+
 pub fn minimize(
     f: &Family,
     runner: &mut Runner,
@@ -186,39 +242,64 @@ pub fn minimize(
     let Some(project) = &f.clients[client].project else {
         return Ok(None);
     };
-    if !matches!(diag.code.as_str(), "E0425" | "E0603" | "E0034") || !diag.file.ends_with(".rs") {
-        return Ok(None);
-    }
-    let alias = f.plan.package.replace('-', "_");
-    let text = if diag.code == "E0034" {
-        &diag.label
-    } else {
-        &diag.message
-    };
-    let Some(name) = text.split('`').nth(1) else {
-        return Ok(None);
-    };
-    if syn::parse_str::<syn::Ident>(name).is_err() || syn::parse_str::<syn::Ident>(&alias).is_err()
+    if !matches!(diag.code.as_str(), "E0425" | "E0603" | "E0034" | "E0308")
+        || !diag.file.ends_with(".rs")
     {
         return Ok(None);
     }
-    let calls = if diag.code == "E0603" {
-        vec![format!("use {alias}::{name}")]
-    } else {
-        let Some(lookup) = find_call(&project.path, diag, &alias, name)? else {
+    let alias = f.plan.package.replace('-', "_");
+    if syn::parse_str::<syn::Ident>(&alias).is_err() {
+        return Ok(None);
+    }
+    let in_source = runner.runs[new_run]
+        .dependency_edge
+        .as_deref()
+        .and_then(alias_from_edge)
+        .unwrap_or(&alias);
+    let calls = if diag.code == "E0308" {
+        let Some(ty) = expected_primitive(&diag.label) else {
             return Ok(None);
         };
-        if diag.code == "E0034" {
-            ambiguous(&lookup, &diag.trait_candidates)
-                .into_iter()
-                .collect()
+        let Some((name, n)) =
+            find_call(&project.path, diag, in_source, "")?.and_then(|m| m.typed_call)
+        else {
+            return Ok(None);
+        };
+        guesses(n)
+            .into_iter()
+            .map(|args| format!("{{ let _: {ty} = {alias}::{name}({args}); }}"))
+            .collect()
+    } else {
+        let text = if diag.code == "E0034" {
+            &diag.label
         } else {
-            lookup
-                .arity
-                .into_iter()
-                .flat_map(guesses)
-                .map(|args| format!("{alias}::{name}({args})"))
-                .collect()
+            &diag.message
+        };
+        let Some(name) = text.split('`').nth(1) else {
+            return Ok(None);
+        };
+        if syn::parse_str::<syn::Ident>(name).is_err() {
+            return Ok(None);
+        }
+        if diag.code == "E0603" {
+            vec![format!("use {alias}::{name}")]
+        } else {
+            let Some(mut lookup) = find_call(&project.path, diag, in_source, name)? else {
+                return Ok(None);
+            };
+            if diag.code == "E0034" {
+                lookup.alias = &alias;
+                ambiguous(&lookup, &diag.trait_candidates)
+                    .into_iter()
+                    .collect()
+            } else {
+                lookup
+                    .arity
+                    .into_iter()
+                    .flat_map(guesses)
+                    .map(|args| format!("{alias}::{name}({args})"))
+                    .collect()
+            }
         }
     };
     let (revision, target) = old_new;

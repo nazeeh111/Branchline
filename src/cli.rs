@@ -17,13 +17,15 @@ Branchline  ·  compare downstream Rust builds across release candidates
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
   branchline preflight [BEFORE AFTER | ROOT --from REF] [--out DIR]
-    [--caller 'RUST STATEMENTS' ...] [--discover] [--syntax]
+    [--downstream CLIENT ... | --caller 'RUST STATEMENTS' ...] [--discover] [--syntax]
     [--features A,B] [--vary C,D] [--support EXPR] [--no-default-features]
     [--target TRIPLE] [--max-checks N] [--max-witnesses N] [--trace-budget N]
     [--allow-build-script] [--driver PATH]
     Audit two releases and test a combined rollback across all working callers.
     Discover from Rust source on stable or expanded rustdoc on nightly. --syntax forces source.
     Repeat --caller to supply your own callers. Add --discover to check both sets.
+    Or repeat --downstream for complete Cargo libraries. Feature flags then select client
+    features. --trace-budget bounds the joint search (64 checks) or each caller trace (8).
     The output includes copies of the trusted inputs. Keep private code private.
   branchline isolate [BEFORE AFTER | ROOT --from REF] [--source-only]
     (--probe 'RUST STATEMENTS' | --witness DIR) [--split src/FILE.rs | --hunks | --items] [--patch]

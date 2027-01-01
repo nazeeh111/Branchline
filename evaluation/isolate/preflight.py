@@ -7,9 +7,10 @@ import json
 import subprocess
 import sys
 import tempfile
-import tomllib
 from pathlib import Path
 
+from project_evidence import cargo_check, control_for, trial, verify_search
+from project_evidence import errors as project_errors
 from sources import check, git, restore, selection, snapshot
 from sources import verify as verify_sources
 from verify import ROOT, identity, replay, require, validate
@@ -29,12 +30,87 @@ def errors(run):
 def row_data(report, comparison):
     rows = report["comparisons"]
     base = comparison["comparisons"]
+    plan = comparison["family"]["plan"]
+    clients = plan["consumers"]
+    generated = {p["id"]: p for p in plan["probes"]}
+    seed = report["seed"]
     require(
-        len(rows) == len(base) == len(comparison["family"]["plan"]["consumers"]), "omitted consumer"
+        len(rows) == len(base) == len(clients)
+        and all(plan[k] == seed[k] for k in plan if k not in ("consumers", "probes"))
+        and not seed["consumers"]
+        and not seed["probes"]
+        and report["package"] == plan["package"],
+        "omitted consumer or changed plan",
     )
-    for row, expected in zip(rows, base, strict=True):
+    if report["method"] == "projects":
         require(
-            row["client"] == expected["client"]
+            not generated
+            and not plan["forward"]
+            and plan["features"] == report["vary"] + report["fixed"]
+            and not report["discovery"]["probes"],
+            "unexpected caller or feature forwarding",
+        )
+        inventory = report["discovery"]["projects"]
+        expected = []
+        for i, entry in enumerate(inventory):
+            require(
+                entry["path"] == f"inputs/client-{i:03}" and entry["requests"] > 0,
+                "incorrect client path",
+            )
+            expected.extend(
+                [
+                    dict(
+                        path=entry["path"],
+                        package=entry["package"],
+                        default_features=report["defaults"],
+                    )
+                ]
+                * entry["requests"]
+            )
+        require(expected == [c["project"] for c in clients], "missing project request")
+    else:
+        require(
+            report["method"] in ("syntax", "rustdoc", "supplied")
+            and report["automatic"] == (report["method"] != "supplied")
+            and len(generated) == report["discovery"]["probes"] + len(report["supplied"])
+            and all(
+                generated[f"caller-{i:03}"]["body"] == body
+                for i, body in enumerate(report["supplied"], 1)
+            ),
+            "missing probe or mismatched discovery mode",
+        )
+    for slot, (row, expected, consumer) in enumerate(zip(rows, base, clients, strict=True)):
+        observed = None
+        if report["method"] == "projects":
+            candidates = [
+                r
+                for r in comparison["runs"]
+                if r["client"] == slot and r["revision"] == "candidate" and r["role"] == "direct"
+            ]
+            require(len(candidates) <= 1, "ambiguous candidate control")
+            if candidates:
+                run = candidates[0]
+                witness = next(iter(expected["witnesses"]), {})
+                observed = dict(
+                    run=run["id"],
+                    dependency=run["dependency_edge"],
+                    errors=run["diagnostics"],
+                    reason=run.get("detail"),
+                    witness=witness.get("path"),
+                    reduced=(witness.get("slice") or {}).get("call"),
+                )
+        require(row.get("observation") == observed, "different project diagnostic or witness")
+        probe = {}
+        if report["method"] != "projects":
+            (key,) = consumer["probes"]
+            probe = generated[key]
+            require(not consumer.get("project"), "unexpected Cargo client")
+        require(
+            row.get("project") == consumer.get("project")
+            and row["caller"] == probe.get("body")
+            and row["origin"] == probe.get("origin")
+            and row["client"] == consumer["id"]
+            and row["client"] == expected["client"]
             and row["target"] == expected["target"]
             and expected["support"]["count"] == 1
             and row["features"] == expected["support"]["minimum"]
@@ -123,7 +199,7 @@ def check_record(record, comparison, chosen):
         and not comparison["study"]["disagreements"]
         and not record["discovery"]["partial"]
         and not union.get("reason")
-        and union["rustc"] == comparison["toolchain"]["rustc"],
+        and all(union[k] == comparison["toolchain"][k] for k in ("rustc", "cargo")),
         "ineligible release gate",
     )
     clients = plan["consumers"]
@@ -146,54 +222,22 @@ def check_record(record, comparison, chosen):
             g["mask"] == mask and g["trials"] == [j + k * len(goals) for k in range(3)],
             "wrong slot or features",
         )
-        control = comparison["runs"][g["reference"]]
-        require(
-            control["id"] == g["reference"]
-            and control["role"] in ("direct", "audit")
-            and not control["wrapper"]
-            and control["client"] == i
-            and control["revision"] == "candidate"
-            and control["target"] == row["target"]
-            and control["local"] == active
-            and control["status"] == ("fail" if row["regressed"] else "pass"),
-            "unbound candidate evidence",
-        )
-        require(len(control["items"]) == 1, "expected a single generated caller")
-        (pkg,) = [
-            p
-            for p in tomllib.loads(g["lock"])["package"]
-            if p["name"] == record["package"] and "source" not in p
-        ]
-        require(pkg["version"] and control["compiler_parent"] is None, "candidate lock")
+        control = control_for(record, comparison, g)
         for index, slot in enumerate(g["trials"]):
-            trial = runs[slot]
-            require(
-                trial["id"] == slot
-                and trial["role"] == PHASES[index]
-                and not trial["wrapper"]
-                and trial["compiler_parent"] is None
-                and all(
-                    trial[k] == control[k]
-                    for k in (
-                        "items",
-                        "client",
-                        "target",
-                        "local",
-                        "requested",
-                        "resolved",
-                        "revision",
+            run = runs[slot]
+            trial(run, slot, PHASES[index], control)
+            require(run["status"] == ("pass" if index == 1 else control["status"]), "patch outcome")
+            if run["status"] == "fail":
+                if control["dependency_edge"]:
+                    require(
+                        project_errors(run) == project_errors(control),
+                        "different downstream errors",
                     )
-                ),
-                "different trial request",
-            )
-            require(
-                trial["status"] == ("pass" if index == 1 else control["status"]), "patch outcome"
-            )
-            if trial["status"] == "fail":
-                require(
-                    errors(trial) & errors(control),
-                    "different failure in the original or reversed source",
-                )
+                else:
+                    require(
+                        errors(run) & errors(control),
+                        "different failure in the original or reversed source",
+                    )
     return union
 
 
@@ -249,6 +293,9 @@ def combined(root, d, comparison, basis, chosen, compile_projects):
             if compile_projects:
                 for g in gate["goals"]:
                     run = copy.deepcopy(gate["runs"][g["trials"][phase]])
+                    if d["method"] == "projects":
+                        cargo_check(root, tmp, comparison, g["lock"], run)
+                        continue
                     profile = caller(comparison, run)
                     for issue in run["diagnostics"]:
                         if issue["query"] in run["items"]:
@@ -274,6 +321,12 @@ def verify(root, compile_projects=False):
         and d["discovery"] == read(root / "discovery/discovery.json"),
         "different inputs",
     )
+    if d["method"] == "syntax":
+        require(
+            d["discovery"]["partial"]
+            == bool(d["discovery"]["capped"] or d["discovery"]["unparsed"]),
+            "missing source discovery gap",
+        )
     if not d["comparisons"]:
         require(
             d["exit"] == 3
@@ -286,12 +339,29 @@ def verify(root, compile_projects=False):
         return d
     comparison = read(root / "check/report.json")
     subprocess.run(
-        [sys.executable, "-B", ROOT / "evaluation/verify.py", root / "check"],
+        [
+            sys.executable,
+            "-B",
+            ROOT / "evaluation/verify.py",
+            root / "check",
+            *(["--replay"] if compile_projects else []),
+        ],
         check=True,
-        timeout=900,
+        # Each replay already has a per-build timeout. A single wall limit
+        # for the whole matrix can cut off a later valid witness.
+        timeout=None if compile_projects else 900,
     )
     row_data(d, comparison)
-    basis, chosen = inspect_traces(root, d, comparison, compile_projects)
+    require(
+        d["exit"] in (0, 1, 3, 4) and (comparison["exit"] != 4 or d["exit"] == 4),
+        "unsupported status",
+    )
+    require(comparison["family"]["plan"] == read(root / "plan.json"), "different plan")
+    if d["method"] == "projects":
+        basis, chosen = verify_search(root, d, comparison, compile_projects)
+    else:
+        require(not d.get("search"), "unbound project search")
+        basis, chosen = inspect_traces(root, d, comparison, compile_projects)
     combined(root, d, comparison, basis, chosen, compile_projects)
     require((d["exit"] == 1) == (d["regressions"] > 0 and d["exit"] != 4), "invalid exit status")
     if d["exit"] == 0:

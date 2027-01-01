@@ -10,6 +10,15 @@ on:
       - 'src/compiler/depinfo.rs'
       - 'src/compiler.rs'
       - 'src/web/isolate.*'
+      - 'src/web/preflight.*'
+      - 'src/slice.rs'
+      - 'src/cli.rs'
+      - 'preflight/**'
+      - 'tests/preflight.cjs'
+      - 'tests/preflight-offline.cjs'
+      - 'evaluation/isolate/preflight*.py'
+      - 'evaluation/isolate/project_evidence.py'
+      - 'evaluation/isolate/downstream_test.py'
       - 'evaluation/isolate/sources.py'
       - 'evaluation/isolate/history.py'
       - 'evaluation/isolate/bounded.py'
@@ -50,6 +59,18 @@ jobs:
           python3 -Bu evaluation/isolate/action.py target/debug/branchline
           target/debug/branchline render work/edits/dispatch --out work/view.html
           cmp work/view.html work/edits/dispatch/index.html
+      - name: Verify combined rollbacks, conflict witnesses and active Cargo dependencies
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/isolate/preflight_test.py target/debug/branchline work/callers
+          python3 -Bu evaluation/isolate/downstream_test.py target/debug/branchline work/projects
+          python3 -Bu evaluation/isolate/preflight_mutations.py work/projects
+          node tests/preflight-offline.cjs work/projects
+          python3 -Bu evaluation/isolate/preflight_action.py target/debug/branchline
+          for name in joint limited veto absent preserved; do
+            python3 -Bu evaluation/isolate/preflight.py "work/projects/$name" --replay
+          done
+          python3 -Bu evaluation/isolate/preflight_history.py target/debug/branchline work/preflight-history --cache "$RUNNER_TEMP/archives"
       - name: Verify transitions on four historical source pairs
         run: |
           set -euo pipefail
@@ -84,18 +105,48 @@ jobs:
           test "$PATCHES" = 2
           python3 -B evaluation/isolate/verify.py work/action --dispatch --replay
           python3 -B evaluation/isolate/sources.py work/action examples/dispatch/before examples/dispatch/after --replay
+      - name: Test an actual downstream package through the preflight action
+        id: downstream
+        continue-on-error: true
+        uses: ./preflight
+        with:
+          baseline: examples/dial/original
+          library: examples/dial/candidate
+          downstream: examples/dial/display
+          vary: panel
+          output: work/preflight-action
+      - name: Verify the release action failed closed
+        env:
+          OUTCOME: ${{ steps.downstream.outcome }}
+          RESULT: ${{ steps.downstream.outputs.exit-code }}
+          REGRESSED: ${{ steps.downstream.outputs.regressions }}
+          VERIFIED: ${{ steps.downstream.outputs.verified-patch }}
+          MINIMAL: ${{ steps.downstream.outputs.minimal }}
+        run: |
+          set -euo pipefail
+          test "$OUTCOME" = failure
+          test "$RESULT" = 1
+          test "$REGRESSED" = 1
+          test "$VERIFIED" = true
+          test "$MINIMAL" = false
+          python3 -B evaluation/isolate/preflight.py work/preflight-action --replay
       - name: Exercise the offline report at four widths
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/isolate.cjs work/edits work/screens
           NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/gallery.cjs work/gallery work/screens
+          NODE_PATH="$RUNNER_TEMP/ui/node_modules" node tests/preflight.cjs work/projects work/screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: cargo-file-combinations
           path: |
             work/screens/
+            work/preflight-history/results.json
+            work/preflight-action/
+            work/projects/joint/
+            work/projects/veto/
             work/history/*/report.json
             work/history/*/summary.md
             work/history/*/*.patch

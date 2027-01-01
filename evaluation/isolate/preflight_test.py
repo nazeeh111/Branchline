@@ -9,6 +9,8 @@ from pathlib import Path
 from sources import snapshot
 from verify import require
 
+from preflight import verify
+
 
 def create(root, new):
     (root / "src").mkdir(parents=True, exist_ok=True)
@@ -38,6 +40,7 @@ def run(args, name, paths, flags, exit_code):
     copy = root.with_suffix(".html")
     subprocess.run([args.binary, "render", root, "--out", copy], check=True, timeout=120)
     require(copy.read_bytes() == (root / "index.html").read_bytes(), "offline rendering drift")
+    require(verify(root) == rec, "independent preflight check")
     return rec
 
 

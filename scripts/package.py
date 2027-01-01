@@ -80,6 +80,9 @@ def main():
         "examples/dial",
         "examples/dispatch",
         "docs/isolate.md",
+        "docs/preflight.md",
+        "evaluation/isolate/preflight.py",
+        "evaluation/isolate/project_evidence.py",
         "compiler/CONDITIONAL.md",
         "compiler/inputs.rs",
         "compiler/test_inputs.py",
@@ -159,6 +162,21 @@ The optional compiler extension is already built. Keep `bin` and `libexec`
 together. Use the pinned Rust nightly for that extension only.
 The standalone verifier needs Python 3.12 or newer. A repair replay also needs Git.
 Run `python3 evaluation/verify.py demo --replay-edits` to verify the bundled example.
+
+## Check a complete downstream library
+
+The display compiles by default. Enabling its panel breaks method lookup.
+The release comparison exits 1 even after the rollback checks succeed.
+
+```sh
+cargo branchline preflight examples/dial/original examples/dial/candidate \\
+  --downstream examples/dial/display --vary panel --out preflight
+python3 -B evaluation/isolate/preflight.py preflight --replay
+```
+
+Open `preflight/index.html` to inspect the affected caller, the reduced Rust
+example and the joint rollback. See [the release guide](docs/preflight.md) to
+check your own projects or discover callers from source.
 
 ## Isolate a breaking source edit
 

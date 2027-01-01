@@ -4,7 +4,24 @@
 
 [Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [28 interactive investigations](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-diagnoses.zip) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-demo.zip) · [46 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.7.0/README.md#verify-the-downloads)
 
-Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Automatic API discovery and query profiling also use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
+Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Preflight can propose callers from Rust source on stable. Expanded API discovery and query profiling use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
+
+## Check a release in one command
+
+From a trusted library checkout, run `cargo branchline preflight --from origin/main`. Branchline looks for calls that used to compile, tests them against your working tree, and checks whether one rollback restores the failures while keeping working callers intact. It prints the path to a local HTML report.
+
+To protect a real package, add `--downstream`. From this repository, run the following example with the [source build](#try-the-example).
+
+```sh
+cargo branchline preflight examples/dial/original examples/dial/candidate \
+  --downstream examples/dial/display --vary panel --out work/meter
+```
+
+**Only the panel build breaks.** An added trait method makes a call ambiguous. The report shows the conflicting traits, a reduced caller and a tested two-edit rollback. One smaller rollback leaves the library unable to compile, so minimality stays unresolved. Exit 1 keeps the proposed release blocked.
+
+- Repeat `--downstream` to test several Cargo libraries or omit it for automatic discovery. Use `--caller` for exact Rust statements.
+- If no combination of the modeled edits works, an exhaustive search can identify incompatible builds and show what works when each is left out.
+- [Read the preflight guide](docs/preflight.md) for guarantees, limits, independent replay and the [CI action](preflight/action.yml). Preflight and source isolation are available in this source tree. The v0.7 downloads predate both commands.
 
 ## Which edits can ship together?
 
@@ -22,8 +39,6 @@ Open the printed `index.html`. Compare two builds that differ by one edit, see w
 - [Trace a historical witness back to seven changed lines](docs/isolate.md#trace-a-published-change-down-to-its-lines). An existing `arrayvec` client revealed an inference break. Branchline distinguishes the 16 selections that reproduce it from another 16 where the library itself cannot compile.
 - [Explore nine reproducible comparisons](evaluation/isolate/README.md#inspect-the-frozen-studies) or [inspect the CPU study](evaluation/isolate/README.md#verified-selections-per-cpu-hour). On the controlled architecture edits, throughput relative to warmed incremental Cargo ranges from 7.13× to 19.13×. Supplying the active-file groups in advance was faster in all four comparisons.
 - [Inspect the compiler evidence](compiler/CONDITIONAL.md). For a plan of independent proposals, `check --share-revisions --driver PATH` reuses successful generated queries when the compiler sees identical inputs. The report records which changes invalidated each observation.
-
-These commands are available in this source tree. The v0.7 binary downloads predate source isolation.
 
 ## My build broke after `cargo update`
 
@@ -208,7 +223,7 @@ The plan engine checks `cargo check --lib` under the declared policy. Workspace 
 
 ## CI and contributing
 
-The [CI workflow](.github/workflows/ci.yml) tests the engine, runs the demo and independently checks its evidence. Use the [plan action](action.yml) for release candidates or the [workspace action](workspace/action.yml) for dependency updates. See the [plan workflow](docs/plans.md#ci) and [lockfile workflow](docs/diagnose.md#check-a-pull-request).
+The [CI workflow](.github/workflows/ci.yml) tests the engine, runs the demo and independently checks its evidence. Use [preflight](docs/preflight.md#gate-a-trusted-pull-request) for a quick release check, the [plan action](action.yml) for a declared family, or the [workspace action](workspace/action.yml) for dependency updates. See the [plan workflow](docs/plans.md#ci) and [lockfile workflow](docs/diagnose.md#check-a-pull-request).
 
 ```sh
 cargo fmt --all -- --check

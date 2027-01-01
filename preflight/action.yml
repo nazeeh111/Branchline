@@ -1,0 +1,100 @@
+name: Branchline release preflight
+description: Check a trusted library release against generated callers or real downstream packages.
+inputs:
+  library:
+    description: Candidate library root
+    default: '.'
+  from:
+    description: Baseline Git revision in the checkout
+    default: ''
+  baseline:
+    description: Baseline library directory instead of a Git revision
+    default: ''
+  downstream:
+    description: Trusted downstream library roots, one per line
+    default: ''
+  callers:
+    description: Rust statements using api, one caller per line
+    default: ''
+  discovery:
+    description: Use auto for the CLI default, add to discover alongside callers, or syntax to parse source
+    default: 'auto'
+  features:
+    description: Feature requests enabled in every build
+    default: ''
+  vary:
+    description: Comma-separated features to vary
+    default: ''
+  support:
+    description: Boolean expression restricting feature requests
+    default: ''
+  no-default-features:
+    description: Disable default features
+    default: 'false'
+  target:
+    description: Compiler target triple
+    default: ''
+  allow-build-script:
+    description: Also allow trusted root build scripts
+    default: 'false'
+  max-checks:
+    description: Maximum checks for comparison and witnesses
+    default: '512'
+  max-witnesses:
+    description: Maximum number of confirmed witnesses
+    default: '8'
+  trace-budget:
+    description: Checks per caller investigation or for the joint project search
+    default: ''
+  output:
+    description: Fresh directory for the private preflight report
+    default: 'branchline-preflight'
+outputs:
+  exit-code:
+    description: Branchline verdict or 2 for invalid evidence or input
+    value: ${{ steps.verdict.outputs.exit-code }}
+  regressions:
+    description: Confirmed regressed caller configurations
+    value: ${{ steps.verdict.outputs.regressions }}
+  unresolved:
+    description: Unresolved caller comparisons
+    value: ${{ steps.verdict.outputs.unresolved }}
+  verified-patch:
+    description: Whether the combined rollback passed all controls
+    value: ${{ steps.verdict.outputs.verified-patch }}
+  minimal:
+    description: Whether all strict subsets of that rollback failed
+    value: ${{ steps.verdict.outputs.minimal }}
+runs:
+  using: composite
+  steps:
+    - name: Build the release checker
+      id: compile
+      shell: bash
+      run: |
+        set -euo pipefail
+        dest=$(mktemp -d "$RUNNER_TEMP/branchline.XXXXXXXX")
+        (cd "$GITHUB_ACTION_PATH/.." && cargo build --locked --release --bin branchline --target-dir "$dest")
+        echo "binary=$dest/release/branchline" >> "$GITHUB_OUTPUT"
+    - name: Check the proposed release and independently verify the evidence
+      id: verdict
+      shell: bash
+      env:
+        BRANCHLINE_BINARY: ${{ steps.compile.outputs.binary }}
+        BL_LIBRARY: ${{ inputs.library }}
+        BL_FROM: ${{ inputs.from }}
+        BL_BASELINE: ${{ inputs.baseline }}
+        BL_DOWNSTREAM: ${{ inputs.downstream }}
+        BL_CALLERS: ${{ inputs.callers }}
+        BL_DISCOVERY: ${{ inputs.discovery }}
+        BL_FEATURES: ${{ inputs.features }}
+        BL_VARY: ${{ inputs.vary }}
+        BL_SUPPORT: ${{ inputs.support }}
+        BL_NO_DEFAULT_FEATURES: ${{ inputs.no-default-features }}
+        BL_TARGET: ${{ inputs.target }}
+        BL_ALLOW_BUILD_SCRIPT: ${{ inputs.allow-build-script }}
+        BL_MAX_CHECKS: ${{ inputs.max-checks }}
+        BL_MAX_WITNESSES: ${{ inputs.max-witnesses }}
+        BL_TRACE_BUDGET: ${{ inputs.trace-budget }}
+        BL_OUTPUT: ${{ inputs.output }}
+      run: python3 -IB "$GITHUB_ACTION_PATH/run.py"

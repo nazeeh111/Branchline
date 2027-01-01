@@ -147,6 +147,7 @@ pub(crate) fn boundary(a: &Files, b: &Files) -> bool {
 #[derive(PartialEq)]
 pub(crate) struct Package {
     pub name: String,
+    pub features: Set<String>,
     pub targets: Set<String>,
     pub can_share: bool,
 }
@@ -242,6 +243,12 @@ pub(crate) fn isolation_package(
     }
     Ok(Some(Package {
         name: name.to_owned(),
+        features: pkg["features"]
+            .as_object()
+            .ok_or("missing package features")?
+            .keys()
+            .cloned()
+            .collect(),
         targets: paths,
         can_share: !allow_script
             && deps

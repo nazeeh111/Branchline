@@ -198,7 +198,9 @@ def binaries(path, host, commit, *, cli=False):
         )
         start = archive.extractfile(prefix + "START.md").read().decode()
         require(
-            "branchline isolate " in start and ("This preview contains" in start) == cli,
+            "branchline isolate " in start
+            and "branchline preflight " in start
+            and ("This preview contains" in start) == cli,
             "wrong quickstart",
         )
         for f in [
@@ -211,6 +213,9 @@ def binaries(path, host, commit, *, cli=False):
             "compiler/test_inputs.py",
             "compiler/CONDITIONAL.md",
             "docs/isolate.md",
+            "docs/preflight.md",
+            "evaluation/isolate/preflight.py",
+            "evaluation/isolate/project_evidence.py",
             "evaluation/isolate/verify.py",
             "evaluation/isolate/sources.py",
             *(

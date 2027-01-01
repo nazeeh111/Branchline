@@ -15,41 +15,96 @@ use serde_json::{json, Value};
 use std::{fs, path::Path};
 
 #[derive(Serialize)]
-struct Goal {
-    client: usize,
-    mask: u64,
-    reference: usize,
-    lock: String,
+pub(super) struct Goal {
+    pub client: usize,
+    pub mask: u64,
+    pub reference: usize,
+    pub lock: String,
     trials: Vec<usize>,
 }
 
-fn same(a: &Run, b: &Run) -> bool {
-    a.status == b.status
-        && a.status != Status::Unknown
-        && a.local == b.local
+fn same_inputs(a: &Run, b: &Run) -> bool {
+    a.local == b.local
         && a.requested == b.requested
         && a.resolved == b.resolved
         && a.items == b.items
         && a.target == b.target
         && a.client == b.client
-        && (a.status != Status::Fail
-            || a.diagnostics
-                .iter()
-                .any(|d| d.query.is_some() && b.diagnostics.contains(d)))
+        && a.revision == b.revision
+        && a.dependency_edge == b.dependency_edge
 }
 
-fn goals(f: &Family, checks: &Runner, rows: &[Comparison]) -> Result<Vec<Goal>> {
+/// Compare every client error, retaining multiplicity. rustc need not emit
+/// diagnostics in the same order between fresh compilations.
+fn same(a: &Run, b: &Run) -> bool {
+    if a.status != b.status || a.status == Status::Unknown || !same_inputs(a, b) {
+        return false;
+    }
+    if a.status == Status::Pass {
+        return true;
+    }
+    if a.dependency_edge.is_none() {
+        return a
+            .diagnostics
+            .iter()
+            .any(|d| d.query.is_some() && b.diagnostics.contains(d));
+    }
+    let mut remaining = b.diagnostics.clone();
+    for d in &a.diagnostics {
+        let Some(pos) = remaining.iter().position(|other| other == d) else {
+            return false;
+        };
+        remaining.swap_remove(pos);
+    }
+    !a.diagnostics.is_empty() && remaining.is_empty()
+}
+
+impl Goal {
+    /// Rebuild one concrete protected client, with its candidate harness lock.
+    /// Only a proved downstream result under identical inputs counts.
+    pub(super) fn run(
+        &self,
+        f: &Family,
+        checks: &Runner,
+        runner: &mut Runner,
+        root: &Path,
+        role: &'static str,
+    ) -> Result<usize> {
+        let mut req = Build::new(1, 0, self.mask, f.active(self.client, self.mask), role);
+        req.client = Some(self.client);
+        req.project = f.clients[self.client].project.as_ref();
+        req.package = Some(root);
+        req.frozen_lock = Some(self.lock.as_bytes());
+        runner.fixed_caller = Some(CallerFeatures {
+            declared: f.plan.features.clone(),
+            active: f.bdd.features(self.mask),
+        });
+        let id = runner
+            .check(f, req)?
+            .ok_or("joint check budget exhausted")?;
+        runner.discard_private_target(id)?;
+        let reference = &checks.runs[self.reference];
+        let run = &runner.runs[id];
+        if runner.lock(id)? != self.lock.as_bytes()
+            || (run.status != Status::Unknown && !same_inputs(reference, run))
+        {
+            return Err(format!("changed inputs for {}", f.clients[self.client].id).into());
+        }
+        Ok(id)
+    }
+}
+
+pub(super) fn goals(f: &Family, checks: &Runner, rows: &[Comparison]) -> Result<Vec<Goal>> {
     let mut goals = vec![];
     for (client, c) in f.clients.iter().enumerate() {
         let row = rows
             .iter()
             .find(|r| r.client == c.id)
             .ok_or("missing comparison")?;
-        // Every discovery flag is forwarded individually. Each synthetic
-        // caller is therefore for one exact configuration. Fail closed if
-        // discovery ever produces larger regions.
+        // Each consumer is specialized to one concrete request, including
+        // clients where a flag from another package must be absent.
         if row.support.count != 1 || row.unresolved.count != 0 {
-            return Err("expected one resolved setting per generated caller".into());
+            return Err("expected one resolved setting per client".into());
         }
         if row.still_failing.count == 1 {
             continue;
@@ -69,13 +124,15 @@ fn goals(f: &Family, checks: &Runner, rows: &[Comparison]) -> Result<Vec<Goal>> 
                     && !r.wrapper
                     && r.compiler_parent.is_none()
             })
-            .ok_or("no ordinary candidate control for a generated caller")?;
+            .ok_or("no ordinary candidate control for a client")?;
         let expected = if row.regressed.count == 1 {
             Status::Fail
         } else {
             Status::Pass
         };
-        if reference.status != expected {
+        if reference.status != expected
+            || reference.dependency_edge.is_some() != c.project.is_some()
+        {
             return Err("the ordinary control does not confirm the candidate".into());
         }
         goals.push(Goal {
@@ -131,33 +188,12 @@ impl Replay<'_> {
             }
             for g in &mut self.goals {
                 let original = &self.checks.runs[g.reference];
-                let mut req = Build::new(1, 0, g.mask, f.active(g.client, g.mask), role);
-                req.client = Some(g.client);
-                req.package = Some(&root);
-                req.lock_from = g.trials.first().copied();
-                self.runner.fixed_caller = Some(CallerFeatures {
-                    declared: f.plan.features.clone(),
-                    active: f.bdd.features(g.mask),
-                });
-                let id = self
-                    .runner
-                    .check(f, req)?
-                    .ok_or("combined check budget exhausted")?;
+                let id = g.run(f, self.checks, &mut self.runner, &root, role)?;
                 g.trials.push(id);
-                self.runner.discard_private_target(id)?;
                 if trees.allow_script && &isolation_snapshot(&root, true)? != expected {
                     return Err("build modified the private candidate".into());
                 }
                 let r = &self.runner.runs[id];
-                if self.runner.lock(id)? != g.lock.as_bytes()
-                    || r.resolved != original.resolved
-                    || r.local != original.local
-                    || r.requested != original.requested
-                    || r.items != original.items
-                    || r.target != original.target
-                {
-                    return Err(format!("changed inputs for {}", f.clients[g.client].id).into());
-                }
                 if phase == 1 {
                     if r.status != Status::Pass {
                         broken.push(f.clients[g.client].id.clone());

@@ -221,6 +221,9 @@ pub struct Diagnostic {
     pub message: String,
     pub label: String,
     pub file: String,
+    /// A primary span inside a downstream package, relative to its root.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_path: Option<String>,
     pub line: usize,
     pub column: usize,
     pub query: Option<usize>,
@@ -409,6 +412,8 @@ pub struct Build<'a> {
     pub save: Option<PathBuf>,
     pub(crate) request: Option<&'a crate::feature_repair::Request>,
     pub(crate) lock_from: Option<usize>,
+    /// Reuse the exact lock observed by another runner in this process.
+    pub(crate) frozen_lock: Option<&'a [u8]>,
 }
 
 impl<'a> Build<'a> {
@@ -439,6 +444,7 @@ impl<'a> Build<'a> {
             save: None,
             request: None,
             lock_from: None,
+            frozen_lock: None,
         }
     }
 }
@@ -695,6 +701,7 @@ fn diagnostic(value: &serde_json::Value, lines: &BTreeMap<usize, usize>) -> Opti
         message: m["message"].as_str()?.into(),
         label: span["label"].as_str().unwrap_or("").into(),
         file: Path::new(file).file_name()?.to_string_lossy().into_owned(),
+        source_path: None,
         line,
         column: span["column_start"].as_u64()? as usize,
         trait_candidates: if code == "E0034" {
@@ -767,7 +774,19 @@ fn classify(
                         .as_str()
                         .is_some_and(|m| m.contains("internal compiler error"));
                 if same_manifest(&v, client) && library(&v) {
-                    if let Some(d) = diagnostic(&v["message"], lines) {
+                    if let Some(mut d) = diagnostic(&v["message"], lines) {
+                        if run.dependency_edge.is_some() {
+                            d.source_path = m["spans"].as_array().and_then(|spans| {
+                                let span = spans.iter().find(|s| s["is_primary"] == true)?;
+                                let path = Path::new(span["file_name"].as_str()?);
+                                let p = path.strip_prefix(client).ok()?;
+                                p.components()
+                                    .all(|c| matches!(c, std::path::Component::Normal(_)))
+                                    .then(|| {
+                                        p.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/")
+                                    })
+                            });
+                        }
                         run.diagnostics.push(d);
                     }
                 }
@@ -1078,7 +1097,12 @@ impl Runner {
             toml
         };
         fs::write(dir.join("Cargo.toml"), &toml)?;
-        if let Some(input) = b.lock_from {
+        if let Some(bytes) = b.frozen_lock {
+            if b.lock_from.is_some() || exported {
+                return Err("ambiguous lock source".into());
+            }
+            fs::write(dir.join("Cargo.lock"), bytes)?;
+        } else if let Some(input) = b.lock_from {
             let lock = self.lock(input)?;
             fs::write(dir.join("Cargo.lock"), &lock)?;
             if exported {
@@ -1118,7 +1142,12 @@ impl Runner {
                 &dir,
             )?;
         }
-        if exported || self.settings.isolate && b.lock_from.is_some() {
+        // Whole Cargo projects receive --locked after dependency selection.
+        if b.project.is_none()
+            && (exported
+                || b.frozen_lock.is_some()
+                || self.settings.isolate && b.lock_from.is_some())
+        {
             cmd.arg("--locked");
         }
         if target != "host" || self.settings.isolate || self.settings.share_revisions {
