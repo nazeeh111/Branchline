@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from dispatch_verify import verify
 from project_evidence import manifest
 from sources import git, restore, snapshot
 from verify import require
@@ -148,4 +149,5 @@ if __name__ == "__main__":
     options = parser.parse_args()
     root = options.report.resolve()
     data = json.loads((root / "dispatch.json").read_text())
+    verify(root, data)
     run(root, data, options.package, options.main.read_bytes(), options.out.resolve())

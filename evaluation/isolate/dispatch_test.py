@@ -153,6 +153,66 @@ pub fn read()->u32{let x=Token::<WRAPPED>;x.score()}
     return cases
 
 
+def ordering(sem, results, lines):
+    """A platform-independent projection. Keep all 25 output rows, including controls."""
+    require(len(results) == 12 and len(lines) == 12, "missing programs")
+    baseline = lines[0]
+    require(
+        all(lines[i] == baseline for i in range(12) if i not in (3, 11)) and lines[3] == lines[11],
+        "wrong program output",
+    )
+    site = sem["changes"][0]
+    before, after = site["before"], site["after"]
+    require(before["output"] == after["output"], "changed result type")
+    table = []
+    for values in zip(*lines, strict=True):
+        parsed = [line.split() for line in values]
+        x, y, _ = parsed[0]
+        require(
+            all(
+                len(p) == 3 and p[:2] == [x, y] and p[2] in {"Less", "Equal", "Greater"}
+                for p in parsed
+            ),
+            "unaligned comparison",
+        )
+        old, new, fix, undo = [parsed[i][-1] for i in (1, 3, 7, 11)]
+        if old != new:
+            new = f"**{new}**"
+        table.append(f"| `{x}` | `{y}` | {old} | {new} | {fix} | {undo} |")
+    patch = sem["patches"][0]
+    edit = patch["edits"][0]
+    code = site["code"]
+    replacement = code.replace(edit["original"], edit["replacement"])
+    return (
+        f"""# A passing build can change an ordering
+
+The [test client](priority/src/lib.rs) compares versions with their build metadata.
+With `metadata` enabled, rustc selected `{before["path"]}` in the client against
+semver 1.0.16. Against 1.0.26 it selected `{after["path"]}`.
+Both calls return `{before["output"]}`.
+
+```diff
+- {code}
++ {replacement}
+```
+
+Each row comes from the [same executable source](compare.rs). Bold entries
+mark a changed result. The last two columns show the candidate with the
+generated client patch and after undoing it. All eight remaining programs,
+including every build with `metadata` disabled, matched the baseline on every row.
+
+| Left | Right | 1.0.16 | 1.0.26 | Patched | Reversed |
+| --- | --- | --- | --- | --- | --- |
+"""
+        + "\n".join(table)
+        + """
+
+These are observations on a constructed client. The library intentionally
+ignores build metadata for precedence. [Reproduce the experiment](../../docs/dispatch.md#reproduce-the-experiments).
+"""
+    )
+
+
 def test(args):
     root = args.out.resolve()
     root.mkdir(parents=True)
@@ -293,6 +353,11 @@ def test(args):
         and "1.0.0+a 1.0.0+b Less" in lines[1]
         and "1.0.0+a 1.0.0+b Equal" in lines[3],
         "runtime reversal",
+    )
+    receipt = ordering(sem, results, lines)
+    (root / "ordering.md").write_text(receipt)
+    require(
+        receipt == Path(__file__).with_name("ordering.md").read_text(), "ordering example drift"
     )
     print("Compared 25 input pairs. Six changed, all restored, six changed again after reversal.")
 

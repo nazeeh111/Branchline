@@ -31,7 +31,8 @@ async function main(){
       ).filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2)
         .map(e=>e.id||e.className||e.tagName)),[],'overflow at '+width);
     };
-    for (const width of [1440,768,390,320]){
+    const widths=process.env.TEST_WIDTH ? [Number(process.env.TEST_WIDTH)] : [1440,768,390,320];
+    for (const width of widths){
       await show('semver',width);
       await check(width);
       assert.match(await page.locator('#findings').innerText(), /metadata/);
@@ -63,7 +64,7 @@ async function main(){
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('Verified offline dispatch reports, pair comparisons, patches and filters at four viewport sizes.');
+    console.log('Verified offline reports, pair comparisons, patches and filters at widths',widths);
   } finally { await browser.close(); }
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

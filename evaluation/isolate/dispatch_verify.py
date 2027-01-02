@@ -281,15 +281,16 @@ def records(root, data, check_native):
             and set(flags) <= set(b["project_unit"]["features"]),
             "feature drift",
         )
-        local = {
-            p["name"]: p["version"]
-            for p in tomllib.loads(row["lock"])["package"]
-            if "source" not in p
-        }
+        require(isinstance(row["lock"], str) and row["lock"], "missing Cargo lock")
+        packages = tomllib.loads(row["lock"]).get("package")
+        require(isinstance(packages, list) and packages, "missing locked packages")
+        local = {p["name"]: p["version"] for p in packages if "source" not in p}
         name = plan["consumers"][i]["project"]["package"]
         dep = plan["package"]
         require(
-            a["dependency_edge"].startswith(f"{name} {local[name]} -> ")
+            name in local
+            and dep in local
+            and a["dependency_edge"].startswith(f"{name} {local[name]} -> ")
             and a["dependency_edge"].endswith(f" ({dep} {local[dep]})"),
             "wrong dependency lock",
         )
