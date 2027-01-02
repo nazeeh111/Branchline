@@ -2,7 +2,7 @@
 
 **Which downstream builds will this Rust release break?** Give Branchline a baseline, candidate checkouts and a support policy. It returns the exact feature conditions for observed or inferred build failures, a separate list of unresolved cases, and small projects you can check with ordinary Cargo.
 
-[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [28 interactive investigations](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-diagnoses.zip) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-demo.zip) · [46 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.7.0/README.md#verify-the-downloads)
+[Latest release](https://github.com/nazeeh111/Branchline/releases/latest) · [Source investigations](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-edits.zip) · [28 interactive investigations](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-diagnoses.zip) · [Offline demo](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-demo.zip) · [46 Cargo projects](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-cases.zip) · [Try the example](#try-the-example) · [Write a plan](docs/plans.md) · [Compare patches](docs/frontier.md) · [Results](evaluation/README.md) · [Verify downloads](releases/v0.8.0/README.md#verify-the-downloads)
 
 Branchline is an experimental Rust compiler extension and local CLI. Stable Rust supports the default Cargo wrapper. A [pinned nightly driver](compiler/README.md) reads type-check and borrow-check results inside rustc. Preflight can propose callers from Rust source on stable. Expanded API discovery and query profiling use nightly. Build only trusted projects because Cargo can execute build scripts and procedural macros.
 
@@ -61,7 +61,7 @@ Branchline compares the lockfile in `HEAD` with your working lockfile using the 
 
 With [`--patch`](docs/workspace-patches.md), Branchline can keep the updated releases and export a Git diff. It tests the application, applies the generated patch in a fresh copy and checks that reversing it restores the failure. It rechecks the edited manifests against the other tested release combinations. A new failure in any previously passing selection blocks that proposal. The original checkout stays unchanged.
 
-For a pull request use `--from origin/main`. For two files use `branchline diagnose old.lock new.lock --client name@version` to test an unchanged published library. [Read the guide](docs/diagnose.md) for online mode, budgets, feature selection and the [workspace action](docs/diagnose.md#check-a-pull-request). For offline examples open `index.html` from the [diagnoses ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-diagnoses.zip).
+For a pull request use `--from origin/main`. For two files use `branchline diagnose old.lock new.lock --client name@version` to test an unchanged published library. [Read the guide](docs/diagnose.md) for online mode, budgets, feature selection and the [workspace action](docs/diagnose.md#check-a-pull-request). For offline examples open `index.html` from the [diagnoses ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-diagnoses.zip).
 
 ### A fix in an actual downstream manifest
 
@@ -83,7 +83,7 @@ Either dependency upgrade alone worked for `bombay` 0.0.4. Updating both removed
 | `serde_with` 3.6.0 | Pass | Pass |
 | `serde_with` 3.6.1 | Pass | **Fail, E0277** |
 
-Open `index.html` in the [cases ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-cases.zip), or use the CLI. The last command intentionally fails. Use an isolated environment with the listed Rust version and access to registry packages.
+Open `index.html` in the [cases ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-cases.zip), or use the CLI. The last command intentionally fails. Use an isolated environment with the listed Rust version and access to registry packages.
 
 ```sh
 branchline reproduce --html view.html
@@ -150,9 +150,9 @@ Each square represents a downstream feature combination. The highlighted example
 
 ## Try the example
 
-For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.7.0/branchline-0.7.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
+For a ready-made report, extract the [demo ZIP](https://github.com/nazeeh111/Branchline/releases/download/v0.8.0/branchline-0.8.0-demo.zip) and open `report/report.html`. Open `queries.html` to follow a cached type check, or `typed/queries.html` to see how a method’s inferred result changed while the program still compiled. These pages work offline without an installation.
 
-To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.7.0) include both commands and the same offline example. See `START.md` in the archive.
+To build it yourself, start in the repository root with Rust 1.82 or later. The [binary archives](https://github.com/nazeeh111/Branchline/releases/tag/v0.8.0) include both commands and the same offline example. See `START.md` in the archive.
 
 ```sh
 cargo build --locked --bin branchline
