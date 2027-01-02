@@ -16,6 +16,11 @@ Branchline  ·  compare downstream Rust builds across release candidates
   branchline init --baseline DIR --candidate DIR --downstream DIR --out DIR
     [--package NAME] [--powerset | --features A,B] [--defaults on|off|both] [--target TRIPLE]
     Repeat --candidate, --downstream or --target to include more inputs.
+  branchline dispatch BEFORE AFTER [ALTERNATIVE ...] --downstream CLIENT [--driver PATH]
+    [--vary A,B] [--features C] [--support EXPR] [--target TRIPLE] [--no-default-features]
+    [--migrate] [--max-checks N] [--allow-build-script] [--out DIR]
+    Compare method selection even when every build passes. Use a matching nightly driver.
+    Repeat --downstream for more clients. A Git checkout with --from REF also works.
   branchline preflight [BEFORE AFTER | ROOT --from REF] [--out DIR]
     [--downstream CLIENT ... | --caller 'RUST STATEMENTS' ...] [--discover] [--syntax]
     [--features A,B] [--vary C,D] [--support EXPR] [--no-default-features]
@@ -85,7 +90,7 @@ Branchline  ·  compare downstream Rust builds across release candidates
   --max-reductions N    Statement deletion attempts per witness (20)
   --timeout SECONDS     Per Cargo process limit (600)
 
-Exit 0 resolved, 1 confirmed break, 2 invalid input or system error,
+Exit 0 resolved, 1 confirmed break or observed dispatch difference, 2 invalid input or system error,
 3 incomplete, 4 audit mismatch. Use trusted sources only. Cargo runs build scripts.";
 
 pub(crate) fn check_driver(driver: &Path) -> Result<()> {
@@ -125,7 +130,7 @@ fn run() -> Result<i32> {
             Ok(0)
         }
         "init" => crate::init::run(args),
-        "preflight" => crate::isolate::preflight::run(args),
+        "preflight" | "dispatch" => crate::isolate::preflight::run(args, command == "dispatch"),
         "isolate" => crate::isolate::run(args),
         "diagnose" => crate::upgrades::run(args),
         "reproduce" => crate::cases::run(&args.collect::<Vec<_>>()),

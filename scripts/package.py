@@ -79,6 +79,12 @@ def main():
         "examples/pulse",
         "examples/dial",
         "examples/dispatch",
+        "examples/selection",
+        "docs/dispatch.md",
+        "evaluation/isolate/dispatch_verify.py",
+        "evaluation/isolate/dispatch_runtime.py",
+        "evaluation/isolate/compare.rs",
+        "evaluation/isolate/priority",
         "docs/isolate.md",
         "docs/preflight.md",
         "evaluation/isolate/preflight.py",
@@ -112,6 +118,7 @@ def main():
         "scripts/test_driver.sh",
         "scripts/test_project_driver.sh",
         "compiler/driver.rs",
+        "compiler/dispatch.rs",
         "compiler/graph.rs",
         "compiler/owners.rs",
         "compiler/README.md",
@@ -178,6 +185,18 @@ python3 -B evaluation/isolate/preflight.py preflight --replay
 Open `preflight/index.html` to inspect the affected caller, the reduced Rust
 example, the joint rollback and a tested downstream migration. See [the release guide](docs/preflight.md) to
 check your own projects or discover callers from source.
+
+## Catch an upgrade that still compiles
+
+[Compare four alternatives](docs/dispatch.md) with the pinned nightly extension.
+Each build passes. Branchline exits 1 because the client silently changes methods.
+
+```sh
+export RUSTUP_TOOLCHAIN=nightly-2026-03-05
+branchline dispatch examples/selection/up-{0, 1, 2, 3} --downstream examples/selection/display \\
+  --vary hot,cold --support '!(hot && cold)' --migrate --out selected-calls
+python3 -B evaluation/isolate/dispatch_verify.py selected-calls --driver bin/branchline-driver
+```
 
 ## Isolate a breaking source edit
 

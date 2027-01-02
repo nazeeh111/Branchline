@@ -1,6 +1,7 @@
 //! A Cargo workspace wrapper. It selects one rustc item per distinct live body.
 //! Probes such as rustc -vV are passed through without instrumentation.
 mod depinfo;
+mod dispatch;
 pub mod graph;
 pub mod native;
 pub mod owners;
@@ -929,6 +930,15 @@ impl Runner {
         matches!((lock(first), lock(second)), (Ok(a), Ok(b)) if a == b)
     }
 
+    pub(crate) fn dispatch_receipt(&self, id: usize) -> Result<String> {
+        if self.runs[id].role != "dispatch" || !self.runs[id].wrapper {
+            return Err("expected a native client observation".into());
+        }
+        Ok(fs::read_to_string(
+            self.scratch.0.join(format!("unit{id}/dispatch.tsv")),
+        )?)
+    }
+
     pub(crate) fn library_errors(&self, id: usize, root: &Path) -> Result<Vec<serde_json::Value>> {
         let stdout = fs::read_to_string(self.scratch.0.join(format!("unit{id}/stdout")))?;
         let mut errors = vec![];
@@ -1243,7 +1253,7 @@ impl Runner {
                 Ok(selected) => {
                     edge = Some(selected.edge);
                     project_features = selected.features;
-                    if self.settings.trace_projects && b.role == "direct" {
+                    if self.settings.trace_projects && matches!(b.role, "direct" | "dispatch") {
                         let client = b.client.ok_or("missing project client")?;
                         let key = Lane::Project(
                             client,
@@ -1277,6 +1287,9 @@ impl Runner {
                             } else {
                                 dir.join("project-target")
                             };
+                            if b.role == "dispatch" {
+                                fs::write(dir.join("observe-dispatch"), b"1")?;
+                            }
                             request.install(&mut cmd, dest)?;
                             project_lane = Some(slot);
                         } else {
@@ -1285,7 +1298,7 @@ impl Runner {
                         }
                     }
                     if (self.settings.share_features || self.settings.trace_projects)
-                        && b.role == "direct"
+                        && matches!(b.role, "direct" | "dispatch")
                     {
                         feature_closure = selected.closure;
                     }

@@ -1,0 +1,11 @@
+[workspace]
+[package]
+name = "priority"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+metadata = []
+
+[dependencies]
+semver = "1"

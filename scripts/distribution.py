@@ -209,11 +209,18 @@ def binaries(path, host, commit, *, cli=False):
             "docs/diagnose.md",
             "examples/duo-auth/workspace.patch",
             "compiler/driver.rs",
+            "compiler/dispatch.rs",
             "compiler/inputs.rs",
             "compiler/test_inputs.py",
             "compiler/CONDITIONAL.md",
             "docs/isolate.md",
             "docs/preflight.md",
+            "docs/dispatch.md",
+            "evaluation/isolate/dispatch_verify.py",
+            "evaluation/isolate/dispatch_runtime.py",
+            "evaluation/isolate/compare.rs",
+            "evaluation/isolate/priority/Cargo.toml",
+            "evaluation/isolate/priority/src/lib.rs",
             "evaluation/isolate/preflight.py",
             "evaluation/isolate/project_evidence.py",
             "evaluation/isolate/migration_evidence.py",
@@ -221,7 +228,8 @@ def binaries(path, host, commit, *, cli=False):
             "evaluation/isolate/sources.py",
             *(
                 p.relative_to(ROOT).as_posix()
-                for p in sorted((ROOT / "examples/dispatch").rglob("*"))
+                for directory in ("examples/dispatch", "examples/selection")
+                for p in sorted((ROOT / directory).rglob("*"))
                 if p.is_file()
                 and (p.suffix == ".rs" or p.name in ("Cargo.toml", "README.md"))
                 and "target" not in p.parts

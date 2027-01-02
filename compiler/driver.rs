@@ -19,6 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs, ptr};
 
+mod dispatch;
 mod graph;
 mod inputs;
 mod owners;
@@ -68,6 +69,9 @@ impl Callbacks for Branchline {
         let root = Path::new(&directory);
         if root.join("project-owners").is_file() {
             owners::save(tcx, root).expect("record downstream function queries");
+            if root.join("observe-dispatch").is_file() {
+                dispatch::save(tcx, root).expect("record downstream method lookups");
+            }
             return Compilation::Continue;
         }
         let input = fs::read_to_string(root.join("demands.tsv")).expect("read guarded demands");

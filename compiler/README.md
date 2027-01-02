@@ -2,6 +2,10 @@
 
 The optional [driver](driver.rs) runs in the compiler process. It reads the [type-check and borrow-check queries](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/queries.rs#L1249-L1272) for the exact Rust functions selected by the wrapper. A guard is the Boolean condition under which a downstream consumer needs one of those functions. A single guard can cover many assignments.
 
+## Method selection
+
+The [dispatch driver](dispatch.rs) reads type-dependent definitions, qualified paths, generic substitutions and concrete instances when available. It compares unchanged client sites even when every Cargo check succeeds. [Try four alternatives and verify the traces](../docs/dispatch.md).
+
 ## Reuse across source proposals
 
 With a driver built from the current source, add `--share-revisions --driver target/branchline-driver` to a generated `branchline check` plan. Use `--audit` to compare the projections with ordinary Cargo. [Read how source observations are checked](CONDITIONAL.md) and [how to isolate changes inside a proposal](../docs/isolate.md). The source mode and incremental lanes are separate experiments.

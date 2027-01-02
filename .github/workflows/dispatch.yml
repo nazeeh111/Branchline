@@ -1,0 +1,61 @@
+name: Method selection
+on:
+  workflow_dispatch:
+  push:
+    branches: [studies/conditional-revisions, main]
+    paths:
+      - 'src/**'
+      - 'compiler/**'
+      - 'evaluation/isolate/dispatch*.py'
+      - 'evaluation/isolate/priority/**'
+      - 'evaluation/isolate/compare.rs'
+      - 'evaluation/corpus.lock.json'
+      - 'examples/selection/**'
+      - 'tests/dispatch.cjs'
+      - '.github/workflows/dispatch.yml'
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-03-05
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the pinned driver and CLI
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustc-dev,llvm-tools-preview
+          bash compiler/build.sh
+          cargo build --locked --bin branchline
+      - name: Recompute the grid and independently replay each accepted selection
+        run: |
+          set -euo pipefail
+          python3 -Bu evaluation/isolate/dispatch_test.py target/debug/branchline target/branchline-driver \
+            work/selection --replay --cache "$RUNNER_TEMP/archives"
+      - name: Inspect the reports in Chrome
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/web" --no-audit --no-fund --ignore-scripts playwright-core@1.55.0
+          NODE_PATH="$RUNNER_TEMP/web/node_modules" node tests/dispatch.cjs work/selection work/screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: method-evidence
+          path: |
+            work/selection/*/index.html
+            work/selection/*/*.json
+            work/selection/*/*.patch
+            work/selection/*/summary.md
+            work/selection/*/inputs/
+            work/selection/*/receipts/
+            work/selection/runtime/*/stdout
+            work/selection/runtime/*/command.json
+            work/screens/
+          if-no-files-found: warn
+          retention-days: 30

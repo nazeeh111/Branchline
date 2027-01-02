@@ -1,5 +1,6 @@
 //! From source directories to generated downstream callers, ordinary Cargo
 //! witnesses and a proposed rollback checked against the whole discovered set.
+mod dispatch;
 mod downstream;
 mod migration;
 mod release;
@@ -32,6 +33,7 @@ struct Request {
     mine: bool,
     syntax: bool,
     inputs: [Files; 2],
+    alternatives: Vec<Files>,
     commit: Option<String>,
     out: PathBuf,
     target: String,
@@ -44,7 +46,7 @@ struct Request {
     settings: Settings,
 }
 
-fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
+fn arguments(args: impl Iterator<Item = String>, dispatch: bool) -> Result<Request> {
     let mut args = args.peekable();
     let mut paths = vec![];
     let mut callers = vec![];
@@ -98,8 +100,10 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
             "--discover" => mine = true,
             "--syntax" => syntax = true,
             "--max-checks" => settings.max_checks = value()?.parse()?,
-            "--max-witnesses" => settings.max_witnesses = value()?.parse()?,
-            "--trace-budget" if budget.is_none() => budget = Some(value()?.parse::<usize>()?),
+            "--max-witnesses" if !dispatch => settings.max_witnesses = value()?.parse()?,
+            "--trace-budget" if !dispatch && budget.is_none() => {
+                budget = Some(value()?.parse::<usize>()?)
+            }
             "--driver" if settings.driver.is_none() => {
                 settings.driver = Some(PathBuf::from(value()?).canonicalize()?)
             }
@@ -108,10 +112,30 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
         }
     }
     let projects = !clients.is_empty();
+    if dispatch {
+        if !projects {
+            return Err("dispatch needs at least one --downstream Rust library".into());
+        }
+        if settings.driver.is_none() {
+            settings.driver = Some(
+                env::current_exe()?
+                    .with_file_name("branchline-driver")
+                    .canonicalize()
+                    .map_err(|_| {
+                        "dispatch needs --driver PATH or branchline-driver next to the CLI"
+                    })?,
+            );
+        }
+        if paths.len() > 16 {
+            return Err("dispatch accepts at most 16 release trees".into());
+        }
+    }
     if migrate && !projects {
         return Err("--migrate needs at least one --downstream library".into());
     }
-    if projects && (mine || syntax || !callers.is_empty() || settings.driver.is_some()) {
+    if projects
+        && (mine || syntax || !callers.is_empty() || (!dispatch && settings.driver.is_some()))
+    {
         return Err("whole downstream projects use ordinary Cargo. Supply --downstream separately from --caller, --syntax, --discover and --driver".into());
     }
     let budget = budget.unwrap_or(if projects { 64 } else { 8 });
@@ -146,6 +170,21 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
     let snap = |path: &Path| isolation_snapshot(path, allow_script);
     // Read both inputs before reserving the output. This also supports a
     // report under the working checkout without recursively copying itself.
+    let alternatives = if dispatch && paths.len() > 2 && reference.is_none() {
+        let mut budget = 256 * 1024 * 1024usize;
+        paths
+            .drain(2..)
+            .map(|p| {
+                let files = snap(&p)?;
+                budget = budget
+                    .checked_sub(files.values().map(|v| v.len() + 256).sum())
+                    .ok_or("alternative source snapshots exceed 256 MiB")?;
+                Ok(files)
+            })
+            .collect::<Result<Vec<_>>>()?
+    } else {
+        vec![]
+    };
     let (inputs, commit) = match paths.as_slice() {
         [before, after] if reference.is_none() => ([snap(before)?, snap(after)?], None),
         [] | [_] => {
@@ -162,7 +201,8 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
     };
     let out = out.unwrap_or_else(|| {
         PathBuf::from(".branchline").join(format!(
-            "preflight-{}-{}",
+            "{}-{}-{}",
+            if dispatch { "dispatch" } else { "preflight" },
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -189,6 +229,7 @@ fn arguments(args: impl Iterator<Item = String>) -> Result<Request> {
         syntax,
         callers,
         inputs,
+        alternatives,
         commit,
         out,
         target: target.unwrap_or_else(|| "host".into()),
@@ -308,6 +349,16 @@ fn assert_inputs(req: &Request, out: &Path) -> Result<()> {
     for (i, name) in ["before", "after"].into_iter().enumerate() {
         if req.inputs[i] != isolation_snapshot(&out.join("inputs").join(name), req.allow_script)? {
             return Err(format!("a build changed the private {name} snapshot").into());
+        }
+    }
+    for (i, expected) in req.alternatives.iter().enumerate() {
+        if *expected
+            != isolation_snapshot(
+                &out.join(format!("inputs/alt-{:02}", i + 1)),
+                req.allow_script,
+            )?
+        {
+            return Err("a build changed an alternative source tree".into());
         }
     }
     for (i, expected) in req.clients.iter().enumerate() {
@@ -522,8 +573,8 @@ fn analyze(req: &Request, out: &Path, record: &mut Value) -> Result<i32> {
     })
 }
 
-pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
-    let request = arguments(args)?;
+pub(crate) fn run(args: impl Iterator<Item = String>, dispatch: bool) -> Result<i32> {
+    let request = arguments(args, dispatch)?;
     let _lease = Lease::acquire(&request.out)?;
     let out = request.out.canonicalize()?;
     fs::create_dir(out.join("inputs"))?;
@@ -549,16 +600,34 @@ pub(crate) fn run(args: impl Iterator<Item = String>) -> Result<i32> {
             support = format!("({support}) && {}", request.fixed.join(" && "));
         }
     }
-    let seed: Plan = serde_json::from_value(json!({"schema":1,"package":package,
+    let mut seed: Plan = serde_json::from_value(json!({"schema":1,"package":package,
         "revisions":[{"id":"baseline","path":"inputs/before"},{"id":"candidate","path":"inputs/after"}],
         "targets":[request.target],"default_features":projects || request.defaults,"support":support,
         "features":flags,"forward":forward}))?;
+    for (i, files) in request.alternatives.iter().enumerate() {
+        let id = format!("alt-{:02}", i + 1);
+        let path = PathBuf::from("inputs").join(&id);
+        trees::write(&out.join(&path), files)?;
+        let alt = isolation_package(
+            &out.join(&path),
+            request.settings.timeout,
+            request.allow_script,
+        )?
+        .ok_or("expected a standalone alternative library")?;
+        if alt.name != seed.package {
+            return Err("alternative package name mismatch".into());
+        }
+        seed.revisions.push(crate::model::Revision { id, path });
+    }
     seed.validate()?;
     fs::write(out.join("seed.json"), serde_json::to_vec_pretty(&seed)?)?;
     let mut record = json!({"schema":"branchline-preflight/1","version":env!("CARGO_PKG_VERSION"),
         "package":package,"revision":request.commit,"seed":seed,"allow_build_script":request.allow_script,
         "trace_budget":request.budget,"vary":request.vary,"fixed":request.fixed,
         "migrate":request.migrate,"migrations":[],"defaults":request.defaults,"automatic":request.mine,"supplied":request.callers,"checks":0,"regressions":0,"unresolved":0,"comparisons":[],"traces":[]});
+    if dispatch {
+        return dispatch::run(&request, &out, &mut record);
+    }
     let code = analyze(&request, &out, &mut record)?;
     record["exit"] = json!(code);
     view::save(&out, &record)?;

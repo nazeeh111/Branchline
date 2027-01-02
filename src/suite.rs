@@ -202,7 +202,24 @@ struct Solution {
     goal: Pairs,
 }
 
+// A method observation can have more than two outcomes. Only binary
+// pass/fail columns justify a log2(clique size) information bound.
+#[derive(Clone, Copy)]
+enum Outcomes {
+    Binary,
+    Multiple,
+}
+impl Outcomes {
+    fn bound(self, pairs: &Pairs) -> usize {
+        match self {
+            Self::Binary => pairs.information_bound(),
+            Self::Multiple => 0,
+        }
+    }
+}
+
 struct Search<'a> {
+    outcomes: Outcomes,
     options: &'a [Pairs],
     frequency: [[usize; 64]; 64],
     best: Vec<usize>,
@@ -244,7 +261,10 @@ impl Search<'_> {
                 candidates.push((Reverse(gain), id));
             }
         }
-        let bound = need.count().div_ceil(largest).max(need.information_bound());
+        let bound = need
+            .count()
+            .div_ceil(largest)
+            .max(self.outcomes.bound(&need));
         if chosen.len() + bound >= self.best.len() {
             return;
         }
@@ -261,6 +281,33 @@ impl Search<'_> {
 }
 
 fn solve(options: &[Pairs], limit: usize) -> Solution {
+    solve_for(options, limit, Outcomes::Binary)
+}
+
+pub(crate) fn separate(options: &[Vec<(usize, usize)>]) -> (Vec<usize>, bool, usize, usize) {
+    let columns: Vec<_> = options
+        .iter()
+        .map(|option| {
+            let mut pairs = Pairs::EMPTY;
+            for &(i, j) in option {
+                debug_assert!(i < j && j < 64);
+                pairs.0[i] |= 1 << j;
+            }
+            pairs
+        })
+        .collect();
+    let result = solve_for(&columns, 50_000, Outcomes::Multiple);
+    (result.chosen, result.minimum, result.lower, result.explored)
+}
+
+#[test]
+fn one_observation_can_distinguish_four_revisions() {
+    let all = vec![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)];
+    let (chosen, optimal, lower, _) = separate(&[vec![(0, 2)], all]);
+    assert_eq!((chosen, optimal, lower), (vec![1], true, 1));
+}
+
+fn solve_for(options: &[Pairs], limit: usize, outcomes: Outcomes) -> Solution {
     let mut goal = Pairs::EMPTY;
     let mut frequency = [[0; 64]; 64];
     for p in options {
@@ -269,7 +316,7 @@ fn solve(options: &[Pairs], limit: usize) -> Solution {
     }
     let mut need = goal;
     let mut best = vec![];
-    let mut lower = goal.information_bound();
+    let mut lower = outcomes.bound(&goal);
     while need != Pairs::EMPTY {
         let (gain, Reverse(id)) = options
             .iter()
@@ -284,6 +331,7 @@ fn solve(options: &[Pairs], limit: usize) -> Solution {
         need = need.minus(&options[id]);
     }
     let mut search = Search {
+        outcomes,
         options,
         frequency,
         best,

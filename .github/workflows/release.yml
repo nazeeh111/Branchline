@@ -129,6 +129,12 @@ jobs:
           if grep -E '^(rustc-dev|llvm-tools)' "$RUNNER_TEMP/components"; then exit 1; fi
           bash scripts/test_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/portable case"
           bash scripts/test_project_driver.sh bin/branchline bin/branchline-driver "$RUNNER_TEMP/project check"
+          code=0
+          bin/branchline dispatch examples/selection/up-{0,1,2,3} --downstream examples/selection/display \
+            --vary hot,cold --support '!(hot && cold)' --migrate --out selection || code=$?
+          test "$code" = 1
+          test -s selection/qualify-000.patch
+          python3 -B evaluation/isolate/dispatch_verify.py selection --driver bin/branchline-driver
           python3 -B compiler/test_inputs.py bin/branchline-driver
           code=0
           bin/branchline isolate examples/dispatch/before examples/dispatch/after \

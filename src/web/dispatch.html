@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Branchline · Method selection</title>
+<style>
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff;base64,__FONT__) format("woff")}
+__EXTRA_CSS__
+</style>
+</head>
+<body>
+<header><div><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></svg>Branchline <span>Method selection</span><small id="version"></small></div></header>
+<main>
+  <div id="scope"></div>
+  <h1 id="headline"></h1>
+  <p id="overview"></p>
+  <section id="alert" hidden></section>
+  <section id="focus">
+    <div class="row"><h2>Call sites</h2><label>Revision <select id="release"></select></label></div>
+    <div id="findings" aria-live="polite"></div>
+    <div class="row" id="pager"><button id="prev">← Previous</button><span id="counter"></span><button id="next">Next →</button></div>
+  </section>
+  <div id="repairs"></div>
+  <section>
+    <h2 id="suite"></h2>
+    <p id="optimal"></p>
+    <div id="picks"></div>
+    <details id="lookup">
+      <summary>Compare any two revisions</summary>
+      <div id="matrix"></div>
+    </details>
+  </section>
+  <section>
+    <h2>Build evidence</h2>
+    <p id="coverage"></p>
+    <div id="filters"></div>
+    <div id="ledger"></div>
+    <button id="more" hidden>Show more</button>
+    <nav><a href="dispatch.json">Run evidence</a><a href="plan.json">Build plan</a><a href="summary.md">Summary</a></nav>
+  </section>
+</main>
+<footer>Local report · A change in method selection can affect behavior. Run your own examples before adopting a patch. Keep source and evidence private.</footer>
+<script type="application/json" id="data">__REPORT__</script>
+<script>__SCRIPT__</script>
+<!--
+__LICENSE__
+-->
+</body></html>

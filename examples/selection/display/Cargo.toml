@@ -1,0 +1,10 @@
+[workspace]
+[package]
+name="screen"
+version="1.0.0"
+edition="2021"
+[dependencies]
+gauge="1"
+[features]
+hot=["gauge/hot"]
+cold=["gauge/cold"]
