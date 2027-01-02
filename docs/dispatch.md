@@ -101,6 +101,17 @@ cargo run --offline --locked --no-default-features --features metadata
 
 The runner targets host builds. Select a client with `--package 0`, using its zero-based input position. It binds source copies, Cargo locks, library artifacts and resolved features, stores the actual stdout and command in each case, and compares against the matching baseline request. Equal stdout on these inputs is a bounded observation. Time, I/O, other inputs and other effects remain untested.
 
+### Is the newly added method responsible?
+
+A second intervention leaves the downstream code untouched. The [source control](../evaluation/isolate/dispatch_control.py) takes the unique public method declaration named by the observation, renames just its identifier in a copy of semver 1.0.26 and reverses that edit in a fourth tree. It checks the original candidate, changed candidate and restoration against the baseline, with the same locked packages on all three candidate runs.
+
+```sh
+python3 -Bu evaluation/isolate/dispatch_control.py work/experiment \
+  target/debug/branchline "$DRIVER" work/rename --replay
+```
+
+The rename restored the full baseline selection tables in both feature settings. All 25 comparisons agreed again. Undoing the rename restored the original candidate bytes, method selections and six output differences. This separates the effect of one method name from all other release changes for this client. The control is specific to the pinned example and assumes a unique declaration.
+
 ## Why this requires a compiler observation
 
 The [Rust Reference](https://doc.rust-lang.org/reference/expressions/method-call-expr.html) describes the ordered search across receiver types. A library can add an inherent method that wins before a previously applicable extension trait. [rustc's lookup guide](https://rustc-dev-guide.rust-lang.org/hir-typeck/method-lookup.html) separates probing from confirmation. Branchline reads the confirmed result. An implementation of `Local<u8>` and one of `Local<u16>` may share a trait method declaration and still execute different code. The [driver](../compiler/dispatch.rs) records substitutions and tries to resolve a [concrete item](https://github.com/rust-lang/rust/blob/b90dc1e597db0bbc0cab0eccb39747b1a9d7e607/compiler/rustc_middle/src/ty/instance.rs#L476-L525).

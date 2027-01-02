@@ -38,6 +38,10 @@ jobs:
           set -euo pipefail
           python3 -Bu evaluation/isolate/dispatch_test.py target/debug/branchline target/branchline-driver \
             work/selection --replay --cache "$RUNNER_TEMP/archives"
+      - name: Rename one candidate method and reverse the intervention
+        run: |
+          python3 -Bu evaluation/isolate/dispatch_control.py work/selection \
+            target/debug/branchline target/branchline-driver work/intervention --replay
       - name: Inspect the reports in Chrome
         run: |
           set -euo pipefail
@@ -56,6 +60,9 @@ jobs:
             work/selection/*/receipts/
             work/selection/runtime/*/stdout
             work/selection/runtime/*/command.json
+            work/selection/ordering.md
+            work/intervention/comparison/
+            work/intervention/runtime/*/stdout
             work/screens/
           if-no-files-found: warn
           retention-days: 30
