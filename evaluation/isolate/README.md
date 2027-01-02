@@ -6,6 +6,14 @@ These experiments answer different questions. A search can find a useful interve
 
 [Method selection](../../docs/dispatch.md) checks a different question. On the [ordering example](ordering.md) every compile succeeds. We restored all 25 outputs in two independent ways, by qualifying the client's call and by [renaming one method in the candidate](../../docs/dispatch.md#is-the-newly-added-method-responsible). Both reversals reproduced the six differences. The synthetic client illustrates an intentional precedence rule in semver.
 
+### Explore the recorded builds
+
+Open [ordering.html](ordering.html) in a browser from a local checkout. Select a cell or use the arrow keys, toggle the feature and try either intervention. The explorer works offline and reads embedded evidence. To verify the embedded data against both experiments, run the following.
+
+```sh
+python3 -B evaluation/isolate/order_evidence.py work/experiment work/rename
+```
+
 ## From two source trees to a verified rollback
 
 [Preflight](../../docs/preflight.md) generated the following callers with no supplied Rust snippets. Each line represents one historical release pair. The first mode examines unexpanded declarations. The second uses expanded nightly rustdoc. We ran both on the same Apple Silicon machine with rustc 1.100.0-nightly, revision `860c29730`. Forcing the source mode on this compiler tests its algorithm. The [stable CI workflow](../../.github/workflows/file-combinations.yml) runs it on a separate toolchain.

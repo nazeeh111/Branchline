@@ -10,7 +10,9 @@ Branchline is an experimental Rust compiler extension and local CLI. Stable Rust
 
 [Compare method selection](docs/dispatch.md) with `cargo branchline dispatch`. In a test client built against **semver 1.0.16 and 1.0.26**, the same call compiled and returned `Ordering` on both versions. With the client's `metadata` feature enabled it switched from a local trait to a new inherent method. **Six of 25 comparisons changed.** A generated client patch restored all 25 results. Reversing it brought the six differences back.
 
-Branchline can compare several proposed releases at once, find the smallest set of client builds that distinguishes their observed selections, and refuse a migration that still chooses the wrong trait implementation. [See all 25 outputs](evaluation/isolate/ordering.md), [inspect the Rust client](evaluation/isolate/priority/src/lib.rs) or [rerun the study](docs/dispatch.md#reproduce-the-experiments).
+Branchline can compare several proposed releases at once, find the smallest set of client builds that distinguishes their observed selections, and refuse a migration that still chooses the wrong trait implementation. Open [the offline experiment](evaluation/isolate/ordering.html) in a browser after cloning, [see the 25 results on GitHub](evaluation/isolate/ordering.md) or [rerun the study](docs/dispatch.md#reproduce-the-experiments).
+
+[![Six version pairs changed their ordering after an upgrade. Explore the recorded method selections and compare two interventions.](evaluation/isolate/ordering.png)](evaluation/isolate/ordering.html)
 
 ## Check a release in one command
 

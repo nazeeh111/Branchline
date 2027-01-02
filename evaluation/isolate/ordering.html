@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Branchline · A call that changed its meaning</title>
+<style>
+:root{--ink:#1b2941;--quiet:#53617a;--line:#dce2e7;--hot:#9b2852;--rose:#ffebf1;--teal:#066456;--mint:#e4f4ee;--paper:#fff;--gray:#f5f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--gray);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap,main,footer{max-width:1140px;width:calc(100% - 76px);margin:auto}
+.wrap,.inline,.actions,.between,.choice,.pair,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.wrap{height:70px;gap:12px}
+.wrap strong{font-size:22px;letter-spacing:-.9px}
+svg{color:#ad305c}
+.wrap span{font-size:14px;color:var(--quiet);padding:0 16px;border-left:1px solid var(--line);margin-left:8px}
+.wrap b{font-size:13px;font-weight:550;color:var(--quiet);margin-left:auto}
+h1,h2,h3,p{margin:0}
+main{padding-top:34px}
+.eyebrow,.tag{font-size:12px;letter-spacing:1.45px;font-weight:700;color:var(--quiet);text-transform:uppercase}
+h1{font-size:clamp(34px,4.4vw,53px);line-height:1.1;letter-spacing:-.038em;word-spacing:.035em;text-wrap:balance;margin:9px 0 13px}
+h2{font-size:22px;letter-spacing:-.6px;line-height:1.25}
+h3{font-size:17px;letter-spacing:-.3px}
+p,footer{color:var(--quiet)}
+.lead{font-size:17px;max-width:84ch}
+.actions{justify-content:space-between;gap:13px;margin:26px 0 18px}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;font-weight:550}
+button:focus-visible,summary:focus-visible{outline:3px solid #1764bd;outline-offset:3px}
+.choice{background:#e7ecf0;border-radius:10px;padding:4px;gap:3px}
+.choice button{font-size:14px;padding:9px 14px;border-radius:7px}
+.choice button:hover{background:#d9e0e5}
+.choice [aria-pressed=true],.choice [aria-pressed=true]:hover{background:var(--ink);color:white}
+.inline{font-weight:600;font-size:14px}
+#feature{display:flex;align-items:center;gap:10px;padding:7px 2px;font-size:14px}
+#feature i{width:39px;background:#707e8d;height:23px;display:inline-flex;padding:3px;align-items:center;border-radius:50px}
+#feature i:before{content:"";display:block;width:17px;height:17px;background:white;border-radius:100%}
+#feature[aria-checked=true] i{background:var(--teal);justify-content:flex-end}
+#feature code{font-weight:700}
+code,.mono{font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;overflow-wrap:anywhere}
+.panels{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:17px;align-items:stretch}
+section,details{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:24px 26px;min-width:0}
+.between,.pair{justify-content:space-between}
+#count{padding:6px 11px;font-size:13px;border-radius:8px;font-weight:650}
+.hot{color:var(--hot);background:var(--rose)}
+.cool{color:var(--teal);background:var(--mint)}
+section>p{font-size:14px;margin-top:7px}
+.grid{display:grid;grid-template-columns:1.18fr repeat(5,minmax(0,1fr));gap:5px;margin-top:18px;align-items:stretch}
+.axis{font:11.5px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;place-items:center;text-align:center;overflow-wrap:anywhere}
+.axis b{display:block;font-weight:600}.axis span{display:inline-block;min-height:1.4em}
+.axis span{font-weight:500;font-size:11px;color:var(--quiet)}
+.axis:first-child{font-family:inherit;font-size:11px;color:var(--quiet)}
+.grid button{height:48px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:-.03em;position:relative}
+.grid button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.grid button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.grid button.hot{font-weight:670;font-size:17px;gap:4px}
+.legend{gap:6px 17px;margin-top:16px;color:var(--quiet);font-size:13px}
+.legend i{display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:3px}
+.legend .m{background:#4fa695}.legend .h{background:#d6648e}
+#jump{color:var(--hot);font-size:13px;padding:3px 0 3px 4px;margin-left:auto}
+#jump[disabled]{display:none}
+.pair{margin-top:18px;display:grid;grid-template-columns:1fr 27px 1fr;gap:6px}
+.box{align-self:stretch;border-radius:10px;overflow-wrap:anywhere;padding:14px 15px}
+.box .tag{color:inherit;font-size:11px;letter-spacing:1px}
+.box b{font-size:26px;letter-spacing:-.8px;display:block;margin:4px 0}
+.box code{font-size:12px;display:block}
+.arrow{text-align:center;color:var(--quiet);font-size:21px}
+#explanation{min-height:48px;margin:15px 0}
+#source{border-top:1px solid var(--line);padding-top:16px}
+#snippet{display:block;background:#1b2941;color:white;border-radius:8px;padding:12px 13px;margin:9px 0 10px}
+#source p{font-size:13px;margin:5px 0 0}
+#source p code{color:var(--ink)}
+details{margin:16px 0 0;padding:16px 23px}
+summary{font-weight:650;cursor:pointer}
+details p{max-width:95ch;font-size:15px;margin-top:10px}
+footer{font-size:13px;padding:15px 0 34px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.wrap,main,footer{width:calc(100% - 44px)}section{padding:19px}.choice button{padding:9px 10px}.panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.axis,.axis span{font-size:10px}.box code{font-size:11px}.box{padding:11px}.grid button.hot{font-size:15px}}
+@media(max-width:830px){.panels{grid-template-columns:minmax(0,1fr)}.grid button{height:42px}.axis,.axis span{font-size:12px}.wrap b{display:none}.wrap{height:61px}.actions{margin:20px 0 13px;gap:10px}.choice{width:100%;justify-content:space-around}.choice button{flex:1;padding:7px 3px;font-size:13px}.lead{font-size:16px}#explanation{min-height:0}}
+@media(max-width:575px){.wrap,main,footer{width:calc(100% - 28px)}main{padding-top:23px}.wrap span{font-size:13px;padding:0 0 0 12px;margin-left:0}.wrap strong{font-size:19px}.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.choice button:first-child{grid-column:1/-1}.choice button{min-height:34px}.grid{gap:4px;margin-top:12px}.grid button,.grid button.hot{font-size:17px;gap:1px;height:38px}.grid button.hot{font-size:13px}.axis,.axis span,.axis:first-child{font-size:10px}h2{font-size:19px}section,details{padding:15px}.legend{gap:7px 12px}.legend,#jump{font-size:12px}.box code{font-size:12px}.box b{font-size:23px}.box{padding:11px}.arrow{font-size:17px}.pair{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}.eyebrow{font-size:11px;letter-spacing:1px}.tag{font-size:11px}#count{font-size:12px;padding:4px 7px}}
+@media(max-width:363px){.grid button.hot{font-size:12px}.axis,.axis span,.axis:first-child{font-size:9px}.wrap span{font-size:12px}.wrap strong{font-size:17px}.wrap{gap:8px}.grid{gap:3px}.box{padding:9px}.box code{font-size:11px}.box .tag{font-size:10px}.legend{gap:6px 9px}#jump{margin-left:0}}
+</style>
+<header><div class="wrap"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 26h5c6 0 6-20 12-20h5M5 6h5c6 0 6 20 12 20h5M5 16h22"/></svg><strong>Branchline</strong><span>Method selection</span><b>Executable evidence</b></div></header>
+<main>
+  <div class="eyebrow">semver &nbsp; / &nbsp; 1.0.16 → 1.0.26</div>
+  <h1>Every build passed. Six results changed.</h1>
+  <p class="lead">A new library method took priority over a test client’s comparison rule. Try each fix on the same 25 inputs, then undo it to see which differences return.</p>
+  <div class="actions">
+    <div class="choice" role="group" aria-label="Candidate build">
+      <button data-step="original">Original upgrade</button>
+      <button data-step="patched">Patch client</button>
+      <button data-step="reversed">Undo patch</button>
+      <button data-step="renamed">Rename method</button>
+      <button data-step="restored">Undo rename</button>
+    </div>
+    <button id="feature" role="switch" aria-checked="true"><i aria-hidden="true"></i><code>metadata</code> <span id="flag">on</span></button>
+  </div>
+  <div class="panels">
+    <section>
+      <div class="between"><h2>Ordering by input</h2><span id="count" aria-live="polite"></span></div>
+      <p>Compare each row with a column. Select a cell for the exact call.</p>
+      <div id="matrix" class="grid" role="group" aria-label="Version comparisons"></div>
+      <div class="legend"><span><i class="m"></i>Unchanged</span><span><i class="h"></i>Old → new</span><button id="jump">Next change →</button></div>
+    </section>
+    <section id="detail">
+      <div class="eyebrow">Selected input</div>
+      <h2 id="pair"></h2>
+      <div class="pair" aria-live="polite">
+        <div id="old" class="box cool"><div class="tag">1.0.16</div><b></b><code></code></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div id="new" class="box"><div class="tag">1.0.26</div><b></b><code></code></div>
+      </div>
+      <p id="explanation"></p>
+      <div id="source">
+        <div class="between"><h3>Client call</h3><code id="site"></code></div>
+        <code id="snippet"></code>
+        <p>Resolved item &nbsp;<code id="instance"></code></p>
+        <p>Result type &nbsp;<code id="output"></code></p>
+      </div>
+    </section>
+  </div>
+  <details><summary>How to read this experiment</summary>
+    <p>The symbols &lt;, = and &gt; mean less than, equal to and greater than. An arrow shows a result on the baseline followed by its result on the selected candidate. Each view displays recorded stdout from a real run. No Rust code runs in the browser.</p>
+    <p>The downstream client was constructed for this experiment. The library releases are real. SemVer precedence intentionally ignores build metadata such as <code>+a</code>. The client’s trait uses the full ordering, including metadata. The client feature named <code>metadata</code> enables dot syntax. With it off, the code explicitly calls the trait.</p>
+    <p>The study built 12 programs for the client patch and 8 for the library intervention. Each ran twice. Both reversals reproduced all six differences. This covers five version strings and the listed build settings. It does not establish that a published downstream crate broke.</p>
+  </details>
+</main>
+<footer>Branchline · Offline experiment · Rust nightly 2026-03-05 · See docs/dispatch.md for reproduction steps.</footer>
+<script type="application/json" id="evidence">{"axis":["1.0.0","1.0.0+a","1.0.0+b","1.0.0-rc.1","1.0.1"],"cases":{"0":{"baseline":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"original":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"patched":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"renamed":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"restored":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"reversed":{"column":15,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":20,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"}},"1":{"baseline":{"column":14,"form":"dot","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":18,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"original":{"column":14,"form":"dot","instance":"semver::Version::cmp_precedence","line":18,"output":["Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"semver::Version::cmp_precedence","result":"std::cmp::Ordering"},"patched":{"column":22,"form":"qualified","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":18,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"renamed":{"column":14,"form":"dot","instance":"\u003csemver::Version as Priority>::cmp_precedence","line":18,"output":["Equal","Less","Less","Greater","Less","Greater","Equal","Less","Greater","Less","Greater","Greater","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"Priority::cmp_precedence","result":"std::cmp::Ordering"},"restored":{"column":14,"form":"dot","instance":"semver::Version::cmp_precedence","line":18,"output":["Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"semver::Version::cmp_precedence","result":"std::cmp::Ordering"},"reversed":{"column":14,"form":"dot","instance":"semver::Version::cmp_precedence","line":18,"output":["Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Equal","Equal","Equal","Greater","Less","Less","Less","Less","Equal","Less","Greater","Greater","Greater","Greater","Equal"],"path":"semver::Version::cmp_precedence","result":"std::cmp::Ordering"}}}}</script>
+<script>
+"use strict";
+const id = name => document.getElementById(name);
+const {axis,cases}=JSON.parse(id("evidence").textContent);
+let feature=true,stage="original",active=7;
+const sign={Greater:">",Less:"<",Equal:"="};
+const n=axis.length;
+const buttons=[];
+const mat=id("matrix");
+function label(version){
+  const label=document.createElement("div");
+  label.className="axis";
+  if (version){
+    const content=document.createElement("b");
+    content.textContent=version.slice(0,5);
+    const extra=document.createElement("span");
+    extra.textContent=version.slice(5)||"\u00a0";
+    content.append(document.createElement("br"),extra);
+    label.append(content);
+  } else label.textContent="row / col";
+  mat.append(label);
+}
+label();
+axis.forEach(label);
+axis.forEach((left,i)=>{
+  label(left);
+  axis.forEach((right,j)=>{
+    const index=i*n+j;
+    const b=document.createElement("button");
+    b.onclick=()=>{active=index;paint()};
+    b.onkeydown=e=>{
+      const delta={ArrowRight:1,ArrowLeft:-1,ArrowUp:-n,ArrowDown:n}[e.key];
+      if (delta && buttons[index+delta]) {
+        e.preventDefault();buttons[index+delta].focus();buttons[index+delta].click();
+      }
+    };
+    buttons.push(b);
+    mat.append(b);
+  });
+});
+for(const b of document.querySelectorAll("[data-step]"))b.onclick=()=>{stage=b.dataset.step;paint()};
+id("feature").onclick=()=>{feature=!feature;paint()};
+id("jump").onclick=()=>{
+  const next=buttons.findIndex((b,i)=>i>active&&b.classList.contains("hot"));
+  active=next<0?buttons.findIndex(b=>b.classList.contains("hot")):next;
+  paint();
+};
+function paint(){
+  const set=cases[feature?"1":"0"],before=set.baseline,after=set[stage];
+  let count=0;
+  buttons.forEach((b,i)=>{
+    const a=before.output[i],c=after.output[i],change=a!==c;
+    if(change)count++;
+    b.className=change?"hot":"cool";
+    b.textContent=change?sign[a]+"→"+sign[c]:sign[c];
+    b.setAttribute("aria-label",axis[Math.floor(i/n)]+" versus "+axis[i%n]+", "+a+" to "+c);
+    b.title=b.getAttribute("aria-label");
+    b.setAttribute("aria-pressed",i===active);
+  });
+  id("jump").disabled=!count;
+  id("flag").textContent=feature?"on":"off";
+  id("feature").setAttribute("aria-checked",feature);
+  for(const b of document.querySelectorAll("[data-step]"))b.setAttribute("aria-pressed",stage===b.dataset.step);
+  id("count").textContent=count+" of "+buttons.length+" changed";
+  id("count").className=count?"hot":"cool";
+  id("pair").textContent=axis[Math.floor(active/n)]+" vs "+axis[active%n];
+  const changed=before.output[active]!==after.output[active];
+  id("new").className="box "+(changed?"hot":"cool");
+  for(const [key,record] of [["old",before],["new",after]]){
+    id(key).querySelector("b").textContent=record.output[active];
+    const el=id(key).querySelector("code");
+    const last=record.path.lastIndexOf("::")+2;
+    el.replaceChildren(record.path.slice(0,last),document.createElement("br"),record.path.slice(last));
+  }
+  const sameItem=before.path===after.path;
+  id("explanation").textContent=!feature?"This setting calls the local trait explicitly. The new inherent method cannot take its place.":
+    sameItem ? (stage==="patched"?"The patch names the client’s trait explicitly, keeping the original ordering.":"Renaming just the new library method restored the client’s rule without editing this call."):
+    changed?"The library ignores build metadata. The client used it to break this tie.":"The selected method changed. These two inputs still produce the same ordering.";
+  id("snippet").textContent=after.form==="dot"?"a.cmp_precedence(&b)":"Priority::cmp_precedence(&a, &b)";
+  id("site").textContent="src/lib.rs:"+after.line+":"+after.column;
+  id("instance").textContent=after.instance;
+  id("output").textContent=after.result;
+}
+paint();
+</script>
+</html>
